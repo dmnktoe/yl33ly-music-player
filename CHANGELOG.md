@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.10.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.9.0...v1.10.0) (2026-12-18)
+
+
+### What’s New
+
+* **library:** let users hide featured-only artists ([#225](https://github.com/dmnktoe/yl33ly-music-player/issues/225)) ([76efd13](https://github.com/dmnktoe/yl33ly-music-player/commit/76efd13f8f0d02a84a481f6121d0a46894966112))
+* **macos:** add SF Symbols to View and Song menu commands ([#224](https://github.com/dmnktoe/yl33ly-music-player/issues/224)) ([cbabd55](https://github.com/dmnktoe/yl33ly-music-player/commit/cbabd553b0adf0fd27f3fc0acab4d6768a3e3a3c))
+
+
+### Fixes
+
+* **ci:** use pull_request for semantic title validation ([#218](https://github.com/dmnktoe/yl33ly-music-player/issues/218)) ([7459b5d](https://github.com/dmnktoe/yl33ly-music-player/commit/7459b5de52d17a10519d7523db24a50de7a68d03))
+* **home:** keep macOS Home content stable across visits ([#221](https://github.com/dmnktoe/yl33ly-music-player/issues/221)) ([41c12ef](https://github.com/dmnktoe/yl33ly-music-player/commit/41c12efa2276814e398e74a4ec4768b28477109b))
+* **mac:** keep Most Played rankings stable until leaving the view ([#222](https://github.com/dmnktoe/yl33ly-music-player/issues/222)) ([71d7dcb](https://github.com/dmnktoe/yl33ly-music-player/commit/71d7dcb3e7a2401e1258729c37eb114fa46c5345))
+* **macos:** open Home with Command+1 ([#223](https://github.com/dmnktoe/yl33ly-music-player/issues/223)) ([7fe1dec](https://github.com/dmnktoe/yl33ly-music-player/commit/7fe1dece14081bac3ccb8aa477dc2427ce633999))
+
 ## [1.9.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.8.0...v1.9.0) (2026-12-18)
 
 
