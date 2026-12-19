@@ -22,8 +22,7 @@ struct NowPlayingDisplay: View {
     static let height: CGFloat = 36
     static let inset: CGFloat = 4
     static let artworkSide = height - 2 * inset
-    static let artworkShape = RoundedRectangle(cornerRadius: artworkRadius, style: .continuous)
-    private static let artworkRadius: CGFloat = 12
+    static let artworkShape = Circle()
     static let timeWidth: CGFloat = 32
     static let timeFont = Font.system(size: 9, weight: .medium).monospacedDigit()
     static let titleFont = Font.system(size: 11, weight: .semibold)
