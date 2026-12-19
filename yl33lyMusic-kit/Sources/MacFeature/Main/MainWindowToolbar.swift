@@ -5,46 +5,56 @@ import SwiftUI
 import Tokens
 import yl33lyMusicCore
 
-struct MainWindowToolbar: ToolbarContent {
+struct MainWindowToolbar: View {
     let session: AppModel.Session
     let smartLists: SmartLists
     let pages: LibraryPageStack
     let layout: MainWindowLayout
     let isSearching: Bool
+    let sidebarHidden: Bool
 
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var expanded = false
 
-    var body: some ToolbarContent {
-        ToolbarItem(id: "main-navigation", placement: .navigation) {
-            PlaybackNavigation(
-                pages: pages, session: session, layout: layout, isSearching: isSearching,
-                transport: TransportControls(session: session)
-            )
-            .padding(.leading, PlayerToolbarMetrics.leadingInset)
-        }
-        .sharedBackgroundVisibility(.hidden)
-        .visibilityPriority(.high)
-        ToolbarItem(id: "main-playback", placement: .primaryAction) {
-            PlayerControls(session: session, smartLists: smartLists, pages: pages, layout: layout)
-        }
-        .sharedBackgroundVisibility(.hidden)
-        .visibilityPriority(.high)
-        ToolbarSpacer(.flexible, placement: .primaryAction)
-        ToolbarItem(id: "main-view-actions", placement: .primaryAction) {
-            HStack(spacing: 0) {
-                LyricsToolbarButton(playback: session.playback) { openWindow(id: "lyrics") }
-                Rectangle()
-                    .fill(.quaternary)
-                    .frame(width: Stroke.hairline, height: 16)
-                    .frame(width: PlayerToolbarMetrics.separatorWidth)
-                    .accessibilityHidden(true)
-                ToolbarViewModeSwitch(selection: pages.root ?? session.playlists.selection ?? .music, layout: layout)
+    var body: some View {
+        GeometryReader { proxy in
+            let metrics = PlayerToolbarMetrics(width: proxy.size.width)
+            HStack(spacing: PlayerToolbarMetrics.groupSpacing) {
+                PlaybackNavigation(pages: pages, session: session, metrics: metrics, isSearching: isSearching)
+                TransportControls(session: session)
+                GeometryReader { display in
+                    NowPlayingDisplay(
+                        session: session, smartLists: smartLists, pages: pages, displayWidth: display.size.width,
+                        isResizing: layout.isLiveResizing
+                    )
+                }
+                .frame(maxWidth: 540)
+                PlaybackOptions(session: session, volumeWidth: metrics.volumeWidth)
+                    .fixedSize(horizontal: true, vertical: false)
+                HStack(spacing: PlayerToolbarMetrics.groupSpacing) {
+                    LyricsToolbarButton(playback: session.playback) { openWindow(id: "lyrics") }
+                        .glassEffect(.regular, in: .capsule)
+                    ToolbarViewModeSwitch(selection: pages.root ?? session.playlists.selection ?? .music, expanded: expanded)
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .layoutPriority(-1)
             }
-            .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-            .glassEffect(.regular, in: .capsule)
+            .onChange(of: proxy.size.width, initial: true) { previous, width in
+                // The outer proposal is independent of the selected mode and the animated controls.
+                let next = width >= (expanded ? 1060 : 1120)
+                guard next != expanded else { return }
+                withAnimation(reduceMotion || previous == width ? nil : .smooth(duration: 0.22)) {
+                    expanded = next
+                }
+            }
         }
-        .sharedBackgroundVisibility(.hidden)
-        .visibilityPriority(.high)
+        .frame(height: NowPlayingDisplay.height)
+        .padding(.vertical, Spacing.s)
+        .padding(.leading, sidebarHidden ? 144 : Spacing.m)
+        .padding(.trailing, Spacing.m)
+        .background(.bar)
+        .overlay(alignment: .bottom) { Divider() }
     }
 }
 
@@ -57,30 +67,6 @@ private struct LyricsToolbarButton: View {
             .buttonStyle(PlayerToolbarButtonStyle())
             .help("Show Lyrics")
             .disabled(playback.track == nil)
-    }
-}
-
-private struct PlayerControls: View {
-    let session: AppModel.Session
-    let smartLists: SmartLists
-    let pages: LibraryPageStack
-    let layout: MainWindowLayout
-
-    var body: some View {
-        let metrics = layout.playerMetrics
-        HStack(spacing: PlayerToolbarMetrics.groupSpacing) {
-            GeometryReader { proxy in
-                NowPlayingDisplay(
-                    session: session, smartLists: smartLists, pages: pages, displayWidth: proxy.size.width,
-                    isResizing: layout.isLiveResizing
-                )
-            }
-            .frame(minWidth: 112, idealWidth: metrics.displayWidth, maxWidth: metrics.displayWidth)
-            .frame(height: NowPlayingDisplay.height)
-            .layoutPriority(1)
-            PlaybackOptions(session: session, volumeWidth: metrics.volumeWidth)
-        }
-        .animation(nil, value: metrics)
     }
 }
 
@@ -218,7 +204,8 @@ private struct PlaybackOptions: View {
     }
 }
 
-private struct PlayerToolbarButtonStyle: ButtonStyle {
+struct PlayerToolbarButtonStyle: ButtonStyle {
+    var selected = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -227,7 +214,7 @@ private struct PlayerToolbarButtonStyle: ButtonStyle {
             .font(.system(size: 16, weight: .semibold))
             .frame(width: PlayerToolbarMetrics.buttonWidth, height: NowPlayingDisplay.height)
             .background {
-                Capsule().fill(.primary.opacity(configuration.isPressed ? 0.13 : 0))
+                Capsule().fill(.primary.opacity(configuration.isPressed ? 0.13 : selected ? 0.10 : 0))
             }
             .modifier(ToolbarHover())
             .opacity(isEnabled ? 1 : 0.4)
@@ -270,6 +257,9 @@ private struct VolumeSlider: View {
         let height = isActive ? ScrubberControl.activeHeight : ScrubberControl.restingHeight
         return GeometryReader { proxy in
             let length = max(1, proxy.size.width - knob)
+            let setLevel: (CGPoint) -> Void = { point in
+                playback.setVolume(Double(min(1, max(0, (point.x - knob / 2) / length))))
+            }
             let level = CGFloat(min(max(playback.volume, 0), 1))
             ZStack(alignment: .leading) {
                 Capsule()
@@ -288,16 +278,20 @@ private struct VolumeSlider: View {
             .padding(.horizontal, knob / 2)
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
             .contentShape(.rect)
+            .onTapGesture(coordinateSpace: .local, perform: setLevel)
             .gesture(
-                DragGesture(minimumDistance: 0)
+                DragGesture(minimumDistance: 1)
                     .onChanged { value in
                         isDragging = true
-                        playback.setVolume(Double((value.location.x - knob / 2) / length))
+                        setLevel(value.location)
                     }
-                    .onEnded { _ in isDragging = false }
+                    .onEnded { value in
+                        isDragging = false
+                        setLevel(value.location)
+                    }
             )
         }
-        .frame(minWidth: 28, idealWidth: width, maxWidth: width, minHeight: knob, maxHeight: knob)
+        .frame(width: width, height: NowPlayingDisplay.height)
         .onHover { isHovered = $0 }
         .animation(Motion.quick, value: isActive)
         .accessibilityRepresentation {

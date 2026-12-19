@@ -5,7 +5,9 @@ import yl33lyMusicCore
 
 struct ToolbarViewModeSwitch: View {
     let selection: SidebarItem
-    let layout: MainWindowLayout
+    let expanded: Bool
+    @Namespace private var glass
+    @State private var showingModes = false
 
     @AppStorage(SettingsKey.playlistCompactList, store: AppProfile.defaults) private var playlistCompactList = false
     @AppStorage(SettingsKey.musicViewMode) private var music = MusicViewMode.list
@@ -48,69 +50,57 @@ struct ToolbarViewModeSwitch: View {
     private func modeMenu(
         _ mode: Binding<MusicViewMode>, available: Set<MusicViewMode>, title: @escaping (MusicViewMode) -> String
     ) -> some View {
-        let showsModes = layout.showsExpandedViewModes
-        let width = showsModes ? PlayerToolbarMetrics.expandedViewWidth : PlayerToolbarMetrics.compactViewWidth
-        return Color.clear
-            .frame(width: width, height: NowPlayingDisplay.height)
-            .overlay {
+        let items = MusicViewMode.allCases.filter { available.contains($0) }
+        return GlassEffectContainer(spacing: Spacing.s) {
+            if expanded && !items.isEmpty {
                 HStack(spacing: 0) {
-                    ForEach(MusicViewMode.allCases) { item in
-                        Button {
-                            mode.wrappedValue = item
-                        } label: {
-                            Label(title(item), systemImage: item.systemImage)
-                                .labelStyle(.iconOnly)
+                    ForEach(items) { item in
+                        Button(title(item), systemImage: item.systemImage) { mode.wrappedValue = item }
+                            .buttonStyle(PlayerToolbarButtonStyle(selected: mode.wrappedValue == item))
+                            .help(title(item))
+                            .accessibilityAddTraits(mode.wrappedValue == item ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, PlayerToolbarMetrics.groupInset)
+                .glassEffect(.regular, in: .capsule)
+                .glassEffectID("modes", in: glass)
+                .glassEffectTransition(.matchedGeometry)
+            } else {
+                Button("View", systemImage: "slider.horizontal.3") { showingModes.toggle() }
+                    .buttonStyle(PlayerToolbarButtonStyle())
+                    .disabled(items.isEmpty)
+                    .help("View")
+                    .glassEffect(.regular, in: .capsule)
+                    .glassEffectID("menu", in: glass)
+                    .glassEffectTransition(.matchedGeometry)
+                    .popover(isPresented: $showingModes) {
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                            ForEach(items) { item in
+                                Button {
+                                    mode.wrappedValue = item
+                                    showingModes = false
+                                } label: {
+                                    HStack {
+                                        Label(title(item), systemImage: item.systemImage)
+                                            .labelStyle(.titleAndIcon)
+                                        Spacer()
+                                        if mode.wrappedValue == item { Image(systemName: "checkmark") }
+                                    }
+                                    .padding(Spacing.s)
+                                    .contentShape(.rect)
+                                }
+                                .buttonStyle(.plain)
+                                .modifier(ToolbarHover())
+                                .accessibilityAddTraits(mode.wrappedValue == item ? .isSelected : [])
+                            }
                         }
-                        .buttonStyle(ViewModeButtonStyle(selected: mode.wrappedValue == item))
-                        .help(title(item))
-                        .disabled(!available.contains(item))
-                        .accessibilityAddTraits(mode.wrappedValue == item ? .isSelected : [])
+                        .fixedSize()
+                        .padding(Spacing.s)
                     }
-                }
-                .opacity(showsModes ? 1 : 0)
-                .allowsHitTesting(showsModes)
-                .accessibilityHidden(!showsModes)
             }
-            .overlay(alignment: .leading) {
-                compactModeMenu(mode, available: available, title: title)
-                    .opacity(showsModes ? 0 : 1)
-                    .allowsHitTesting(!showsModes)
-                    .accessibilityHidden(showsModes)
-            }
-            .clipped()
-            .animation(nil, value: width)
-    }
-
-    @ViewBuilder
-    private func compactModeMenu(
-        _ mode: Binding<MusicViewMode>, available: Set<MusicViewMode>, title: @escaping (MusicViewMode) -> String
-    ) -> some View {
-        let symbol = Image(systemName: "slider.horizontal.3")
-            .font(.system(size: 16, weight: .semibold))
-            .frame(width: PlayerToolbarMetrics.compactViewWidth, height: NowPlayingDisplay.height)
-        if available.isEmpty {
-            symbol
-                .foregroundStyle(.secondary)
-                .opacity(0.55)
-                .accessibilityLabel(Text(title(mode.wrappedValue)))
-        } else {
-            Menu {
-                Picker("View", selection: mode) {
-                    ForEach(MusicViewMode.allCases.filter { available.contains($0) }) { item in
-                        Label(title(item), systemImage: item.systemImage).tag(item)
-                    }
-                }
-                .pickerStyle(.inline)
-            } label: {
-                symbol
-            }
-            .menuIndicator(.hidden)
-            .menuStyle(.borderlessButton)
-            .tint(.primary)
-            .modifier(ToolbarHover())
-            .accessibilityLabel(Text("View"))
-            .help("View")
         }
+        .onChange(of: expanded) { showingModes = false }
+        .onChange(of: selection) { showingModes = false }
     }
 
     private func browse(
@@ -141,25 +131,4 @@ struct ToolbarViewModeSwitch: View {
         }
     }
 }
-
-
-private struct ViewModeButtonStyle: ButtonStyle {
-    let selected: Bool
-
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 16, weight: .semibold))
-            .frame(maxWidth: .infinity)
-            .frame(height: NowPlayingDisplay.height - 2 * Spacing.xs)
-            .background {
-                Capsule().fill(.primary.opacity(configuration.isPressed ? 0.16 : selected ? 0.09 : 0))
-            }
-            .modifier(ToolbarHover())
-            .opacity(isEnabled ? 1 : 0.4)
-            .contentShape(.rect)
-    }
-}
-
 #endif

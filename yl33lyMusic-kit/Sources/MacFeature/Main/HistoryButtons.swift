@@ -9,20 +9,16 @@ struct HistoryEntry {
     let systemImage: String
 }
 
-struct PlaybackNavigation<Transport: View>: View {
+struct PlaybackNavigation: View {
     let pages: LibraryPageStack
     let session: AppModel.Session
-    let layout: MainWindowLayout
+    let metrics: PlayerToolbarMetrics
     let isSearching: Bool
-    let transport: Transport
 
     var body: some View {
-        let metrics = layout.playerMetrics
         let width = metrics.pageTitleWidth
         HStack(spacing: 0) {
             controls
-            transport
-                .padding(.leading, PlayerToolbarMetrics.groupSpacing)
             Text(isSearching ? String(localized: "Search") : currentTitle)
                 .font(.headline)
                 .lineLimit(1)
@@ -42,34 +38,20 @@ struct PlaybackNavigation<Transport: View>: View {
     }
 
     private var controls: some View {
-        ControlGroup {
-            Menu {
-                backItems
-            } label: {
-                Label("Back", systemImage: "chevron.backward")
-            } primaryAction: {
-                pages.back()
-            }
-            .symbolContextMenu { backItems }
-            .disabled(!pages.canGoBack)
-            .modifier(ToolbarHover())
-            .help("Back (⌘[)")
-
-            Menu {
-                forwardItems
-            } label: {
-                Label("Forward", systemImage: "chevron.forward")
-            } primaryAction: {
-                pages.forward()
-            }
-            .symbolContextMenu { forwardItems }
-            .disabled(!pages.canGoForward)
-            .modifier(ToolbarHover())
-            .help("Forward (⌘])")
+        HStack(spacing: 0) {
+            Button("Back", systemImage: "chevron.backward") { pages.back() }
+                .symbolContextMenu { backItems }
+                .disabled(!pages.canGoBack)
+                .help("Back (⌘[)")
+            Divider().frame(height: 16)
+            Button("Forward", systemImage: "chevron.forward") { pages.forward() }
+                .symbolContextMenu { forwardItems }
+                .disabled(!pages.canGoForward)
+                .help("Forward (⌘])")
         }
-        .controlGroupStyle(.navigation)
+        .buttonStyle(PlayerToolbarButtonStyle())
+        .padding(.horizontal, PlayerToolbarMetrics.groupInset)
         .glassEffect(.regular, in: .capsule)
-        .menuIndicator(.hidden)
     }
 
     @ViewBuilder

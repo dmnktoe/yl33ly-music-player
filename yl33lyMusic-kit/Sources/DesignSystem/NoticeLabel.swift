@@ -50,11 +50,22 @@ public struct NoticeLabel: View {
                     Label(actionTitle, systemImage: actionSystemImage)
                         .labelStyle(.iconOnly)
                         .font(.body.weight(.semibold))
+                        #if os(macOS)
+                        .foregroundStyle(.primary)
+                        .frame(width: 28, height: 28)
+                        .background(.primary.opacity(0.08), in: .circle)
+                        .contentShape(.circle)
+                        #else
                         .foregroundStyle(tint)
                         .frame(width: Self.badge, height: Self.badge)
+                        #endif
                 }
+                #if os(macOS)
+                .buttonStyle(.plain)
+                #else
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
+                #endif
                 .help(actionTitle)
             } else if let actionTitle {
                 Button(actionTitle, action: action)
