@@ -34,7 +34,6 @@ struct MainWindowToolbar: View {
                     .fixedSize(horizontal: true, vertical: false)
                 HStack(spacing: PlayerToolbarMetrics.groupSpacing) {
                     LyricsToolbarButton(playback: session.playback) { openWindow(id: "lyrics") }
-                        .glassEffect(.regular, in: .capsule)
                     ToolbarViewModeSwitch(selection: pages.root ?? session.playlists.selection ?? .music, expanded: expanded)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -64,7 +63,8 @@ private struct LyricsToolbarButton: View {
 
     var body: some View {
         Button("Show Lyrics", systemImage: "quote.bubble", action: open)
-            .buttonStyle(PlayerToolbarButtonStyle())
+            .buttonStyle(PlayerToolbarButtonStyle(standalone: true))
+            .glassEffect(.regular, in: .circle)
             .help("Show Lyrics")
             .disabled(playback.track == nil)
     }
@@ -206,13 +206,14 @@ private struct PlaybackOptions: View {
 
 struct PlayerToolbarButtonStyle: ButtonStyle {
     var selected = false
+    var standalone = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .labelStyle(.iconOnly)
             .font(.system(size: 16, weight: .semibold))
-            .frame(width: PlayerToolbarMetrics.buttonWidth, height: NowPlayingDisplay.height)
+            .frame(width: standalone ? NowPlayingDisplay.height : PlayerToolbarMetrics.buttonWidth, height: NowPlayingDisplay.height)
             .background {
                 Capsule().fill(.primary.opacity(configuration.isPressed ? 0.13 : selected ? 0.10 : 0))
             }

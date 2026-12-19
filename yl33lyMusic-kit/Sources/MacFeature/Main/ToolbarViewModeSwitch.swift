@@ -21,13 +21,13 @@ struct ToolbarViewModeSwitch: View {
         case .music:
             modeMenu($music, available: [.list, .albumList]) { $0.title }
         case .albums:
-            browse($albums, section: .albums, list: .albumList, available: [.albumList, .grid, .coverFlow])
+            browse($albums, section: .albums)
         case .compilations:
-            browse($compilations, section: .compilations, list: .albumList, available: [.albumList, .grid, .coverFlow])
+            browse($compilations, section: .compilations)
         case .artists:
-            browse($artists, section: .artists, list: .list, available: [.list, .grid])
+            browse($artists, section: .artists)
         case .genres:
-            browse($genres, section: .genres, list: .list, available: [.list, .grid])
+            browse($genres, section: .genres)
         case .home, .playlists, .radio:
             modeMenu(.constant(.grid), available: []) { $0.title }
         case .smart(.mostPlayed), .server:
@@ -67,10 +67,10 @@ struct ToolbarViewModeSwitch: View {
                 .glassEffectTransition(.matchedGeometry)
             } else {
                 Button("View", systemImage: "slider.horizontal.3") { showingModes.toggle() }
-                    .buttonStyle(PlayerToolbarButtonStyle())
+                    .buttonStyle(PlayerToolbarButtonStyle(standalone: true))
                     .disabled(items.isEmpty)
                     .help("View")
-                    .glassEffect(.regular, in: .capsule)
+                    .glassEffect(.regular, in: .circle)
                     .glassEffectID("menu", in: glass)
                     .glassEffectTransition(.matchedGeometry)
                     .popover(isPresented: $showingModes) {
@@ -103,31 +103,16 @@ struct ToolbarViewModeSwitch: View {
         .onChange(of: selection) { showingModes = false }
     }
 
-    private func browse(
-        _ mode: Binding<BrowseViewMode>, section: BrowseSection, list: MusicViewMode, available: Set<MusicViewMode>
-    ) -> some View {
+    private func browse(_ mode: Binding<BrowseViewMode>, section: BrowseSection) -> some View {
+        let options: [MusicViewMode: BrowseViewMode] = section.albumDisplaySection == nil
+            ? [.list: .list, .grid: .grid]
+            : [.list: .compactList, .albumList: .list, .grid: .grid, .coverFlow: .coverFlow]
         let slot = Binding<MusicViewMode>(
-            get: {
-                switch mode.wrappedValue {
-                case .grid: .grid
-                case .coverFlow: available.contains(.coverFlow) ? .coverFlow : .grid
-                case .list: list
-                }
-            },
-            set: { slot in
-                switch slot {
-                case .grid: mode.wrappedValue = .grid
-                case .coverFlow: mode.wrappedValue = .coverFlow
-                case .list, .albumList: mode.wrappedValue = .list
-                }
-            }
+            get: { options.first { $0.value == mode.wrappedValue }?.key ?? .grid },
+            set: { if let value = options[$0] { mode.wrappedValue = value } }
         )
-        return modeMenu(slot, available: available) { slot in
-            switch slot {
-            case .grid: return section.title(.grid)
-            case .coverFlow: return section.title(.coverFlow)
-            case .list, .albumList: return section.title(.list)
-            }
+        return modeMenu(slot, available: Set(options.keys)) { item in
+            options[item].map { section.title($0) } ?? item.title
         }
     }
 }

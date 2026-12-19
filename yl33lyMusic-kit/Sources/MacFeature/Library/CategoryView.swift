@@ -75,7 +75,7 @@ struct CategoryView: View {
                 )
             case (.grid, .genres), (.coverFlow, .genres):
                 GenreTilesView(session: session, onReveal: reveal)
-            case (.list, _):
+            case (.list, _), (.compactList, _):
                 list
             }
         }
