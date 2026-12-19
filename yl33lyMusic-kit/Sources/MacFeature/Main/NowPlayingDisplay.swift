@@ -12,6 +12,7 @@ struct NowPlayingDisplay: View {
     let smartLists: SmartLists
     let pages: LibraryPageStack
     let displayWidth: CGFloat
+    let isResizing: Bool
 
     @Environment(AppModel.self) private var app
     @State private var tint = CoverTint()
@@ -21,8 +22,7 @@ struct NowPlayingDisplay: View {
     static let height: CGFloat = 36
     static let inset: CGFloat = 4
     static let artworkSide = height - 2 * inset
-    static let artworkShape = RoundedRectangle(cornerRadius: artworkRadius, style: .continuous)
-    private static let artworkRadius: CGFloat = 12
+    static let artworkShape = Circle()
     static let timeWidth: CGFloat = 32
     static let timeFont = Font.system(size: 9, weight: .medium).monospacedDigit()
     static let titleFont = Font.system(size: 11, weight: .semibold)
@@ -69,7 +69,7 @@ struct NowPlayingDisplay: View {
         } else if let track = playback.track {
             TrackDisplay(
                 track: track, playback: playback, session: session, smartLists: smartLists, pages: pages,
-                isLoading: showsLoading, isHovered: isHovered, timeWidth: timeLabelWidth
+                isLoading: showsLoading, isHovered: isHovered, timeWidth: timeLabelWidth, allowsMarquee: !isResizing && displayWidth >= 164
             )
         } else if let progress = app.syncProgress {
             DisplayRow {
@@ -294,6 +294,7 @@ private struct TrackDisplay: View {
     let isLoading: Bool
     let isHovered: Bool
     let timeWidth: CGFloat
+    let allowsMarquee: Bool
 
     @AppStorage(SettingsKey.showsRemainingTime) private var showsRemaining = true
 
@@ -320,7 +321,7 @@ private struct TrackDisplay: View {
             .accessibilityLabel(context.map { String(localized: "Show \($0.title)") } ?? String(localized: "Show \(track.album)"))
         } center: {
             VStack(spacing: 0) {
-                ToolbarMarquee(text: track.title, font: NowPlayingDisplay.titleFont)
+                ToolbarMarquee(text: track.title, font: NowPlayingDisplay.titleFont, isEnabled: allowsMarquee)
                     .frame(height: Self.titleHeight)
                 TimelineView(.animation(minimumInterval: 0.25, paused: !playback.isPositionRunning)) { timeline in
                     let position = playback.position(at: timeline.date)

@@ -26,8 +26,8 @@ struct AlbumsView: View {
                 content: session.content, covers: session.covers, playback: session.playback, filter: filter, section: section,
                 onReveal: reveal
             )
-        case .list:
-            AlbumListView(session: session, filter: filter, section: section, onReveal: reveal)
+        case .list, .compactList:
+            AlbumListView(session: session, filter: filter, section: section, showsArtwork: mode == .list, onReveal: reveal)
         case .coverFlow:
             CoverFlowView(session: session, target: $flowTarget, filter: filter, section: section, onReveal: reveal)
         }
@@ -42,6 +42,7 @@ struct AlbumsView: View {
 struct AlbumListView: View {
     let session: AppModel.Session
     let filter: TrackFilter
+    let showsArtwork: Bool
     let onReveal: (BrowserSelection) -> Void
 
     @Environment(\.openLibraryPage) private var openPage
@@ -84,9 +85,10 @@ struct AlbumListView: View {
         }
     }
 
-    init(session: AppModel.Session, filter: TrackFilter, section: BrowseSection, onReveal: @escaping (BrowserSelection) -> Void) {
+    init(session: AppModel.Session, filter: TrackFilter, section: BrowseSection, showsArtwork: Bool, onReveal: @escaping (BrowserSelection) -> Void) {
         self.session = session
         self.filter = filter
+        self.showsArtwork = showsArtwork
         self.onReveal = onReveal
         _savedSort = AppStorage(wrappedValue: "", section.displayKey("albumListSort"))
         _stripes = AppStorage(wrappedValue: true, section.displayKey(SettingsKey.trackRowStripes))
@@ -119,7 +121,7 @@ struct AlbumListView: View {
         Table(rows, selection: $selection, sortOrder: sortOrder) {
             TableColumn("Album", value: \.sortName) { album in
                 AlbumListTitle(
-                    album: album, covers: session.covers,
+                    album: album, covers: showsArtwork ? session.covers : nil,
                     isCurrent: playback.track?.albumID == album.id, isPlaying: playback.isPlaying,
                     open: { open(album) }
                 )
@@ -260,16 +262,18 @@ struct NoCompilationsView: View {
 
 private struct AlbumListTitle: View {
     let album: AlbumRow
-    let covers: CoverArtCache
+    let covers: CoverArtCache?
     let isCurrent: Bool
     let isPlaying: Bool
     let open: () -> Void
 
     var body: some View {
         HStack(spacing: Spacing.s) {
-            CoverView(id: album.coverArt, size: .thumbnail, covers: covers)
-                .frame(width: CoverMetric.accessory, height: CoverMetric.accessory)
-                .clipShape(.rect(cornerRadius: Radius.thumbnail, style: .continuous))
+            if let covers {
+                CoverView(id: album.coverArt, size: .thumbnail, covers: covers)
+                    .frame(width: CoverMetric.accessory, height: CoverMetric.accessory)
+                    .clipShape(.rect(cornerRadius: Radius.thumbnail, style: .continuous))
+            }
             Button(action: open) {
                 Text(album.name.isEmpty ? String(localized: "Unknown Album") : album.name)
             }

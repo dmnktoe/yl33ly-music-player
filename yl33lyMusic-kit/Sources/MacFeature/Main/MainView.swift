@@ -82,21 +82,27 @@ struct MainView: View {
                 .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 320)
         } detail: {
             LibraryPageHost(pages: pages, session: session, search: search) { detail }
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
                     layout.update(detailWidth: $0)
                 }
                 .background(WindowResizeProbe(layout: layout))
-                .toolbar {
-                    MainWindowToolbar(session: session, smartLists: smartLists, pages: pages, layout: layout, isSearching: isSearchShown)
-                }
                 .environment(\.openLibraryPage, pages.openAction)
                 .overlay(alignment: .top) { NoticeBanner(center: app.notices) }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    MainWindowToolbar(
+                        session: session, smartLists: smartLists, pages: pages, layout: layout,
+                        isSearching: isSearchShown, sidebarHidden: columns == .detailOnly
+                    )
+                }
+                .ignoresSafeArea(.container, edges: .top)
         }
         .searchable(text: $search, placement: .sidebar, prompt: "Search")
         .searchFocused($searchFocused)
         .focusedSceneValue(\.focusSearch) { searchFocused = true }
         .navigationTitle("yl33ly Music")
         .toolbar(removing: .title)
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .onChange(of: session.playlists.selection) { leaveSearch() }
         .onChange(of: WindowState.shared.rootRequests) { leaveSearch() }
         .onChange(of: search.isEmpty) { _, isEmpty in

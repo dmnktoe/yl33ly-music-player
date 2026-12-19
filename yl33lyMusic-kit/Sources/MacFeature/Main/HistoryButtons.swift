@@ -9,25 +9,25 @@ struct HistoryEntry {
     let systemImage: String
 }
 
-struct HistoryButtons: View {
+struct PlaybackNavigation: View {
     let pages: LibraryPageStack
     let session: AppModel.Session
-    let layout: MainWindowLayout
+    let metrics: PlayerToolbarMetrics
     let isSearching: Bool
 
     var body: some View {
-        let width = layout.playerMetrics.pageTitleWidth
+        let width = metrics.pageTitleWidth
         HStack(spacing: 0) {
             controls
-            if width > 0 {
-                Text(isSearching ? String(localized: "Search") : currentTitle)
-                    .font(.headline)
-                    .lineLimit(1)
-                    .padding(.leading, min(width, Spacing.m))
-                    .frame(width: width, alignment: .leading)
-                    .clipped()
-                    .accessibilityAddTraits(.isHeader)
-            }
+            Text(isSearching ? String(localized: "Search") : currentTitle)
+                .font(.headline)
+                .lineLimit(1)
+                .padding(.leading, min(width, Spacing.m))
+                .frame(width: width, alignment: .leading)
+                .clipped()
+                .opacity(metrics.pageTitleOpacity)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityHidden(metrics.pageTitleOpacity == 0)
         }
         .fixedSize(horizontal: true, vertical: false)
         .animation(nil, value: width)
@@ -38,34 +38,20 @@ struct HistoryButtons: View {
     }
 
     private var controls: some View {
-        ControlGroup {
-            Menu {
-                backItems
-            } label: {
-                Label("Back", systemImage: "chevron.backward")
-            } primaryAction: {
-                pages.back()
-            }
-            .symbolContextMenu { backItems }
-            .disabled(!pages.canGoBack)
-            .modifier(ToolbarHover())
-            .help("Back (⌘[)")
-
-            Menu {
-                forwardItems
-            } label: {
-                Label("Forward", systemImage: "chevron.forward")
-            } primaryAction: {
-                pages.forward()
-            }
-            .symbolContextMenu { forwardItems }
-            .disabled(!pages.canGoForward)
-            .modifier(ToolbarHover())
-            .help("Forward (⌘])")
+        HStack(spacing: 0) {
+            Button("Back", systemImage: "chevron.backward") { pages.back() }
+                .symbolContextMenu { backItems }
+                .disabled(!pages.canGoBack)
+                .help("Back (⌘[)")
+            PlayerToolbarDivider()
+            Button("Forward", systemImage: "chevron.forward") { pages.forward() }
+                .symbolContextMenu { forwardItems }
+                .disabled(!pages.canGoForward)
+                .help("Forward (⌘])")
         }
-        .controlGroupStyle(.navigation)
-        .glassEffect(.regular, in: .capsule)
-        .menuIndicator(.hidden)
+        .buttonStyle(PlayerToolbarButtonStyle())
+        .padding(.horizontal, PlayerToolbarMetrics.groupInset)
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 
     @ViewBuilder

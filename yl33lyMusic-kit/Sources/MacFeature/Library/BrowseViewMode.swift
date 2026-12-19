@@ -5,6 +5,7 @@ import SwiftUI
 enum BrowseViewMode: String, CaseIterable {
     case grid
     case list
+    case compactList
     case coverFlow
 }
 
@@ -61,6 +62,7 @@ enum BrowseSection {
         case (.genres, .list): String(localized: "Genre List")
         case (.albums, .grid), (.compilations, .grid): String(localized: "Album Grid")
         case (.albums, .list), (.compilations, .list): String(localized: "Album List")
+        case (_, .compactList): String(localized: "Compact List")
         case (_, .coverFlow): String(localized: "Cover Flow")
         }
     }
@@ -70,7 +72,7 @@ enum BrowseSection {
         case (_, .grid): "square.grid.2x2"
         case (_, .coverFlow): "square.stack.3d.forward.dottedline"
         case (.albums, .list), (.compilations, .list): "square.fill.text.grid.1x2"
-        case (_, .list): "list.bullet"
+        case (_, .list), (_, .compactList): "list.bullet"
         }
     }
 }

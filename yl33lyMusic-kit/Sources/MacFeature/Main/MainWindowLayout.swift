@@ -10,48 +10,29 @@ struct PlayerToolbarMetrics: Equatable {
     static let speakerWidth: CGFloat = 14
     static let volumeInset = Spacing.s
     static let separatorWidth = Spacing.xs
-    static let expandedViewWidth: CGFloat = 152
-    static let trailingActionWidth: CGFloat = 44
 
-    private static let minimumDisplayWidth: CGFloat = 136
-    private static let maximumDisplayWidth: CGFloat = 520
-    private static let minimumVolumeWidth: CGFloat = 32
-    private static let maximumVolumeWidth: CGFloat = 88
-    private static let fixedWidth = 6 * buttonWidth + 4 * groupInset + 2 * groupSpacing
-        + speakerWidth + Spacing.s + 2 * volumeInset + separatorWidth
-
-    let displayWidth: CGFloat
     let volumeWidth: CGFloat
     let pageTitleWidth: CGFloat
-    let showsViewModes: Bool
+    let pageTitleOpacity: Double
 
-    init(detailWidth: CGFloat) {
-        let width = detailWidth.rounded(.down)
-        pageTitleWidth = min(140, max(0, (width - 900) / 3).rounded(.down))
-        showsViewModes = width >= 1260
-        let navigationWidth = 76 + pageTitleWidth
-        let viewModeWidth = (showsViewModes ? Self.expandedViewWidth : 32) + Self.trailingActionWidth
-        let chrome = 2 * max(navigationWidth, viewModeWidth) + 32
-        let available = width - chrome - Self.fixedWidth
-        let expandable = max(0, available - Self.minimumDisplayWidth - Self.minimumVolumeWidth)
-        volumeWidth = min(Self.maximumVolumeWidth, Self.minimumVolumeWidth + (expandable / 6).rounded(.down))
-        displayWidth = min(Self.maximumDisplayWidth, max(Self.minimumDisplayWidth, available - volumeWidth))
+    init(width: CGFloat) {
+        // Spend extra space on the track first. Fade the page title before only initials fit.
+        volumeWidth = min(90, max(32, 32 + (width - 620) / 5))
+        pageTitleWidth = min(160, max(0, (width - 810) / 2))
+        pageTitleOpacity = min(1, max(0, (pageTitleWidth - 68) / 28))
     }
 }
 
 @Observable
 final class MainWindowLayout {
-    private(set) var playerMetrics = PlayerToolbarMetrics(detailWidth: 0)
     private(set) var homeColumns = HomeView.Columns(width: 0)
 
-    @ObservationIgnored private var isLiveResizing = false
+    private(set) var isLiveResizing = false
     @ObservationIgnored private var detailWidth: CGFloat = 0
 
     func update(detailWidth: CGFloat) {
         guard detailWidth.isFinite, detailWidth > 0 else { return }
         self.detailWidth = detailWidth
-        let metrics = PlayerToolbarMetrics(detailWidth: detailWidth)
-        if metrics != playerMetrics { playerMetrics = metrics }
         if !isLiveResizing { updateHomeColumns() }
     }
 
