@@ -50,15 +50,21 @@ struct ToolbarViewModeSwitch: View {
     private func modeMenu(
         _ mode: Binding<MusicViewMode>, available: Set<MusicViewMode>, title: @escaping (MusicViewMode) -> String
     ) -> some View {
-        let items = MusicViewMode.allCases.filter { available.contains($0) }
+        let selected: MusicViewMode? = available.contains(mode.wrappedValue) ? mode.wrappedValue : nil
         return GlassEffectContainer(spacing: Spacing.s) {
-            if expanded && !items.isEmpty {
+            if expanded {
                 HStack(spacing: 0) {
-                    ForEach(items) { item in
-                        Button(title(item), systemImage: item.systemImage) { mode.wrappedValue = item }
-                            .buttonStyle(PlayerToolbarButtonStyle(selected: mode.wrappedValue == item))
-                            .help(title(item))
-                            .accessibilityAddTraits(mode.wrappedValue == item ? .isSelected : [])
+                    ForEach(MusicViewMode.allCases) { item in
+                        Button {
+                            mode.wrappedValue = item
+                        } label: {
+                            Label(title(item), systemImage: item.systemImage)
+                                .foregroundStyle(selected == item ? Palette.accent : Color.primary)
+                        }
+                        .buttonStyle(PlayerToolbarButtonStyle(selected: selected == item))
+                        .disabled(!available.contains(item))
+                        .help(title(item))
+                        .accessibilityAddTraits(selected == item ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, PlayerToolbarMetrics.groupInset)
@@ -68,14 +74,14 @@ struct ToolbarViewModeSwitch: View {
             } else {
                 Button("View", systemImage: "slider.horizontal.3") { showingModes.toggle() }
                     .buttonStyle(PlayerToolbarButtonStyle(standalone: true))
-                    .disabled(items.isEmpty)
+                    .disabled(available.isEmpty)
                     .help("View")
                     .glassEffect(.regular, in: .circle)
                     .glassEffectID("menu", in: glass)
                     .glassEffectTransition(.matchedGeometry)
                     .popover(isPresented: $showingModes) {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
-                            ForEach(items) { item in
+                            ForEach(MusicViewMode.allCases) { item in
                                 Button {
                                     mode.wrappedValue = item
                                     showingModes = false
@@ -84,14 +90,18 @@ struct ToolbarViewModeSwitch: View {
                                         Label(title(item), systemImage: item.systemImage)
                                             .labelStyle(.titleAndIcon)
                                         Spacer()
-                                        if mode.wrappedValue == item { Image(systemName: "checkmark") }
+                                        if selected == item {
+                                            Image(systemName: "checkmark").fontWeight(.semibold)
+                                        }
                                     }
                                     .padding(Spacing.s)
                                     .contentShape(.rect)
                                 }
                                 .buttonStyle(.plain)
+                                .foregroundStyle(selected == item ? Palette.accent : Color.primary)
                                 .modifier(ToolbarHover())
-                                .accessibilityAddTraits(mode.wrappedValue == item ? .isSelected : [])
+                                .disabled(!available.contains(item))
+                                .accessibilityAddTraits(selected == item ? .isSelected : [])
                             }
                         }
                         .fixedSize()

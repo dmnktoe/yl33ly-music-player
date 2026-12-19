@@ -215,7 +215,14 @@ struct PlayerToolbarButtonStyle: ButtonStyle {
             .font(.system(size: 16, weight: .semibold))
             .frame(width: standalone ? NowPlayingDisplay.height : PlayerToolbarMetrics.buttonWidth, height: NowPlayingDisplay.height)
             .background {
-                Capsule().fill(.primary.opacity(configuration.isPressed ? 0.13 : selected ? 0.10 : 0))
+                if selected {
+                    Circle()
+                        .fill(Palette.accent.opacity(configuration.isPressed ? 0.26 : 0.15))
+                        .strokeBorder(Palette.accent.opacity(0.45), lineWidth: Stroke.hairline)
+                        .padding(2)
+                } else {
+                    Capsule().fill(.primary.opacity(configuration.isPressed ? 0.13 : 0))
+                }
             }
             .modifier(ToolbarHover())
             .opacity(isEnabled ? 1 : 0.4)
