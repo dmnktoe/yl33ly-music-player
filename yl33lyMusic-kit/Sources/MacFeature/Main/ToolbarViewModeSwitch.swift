@@ -54,21 +54,28 @@ struct ToolbarViewModeSwitch: View {
         return GlassEffectContainer(spacing: Spacing.s) {
             if expanded {
                 HStack(spacing: 0) {
-                    ForEach(MusicViewMode.allCases) { item in
+                    ForEach(Array(MusicViewMode.allCases.enumerated()), id: \.element) { index, item in
                         Button {
                             mode.wrappedValue = item
                         } label: {
                             Label(title(item), systemImage: item.systemImage)
-                                .foregroundStyle(selected == item ? Palette.accent : Color.primary)
+                                .foregroundStyle(Color.primary.opacity(selected == item ? 1 : 0.86))
                         }
                         .buttonStyle(PlayerToolbarButtonStyle(selected: selected == item))
+                        .overlay(alignment: .leading) {
+                            if index > 0, selected != item, selected != MusicViewMode.allCases[index - 1] {
+                                PlayerToolbarDivider()
+                                    .offset(x: -PlayerToolbarMetrics.separatorWidth / 2)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                         .disabled(!available.contains(item))
                         .help(title(item))
                         .accessibilityAddTraits(selected == item ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-                .glassEffect(.regular, in: .capsule)
+                .glassEffect(.regular.interactive(), in: .capsule)
                 .glassEffectID("modes", in: glass)
                 .glassEffectTransition(.matchedGeometry)
             } else {
@@ -76,7 +83,7 @@ struct ToolbarViewModeSwitch: View {
                     .buttonStyle(PlayerToolbarButtonStyle(standalone: true))
                     .disabled(available.isEmpty)
                     .help("View")
-                    .glassEffect(.regular, in: .circle)
+                    .glassEffect(.regular.interactive(), in: .circle)
                     .glassEffectID("menu", in: glass)
                     .glassEffectTransition(.matchedGeometry)
                     .popover(isPresented: $showingModes) {
@@ -98,7 +105,8 @@ struct ToolbarViewModeSwitch: View {
                                     .contentShape(.rect)
                                 }
                                 .buttonStyle(.plain)
-                                .foregroundStyle(selected == item ? Palette.accent : Color.primary)
+                                .foregroundStyle(Color.primary.opacity(selected == item ? 1 : 0.86))
+                                .background(.primary.opacity(selected == item ? 0.12 : 0), in: .capsule)
                                 .modifier(ToolbarHover())
                                 .disabled(!available.contains(item))
                                 .accessibilityAddTraits(selected == item ? .isSelected : [])

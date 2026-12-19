@@ -57,6 +57,7 @@ struct PlaylistHeader: View {
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .frame(minHeight: DetailHeaderInsets.metadataHeight)
                         .padding(.top, Spacing.xxs)
                 }
                 HStack(spacing: Spacing.m) {
@@ -96,6 +97,7 @@ struct PlaylistHeader: View {
 struct DetailHeaderInsets: ViewModifier {
     var horizontal = Spacing.xl
 
+    static let metadataHeight: CGFloat = 24
     static let top = Spacing.xl
     static let bottom = Spacing.l
 

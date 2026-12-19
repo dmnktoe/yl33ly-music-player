@@ -43,7 +43,7 @@ struct PlaybackNavigation: View {
                 .symbolContextMenu { backItems }
                 .disabled(!pages.canGoBack)
                 .help("Back (⌘[)")
-            Divider().frame(height: 16)
+            PlayerToolbarDivider()
             Button("Forward", systemImage: "chevron.forward") { pages.forward() }
                 .symbolContextMenu { forwardItems }
                 .disabled(!pages.canGoForward)
@@ -51,7 +51,7 @@ struct PlaybackNavigation: View {
         }
         .buttonStyle(PlayerToolbarButtonStyle())
         .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-        .glassEffect(.regular, in: .capsule)
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 
     @ViewBuilder

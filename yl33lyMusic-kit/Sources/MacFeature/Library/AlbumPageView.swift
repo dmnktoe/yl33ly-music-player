@@ -63,7 +63,7 @@ struct AlbumPageView: View {
 
     private static let buttonsWidth = PlaylistHeader.buttonsWidth
     private static let titleTracking: CGFloat = -0.4
-    private static let avatarSide: CGFloat = 24
+    private static let avatarSide = DetailHeaderInsets.metadataHeight
 
     private static let summaryPlaceholder = "00 songs, 00 minutes"
 
@@ -84,6 +84,7 @@ struct AlbumPageView: View {
                             .accessibilityHidden(true)
                     }
                 }
+                .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .transaction { $0.animation = nil }
             }
@@ -280,6 +281,7 @@ struct AlbumPageView: View {
             }
             .font(.title3)
             .lineLimit(1)
+            .frame(minHeight: DetailHeaderInsets.metadataHeight)
             .padding(.top, Spacing.xxs)
             HStack(spacing: Spacing.m) {
                 PlayShuffleButtons(

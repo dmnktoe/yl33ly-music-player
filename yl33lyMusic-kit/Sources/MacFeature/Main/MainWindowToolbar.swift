@@ -64,7 +64,7 @@ private struct LyricsToolbarButton: View {
     var body: some View {
         Button("Show Lyrics", systemImage: "quote.bubble", action: open)
             .buttonStyle(PlayerToolbarButtonStyle(standalone: true))
-            .glassEffect(.regular, in: .circle)
+            .glassEffect(.regular.interactive(), in: .circle)
             .help("Show Lyrics")
             .disabled(playback.track == nil)
     }
@@ -84,7 +84,7 @@ private struct TransportControls: View {
         }
         .buttonStyle(PlayerToolbarButtonStyle())
         .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-        .glassEffect(.regular, in: .capsule)
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 
     private var isRadio: Bool { radio.station != nil }
@@ -134,18 +134,15 @@ private struct PlaybackOptions: View {
         HStack(spacing: 0) {
             VolumeSlider(playback: session.playback, width: volumeWidth)
                 .padding(.horizontal, PlayerToolbarMetrics.volumeInset)
-            Rectangle()
-                .fill(.quaternary)
-                .frame(width: Stroke.hairline, height: 16)
-                .frame(width: PlayerToolbarMetrics.separatorWidth)
-                .accessibilityHidden(true)
+            PlayerToolbarDivider()
             shuffleToggle
             repeatToggle
+            PlayerToolbarDivider()
             queueButton
         }
         .buttonStyle(PlayerToolbarButtonStyle())
         .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-        .glassEffect(.regular, in: .capsule)
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 
     private var queueButton: some View {
@@ -204,6 +201,16 @@ private struct PlaybackOptions: View {
     }
 }
 
+struct PlayerToolbarDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.primary.opacity(0.30))
+            .frame(width: Stroke.hairline, height: 18)
+            .frame(width: PlayerToolbarMetrics.separatorWidth)
+            .accessibilityHidden(true)
+    }
+}
+
 struct PlayerToolbarButtonStyle: ButtonStyle {
     var selected = false
     var standalone = false
@@ -215,14 +222,9 @@ struct PlayerToolbarButtonStyle: ButtonStyle {
             .font(.system(size: 16, weight: .semibold))
             .frame(width: standalone ? NowPlayingDisplay.height : PlayerToolbarMetrics.buttonWidth, height: NowPlayingDisplay.height)
             .background {
-                if selected {
-                    Circle()
-                        .fill(Palette.accent.opacity(configuration.isPressed ? 0.26 : 0.15))
-                        .strokeBorder(Palette.accent.opacity(0.45), lineWidth: Stroke.hairline)
-                        .padding(2)
-                } else {
-                    Capsule().fill(.primary.opacity(configuration.isPressed ? 0.13 : 0))
-                }
+                Capsule()
+                    .fill(Color.primary.opacity(selected ? 0.20 : configuration.isPressed ? 0.13 : 0))
+                    .padding(.vertical, selected ? Spacing.xs : 0)
             }
             .modifier(ToolbarHover())
             .opacity(isEnabled ? 1 : 0.4)
