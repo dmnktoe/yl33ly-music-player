@@ -1,5 +1,4 @@
 #if os(macOS)
-import AppKit
 import DesignSystem
 import LibraryStore
 import SwiftUI
@@ -13,112 +12,108 @@ struct ArtistTrackGrid: View {
     let session: AppModel.Session
     let pages: LibraryPageStack
 
-    @Environment(\.undoManager) private var undoManager
-    @Environment(\.controlActiveState) private var controlActiveState
-    @State private var selection = Set<TrackRow.ID>()
-    @State private var anchor: TrackRow.ID?
-    @FocusState private var focusedTrack: TrackRow.ID?
-
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             title
                 .font(.title3.weight(.semibold))
             LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xs) {
                 ForEach(tracks) { track in
-                    row(track)
+                    ArtistTrackTile(track: track, session: session, pages: pages) {
+                        play(track)
+                    }
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onChange(of: tracks.map(\.id)) { _, ids in
-            selection.formIntersection(ids)
-            if let anchor, !ids.contains(anchor) { self.anchor = nil }
-        }
-        .onChange(of: focusedTrack) { _, focused in
-            if focused == nil {
-                selection.removeAll()
-                anchor = nil
-            }
-        }
     }
 
-    private func row(_ track: TrackRow) -> some View {
-        let selected = selection.contains(track.id)
-        let active = selected && focusedTrack != nil && controlActiveState == .key
-        return TrackLabel(
-            track: track, covers: session.covers, isCurrent: session.playback.track?.id == track.id,
-            openArtist: { pages.open(.artist($0.key)) }
-        )
-        .albumNavigation { pages.open(.album($0)) }
-        .rowSelection(selected)
-        .foregroundStyle(active ? Color(nsColor: .alternateSelectedControlTextColor) : Color.primary)
+    private func play(_ track: TrackRow) {
+        let ids = tracks.map(\.id)
+        guard let index = ids.firstIndex(of: track.id) else { return }
+        session.playback.play(trackIDs: ids, startAt: index)
+    }
+}
+
+private struct ArtistTrackTile: View {
+    let track: TrackRow
+    let session: AppModel.Session
+    let pages: LibraryPageStack
+    let play: () -> Void
+
+    @Environment(\.undoManager) private var undoManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovered = false
+    @FocusState private var focused: Bool
+
+    private var isCurrent: Bool { session.playback.track?.id == track.id }
+    private var showsActions: Bool { hovered || focused }
+
+    var body: some View {
+        HStack(spacing: Spacing.s) {
+            TrackLabel(
+                track: track, covers: session.covers, isCurrent: isCurrent,
+                openArtist: { pages.open(.artist($0.key)) }
+            )
+            .albumNavigation { pages.open(.album($0)) }
+            .artworkPlayback(isPlaying: session.playback.isPlaying, action: activate)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .onTapGesture(count: 2, perform: play)
+
+            Menu {
+                menuItems
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28)
+                    .background(.fill.tertiary, in: .circle)
+                    .contentShape(.circle)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help(Text("More"))
+            .accessibilityLabel(Text("More"))
+            .opacity(showsActions ? 1 : 0)
+            .allowsHitTesting(showsActions)
+            .accessibilityHidden(!showsActions)
+        }
         .padding(.horizontal, Spacing.xs)
         .padding(.vertical, Spacing.xxs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: Radius.tile)
-                .fill(selected ? Color(nsColor: active ? .selectedContentBackgroundColor : .unemphasizedSelectedContentBackgroundColor) : .clear)
+                .fill(.primary.opacity(hovered ? 0.055 : 0))
         }
         .contentShape(.rect)
-        .onTapGesture(count: 2) {
-            select(track.id, modifiers: [])
-            play(selection)
-        }
-        .onTapGesture {
-            select(track.id, modifiers: NSApp.currentEvent?.modifierFlags ?? [])
-        }
+        .onHover { hovered = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hovered)
         .focusable()
-        .focused($focusedTrack, equals: track.id)
-        .focusEffectDisabled()
+        .focused($focused)
         .onKeyPress(.return) {
-            if !selection.contains(track.id) { select(track.id, modifiers: []) }
-            play(selection)
+            play()
             return .handled
         }
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityAction(named: Text("Play")) { play([track.id]) }
+        .accessibilityAction(named: Text("Play")) { play() }
         .overlay {
             FramedContextMenu(radius: Radius.tile) {
-                if !selection.contains(track.id) { select(track.id, modifiers: []) }
-                focusedTrack = track.id
-                let ids = selection
-                return NSHostingMenu(rootView:
-                    PageTrackMenu(rows: tracks.filter { ids.contains($0.id) }, session: session, pages: pages, providedUndoManager: undoManager) {
-                        play(ids)
-                    }
-                    .labelStyle(.titleAndIcon)
-                )
+                NSHostingMenu(rootView: menuItems)
             }
         }
     }
 
-    private func select(_ id: TrackRow.ID, modifiers: NSEvent.ModifierFlags) {
-        focusedTrack = id
-        let ids = tracks.map(\.id)
-        if modifiers.contains(.shift), let anchor,
-           let first = ids.firstIndex(of: anchor), let last = ids.firstIndex(of: id) {
-            let range = Set(ids[min(first, last)...max(first, last)])
-            if modifiers.contains(.command) {
-                selection.formUnion(range)
-            } else {
-                selection = range
-            }
-        } else if modifiers.contains(.command) {
-            if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
-            anchor = id
+    private var menuItems: some View {
+        PageTrackMenu(rows: [track], session: session, pages: pages, providedUndoManager: undoManager) { play() }
+            .labelStyle(.titleAndIcon)
+    }
+
+    private func activate() {
+        if isCurrent {
+            session.playback.togglePlayPause()
         } else {
-            selection = [id]
-            anchor = id
-        }
-    }
-
-    private func play(_ selection: Set<TrackRow.ID>) {
-        let ids = tracks.map(\.id)
-        let chosen = ids.filter { selection.contains($0) }
-        if chosen.count == 1, let index = ids.firstIndex(of: chosen[0]) {
-            session.playback.play(trackIDs: ids, startAt: index)
-        } else if !chosen.isEmpty {
-            session.playback.play(trackIDs: chosen, startAt: 0)
+            play()
         }
     }
 }
