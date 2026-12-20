@@ -70,10 +70,7 @@ struct Sidebar: View {
                 SidebarRow(Text("Home"), systemImage: "house")
                     .sidebarItem(SidebarItem.home, selected: model.selection)
                     .background(OverlayScroller())
-                SidebarRow(
-                    Text("Songs"), systemImage: "music.note",
-                    source: session.playback.isPlaying(fromAnyOrderOf: session.content.tracks.map(\.id)) ? session.playback : nil
-                )
+                SidebarRow(Text("Songs"), systemImage: "music.note")
                     .sidebarItem(SidebarItem.music, selected: model.selection)
                 SidebarRow(Text("Artists"), systemImage: "music.mic")
                     .sidebarItem(SidebarItem.artists, selected: model.selection)
