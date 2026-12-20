@@ -38,8 +38,6 @@ struct LibraryScrollView<Content: View>: View {
                 .background {
                     if showsPersistentScroller {
                         LegacyScroller()
-                    } else {
-                        OverlayScroller()
                     }
                 }
         }
