@@ -180,6 +180,12 @@ struct TrackTable: NSViewRepresentable {
                 return coordinator.overlay?.menu(at: point, build: coordinator.albumMenu)
             }
             coordinator.overlay = ArtworkOverlay(table: table, covers: artwork.covers)
+            coordinator.overlay?.onOpenAlbum = { [weak coordinator] group in
+                coordinator?.openAlbumGroup(group)
+            }
+            coordinator.overlay?.onOpenArtist = { [weak coordinator] group in
+                coordinator?.openArtistGroup(group)
+            }
         }
         coordinator.apply(appearance, to: table)
 
@@ -854,6 +860,16 @@ struct TrackTable: NSViewRepresentable {
                 }
                 return cell
             }
+        }
+
+        fileprivate func openAlbumGroup(_ group: AlbumGroup) {
+            guard let index = track(at: group.firstRow) else { return }
+            showAlbum(rows[index])
+        }
+
+        fileprivate func openArtistGroup(_ group: AlbumGroup) {
+            guard let index = track(at: group.firstRow) else { return }
+            showArtist(rows[index].albumArtistKey)
         }
 
         private func showAlbum(_ row: TrackRow) {
