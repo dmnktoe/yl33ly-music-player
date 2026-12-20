@@ -30,7 +30,7 @@ struct ArtistCardsView: View {
             if artists.isEmpty {
                 LibraryEmptyState(search: "", isFiltered: false)
             } else {
-                ScrollView {
+                LibraryScrollView {
                     VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
                         PageHeadline(title: String(localized: "Artists"))
                         LazyVGrid(columns: columns, spacing: Self.spacing) {
@@ -46,7 +46,6 @@ struct ArtistCardsView: View {
                             }
                         }
                     }
-                    .background(LegacyScroller())
                     .padding(PageHeadline.pageInset)
                     .animation(.snappy(duration: 0.34), value: coverSize)
                     .opacity(width > 0 ? 1 : 0)
