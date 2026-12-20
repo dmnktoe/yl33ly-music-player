@@ -83,4 +83,13 @@ extension AppStorage where Value == BrowseViewMode {
     }
 }
 
+extension View {
+    /// Suppress inherited layout animations only when the display mode changes.
+    func stableDisplayMode<Value: Equatable>(_ value: Value) -> some View {
+        transaction(value: value) { transaction in
+            transaction.animation = nil
+            transaction.disablesAnimations = true
+        }
+    }
+}
 #endif
