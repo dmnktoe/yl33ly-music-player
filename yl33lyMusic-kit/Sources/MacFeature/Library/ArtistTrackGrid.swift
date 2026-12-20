@@ -56,7 +56,7 @@ struct ArtistTrackGrid: View {
     }
 }
 
-struct ArtistTrackTile: View {
+private struct ArtistTrackTile: View {
     let track: TrackRow
     let session: AppModel.Session
     let pages: LibraryPageStack
