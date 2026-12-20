@@ -233,6 +233,7 @@ private struct TopSongsHeader: View {
             }
         }
         .fixedSize()
+        .frame(height: PlaylistHeader.artworkSide, alignment: .center)
     }
 
     private func runnerUp(at index: Int) -> some View {
@@ -284,11 +285,11 @@ private struct TopSongsRunnerUpButton<Label: View>: View {
     var body: some View {
         Button(action: action, label: label)
             .buttonStyle(.plain)
-            .padding(.horizontal, Spacing.xs)
-            .padding(.vertical, Spacing.xxs)
             .background {
                 RoundedRectangle(cornerRadius: Radius.tile + 4, style: .circular)
                     .fill(.primary.opacity(hovered || focused ? 0.055 : 0))
+                    .padding(.horizontal, -Spacing.xs)
+                    .padding(.vertical, -Spacing.xxs)
             }
             .contentShape(.rect)
             .onHover { hovered = $0 }
