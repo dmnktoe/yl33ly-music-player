@@ -11,6 +11,7 @@ struct TopSongsView: View {
     let pages: LibraryPageStack
 
     @State private var visibleOrder: [String]?
+    @State private var selection = Set<TrackRow.ID>()
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsHeader = true
 
     private var playback: Playback { session.playback }
@@ -37,16 +38,22 @@ struct TopSongsView: View {
     }
 
     private func list(_ rows: [TrackRow]) -> some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: Spacing.xs) {
-                ForEach(Array(rows.enumerated()), id: \.element.id) { index, track in
-                    ArtistTrackTile(track: track, session: session, pages: pages, showsPlayCount: true, rank: index + 1) {
-                        playback.play(trackIDs: rows.map(\.id), startAt: index)
-                    }
-                }
+        List(selection: $selection) {
+            ForEach(rows.indices, id: \.self) { index in
+                CompactTrackRow(
+                    track: rows[index], covers: session.covers, layout: .ranking(index + 1),
+                    isCurrent: playback.track?.id == rows[index].id, isPlaying: playback.isPlaying,
+                    isSelected: selection.contains(rows[index].id), openArtist: { pages.open(.artist($0)) },
+                    openAlbum: { pages.open(.album($0)) }
+                )
+                .tag(rows[index].id)
             }
-            .padding(.horizontal, Spacing.xl)
-            .padding(.vertical, Spacing.s)
+        }
+        .listStyle(.inset)
+        .symbolContextMenu(forSelectionType: TrackRow.ID.self) { ids in
+            PageTrackMenu(rows: rows.filter { ids.contains($0.id) }, session: session, pages: pages) { play(ids, in: rows) }
+        } primaryAction: { ids in
+            play(ids, in: rows)
         }
         .overlay {
             if session.content.isLoaded, rows.isEmpty {
@@ -61,6 +68,28 @@ struct TopSongsView: View {
                 tracks: rows.count, seconds: rows.reduce(0) { $0 + $1.duration }, bytes: rows.reduce(0) { $0 + $1.size }
             ))
         }
+        .trackMenuContext(TrackMenuContext(
+            ids: selection, ordered: { rows.map(\.id).filter { selection.contains($0) } },
+            content: session.content, playlists: session.playlists, reveal: { reveal($0) },
+            playback: playback, play: { play(selection, in: rows) }
+        ))
+    }
+
+    // MARK: - Playback
+
+    private func play(_ ids: Set<TrackRow.ID>, in rows: [TrackRow]) {
+        let all = rows.map(\.id)
+        let chosen = all.filter { ids.contains($0) }
+        if chosen.count == 1, let index = all.firstIndex(of: chosen[0]) {
+            playback.play(trackIDs: all, startAt: index)
+        } else if !chosen.isEmpty {
+            playback.play(trackIDs: chosen, startAt: 0)
+        }
+    }
+
+    private func reveal(_ wanted: BrowserSelection) {
+        session.playlists.reveal = wanted
+        session.playlists.selection = .music
     }
 
 }
@@ -187,7 +216,7 @@ private struct TopSongsHeader: View {
 
     private func runnerUp(at index: Int) -> some View {
         let track = rows[index]
-        return Button {
+        return TopSongsRunnerUpButton {
             playback.play(trackIDs: rows.map(\.id), startAt: index)
         } label: {
             HStack(spacing: Spacing.m) {
@@ -212,7 +241,6 @@ private struct TopSongsHeader: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
         .help(Text(verbatim: "\(track.title) – \(track.artist)"))
     }
 
@@ -224,5 +252,28 @@ private struct TopSongsHeader: View {
     private static let leaderRankSize: CGFloat = 20
     private static let leaderBadge: CGFloat = 38
     private static let captionShade = 0.6
+}
+private struct TopSongsRunnerUpButton<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+    @State private var hovered = false
+    @FocusState private var focused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: action, label: label)
+            .buttonStyle(.plain)
+            .padding(.horizontal, Spacing.xs)
+            .padding(.vertical, Spacing.xxs)
+            .background {
+                RoundedRectangle(cornerRadius: Radius.tile + 4, style: .circular)
+                    .fill(.primary.opacity(hovered || focused ? 0.055 : 0))
+            }
+            .contentShape(.rect)
+            .onHover { hovered = $0 }
+            .focused($focused)
+            .focusEffectDisabled()
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hovered || focused)
+    }
 }
 #endif
