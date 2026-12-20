@@ -9,7 +9,15 @@ struct FavoritesView: View {
     let session: AppModel.Session
     let pages: LibraryPageStack
 
-    @State private var arrangement = FavoritesArrangement()
+    @State private var arrangement: FavoritesArrangement
+    @State private var arrangedRevision: Int
+
+    init(session: AppModel.Session, pages: LibraryPageStack) {
+        self.session = session
+        self.pages = pages
+        _arrangement = State(initialValue: FavoritesArrangement.make(session.content.tracks, order: .dateStarred))
+        _arrangedRevision = State(initialValue: session.content.revision)
+    }
     @State private var sort: TrackSort?
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsHeader = true
 
@@ -32,9 +40,12 @@ struct FavoritesView: View {
         .environment(\.offersPlaylistHeader, true)
         .animation(CollapsibleHeader.motion, value: showsHeader)
         .task(id: session.content.revision) {
+            let revision = session.content.revision
+            guard arrangedRevision != revision else { return }
             let arranged = await FavoritesArrangement.arrange(session.content.tracks, order: .dateStarred)
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, session.content.revision == revision else { return }
             arrangement = arranged
+            arrangedRevision = revision
         }
     }
 
