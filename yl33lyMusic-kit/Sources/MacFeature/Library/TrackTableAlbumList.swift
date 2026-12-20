@@ -111,6 +111,8 @@ final class ArtworkOverlay {
     private var spare: [ArtworkView] = []
     private var captions: [Int: AlbumCaptionView] = [:]
     private var spareCaptions: [AlbumCaptionView] = []
+    var onOpenAlbum: ((AlbumGroup) -> Void)?
+    var onOpenArtist: ((AlbumGroup) -> Void)?
     var coverSize: CGFloat = 0
     var metrics = AlbumCaptionMetrics(fontSize: NSFont.systemFontSize) {
         didSet {
@@ -157,6 +159,7 @@ final class ArtworkOverlay {
                 let view = shown[index] ?? make(at: index, in: table)
                 if view.frame != frame { view.frame = frame }
                 view.show(group.coverID, covers: covers)
+                view.onOpen = { [weak self] in self?.onOpenAlbum?(group) }
                 needed.insert(index)
                 if hasCaption {
                     let caption = captions[index] ?? makeCaption(at: index, in: table)
@@ -166,6 +169,8 @@ final class ArtworkOverlay {
                     )
                     if caption.frame != captionFrame { caption.frame = captionFrame }
                     caption.show(group)
+                    caption.onOpenAlbum = { [weak self] in self?.onOpenAlbum?(group) }
+                    caption.onOpenArtist = { [weak self] in self?.onOpenArtist?(group) }
                     captioned.insert(index)
                 }
                 index += 1
@@ -177,6 +182,11 @@ final class ArtworkOverlay {
         for index in captions.keys where !captioned.contains(index) {
             if let caption = captions.removeValue(forKey: index) { recycle(caption) }
         }
+    }
+
+    func interactiveView(at point: NSPoint) -> NSView? {
+        if let cover = shown.values.first(where: { !$0.isHidden && $0.frame.contains(point) }) { return cover }
+        return captions.values.first(where: { !$0.isHidden && $0.frame.contains(point) })
     }
 
     func menu(at point: NSPoint, build: (AlbumGroup) -> NSMenu?) -> NSMenu? {
@@ -206,6 +216,7 @@ final class ArtworkOverlay {
 
     private func recycle(_ view: ArtworkView) {
         view.clear()
+        view.onOpen = nil
         view.isHidden = true
         spare.append(view)
     }
@@ -220,6 +231,9 @@ final class ArtworkOverlay {
     }
 
     private func recycle(_ caption: AlbumCaptionView) {
+        caption.onOpenAlbum = nil
+        caption.onOpenArtist = nil
+        caption.resetHover()
         caption.isHidden = true
         spareCaptions.append(caption)
     }
@@ -230,6 +244,10 @@ private final class AlbumCaptionView: NSView {
     private let artist = AlbumCaptionView.label(lines: 1, color: .secondaryLabelColor)
     private let details = AlbumCaptionView.label(lines: 1, color: .tertiaryLabelColor)
     private var shown: (title: String, artist: String, details: String)?
+    var onOpenAlbum: (() -> Void)?
+    var onOpenArtist: (() -> Void)?
+    private var hovered: NSTextField?
+    private var pressed: NSTextField?
 
     var metrics = AlbumCaptionMetrics(fontSize: NSFont.systemFontSize) {
         didSet {
@@ -259,10 +277,61 @@ private final class AlbumCaptionView: NSView {
         fatalError("Created in code only")
     }
 
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard !isHidden, bounds.contains(convert(point, from: superview)) else { return nil }
+        return self
+    }
+
+    private func linkRect(_ label: NSTextField) -> NSRect {
+        guard !label.isHidden else { return .zero }
+        let width = min(label.frame.width, (label.stringValue as NSString).size(withAttributes: [.font: label.font ?? metrics.detailFont]).width + 4)
+        return NSRect(x: label.frame.minX, y: label.frame.minY, width: width, height: label.frame.height)
+    }
+
+    private func link(at point: NSPoint) -> NSTextField? {
+        [title, artist].first { linkRect($0).contains(point) }
+    }
+
+    override func resetCursorRects() {
+        for label in [title, artist] where !label.isHidden {
+            addCursorRect(linkRect(label), cursor: .pointingHand)
+        }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self))
+    }
+
+    private func hover(_ label: NSTextField?) {
+        guard hovered !== label else { return }
+        hovered = label
+        for field in [title, artist] {
+            let text = NSMutableAttributedString(attributedString: field.attributedStringValue)
+            text.addAttribute(.underlineStyle, value: field === label ? NSUnderlineStyle.single.rawValue : 0, range: NSRange(location: 0, length: text.length))
+            field.attributedStringValue = text
+        }
+    }
+
+    func resetHover() {
+        hover(nil)
+        pressed = nil
+    }
+
+    override func mouseEntered(with event: NSEvent) { mouseMoved(with: event) }
+    override func mouseMoved(with event: NSEvent) { hover(link(at: convert(event.locationInWindow, from: nil))) }
+    override func mouseExited(with event: NSEvent) { hover(nil) }
+    override func mouseDown(with event: NSEvent) { pressed = link(at: convert(event.locationInWindow, from: nil)) }
+    override func mouseUp(with event: NSEvent) {
+        defer { pressed = nil }
+        guard let pressed, pressed === link(at: convert(event.locationInWindow, from: nil)) else { return }
+        if pressed === title { onOpenAlbum?() } else { onOpenArtist?() }
+    }
 
     func show(_ group: AlbumGroup) {
         guard shown?.title != group.title || shown?.artist != group.artist || shown?.details != group.details else { return }
+        resetHover()
         shown = (group.title, group.artist, group.details)
         title.stringValue = group.title
         artist.stringValue = group.artist
@@ -281,6 +350,7 @@ private final class AlbumCaptionView: NSView {
             y += height + AlbumCaptionMetrics.lineGap
         }
         for label in [title, artist, details] { label.isHidden = label.stringValue.isEmpty }
+        window?.invalidateCursorRects(for: self)
     }
 
     private static func label(lines: Int, color: NSColor) -> NSTextField {
@@ -302,6 +372,7 @@ private final class ArtworkView: NSView, NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) { menuActive = true }
     func menuDidClose(_ menu: NSMenu) { menuActive = false }
 
+    var onOpen: (() -> Void)?
     private var task: Task<Void, Never>?
     private var coverID: String?
 
@@ -330,7 +401,24 @@ private final class ArtworkView: NSView, NSMenuDelegate {
         layer?.borderWidth = menuActive ? 2 : Stroke.hairline
     }
 
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard !isHidden, bounds.contains(convert(point, from: superview)) else { return nil }
+        return self
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    override func mouseDown(with event: NSEvent) {}
+    override func mouseUp(with event: NSEvent) {
+        guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
+        onOpen?()
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        (superview as? TrackTableView)?.menu(for: event)
+    }
 
     func show(_ id: String?, covers: CoverArtCache) {
         guard id != coverID else { return }
