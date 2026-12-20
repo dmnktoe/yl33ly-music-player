@@ -436,22 +436,9 @@ struct TrackTable: NSViewRepresentable {
                 table.reloadData()
                 overlay?.reload(groups)
                 select(parent.selection, in: table, scroll: layoutChanged && !initialPlaylistLoad)
-                if initialPlaylistLoad, let scroll = table.enclosingScrollView {
+                if initialPlaylistLoad, let scroll = table.enclosingScrollView as? TrackScrollView {
                     hasPresentedPlaylistRows = true
-                    scroll.layoutSubtreeIfNeeded()
-                    let clip = scroll.contentView
-                    let top = table.rect(ofRow: 0).minY - scroll.contentInsets.top
-                    clip.scroll(to: NSPoint(x: clip.bounds.minX, y: top))
-                    scroll.reflectScrolledClipView(clip)
-                    // AppKit tiles the header and scrollers again after the first update.
-                    DispatchQueue.main.async { [weak table, weak scroll] in
-                        guard let table, let scroll, table.numberOfRows > 0 else { return }
-                        scroll.layoutSubtreeIfNeeded()
-                        let clip = scroll.contentView
-                        let top = table.rect(ofRow: 0).minY - scroll.contentInsets.top
-                        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: top))
-                        scroll.reflectScrolledClipView(clip)
-                    }
+                    scroll.pinInitialTop()
                 } else if let anchor, !layoutChanged { restore(anchor, in: table) }
             } else {
                 if appearanceChanged { refreshArtworkEdge(in: table) }
