@@ -47,11 +47,13 @@ struct TopSongsView: View {
                     openAlbum: { pages.open(.album($0)) }
                 )
                 .modifier(TopSongsRowHighlight(selected: selection.contains(rows[index].id)))
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 .listRowBackground(Color.clear)
                 .tag(rows[index].id)
             }
         }
         .listStyle(.inset)
+        .contentMargins(.horizontal, Spacing.xl, for: .scrollContent)
         .symbolContextMenu(forSelectionType: TrackRow.ID.self) { ids in
             PageTrackMenu(rows: rows.filter { ids.contains($0.id) }, session: session, pages: pages) { play(ids, in: rows) }
         } primaryAction: { ids in
@@ -103,10 +105,10 @@ private struct TopSongsRowHighlight: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, Spacing.xs)
             .background {
                 RoundedRectangle(cornerRadius: Radius.tile + 4, style: .circular)
                     .fill(.primary.opacity(selected || hovered ? 0.055 : 0))
+                    .padding(.vertical, Spacing.xxs)
             }
             .contentShape(.rect)
             .onHover { hovered = $0 }
