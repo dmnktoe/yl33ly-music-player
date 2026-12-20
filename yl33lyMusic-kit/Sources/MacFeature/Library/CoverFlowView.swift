@@ -112,6 +112,7 @@ struct CoverFlowView: View {
             .gesture(
                 DragGesture(minimumDistance: 6)
                     .onChanged { drag in
+                        isFocused = true
                         let start = positionAtDragStart ?? position
                         positionAtDragStart = start
                         settle?.cancel()
@@ -130,8 +131,8 @@ struct CoverFlowView: View {
         .focusable()
         .focusEffectDisabled()
         .focused($isFocused)
-        .onAppear { isFocused = true }
-        .onChange(of: isEnabled) { isFocused = isEnabled }
+        .onChange(of: isEnabled) { if !isEnabled { isFocused = false } }
+        .simultaneousGesture(TapGesture().onEnded { isFocused = true })
         .onKeyPress(.leftArrow) {
             move(to: index - 1, count: albums.count)
             return .handled
@@ -179,6 +180,7 @@ struct CoverFlowView: View {
                 FlowScrubber(
                     position: position, count: count,
                     onScrub: {
+                        isFocused = true
                         settle?.cancel()
                         position = Self.clamp($0, count: count)
                     },
@@ -205,8 +207,8 @@ struct CoverFlowView: View {
         min(max(Int(position.rounded()), 0), max(count - 1, 0))
     }
 
-    private func move(to index: Int, count: Int) {
-        isFocused = true
+    private func move(to index: Int, count: Int, acquireFocus: Bool = true) {
+        if acquireFocus { isFocused = true }
         settle?.cancel()
         let goal = Self.clamp(Double(index), count: count)
         let distance = abs(goal - position)
@@ -280,7 +282,7 @@ struct CoverFlowView: View {
         guard let albumID else { return }
         target = nil
         guard let index = ids.firstIndex(of: albumID) else { return }
-        move(to: index, count: ids.count)
+        move(to: index, count: ids.count, acquireFocus: false)
     }
 }
 
