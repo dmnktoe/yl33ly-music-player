@@ -33,6 +33,10 @@ public nonisolated struct FavoritesArrangement: Sendable {
 
     @concurrent
     public static func arrange(_ tracks: [TrackRow], order: Order) async -> FavoritesArrangement {
+        make(tracks, order: order)
+    }
+
+    public static func make(_ tracks: [TrackRow], order: Order) -> FavoritesArrangement {
         let starred = tracks.filter(\.isStarred)
         var arrangement = FavoritesArrangement()
         switch order {
