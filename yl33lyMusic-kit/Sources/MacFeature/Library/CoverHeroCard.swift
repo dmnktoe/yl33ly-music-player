@@ -15,6 +15,8 @@ struct CoverHeroCard: View {
     var openTitle: (() -> Void)?
     var openSubtitle: (() -> Void)?
 
+    var play: (() -> Void)?
+
     @State private var palette: ArtworkPalette?
 
     private var shownPalette: ArtworkPalette? {
@@ -74,6 +76,11 @@ struct CoverHeroCard: View {
                 .strokeBorder(isTinted ? AnyShapeStyle(.white.opacity(Self.edgeOpacity)) : AnyShapeStyle(.primary.opacity(Self.edgeOpacity)), lineWidth: Stroke.hairline)
         }
         .contentShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
+        .overlay(alignment: .trailing) {
+            if let play {
+                heroPlayButton(name: title, isTinted: isTinted, action: play)
+            }
+        }
         .environment(\.colorScheme, isTinted ? .dark : colorScheme)
         .animation(Motion.standard, value: palette)
         .task(id: coverID) {
@@ -83,8 +90,7 @@ struct CoverHeroCard: View {
             guard !Task.isCancelled else { return }
             palette = extracted
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .accessibilityElement(children: .contain)
     }
 
     @Environment(\.colorScheme) private var colorScheme
@@ -115,6 +121,26 @@ struct CoverHeroCard: View {
         }
     }
 
+    private func heroPlayButton(name: String, isTinted: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "play.fill")
+                .font(.system(size: Self.playGlyph, weight: .bold))
+                .foregroundStyle(isTinted ? Color.black : Color.white)
+                .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .pointerStyle(.link)
+        .glassEffect(
+            .regular.tint(isTinted ? Color.white.opacity(CoverHeroCard.playTint) : Palette.accent).interactive(),
+            in: .circle
+        )
+        .padding(.trailing, CoverHeroCard.playTrailing)
+        .accessibilityLabel(Text("Play \(name)"))
+        .help(Text("Play \(name)"))
+    }
+
+    private static let playGlyph: CGFloat = 20
     static let inset: CGFloat = Spacing.l
     static let playTrailing: CGFloat = Spacing.xl
     static let playTint = 0.85
