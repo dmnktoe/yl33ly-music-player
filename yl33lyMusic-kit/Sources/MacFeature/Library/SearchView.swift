@@ -302,15 +302,11 @@ struct SearchView: View {
         eyebrow: String, title: String, subtitle: String, coverID: String?, isRound: Bool = false,
         mosaicIDs: [String] = [], open: @escaping () -> Void, openSubtitle: (() -> Void)? = nil, play: @escaping () -> Void
     ) -> some View {
-        Button(action: open) {
-            CoverHeroCard(
-                eyebrow: eyebrow, title: title, subtitle: subtitle, coverID: coverID, isRound: isRound,
-                mosaicIDs: mosaicIDs, covers: session.covers, openTitle: open,
-                openSubtitle: openSubtitle, play: play
-            )
-        }
-        .buttonStyle(.plain)
-        .pointerStyle(.link)
+        CoverHeroCard(
+            eyebrow: eyebrow, title: title, subtitle: subtitle, coverID: coverID, isRound: isRound,
+            mosaicIDs: mosaicIDs, covers: session.covers, openTitle: open,
+            openSubtitle: openSubtitle, play: play
+        )
     }
 
     private func songRows(_ rows: [TrackRow]) -> some View {
