@@ -25,7 +25,7 @@ struct GenreTilesView: View {
             } else if tiles.isEmpty {
                 LibraryEmptyState(search: "", isFiltered: false)
             } else {
-                ScrollView {
+                LibraryScrollView {
                     VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
                         PageHeadline(title: String(localized: "Genres"))
                         LazyVGrid(columns: Self.columns, spacing: Spacing.xl) {
@@ -39,7 +39,6 @@ struct GenreTilesView: View {
                             }
                         }
                     }
-                    .background(LegacyScroller())
                     .padding(PageHeadline.pageInset)
                 }
             }
