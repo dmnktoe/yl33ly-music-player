@@ -51,11 +51,14 @@ private struct ArtistTrackTile: View {
     private var showsActions: Bool { hovered || focused }
 
     var body: some View {
-        HStack(spacing: Spacing.s) {
+        HStack(spacing: Spacing.s + 2) {
             TrackLabel(
                 track: track, covers: session.covers, isCurrent: isCurrent,
                 openArtist: { pages.open(.artist($0.key)) }
-            )
+            ) {
+                favoriteButton
+            }
+            .transformEnvironment(\.trackLabelStyle) { $0.showsFavorite = false }
             .albumNavigation { pages.open(.album($0)) }
             .artworkPlayback(isPlaying: session.playback.isPlaying, action: activate)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,9 +69,9 @@ private struct ArtistTrackTile: View {
                 menuItems
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.body.weight(.semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .frame(width: 28, height: 28)
+                    .frame(width: 24, height: 24)
                     .background(.fill.tertiary, in: .circle)
                     .contentShape(.circle)
             }
@@ -105,6 +108,24 @@ private struct ArtistTrackTile: View {
                 NSHostingMenu(rootView: menuItems)
             }
         }
+    }
+
+    private var favoriteButton: some View {
+        Button {
+            session.content.setStarred(!track.isStarred, for: [track.id], undoManager: undoManager)
+        } label: {
+            Image(systemName: track.isStarred ? "heart.fill" : "heart")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(track.isStarred ? AnyShapeStyle(Palette.favorite) : AnyShapeStyle(.secondary))
+                .frame(width: 20, height: 24)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help(track.isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
+        .accessibilityLabel(track.isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
+        .opacity(track.isStarred || showsActions ? 1 : 0)
+        .allowsHitTesting(track.isStarred || showsActions)
+        .accessibilityHidden(!track.isStarred && !showsActions)
     }
 
     private var menuItems: some View {
