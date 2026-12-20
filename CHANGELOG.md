@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.10.1](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.10.0...v1.10.1) (2026-12-20)
+
+
+### Fixes
+
+* **macos:** add pointer cursor to header playback buttons ([#284](https://github.com/dmnktoe/yl33ly-music-player/issues/284)) ([4e774ee](https://github.com/dmnktoe/yl33ly-music-player/commit/4e774eed2154afa1beb2867f80ac4171403e6c4b))
+* **macos:** enable grid mode for playlists and radio ([#282](https://github.com/dmnktoe/yl33ly-music-player/issues/282)) ([410aadf](https://github.com/dmnktoe/yl33ly-music-player/commit/410aadf7fec2ce5c1c86cd75c2a5e23e899c15dc))
+* **macos:** keep sidebar playback indicator static ([#281](https://github.com/dmnktoe/yl33ly-music-player/issues/281)) ([8745081](https://github.com/dmnktoe/yl33ly-music-player/commit/8745081468d3e1af7b93b061b5edb2f28c0ffffe))
+
 ## [1.10.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.9.0...v1.10.0) (2026-12-20)
 
 
