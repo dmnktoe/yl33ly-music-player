@@ -34,6 +34,10 @@ struct AlbumsView: View {
             }
         }
         .animation(nil, value: mode)
+        .transaction(value: mode) { transaction in
+            transaction.animation = nil
+            transaction.disablesAnimations = true
+        }
     }
 
     private func reveal(_ selection: BrowserSelection) {
@@ -170,7 +174,6 @@ struct AlbumListView: View {
             .width(min: Metric.artistMinimum, ideal: Metric.genreIdeal)
         }
         .tableStyle(.inset(alternatesRowBackgrounds: stripes))
-        .background(OverlayScroller())
         .scrollIndicators(.hidden, axes: .horizontal)
         .symbolContextMenu(forSelectionType: AlbumRow.ID.self) { ids in
             menu(for: ids)
