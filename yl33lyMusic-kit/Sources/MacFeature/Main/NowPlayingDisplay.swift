@@ -186,6 +186,7 @@ private struct HoverLink: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .pointerStyle(.link)
+        .help(hint)
         .accessibilityHint(hint)
     }
 }
