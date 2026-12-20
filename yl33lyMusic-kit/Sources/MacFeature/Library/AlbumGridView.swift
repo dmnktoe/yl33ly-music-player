@@ -68,7 +68,7 @@ struct AlbumGridView: View {
                         .opacity(size.width > 0 ? 1 : 0)
                 }
             } else {
-                ScrollView {
+                LibraryScrollView {
                     LazyVGrid(columns: columns, spacing: Self.rowSpacing) {
                         Section {
                             ForEach(albums) { album in
@@ -98,7 +98,6 @@ struct AlbumGridView: View {
                             PageHeadline(title: filter.compilationsOnly ? String(localized: "Compilations") : String(localized: "Albums"))
                         }
                     }
-                    .background(OverlayScroller())
                     .padding(Self.margin)
                     .animation(.snappy(duration: 0.34), value: coverSize)
                     .opacity(size.width > 0 ? 1 : 0)
