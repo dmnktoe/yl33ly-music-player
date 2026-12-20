@@ -20,7 +20,8 @@ struct AlbumsView: View {
 
     var body: some View {
         let filter = TrackFilter(compilationsOnly: section == .compilations)
-        switch mode {
+        Group {
+            switch mode {
         case .grid:
             AlbumGridView(
                 content: session.content, covers: session.covers, playback: session.playback, filter: filter, section: section,
@@ -30,7 +31,9 @@ struct AlbumsView: View {
             AlbumListView(session: session, filter: filter, section: section, showsArtwork: mode == .list, onReveal: reveal)
         case .coverFlow:
             CoverFlowView(session: session, target: $flowTarget, filter: filter, section: section, onReveal: reveal)
+            }
         }
+        .animation(nil, value: mode)
     }
 
     private func reveal(_ selection: BrowserSelection) {
@@ -125,7 +128,6 @@ struct AlbumListView: View {
                     isCurrent: playback.track?.albumID == album.id, isPlaying: playback.isPlaying,
                     open: { open(album) }
                 )
-                .background(OverlayScroller())
             }
             .width(min: Metric.titleMinimum, ideal: Metric.titleIdeal)
             TableColumn("Artist", value: \.artistSort) { album in
@@ -168,6 +170,7 @@ struct AlbumListView: View {
             .width(min: Metric.artistMinimum, ideal: Metric.genreIdeal)
         }
         .tableStyle(.inset(alternatesRowBackgrounds: stripes))
+        .background(OverlayScroller())
         .scrollIndicators(.hidden, axes: .horizontal)
         .symbolContextMenu(forSelectionType: AlbumRow.ID.self) { ids in
             menu(for: ids)
@@ -200,7 +203,10 @@ struct AlbumListView: View {
 
     private func arrange() {
         let albums = filter.apply(to: content.albums)
-        rows = sortOrder.wrappedValue.isEmpty ? albums : albums.sorted(using: sortOrder.wrappedValue)
+        let arranged = sortOrder.wrappedValue.isEmpty ? albums : albums.sorted(using: sortOrder.wrappedValue)
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { rows = arranged }
     }
 
     private func albums(_ ids: Set<AlbumRow.ID>) -> [AlbumRow] {
