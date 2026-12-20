@@ -69,8 +69,9 @@ struct AlbumGridView: View {
                 }
             } else {
                 ScrollView {
-                    LazyVGrid(columns: columns, spacing: Self.rowSpacing) {
-                        Section {
+                    VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
+                        PageHeadline(title: filter.compilationsOnly ? String(localized: "Compilations") : String(localized: "Albums"))
+                        LazyVGrid(columns: columns, spacing: Self.rowSpacing) {
                             ForEach(albums) { album in
                                 let isCurrent = playback.track?.albumID == album.id
                                 AlbumCell(
@@ -94,12 +95,10 @@ struct AlbumGridView: View {
                                         )
                                     }
                             }
-                        } header: {
-                            PageHeadline(title: filter.compilationsOnly ? String(localized: "Compilations") : String(localized: "Albums"))
                         }
                     }
                     .background(OverlayScroller())
-                    .padding(Self.margin)
+                    .padding(PageHeadline.pageInset)
                     .animation(.snappy(duration: 0.34), value: coverSize)
                     .opacity(size.width > 0 ? 1 : 0)
                 }
