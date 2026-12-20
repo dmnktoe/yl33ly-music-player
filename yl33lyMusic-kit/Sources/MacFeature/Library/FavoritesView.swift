@@ -95,7 +95,7 @@ struct FavoritesView: View {
         .modifier(DetailHeaderInsets())
         .frame(height: Self.height)
         .frame(maxWidth: .infinity)
-        .background { FavoritesBackdrop(coverIDs: arrangement.coverIDs, covers: session.covers, marqueeSpeed: 9) }
+        .background { FavoritesBackdrop(coverIDs: arrangement.coverIDs, covers: session.covers, marqueeSpeed: 9, marqueeOpacity: 0.4) }
         .environment(\.colorScheme, .dark)
     }
 
