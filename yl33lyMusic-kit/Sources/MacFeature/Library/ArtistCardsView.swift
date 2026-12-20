@@ -30,7 +30,7 @@ struct ArtistCardsView: View {
             if artists.isEmpty {
                 LibraryEmptyState(search: "", isFiltered: false)
             } else {
-                ScrollView {
+                LibraryScrollView {
                     LazyVGrid(columns: columns, spacing: Self.spacing) {
                         Section {
                             ForEach(artists) { artist in
@@ -47,7 +47,6 @@ struct ArtistCardsView: View {
                             PageHeadline(title: String(localized: "Artists"))
                         }
                     }
-                    .background(LegacyScroller())
                     .padding(Self.margin)
                     .animation(.snappy(duration: 0.34), value: coverSize)
                     .opacity(width > 0 ? 1 : 0)
