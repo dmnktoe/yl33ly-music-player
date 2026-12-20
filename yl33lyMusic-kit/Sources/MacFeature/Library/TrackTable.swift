@@ -418,6 +418,7 @@ struct TrackTable: NSViewRepresentable {
             }
 
             if generation != parent.generation || needsReload || albumChanged {
+                let initialPlaylistLoad = generation == -1 && parent.playlist != nil && parent.albumDetail == nil
                 if generation == -1, parent.albumDetail == nil {
                     DispatchQueue.main.async { [weak table] in table?.fitColumns() }
                 }
@@ -433,8 +434,12 @@ struct TrackTable: NSViewRepresentable {
                 }
                 table.reloadData()
                 overlay?.reload(groups)
-                select(parent.selection, in: table, scroll: layoutChanged)
-                if let anchor, !layoutChanged { restore(anchor, in: table) }
+                select(parent.selection, in: table, scroll: layoutChanged && !initialPlaylistLoad)
+                if initialPlaylistLoad, let scroll = table.enclosingScrollView {
+                    let clip = scroll.contentView
+                    clip.scroll(to: NSPoint(x: clip.bounds.minX, y: -scroll.contentInsets.top))
+                    scroll.reflectScrolledClipView(clip)
+                } else if let anchor, !layoutChanged { restore(anchor, in: table) }
             } else {
                 if appearanceChanged { refreshArtworkEdge(in: table) }
                 if selectedIDs(in: table) != parent.selection {
