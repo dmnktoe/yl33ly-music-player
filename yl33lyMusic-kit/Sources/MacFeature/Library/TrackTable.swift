@@ -330,6 +330,12 @@ struct TrackTable: NSViewRepresentable {
         coordinator.table = table
 
         let scroll = TrackScrollView()
+        if playlist != nil {
+            // The playlist header and status bar already occupy their own layout space.
+            // Do not let AppKit apply the surrounding SwiftUI safe-area insets again.
+            scroll.automaticallyAdjustsContentInsets = false
+            scroll.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        }
         scroll.documentView = table
         scroll.hasVerticalScroller = albumDetail == nil
         scroll.scrollsWithParent = isAlbumDetail
@@ -436,9 +442,8 @@ struct TrackTable: NSViewRepresentable {
                 table.reloadData()
                 overlay?.reload(groups)
                 select(parent.selection, in: table, scroll: layoutChanged && !initialPlaylistLoad)
-                if initialPlaylistLoad, let scroll = table.enclosingScrollView as? TrackScrollView {
+                if initialPlaylistLoad {
                     hasPresentedPlaylistRows = true
-                    scroll.pinInitialTop()
                 } else if let anchor, !layoutChanged { restore(anchor, in: table) }
             } else {
                 if appearanceChanged { refreshArtworkEdge(in: table) }
