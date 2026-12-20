@@ -41,43 +41,50 @@ struct FavoritesView: View {
     // MARK: - Banner
 
     private var banner: some View {
-        HStack(alignment: .center, spacing: Spacing.xl) {
-            Image(systemName: "heart.fill")
-                .font(.system(size: Self.badgeSide * 0.42, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: Self.badgeSide, height: Self.badgeSide)
-                .glassEffect(.regular.tint(Palette.favorite), in: .circle)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("Favorites")
-                        .font(.largeTitle.weight(.bold))
-                        .accessibilityAddTraits(.isHeader)
-                    Text(verbatim: [
-                        Formats.count(arrangement.rows.count, one: String(localized: "song"), many: String(localized: "songs")),
-                        Formats.totalDuration(seconds: arrangement.duration)
-                    ].joined(separator: " · "))
-                        .font(.callout.weight(.medium))
-                        .foregroundStyle(.white.opacity(Emphasis.secondaryOnArtwork))
-                }
-                .accessibilityElement(children: .combine)
+        HStack(alignment: .bottom, spacing: Spacing.xxl) {
+            PlaylistArtwork(coverIDs: CompilationMosaic.tiles(Array(arrangement.coverIDs.prefix(4))), covers: session.covers)
+                .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide)
+                .clipShape(.rect(cornerRadius: Radius.artwork))
+                .elevation(.artwork)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Smart Playlist")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text("Favorites")
+                    .font(.largeTitle.weight(.bold))
+                    .tracking(PlaylistHeader.titleTracking)
+                    .lineLimit(2)
+                    .textSelection(.enabled)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: [
+                    Formats.songCount(arrangement.rows.count),
+                    Formats.totalDuration(seconds: arrangement.duration)
+                ].joined(separator: " · "))
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(minHeight: DetailHeaderInsets.metadataHeight)
+                    .padding(.top, Spacing.xxs)
+                let isSource = playback.isPlaying(fromAnyOrderOf: ids)
                 PlayShuffleButtons(
                     emphasis: .neutral,
-                    play: { PagePlayback.play(ids, with: playback) },
+                    isPlaying: isSource && playback.isPlaying,
+                    play: { isSource ? playback.togglePlayPause() : PagePlayback.play(ids, with: playback) },
                     shuffle: { PagePlayback.shuffle(ids, with: playback) }
                 )
-                .frame(maxWidth: Self.buttonsWidth)
+                .frame(width: PlaylistHeader.buttonsWidth)
+                .padding(.top, Spacing.m)
             }
             Spacer(minLength: Spacing.l)
             if arrangement.artists.count >= Self.minimumArtists {
-                artists
+                artists.frame(maxHeight: .infinity, alignment: .center)
             }
         }
         .foregroundStyle(.white)
-        .padding(.horizontal, Spacing.xxl)
+        .modifier(DetailHeaderInsets())
         .frame(height: Self.height)
         .frame(maxWidth: .infinity)
-        .background { FavoritesBackdrop(coverIDs: arrangement.coverIDs, covers: session.covers) }
+        .background { FavoritesBackdrop(coverIDs: arrangement.coverIDs, covers: session.covers, marqueeSpeed: 9) }
         .environment(\.colorScheme, .dark)
     }
 
@@ -115,8 +122,6 @@ struct FavoritesView: View {
     }
 
     private static let height = PlaylistHeader.height
-    private static let badgeSide: CGFloat = 64
-    private static let buttonsWidth: CGFloat = 300
     private static let minimumArtists = 3
     private static let artistLimit = 5
 }
