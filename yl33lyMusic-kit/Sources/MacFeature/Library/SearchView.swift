@@ -270,6 +270,7 @@ struct SearchView: View {
                 title: album.name.isEmpty ? String(localized: "Unknown Album") : album.name, subtitle: album.artist,
                 coverID: album.coverArt,
                 open: { pages.open(.album(album.id)) },
+                openSubtitle: { pages.open(.artist(album.artistKey)) },
                 play: { PagePlayback.play(playback.albumTrackIDs(album.id), with: playback) }
             )
             .symbolContextMenu {
@@ -299,20 +300,13 @@ struct SearchView: View {
 
     private func hero(
         eyebrow: String, title: String, subtitle: String, coverID: String?, isRound: Bool = false,
-        mosaicIDs: [String] = [], open: @escaping () -> Void, play: @escaping () -> Void
+        mosaicIDs: [String] = [], open: @escaping () -> Void, openSubtitle: (() -> Void)? = nil, play: @escaping () -> Void
     ) -> some View {
-        Button(action: open) {
-            CoverHeroCard(
-                eyebrow: eyebrow, title: title, subtitle: subtitle, coverID: coverID, isRound: isRound,
-                mosaicIDs: mosaicIDs, covers: session.covers
-            )
-        }
-        .buttonStyle(.plain)
-        .overlay(alignment: .trailing) {
-            CoverPlayButton(String(localized: "Play \(title)"), diameter: CoverPlayButton.large, action: play)
-                .padding(.trailing, Spacing.xl)
-                .help(Text("Play \(title)"))
-        }
+        CoverHeroCard(
+            eyebrow: eyebrow, title: title, subtitle: subtitle, coverID: coverID, isRound: isRound,
+            mosaicIDs: mosaicIDs, covers: session.covers, openTitle: open,
+            openSubtitle: openSubtitle, play: play
+        )
     }
 
     private func songRows(_ rows: [TrackRow]) -> some View {
