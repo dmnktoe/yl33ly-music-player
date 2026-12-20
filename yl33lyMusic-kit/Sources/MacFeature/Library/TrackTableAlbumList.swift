@@ -184,6 +184,11 @@ final class ArtworkOverlay {
         }
     }
 
+    func interactiveView(at point: NSPoint) -> NSView? {
+        if let cover = shown.values.first(where: { !$0.isHidden && $0.frame.contains(point) }) { return cover }
+        return captions.values.first(where: { !$0.isHidden && $0.frame.contains(point) })
+    }
+
     func menu(at point: NSPoint, build: (AlbumGroup) -> NSMenu?) -> NSMenu? {
         guard let (index, cover) = shown.first(where: { $0.value.frame.contains(point) }),
               let menu = build(groups[index]) else { return nil }
