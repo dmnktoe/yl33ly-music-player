@@ -17,12 +17,33 @@ struct ArtistTrackGrid: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             title
                 .font(.title3.weight(.semibold))
-            LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xs) {
-                ForEach(tracks) { track in
-                    ArtistTrackTile(track: track, session: session, pages: pages, showsPlayCount: showsPlayCount) {
-                        play(track)
+            if showsPlayCount {
+                let split = (tracks.count + 1) / 2
+                HStack(alignment: .top, spacing: Spacing.xl) {
+                    rankedColumn(0..<split)
+                    rankedColumn(split..<tracks.count)
+                }
+            } else {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xs) {
+                    ForEach(tracks) { track in
+                        ArtistTrackTile(track: track, session: session, pages: pages, showsPlayCount: false, rank: nil) {
+                            play(track)
+                        }
                     }
                 }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func rankedColumn(_ indices: Range<Int>) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            ForEach(indices, id: \.self) { index in
+                let track = tracks[index]
+                ArtistTrackTile(track: track, session: session, pages: pages, showsPlayCount: true, rank: index + 1) {
+                    play(track)
+                }
+                .id(track.id)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -40,6 +61,7 @@ private struct ArtistTrackTile: View {
     let session: AppModel.Session
     let pages: LibraryPageStack
     let showsPlayCount: Bool
+    let rank: Int?
     let play: () -> Void
 
     @Environment(\.undoManager) private var undoManager
@@ -57,16 +79,24 @@ private struct ArtistTrackTile: View {
 
     var body: some View {
         HStack(spacing: Spacing.s + 2) {
+            if let rank {
+                Text(rank.formatted())
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24, alignment: .trailing)
+                    .accessibilityLabel(Text("Rank \(rank)"))
+            }
             TrackLabel(
                 track: track, covers: session.covers, isCurrent: isCurrent,
                 openArtist: { pages.open(.artist($0.key)) }
             ) {
                 if showsPlayCount {
-                    Text(track.playCount.formatted())
-                        .font(.caption)
+                    Label(track.playCount.formatted(), systemImage: "play.fill")
+                        .font(.subheadline)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
-                        .frame(minWidth: 24, alignment: .trailing)
+                        .frame(minWidth: 44, alignment: .trailing)
                         .help(Text("\(track.playCount) plays"))
                 }
                 favoriteButton
