@@ -125,9 +125,12 @@ struct ToolbarViewModeSwitch: View {
     private func browse(_ mode: Binding<BrowseViewMode>, section: BrowseSection) -> some View {
         let options: [MusicViewMode: BrowseViewMode] = section.albumDisplaySection == nil
             ? [.list: .list, .grid: .grid]
-            : [.list: .compactList, .albumList: .list, .grid: .grid, .coverFlow: .coverFlow]
+            : [.albumList: .list, .grid: .grid, .coverFlow: .coverFlow]
         let slot = Binding<MusicViewMode>(
-            get: { options.first { $0.value == mode.wrappedValue }?.key ?? .grid },
+            get: {
+                if section.albumDisplaySection != nil, mode.wrappedValue == .compactList { return .albumList }
+                return options.first { $0.value == mode.wrappedValue }?.key ?? .grid
+            },
             set: { if let value = options[$0] { mode.wrappedValue = value } }
         )
         return modeMenu(slot, available: Set(options.keys)) { item in

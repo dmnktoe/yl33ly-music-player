@@ -28,12 +28,15 @@ struct AlbumsView: View {
                     onReveal: reveal
                 )
             case .list, .compactList:
-                AlbumListView(session: session, filter: filter, section: section, showsArtwork: mode == .list, onReveal: reveal)
+                AlbumListView(session: session, filter: filter, section: section, showsArtwork: true, onReveal: reveal)
             case .coverFlow:
                 CoverFlowView(session: session, target: $flowTarget, filter: filter, section: section, onReveal: reveal)
             }
         }
         .stableDisplayMode(mode)
+        .onChange(of: mode, initial: true) {
+            if mode == .compactList { mode = .list }
+        }
     }
 
     private func reveal(_ selection: BrowserSelection) {
