@@ -134,37 +134,14 @@ struct HomeView: View {
                     title: album.name.isEmpty ? String(localized: "Unknown Album") : album.name,
                     subtitle: album.artist, coverID: album.coverArt, covers: session.covers,
                     openTitle: { pages.open(.album(album.id)) },
-                    openSubtitle: { pages.open(.artist(album.artistKey)) }
+                    openSubtitle: { pages.open(.artist(album.artistKey)) },
+                    play: { PagePlayback.play(playback.albumTrackIDs(album.id), with: playback) }
                 )
             }
             .buttonStyle(.plain)
             .pointerStyle(.link)
-            .overlay(alignment: .trailing) {
-                heroPlayButton(name: album.name, isTinted: album.coverArt != nil) {
-                    PagePlayback.play(playback.albumTrackIDs(album.id), with: playback)
-                }
-            }
             .symbolContextMenu { albumMenu(album) }
         }
-    }
-
-    private func heroPlayButton(name: String, isTinted: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: "play.fill")
-                .font(.system(size: Self.playGlyph, weight: .bold))
-                .foregroundStyle(isTinted ? Color.black : Color.white)
-                .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
-                .contentShape(.circle)
-        }
-        .buttonStyle(.plain)
-        .pointerStyle(.link)
-        .glassEffect(
-            .regular.tint(isTinted ? Color.white.opacity(CoverHeroCard.playTint) : Palette.accent).interactive(),
-            in: .circle
-        )
-        .padding(.trailing, CoverHeroCard.playTrailing)
-        .accessibilityLabel(Text("Play \(name)"))
-        .help(Text("Play \(name)"))
     }
 
     // MARK: - Artist spotlight
@@ -454,7 +431,6 @@ struct HomeView: View {
     ]
     private static let placeholderArtist = "Artist Name"
     private static let placeholderAlbum = "Album Title"
-    private static let playGlyph: CGFloat = 20
 }
 
 private struct HomeTileSkeleton: View {
