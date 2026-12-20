@@ -88,6 +88,7 @@ struct NumberedTrackList<Empty: View>: View {
         .onChange(of: trackIDs) { _, ids in
             if let pendingReorder, pendingReorder.trackIDs != ids { self.pendingReorder = nil }
         }
+        .stableDisplayMode(playlistCompactList)
         .onChange(of: selection) { registerStartList() }
         .trackMenuContext(TrackMenuContext(
             ids: Set(selectedEntries.map(\.row.id)), ordered: { selectedEntries.map(\.row.id) }, content: content,
