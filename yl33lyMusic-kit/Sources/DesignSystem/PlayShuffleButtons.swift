@@ -25,10 +25,12 @@ public struct PlayShuffleButtons: View {
         let buttons = HStack(spacing: Spacing.m) {
             playButton
                 #if os(macOS)
+                .modifier(HeaderButtonPointer())
                 .help(isPlaying ? String(localized: "Pause", bundle: .module) : String(localized: "Play", bundle: .module))
                 #endif
             shuffleButton
                 #if os(macOS)
+                .modifier(HeaderButtonPointer())
                 .help(String(localized: "Shuffle", bundle: .module))
                 #endif
         }
@@ -110,3 +112,13 @@ public struct PlayShuffleButtons: View {
     private static let minimumWhiteContrast: Float = 3
     #endif
 }
+
+#if os(macOS)
+private struct HeaderButtonPointer: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content.pointerStyle(isEnabled ? .link : .default)
+    }
+}
+#endif
