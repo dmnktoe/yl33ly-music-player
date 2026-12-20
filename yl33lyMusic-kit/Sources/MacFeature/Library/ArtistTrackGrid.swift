@@ -58,9 +58,9 @@ private struct ArtistTrackTile: View {
             ) {
                 favoriteButton
             }
-            .transformEnvironment(\.trackLabelStyle) { $0.showsFavorite = false }
             .albumNavigation { pages.open(.album($0)) }
             .artworkPlayback(isPlaying: session.playback.isPlaying, action: activate)
+            .transformEnvironment(\.trackLabelStyle) { $0.showsFavorite = false }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
             .onTapGesture(count: 2, perform: play)
