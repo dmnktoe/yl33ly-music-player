@@ -207,8 +207,44 @@ final class TrackTableView: NSTableView {
 
 final class TrackScrollView: NSScrollView {
     var scrollsWithParent = false
+    private var pinsInitialTop = false
+
+    func pinInitialTop() {
+        pinsInitialTop = true
+        alignInitialTop()
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.layoutSubtreeIfNeeded()
+            self.alignInitialTop()
+            self.releaseInitialTop()
+        }
+    }
+
+    private func alignInitialTop() {
+        guard pinsInitialTop else { return }
+        let clip = contentView
+        var proposed = clip.bounds
+        proposed.origin.y = -CGFloat.greatestFiniteMagnitude
+        let top = clip.constrainBoundsRect(proposed).origin.y
+        guard abs(clip.bounds.minY - top) > 0.01 else { return }
+        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: top))
+        reflectScrolledClipView(clip)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        alignInitialTop()
+    }
+
+    override func layout() {
+        super.layout()
+        alignInitialTop()
+    }
+
+    func releaseInitialTop() { pinsInitialTop = false }
 
     override func scrollWheel(with event: NSEvent) {
+        releaseInitialTop()
         if scrollsWithParent, let outerScrollView = enclosingScrollView,
            !hasHorizontalScroller || abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) {
             outerScrollView.scrollWheel(with: event)
@@ -226,6 +262,7 @@ final class TrackScrollView: NSScrollView {
         super.tile()
         let overflows = (documentView?.frame.width ?? 0) > contentSize.width + 0.5
         if hasHorizontalScroller != overflows { hasHorizontalScroller = overflows }
+        alignInitialTop()
     }
 }
 
