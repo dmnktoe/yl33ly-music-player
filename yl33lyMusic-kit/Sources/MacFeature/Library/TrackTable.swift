@@ -283,6 +283,7 @@ struct TrackTable: NSViewRepresentable {
 
         table.dataSource = coordinator
         table.delegate = coordinator
+        table.isPlaceholderRow = { [weak coordinator] row in coordinator?.isPlaceholder(row) == true }
         table.copyHandler = { [weak coordinator] in coordinator?.copySelection() }
         table.playHandler = { [weak coordinator] row in coordinator?.play(row: row) }
         table.spaceHandler = { [weak coordinator] in coordinator?.togglePlayPause() }
@@ -527,6 +528,11 @@ struct TrackTable: NSViewRepresentable {
 
         private var rowCount: Int { display?.count ?? rows.count }
 
+        fileprivate func isPlaceholder(_ row: Int) -> Bool {
+            guard let display, display.indices.contains(row) else { return false }
+            return display[row] < 0
+        }
+
         private func track(at row: Int) -> Int? {
             if let display {
                 return row >= 0 && row < display.count && display[row] >= 0 ? display[row] : nil
@@ -680,12 +686,13 @@ struct TrackTable: NSViewRepresentable {
         }
 
         func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
-            missingByRow[row] == nil
+            missingByRow[row] == nil && !isPlaceholder(row)
         }
 
         func tableView(_ tableView: NSTableView, selectionIndexesForProposedSelection proposed: IndexSet) -> IndexSet {
             guard let display else { return proposed }
             if proposed.count == 1, let row = proposed.first, track(at: row) == nil {
+                guard NSApp.currentEvent?.type == .keyDown else { return tableView.selectedRowIndexes }
                 let step = row >= tableView.selectedRow ? 1 : -1
                 var next = row + step
                 while next >= 0, next < display.count, display[next] < 0 { next += step }
