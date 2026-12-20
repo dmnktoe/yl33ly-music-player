@@ -366,6 +366,7 @@ struct TrackTable: NSViewRepresentable {
         }
 
         private var trackReorder: TrackReorder?
+        private var hasPresentedPlaylistRows = false
         private var generation = -1
         private var layout = -1
         private var mark: NowPlayingMark?
@@ -418,7 +419,7 @@ struct TrackTable: NSViewRepresentable {
             }
 
             if generation != parent.generation || needsReload || albumChanged {
-                let initialPlaylistLoad = generation == -1 && parent.playlist != nil && parent.albumDetail == nil
+                let initialPlaylistLoad = !hasPresentedPlaylistRows && parent.playlist != nil && parent.albumDetail == nil && !parent.rows.isEmpty
                 if generation == -1, parent.albumDetail == nil {
                     DispatchQueue.main.async { [weak table] in table?.fitColumns() }
                 }
@@ -436,9 +437,21 @@ struct TrackTable: NSViewRepresentable {
                 overlay?.reload(groups)
                 select(parent.selection, in: table, scroll: layoutChanged && !initialPlaylistLoad)
                 if initialPlaylistLoad, let scroll = table.enclosingScrollView {
+                    hasPresentedPlaylistRows = true
+                    scroll.layoutSubtreeIfNeeded()
                     let clip = scroll.contentView
-                    clip.scroll(to: NSPoint(x: clip.bounds.minX, y: -scroll.contentInsets.top))
+                    let top = table.rect(ofRow: 0).minY - scroll.contentInsets.top
+                    clip.scroll(to: NSPoint(x: clip.bounds.minX, y: top))
                     scroll.reflectScrolledClipView(clip)
+                    // AppKit tiles the header and scrollers again after the first update.
+                    DispatchQueue.main.async { [weak table, weak scroll] in
+                        guard let table, let scroll, table.numberOfRows > 0 else { return }
+                        scroll.layoutSubtreeIfNeeded()
+                        let clip = scroll.contentView
+                        let top = table.rect(ofRow: 0).minY - scroll.contentInsets.top
+                        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: top))
+                        scroll.reflectScrolledClipView(clip)
+                    }
                 } else if let anchor, !layoutChanged { restore(anchor, in: table) }
             } else {
                 if appearanceChanged { refreshArtworkEdge(in: table) }
