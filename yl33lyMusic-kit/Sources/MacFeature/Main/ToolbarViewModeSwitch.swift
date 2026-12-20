@@ -108,6 +108,7 @@ struct ToolbarViewModeSwitch: View {
                                 .foregroundStyle(Color.primary.opacity(selected == item ? 1 : 0.86))
                                 .background(.primary.opacity(selected == item ? 0.12 : 0), in: .capsule)
                                 .modifier(ToolbarHover())
+                                .help(title(item))
                                 .disabled(!available.contains(item))
                                 .accessibilityAddTraits(selected == item ? .isSelected : [])
                             }

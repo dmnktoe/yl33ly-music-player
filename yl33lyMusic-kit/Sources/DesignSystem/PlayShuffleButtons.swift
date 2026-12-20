@@ -24,7 +24,13 @@ public struct PlayShuffleButtons: View {
     public var body: some View {
         let buttons = HStack(spacing: Spacing.m) {
             playButton
+                #if os(macOS)
+                .help(isPlaying ? String(localized: "Pause", bundle: .module) : String(localized: "Play", bundle: .module))
+                #endif
             shuffleButton
+                #if os(macOS)
+                .help(String(localized: "Shuffle", bundle: .module))
+                #endif
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)

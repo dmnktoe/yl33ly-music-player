@@ -178,6 +178,7 @@ private struct SectionHeader: View {
             }
             .rotationEffect(.degrees(isExpanded ? 90 : 0))
             .accessibilityLabel(isExpanded ? String(localized: "Collapse Section") : String(localized: "Expand Section"))
+            .help(isExpanded ? String(localized: "Collapse Section") : String(localized: "Expand Section"))
             HeaderButton(systemImage: "plus", action: action)
                 .accessibilityLabel(addTitle)
                 .help(addTitle)

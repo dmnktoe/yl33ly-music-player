@@ -304,6 +304,7 @@ private struct VolumeSlider: View {
         .frame(width: width, height: NowPlayingDisplay.height)
         .onHover { isHovered = $0 }
         .animation(Motion.quick, value: isActive)
+        .help(String(localized: "Volume"))
         .accessibilityRepresentation {
             Slider(value: Binding(get: { playback.volume }, set: { playback.setVolume($0) })) {
                 Text("Volume")
