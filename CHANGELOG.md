@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.2](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.10.1...v1.10.2) (2026-12-20)
+
+
+### Fixes
+
+* **macos:** preserve sidebar focus when opening cover flow ([#287](https://github.com/dmnktoe/yl33ly-music-player/issues/287)) ([04b5c8f](https://github.com/dmnktoe/yl33ly-music-player/commit/04b5c8fc2ba2fa949d9d23b578a25ddb9b051c11))
+
 ## [1.10.1](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.10.0...v1.10.1) (2026-12-20)
 
 
