@@ -7,12 +7,14 @@ public struct FavoritesBackdrop: View {
     let covers: CoverArtCache
     let stretch: CGFloat
     let marqueeSpeed: CGFloat
+    let marqueeOpacity: Double
 
-    public init(coverIDs: [String], covers: CoverArtCache, stretch: CGFloat = 0, marqueeSpeed: CGFloat = 18) {
+    public init(coverIDs: [String], covers: CoverArtCache, stretch: CGFloat = 0, marqueeSpeed: CGFloat = 18, marqueeOpacity: Double = 0.6) {
         self.coverIDs = coverIDs
         self.covers = covers
         self.stretch = stretch
         self.marqueeSpeed = marqueeSpeed
+        self.marqueeOpacity = marqueeOpacity
     }
 
     public var body: some View {
@@ -27,7 +29,7 @@ public struct FavoritesBackdrop: View {
                     let pull = min(max(proxy.frame(in: .global).minY + stretch, 0), stretch)
                     return content.offset(y: -pull / 2)
                 }
-                .opacity(Self.marqueeOpacity)
+                .opacity(marqueeOpacity)
             RadialGradient(
                 colors: [Palette.favorite.opacity(Self.glow), .clear],
                 center: .bottom, startRadius: 0, endRadius: Self.glowRadius
@@ -69,7 +71,6 @@ public struct FavoritesBackdrop: View {
     private static let thirdRowShare: CGFloat = 0.7
     private static let tilt: Double = -10
     private static let marqueeScale: CGFloat = 1.25
-    private static let marqueeOpacity = 0.6
     private static let glow = 0.55
     private static let glowRadius: CGFloat = 360
     private static let topShade = 0.55
