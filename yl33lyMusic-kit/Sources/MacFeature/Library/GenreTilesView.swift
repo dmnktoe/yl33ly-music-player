@@ -25,7 +25,7 @@ struct GenreTilesView: View {
             } else if tiles.isEmpty {
                 LibraryEmptyState(search: "", isFiltered: false)
             } else {
-                ScrollView {
+                LibraryScrollView {
                     LazyVGrid(columns: Self.columns, spacing: Spacing.xl) {
                         Section {
                             ForEach(Array(tiles.enumerated()), id: \.element.id) { index, tile in
@@ -40,7 +40,6 @@ struct GenreTilesView: View {
                             PageHeadline(title: String(localized: "Genres"))
                         }
                     }
-                    .background(LegacyScroller())
                     .padding(Spacing.xl)
                 }
             }
