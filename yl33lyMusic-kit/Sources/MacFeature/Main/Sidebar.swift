@@ -485,6 +485,7 @@ struct SidebarRow: View {
             }
         } icon: {
             Image(systemName: systemImage)
+                .imageScale(.medium)
         }
         .badge(count)
     }
@@ -526,6 +527,7 @@ private struct PlaylistThumbnail: View {
                 CoverView(id: first, size: .thumbnail, covers: covers)
             } else {
                 Image(systemName: isReadOnly ? "gearshape" : "music.note.list")
+                    .imageScale(.medium)
             }
         }
         .frame(width: Self.side, height: Self.side)
@@ -594,7 +596,7 @@ private struct SidebarAccountBar: View {
                     ServerMenuItems(management: servers)
                 } label: {
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 20, height: 20)
                         .contentShape(.rect)
