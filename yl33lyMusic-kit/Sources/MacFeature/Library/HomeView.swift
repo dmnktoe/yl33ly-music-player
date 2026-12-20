@@ -89,14 +89,14 @@ struct HomeView: View {
 
     private var sections: some View {
         VStack(alignment: .leading, spacing: Self.sectionSpacing) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Home")
-                    .font(.largeTitle.weight(.bold))
-                    .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.m) {
+                PageHeadline(title: String(localized: "Home"))
+                    .fixedSize(horizontal: true, vertical: false)
                     .unredacted()
+                Spacer(minLength: Spacing.m)
                 summary
             }
-            .padding(.bottom, Self.headerGap - Self.sectionSpacing)
+            .padding(.bottom, PageHeadline.contentGap - Self.sectionSpacing)
             continueListening
             albumShelf("Recently Played", albums: Array(home.played.dropFirst()), rows: 1)
             FavoritesBand(session: session, favorites: home.favorites, isPlaceholder: isPlaceholder) {
@@ -109,8 +109,7 @@ struct HomeView: View {
             artistSpotlight
             decadeShelf
         }
-        .padding(.horizontal, Spacing.xl)
-        .padding(.vertical, Spacing.xl)
+        .padding(PageHeadline.pageInset)
         .redacted(reason: isPlaceholder ? .placeholder : [])
         .disabled(isPlaceholder)
         .skeletonShimmer(isActive: isPlaceholder)
@@ -326,7 +325,7 @@ struct HomeView: View {
     @ViewBuilder
     private var summary: some View {
         Text(verbatim: librarySentence.isEmpty ? Self.placeholderSentence : librarySentence)
-            .font(.largeTitle.weight(.bold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(.secondary)
             .lineLimit(1, reservesSpace: true)
             .minimumScaleFactor(0.75)
@@ -410,7 +409,6 @@ struct HomeView: View {
     }
 
     private static let sectionSpacing: CGFloat = Spacing.xxl + Spacing.s
-    private static let headerGap: CGFloat = Spacing.xl
     private static let placeholderSentence = "000 artists, 000 albums and 000 songs on server"
     private static let minimumColumns = 2
     private static let minimumDecades = 2

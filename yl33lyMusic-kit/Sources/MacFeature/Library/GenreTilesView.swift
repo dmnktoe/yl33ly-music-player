@@ -26,8 +26,9 @@ struct GenreTilesView: View {
                 LibraryEmptyState(search: "", isFiltered: false)
             } else {
                 ScrollView {
-                    LazyVGrid(columns: Self.columns, spacing: Spacing.xl) {
-                        Section {
+                    VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
+                        PageHeadline(title: String(localized: "Genres"))
+                        LazyVGrid(columns: Self.columns, spacing: Spacing.xl) {
                             ForEach(Array(tiles.enumerated()), id: \.element.id) { index, tile in
                                 GenreTileButton(
                                     tile: tile, color: GenreTileView.color(at: index), covers: session.covers,
@@ -36,12 +37,10 @@ struct GenreTilesView: View {
                                 )
                                 .symbolContextMenu { menu(tile.name) }
                             }
-                        } header: {
-                            PageHeadline(title: String(localized: "Genres"))
                         }
                     }
                     .background(LegacyScroller())
-                    .padding(Spacing.xl)
+                    .padding(PageHeadline.pageInset)
                 }
             }
         }
@@ -120,6 +119,8 @@ private struct GenreTileButton: View {
 }
 struct PageHeadline: View {
     let title: String
+    static let pageInset = Spacing.xl
+    static let contentGap = Spacing.xl
 
     var body: some View {
         Text(title)
