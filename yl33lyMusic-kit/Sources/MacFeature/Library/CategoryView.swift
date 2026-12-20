@@ -79,6 +79,7 @@ struct CategoryView: View {
                 list
             }
         }
+        .stableDisplayMode(mode)
         .onChange(of: showFeaturedOnlyArtists) {
             if kind == .artists, let picked, !artists.contains(where: { $0.id == picked }) {
                 self.picked = nil
@@ -100,7 +101,6 @@ struct CategoryView: View {
                     Text(kind.allTitle)
                         .fontWeight(.semibold)
                         .tag(Self.all)
-                        .background(LegacyScroller())
                     ForEach(items) { item in
                         Text(item.name)
                             .lineLimit(1)
