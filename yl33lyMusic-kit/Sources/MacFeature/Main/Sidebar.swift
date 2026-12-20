@@ -16,6 +16,8 @@ struct Sidebar: View {
     private var playlists: [LibraryPlaylist]
     @State private var deleting: PlaylistsModel.Summary?
     @State private var servers = ServerManagement()
+    @AppStorage(SettingsKey.trackSortField) private var trackSortField = TrackSortField.albumArtist
+    @AppStorage(SettingsKey.trackSortAscending) private var trackSortAscending = true
     @AppStorage("sidebarArtworkExpanded") private var isArtworkExpanded = true
     @AppStorage("sidebarShowsSmartPlaylists") private var showsSmartPlaylists = true
     @AppStorage("sidebarShowsPlaylists") private var showsPlaylists = true
@@ -137,6 +139,9 @@ struct Sidebar: View {
     private func play(_ item: SidebarItem) {
         let ids: [String]
         switch item {
+        case .music:
+            let sort = TrackSort(trackSortField, order: trackSortAscending ? .forward : .reverse)
+            ids = session.content.tracks.sorted(using: sort).map(\.id)
         case .smart(let list): ids = smartLists.trackIDs[list] ?? []
         case .smartPlaylist(let id): ids = session.smartPlaylists.trackIDs[id] ?? []
         case .playlist(let id): ids = session.content.rows(for: model.tracks(of: id)).map(\.id)
