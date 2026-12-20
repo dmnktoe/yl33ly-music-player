@@ -45,6 +45,8 @@ private struct ArtistTrackTile: View {
     @State private var hovered = false
     @FocusState private var focused: Bool
 
+    private static let tileRadius: CGFloat = Radius.tile + 4
+
     private var isCurrent: Bool { session.playback.track?.id == track.id }
     private var showsActions: Bool { hovered || focused }
 
@@ -84,7 +86,7 @@ private struct ArtistTrackTile: View {
         .padding(.vertical, Spacing.xxs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: Radius.tile)
+            RoundedRectangle(cornerRadius: Self.tileRadius, style: .circular)
                 .fill(.primary.opacity(hovered ? 0.055 : 0))
         }
         .contentShape(.rect)
@@ -92,13 +94,14 @@ private struct ArtistTrackTile: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hovered)
         .focusable()
         .focused($focused)
+        .focusEffectDisabled()
         .onKeyPress(.return) {
             play()
             return .handled
         }
         .accessibilityAction(named: Text("Play")) { play() }
         .overlay {
-            FramedContextMenu(radius: Radius.tile) {
+            FramedContextMenu(radius: Self.tileRadius) {
                 NSHostingMenu(rootView: menuItems)
             }
         }
