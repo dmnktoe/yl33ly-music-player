@@ -22,10 +22,8 @@ struct RadioView: View {
 
     private var stationGrid: some View {
         LibraryScrollView {
-            VStack(alignment: .leading, spacing: Spacing.xl) {
-                Text("Radio")
-                    .font(.largeTitle.weight(.bold))
-                    .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
+                PageHeadline(title: String(localized: "Radio"))
                 if !radio.stations.isEmpty {
                     LazyVGrid(columns: Self.columns, alignment: .leading, spacing: Spacing.xl) {
                         ForEach(radio.stations) { station in
@@ -34,7 +32,7 @@ struct RadioView: View {
                     }
                 }
             }
-            .padding(Spacing.xl)
+            .padding(PageHeadline.pageInset)
         }
         .overlay { placeholder }
     }
