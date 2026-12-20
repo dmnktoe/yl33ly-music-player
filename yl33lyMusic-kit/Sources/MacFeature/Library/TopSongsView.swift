@@ -43,9 +43,11 @@ struct TopSongsView: View {
                 CompactTrackRow(
                     track: rows[index], covers: session.covers, layout: .ranking(index + 1),
                     isCurrent: playback.track?.id == rows[index].id, isPlaying: playback.isPlaying,
-                    isSelected: selection.contains(rows[index].id), openArtist: { pages.open(.artist($0)) },
+                    isSelected: false, openArtist: { pages.open(.artist($0)) },
                     openAlbum: { pages.open(.album($0)) }
                 )
+                .modifier(TopSongsRowHighlight(selected: selection.contains(rows[index].id)))
+                .listRowBackground(Color.clear)
                 .tag(rows[index].id)
             }
         }
@@ -92,6 +94,25 @@ struct TopSongsView: View {
         session.playlists.selection = .music
     }
 
+}
+
+private struct TopSongsRowHighlight: ViewModifier {
+    let selected: Bool
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, Spacing.xs)
+            .background {
+                RoundedRectangle(cornerRadius: Radius.tile + 4, style: .circular)
+                    .fill(.primary.opacity(selected || hovered ? 0.055 : 0))
+            }
+            .contentShape(.rect)
+            .onHover { hovered = $0 }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: selected || hovered)
+            .environment(\.backgroundProminence, .standard)
+    }
 }
 
 private struct TopSongsHeader: View {
