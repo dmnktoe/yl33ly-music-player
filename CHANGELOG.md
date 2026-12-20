@@ -1,5 +1,45 @@
 # Changelog
 
+## [1.10.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.9.0...v1.10.0) (2026-12-20)
+
+
+### What’s New
+
+* **library:** let users hide featured-only artists ([#225](https://github.com/dmnktoe/yl33ly-music-player/issues/225)) ([76efd13](https://github.com/dmnktoe/yl33ly-music-player/commit/76efd13f8f0d02a84a481f6121d0a46894966112))
+* **macos:** add SF Symbols to View and Song menu commands ([#224](https://github.com/dmnktoe/yl33ly-music-player/issues/224)) ([cbabd55](https://github.com/dmnktoe/yl33ly-music-player/commit/cbabd553b0adf0fd27f3fc0acab4d6768a3e3a3c))
+* **macos:** refine menu bar player and settings ([#258](https://github.com/dmnktoe/yl33ly-music-player/issues/258)) ([a595476](https://github.com/dmnktoe/yl33ly-music-player/commit/a595476c9d2c438f40dc390b7984666e53192651))
+* **macos:** refine track column menus and view options ([#252](https://github.com/dmnktoe/yl33ly-music-player/issues/252)) ([d8db627](https://github.com/dmnktoe/yl33ly-music-player/commit/d8db6274154fb6ff5176ffcebd09bf80f7c143ee))
+* **macos:** shared track components ([#250](https://github.com/dmnktoe/yl33ly-music-player/issues/250)) ([b13061e](https://github.com/dmnktoe/yl33ly-music-player/commit/b13061e5e508712c0242697ead4ec3c1a4d35fd2))
+
+
+### Fixes
+
+* **ci:** use pull_request for semantic title validation ([#218](https://github.com/dmnktoe/yl33ly-music-player/issues/218)) ([7459b5d](https://github.com/dmnktoe/yl33ly-music-player/commit/7459b5de52d17a10519d7523db24a50de7a68d03))
+* **home:** keep macOS Home content stable across visits ([#221](https://github.com/dmnktoe/yl33ly-music-player/issues/221)) ([41c12ef](https://github.com/dmnktoe/yl33ly-music-player/commit/41c12efa2276814e398e74a4ec4768b28477109b))
+* **mac:** keep Most Played rankings stable until leaving the view ([#222](https://github.com/dmnktoe/yl33ly-music-player/issues/222)) ([71d7dcb](https://github.com/dmnktoe/yl33ly-music-player/commit/71d7dcb3e7a2401e1258729c37eb114fa46c5345))
+* **macos:** add missing header and toolbar hover tooltips ([#271](https://github.com/dmnktoe/yl33ly-music-player/issues/271)) ([2daa153](https://github.com/dmnktoe/yl33ly-music-player/commit/2daa1534fbd54ef4913f907e2f4dae6b46a20849))
+* **macos:** align library page headlines and content spacing ([#268](https://github.com/dmnktoe/yl33ly-music-player/issues/268)) ([6fe102c](https://github.com/dmnktoe/yl33ly-music-player/commit/6fe102cfbdbc36c2b8b0600feeafb5b8e88d0225))
+* **macos:** disable compact list in album views ([#277](https://github.com/dmnktoe/yl33ly-music-player/issues/277)) ([ab103d7](https://github.com/dmnktoe/yl33ly-music-player/commit/ab103d7b243682d4f21354168970e01b17e2900d))
+* **macos:** enable sidebar songs double-click playback ([#276](https://github.com/dmnktoe/yl33ly-music-player/issues/276)) ([8b97b95](https://github.com/dmnktoe/yl33ly-music-player/commit/8b97b95b7aac59be69f7ac2b1c357d42f484e861))
+* **macos:** improve playlist sorting and track reordering ([#251](https://github.com/dmnktoe/yl33ly-music-player/issues/251)) ([489da77](https://github.com/dmnktoe/yl33ly-music-player/commit/489da777c724d58178b557ceb28fa5198e1dc061))
+* **macos:** keep Home scrollbar visible and subtitle on one line ([#261](https://github.com/dmnktoe/yl33ly-music-player/issues/261)) ([417486b](https://github.com/dmnktoe/yl33ly-music-player/commit/417486ba5ff46ad00467df243d80d2f4bebe4358))
+* **macos:** make album list artwork and captions navigable ([ecfd715](https://github.com/dmnktoe/yl33ly-music-player/commit/ecfd715d328bf0b73c5121f2694b44a6453f92b9))
+* **macos:** move missing album tracks to a compact menu ([#262](https://github.com/dmnktoe/yl33ly-music-player/issues/262)) ([2787291](https://github.com/dmnktoe/yl33ly-music-player/commit/2787291dcfccbc30f604b0140106af973b218f15))
+* **macos:** open Home with Command+1 ([#223](https://github.com/dmnktoe/yl33ly-music-player/issues/223)) ([7fe1dec](https://github.com/dmnktoe/yl33ly-music-player/commit/7fe1dece14081bac3ccb8aa477dc2427ce633999))
+* **macos:** preserve library navigation and display state ([#257](https://github.com/dmnktoe/yl33ly-music-player/issues/257)) ([f5039a8](https://github.com/dmnktoe/yl33ly-music-player/commit/f5039a8e6cd6d872b8aea651bf191574cb4e8e16))
+* **macos:** prevent favorites and playlist entry flicker ([#278](https://github.com/dmnktoe/yl33ly-music-player/issues/278)) ([a0f9a94](https://github.com/dmnktoe/yl33ly-music-player/commit/a0f9a948e49ec870cefba3373144bc936531d3e8))
+* **macos:** refine artist track actions and favorite toggle ([0447629](https://github.com/dmnktoe/yl33ly-music-player/commit/04476297dd2850562cf8d99633cf6114d4da84c4))
+* **macos:** refine artist track grid hover and context actions ([#266](https://github.com/dmnktoe/yl33ly-music-player/issues/266)) ([1d72a9a](https://github.com/dmnktoe/yl33ly-music-player/commit/1d72a9a1824c0480e0cf2e296b1a69da4489e21f))
+* **macos:** refine sidebar icon sizing ([#279](https://github.com/dmnktoe/yl33ly-music-player/issues/279)) ([b67f48e](https://github.com/dmnktoe/yl33ly-music-player/commit/b67f48e17256a6807b0f1bc6463ec7980e89bafc))
+* **macos:** refine toolbar, library navigation and playback ([#264](https://github.com/dmnktoe/yl33ly-music-player/issues/264)) ([4fdea79](https://github.com/dmnktoe/yl33ly-music-player/commit/4fdea79d8edbc44c4bac355c47a4373cbabcfae1))
+* **macos:** stabilize player and library rendering ([#253](https://github.com/dmnktoe/yl33ly-music-player/issues/253)) ([7f9962b](https://github.com/dmnktoe/yl33ly-music-player/commit/7f9962b18dd1de00d085895a80c5233731471b02))
+* **macos:** stabilize toolbar resizing and use native settings tabs ([#265](https://github.com/dmnktoe/yl33ly-music-player/issues/265)) ([d771792](https://github.com/dmnktoe/yl33ly-music-player/commit/d771792e42f76e7e013235b6a63e71bb469d52bb))
+* **macos:** unify layout and design system ([#256](https://github.com/dmnktoe/yl33ly-music-player/issues/256)) ([5f6b412](https://github.com/dmnktoe/yl33ly-music-player/commit/5f6b412fef62c6e6fc5a243a1e4461a813226b5e))
+* **macos:** unify library scrolling and display mode transitions ([#272](https://github.com/dmnktoe/yl33ly-music-player/issues/272)) ([3868a48](https://github.com/dmnktoe/yl33ly-music-player/commit/3868a482e12698622731353c84575d93b8ac5e3d))
+* **macos:** unify search and home hero card interactions ([#267](https://github.com/dmnktoe/yl33ly-music-player/issues/267)) ([f50c0d0](https://github.com/dmnktoe/yl33ly-music-player/commit/f50c0d014f7cdcb663e7aeb40fc223b3e73e7679))
+* **playback:** match streaming delegate QoS to playback ([#260](https://github.com/dmnktoe/yl33ly-music-player/issues/260)) ([2279be7](https://github.com/dmnktoe/yl33ly-music-player/commit/2279be771214ca2c1f48e17be80c67ddfdc57ace))
+* **playback:** respect shuffle mode when double-clicking playlists ([#239](https://github.com/dmnktoe/yl33ly-music-player/issues/239)) ([0afc569](https://github.com/dmnktoe/yl33ly-music-player/commit/0afc56915481795e2c482cbc1b6ec2d5e8858588))
+
 ## [1.9.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.8.0...v1.9.0) (2026-12-18)
 
 
