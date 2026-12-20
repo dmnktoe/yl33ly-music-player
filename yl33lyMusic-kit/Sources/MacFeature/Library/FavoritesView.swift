@@ -88,10 +88,12 @@ struct FavoritesView: View {
             }
             Spacer(minLength: Spacing.l)
             if arrangement.artists.count >= Self.minimumArtists {
-                artists.frame(maxHeight: .infinity, alignment: .center)
+                artists
+                    .frame(height: PlaylistHeader.artworkSide, alignment: .center)
             }
         }
         .foregroundStyle(.white)
+        .frame(height: PlaylistHeader.artworkSide, alignment: .bottom)
         .modifier(DetailHeaderInsets())
         .frame(height: Self.height)
         .frame(maxWidth: .infinity)
