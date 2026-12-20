@@ -180,6 +180,9 @@ struct TrackTable: NSViewRepresentable {
                 return coordinator.overlay?.menu(at: point, build: coordinator.albumMenu)
             }
             coordinator.overlay = ArtworkOverlay(table: table, covers: artwork.covers)
+            table.artworkHitView = { [weak coordinator] point in
+                coordinator?.overlay?.interactiveView(at: point)
+            }
             coordinator.overlay?.onOpenAlbum = { [weak coordinator] group in
                 coordinator?.openAlbumGroup(group)
             }
