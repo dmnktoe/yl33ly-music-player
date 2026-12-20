@@ -60,7 +60,7 @@ struct HomeView: View {
     private var isPlaceholder: Bool { content.loadError == nil && !(content.isLoaded && home.isArranged) }
 
     var body: some View {
-        LibraryScrollView(showsPersistentScroller: true) {
+        LibraryScrollView {
             Group {
                 if content.isLoaded, home.isArranged, content.tracks.isEmpty {
                     ContentUnavailableView(
