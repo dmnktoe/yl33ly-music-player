@@ -25,6 +25,9 @@ struct NumberedTrackList<Empty: View>: View {
         _sort = sort
         self.editing = editing
         self.empty = empty()
+        let inputs = Inputs(trackIDs: trackIDs, revision: session.content.revision, isLoaded: session.content.isLoaded,
+                            search: "", sort: sort.wrappedValue, positionAscending: true)
+        _arranged = State(initialValue: Self.makeArrangement(inputs, content: session.content))
     }
 
     @AppStorage(SettingsKey.playlistCompactList, store: AppProfile.defaults) private var playlistCompactList = false
@@ -83,6 +86,10 @@ struct NumberedTrackList<Empty: View>: View {
             StatusBar(text: status, tools: .tracks, filter: $search)
         }
         .onChange(of: inputs, initial: true) { old, new in
+            if old == new, arranged.isReady {
+                registerStartList()
+                return
+            }
             arrange(new, layoutChanged: old.search != new.search || old.sort != new.sort || old.positionAscending != new.positionAscending)
         }
         .onChange(of: trackIDs) { _, ids in
@@ -129,6 +136,21 @@ struct NumberedTrackList<Empty: View>: View {
 
     private func arrange(_ inputs: Inputs, layoutChanged: Bool) {
         guard inputs.isLoaded else { return }
+        var next = Self.makeArrangement(inputs, content: content)
+        next.generation = arranged.generation + 1
+        next.layout = arranged.layout + (layoutChanged ? 1 : 0)
+        arranged = next
+        if let pendingReorder, inputs.trackIDs == pendingReorder.trackIDs {
+            selection = Set(next.entries.filter { pendingReorder.indexes.contains($0.index) }.map(\.key))
+            self.pendingReorder = nil
+        } else {
+            selection.formIntersection(next.keys)
+        }
+        registerStartList()
+    }
+
+    private static func makeArrangement(_ inputs: Inputs, content: LibraryContent) -> Arranged {
+        guard inputs.isLoaded else { return Arranged() }
         var seen: [String: Int] = [:]
         var entries: [Entry] = []
         entries.reserveCapacity(inputs.trackIDs.count)
@@ -163,16 +185,7 @@ struct NumberedTrackList<Empty: View>: View {
         next.duration = entries.reduce(0) { $0 + $1.row.duration }
         next.size = entries.reduce(0) { $0 + $1.row.size }
         next.isReady = true
-        next.generation = arranged.generation + 1
-        next.layout = arranged.layout + (layoutChanged ? 1 : 0)
-        arranged = next
-        if let pendingReorder, inputs.trackIDs == pendingReorder.trackIDs {
-            selection = Set(next.entries.filter { pendingReorder.indexes.contains($0.index) }.map(\.key))
-            self.pendingReorder = nil
-        } else {
-            selection.formIntersection(next.keys)
-        }
-        registerStartList()
+        return next
     }
 
     private var selectedEntries: [Entry] {

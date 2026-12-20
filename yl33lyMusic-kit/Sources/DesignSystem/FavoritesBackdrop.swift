@@ -6,11 +6,15 @@ public struct FavoritesBackdrop: View {
     let coverIDs: [String]
     let covers: CoverArtCache
     let stretch: CGFloat
+    let marqueeSpeed: CGFloat
+    let marqueeOpacity: Double
 
-    public init(coverIDs: [String], covers: CoverArtCache, stretch: CGFloat = 0) {
+    public init(coverIDs: [String], covers: CoverArtCache, stretch: CGFloat = 0, marqueeSpeed: CGFloat = 18, marqueeOpacity: Double = 0.6) {
         self.coverIDs = coverIDs
         self.covers = covers
         self.stretch = stretch
+        self.marqueeSpeed = marqueeSpeed
+        self.marqueeOpacity = marqueeOpacity
     }
 
     public var body: some View {
@@ -25,7 +29,7 @@ public struct FavoritesBackdrop: View {
                     let pull = min(max(proxy.frame(in: .global).minY + stretch, 0), stretch)
                     return content.offset(y: -pull / 2)
                 }
-                .opacity(Self.marqueeOpacity)
+                .opacity(marqueeOpacity)
             RadialGradient(
                 colors: [Palette.favorite.opacity(Self.glow), .clear],
                 center: .bottom, startRadius: 0, endRadius: Self.glowRadius
@@ -49,11 +53,11 @@ public struct FavoritesBackdrop: View {
 
     private var marquee: some View {
         VStack(spacing: Spacing.m) {
-            CoverMarquee(coverIDs: coverIDs, covers: covers, speed: Self.speed)
-            CoverMarquee(coverIDs: coverIDs.reversed(), covers: covers, speed: -Self.speed)
+            CoverMarquee(coverIDs: coverIDs, covers: covers, speed: marqueeSpeed)
+            CoverMarquee(coverIDs: coverIDs.reversed(), covers: covers, speed: -marqueeSpeed)
             CoverMarquee(
                 coverIDs: Array(coverIDs.dropFirst(coverIDs.count / 2) + coverIDs.prefix(coverIDs.count / 2)),
-                covers: covers, speed: Self.speed * Self.thirdRowShare
+                covers: covers, speed: marqueeSpeed * Self.thirdRowShare
             )
         }
         .rotationEffect(.degrees(Self.tilt))
@@ -64,11 +68,9 @@ public struct FavoritesBackdrop: View {
     public static let night = Color(red: 0.06, green: 0.02, blue: 0.06)
     public static let plum = Color(red: 0.24, green: 0.03, blue: 0.15)
 
-    private static let speed: CGFloat = 18
     private static let thirdRowShare: CGFloat = 0.7
     private static let tilt: Double = -10
     private static let marqueeScale: CGFloat = 1.25
-    private static let marqueeOpacity = 0.6
     private static let glow = 0.55
     private static let glowRadius: CGFloat = 360
     private static let topShade = 0.55

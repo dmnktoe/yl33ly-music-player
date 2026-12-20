@@ -330,6 +330,12 @@ struct TrackTable: NSViewRepresentable {
         coordinator.table = table
 
         let scroll = TrackScrollView()
+        if playlist != nil {
+            // The playlist header and status bar already occupy their own layout space.
+            // Do not let AppKit apply the surrounding SwiftUI safe-area insets again.
+            scroll.automaticallyAdjustsContentInsets = false
+            scroll.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        }
         scroll.documentView = table
         scroll.hasVerticalScroller = albumDetail == nil
         scroll.scrollsWithParent = isAlbumDetail
@@ -366,6 +372,7 @@ struct TrackTable: NSViewRepresentable {
         }
 
         private var trackReorder: TrackReorder?
+        private var hasPresentedPlaylistRows = false
         private var generation = -1
         private var layout = -1
         private var mark: NowPlayingMark?
@@ -418,6 +425,7 @@ struct TrackTable: NSViewRepresentable {
             }
 
             if generation != parent.generation || needsReload || albumChanged {
+                let initialPlaylistLoad = !hasPresentedPlaylistRows && parent.playlist != nil && parent.albumDetail == nil && !parent.rows.isEmpty
                 if generation == -1, parent.albumDetail == nil {
                     DispatchQueue.main.async { [weak table] in table?.fitColumns() }
                 }
@@ -433,8 +441,10 @@ struct TrackTable: NSViewRepresentable {
                 }
                 table.reloadData()
                 overlay?.reload(groups)
-                select(parent.selection, in: table, scroll: layoutChanged)
-                if let anchor, !layoutChanged { restore(anchor, in: table) }
+                select(parent.selection, in: table, scroll: layoutChanged && !initialPlaylistLoad)
+                if initialPlaylistLoad {
+                    hasPresentedPlaylistRows = true
+                } else if let anchor, !layoutChanged { restore(anchor, in: table) }
             } else {
                 if appearanceChanged { refreshArtworkEdge(in: table) }
                 if selectedIDs(in: table) != parent.selection {
