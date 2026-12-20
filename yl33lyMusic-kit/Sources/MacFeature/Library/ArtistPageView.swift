@@ -13,6 +13,7 @@ struct ArtistPageView: View {
     let pages: LibraryPageStack
 
     @State private var page: Page
+    @State private var topSnapshot: [TrackRow]?
     @State private var biography: Biography
     @State private var info: ArtistInfo?
     @State private var profile: ArtistProfile?
@@ -200,8 +201,10 @@ struct ArtistPageView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBar(text: page.isReady ? Formats.songCount(page.trackIDs.count) : String(localized: "Loading Library…"))
         }
+        .onDisappear { topSnapshot = nil }
         .task(id: inputs) {
             if let cached = Self.recent[inputs] {
+                if topSnapshot == nil { topSnapshot = cached.top }
                 page = cached
                 return
             }
@@ -209,6 +212,7 @@ struct ArtistPageView: View {
             let loaded = await Self.load(artistKey: artistKey, albums: session.content.albums, tracks: session.content.tracks)
             guard !Task.isCancelled else { return }
             Self.remember(loaded, for: inputs)
+            if topSnapshot == nil { topSnapshot = loaded.top }
             if page.isReady {
                 page = loaded
             } else {
@@ -225,9 +229,11 @@ struct ArtistPageView: View {
         reduceMotion ? Self.reducedFade : Motion.standard
     }
 
+    private var topTracks: [TrackRow] { topSnapshot ?? page.top }
+
     private var showsTop: Bool {
         let guestIDs = Set(page.guests.map(\.id))
-        return !page.top.isEmpty && !page.top.allSatisfy { guestIDs.contains($0.id) }
+        return !topTracks.isEmpty && !topTracks.allSatisfy { guestIDs.contains($0.id) }
     }
 
     private var sections: some View {
@@ -236,7 +242,7 @@ struct ArtistPageView: View {
                 factChips
             }
             if showsTop {
-                trackGrid(Text("Most Played"), page.top)
+                trackGrid(Text("Most Played"), topTracks, showsPlayCount: true)
             }
             if !page.albums.own.isEmpty {
                 albumGrid(Text("Albums"), page.albums.own, showsYear: true)
@@ -502,8 +508,8 @@ struct ArtistPageView: View {
 
     // MARK: - Songs
 
-    private func trackGrid(_ title: Text, _ tracks: [TrackRow]) -> some View {
-        ArtistTrackGrid(title: title, tracks: tracks, columns: Self.topColumns, session: session, pages: pages)
+    private func trackGrid(_ title: Text, _ tracks: [TrackRow], showsPlayCount: Bool = false) -> some View {
+        ArtistTrackGrid(title: title, tracks: tracks, columns: Self.topColumns, session: session, pages: pages, showsPlayCount: showsPlayCount)
     }
 
     // MARK: - Albums
