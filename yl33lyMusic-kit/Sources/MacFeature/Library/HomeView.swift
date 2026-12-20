@@ -126,20 +126,14 @@ struct HomeView: View {
                 coverID: nil, covers: session.covers
             )
         } else if let album = home.played.first {
-            Button {
-                pages.open(.album(album.id))
-            } label: {
-                CoverHeroCard(
-                    eyebrow: String(localized: "Continue Listening"),
-                    title: album.name.isEmpty ? String(localized: "Unknown Album") : album.name,
-                    subtitle: album.artist, coverID: album.coverArt, covers: session.covers,
-                    openTitle: { pages.open(.album(album.id)) },
-                    openSubtitle: { pages.open(.artist(album.artistKey)) },
-                    play: { PagePlayback.play(playback.albumTrackIDs(album.id), with: playback) }
-                )
-            }
-            .buttonStyle(.plain)
-            .pointerStyle(.link)
+            CoverHeroCard(
+                eyebrow: String(localized: "Continue Listening"),
+                title: album.name.isEmpty ? String(localized: "Unknown Album") : album.name,
+                subtitle: album.artist, coverID: album.coverArt, covers: session.covers,
+                openTitle: { pages.open(.album(album.id)) },
+                openSubtitle: { pages.open(.artist(album.artistKey)) },
+                play: { PagePlayback.play(playback.albumTrackIDs(album.id), with: playback) }
+            )
             .symbolContextMenu { albumMenu(album) }
         }
     }
