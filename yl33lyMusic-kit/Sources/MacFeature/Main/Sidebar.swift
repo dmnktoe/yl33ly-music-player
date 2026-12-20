@@ -495,12 +495,14 @@ struct SourceSpeaker: View {
     let isPlaying: Bool
 
     @Environment(\.backgroundProminence) private var backgroundProminence
+    @Environment(\.appearsActive) private var appearsActive
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Image(systemName: isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
             .font(.caption)
-            .foregroundStyle(backgroundProminence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(Palette.accent))
-            .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isPlaying)
+            .foregroundStyle(!appearsActive ? AnyShapeStyle(.secondary) : backgroundProminence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(Palette.accent))
+            .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isPlaying && appearsActive && !reduceMotion)
             .accessibilityLabel(isPlaying ? Text("Now Playing") : Text("Paused"))
     }
 }
