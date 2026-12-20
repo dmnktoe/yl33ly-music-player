@@ -200,7 +200,7 @@ private struct HeaderButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(isHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                 .frame(width: 18, height: 18)
                 .background(.quaternary.opacity(isHovered ? 1 : 0), in: .rect(cornerRadius: 5))
@@ -485,7 +485,7 @@ struct SidebarRow: View {
             }
         } icon: {
             Image(systemName: systemImage)
-                .imageScale(.small)
+                .imageScale(.medium)
         }
         .badge(count)
     }
@@ -498,7 +498,7 @@ struct SourceSpeaker: View {
 
     var body: some View {
         Image(systemName: isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
-            .font(.caption2)
+            .font(.caption)
             .foregroundStyle(backgroundProminence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(Palette.accent))
             .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isPlaying)
             .accessibilityLabel(isPlaying ? Text("Now Playing") : Text("Paused"))
@@ -527,14 +527,14 @@ private struct PlaylistThumbnail: View {
                 CoverView(id: first, size: .thumbnail, covers: covers)
             } else {
                 Image(systemName: isReadOnly ? "gearshape" : "music.note.list")
-                    .imageScale(.small)
+                    .imageScale(.medium)
             }
         }
         .frame(width: Self.side, height: Self.side)
         .clipShape(.rect(cornerRadius: Self.radius, style: .continuous))
     }
 
-    private static let side: CGFloat = 18
+    private static let side: CGFloat = 20
     private static let radius: CGFloat = 4
 }
 
@@ -567,7 +567,7 @@ private struct SidebarAccountBar: View {
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "server.rack")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(width: 28, height: 28)
                             .background(.tint, in: .rect(cornerRadius: 7, style: .continuous))
@@ -596,7 +596,7 @@ private struct SidebarAccountBar: View {
                     ServerMenuItems(management: servers)
                 } label: {
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 20, height: 20)
                         .contentShape(.rect)
@@ -611,7 +611,7 @@ private struct SidebarAccountBar: View {
                     app.refresh()
                 } label: {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.secondary)
                         .symbolEffect(.rotate, options: .repeating, isActive: app.isSynchronizing)
                         .frame(width: 20, height: 20)
