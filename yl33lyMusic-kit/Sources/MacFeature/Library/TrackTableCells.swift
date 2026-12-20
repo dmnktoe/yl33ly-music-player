@@ -8,6 +8,31 @@ import Tokens
 final class TrackTableView: NSTableView {
     private var isTrimming = false
     var coverMenu: ((NSPoint) -> NSMenu?)?
+    var artworkHitView: ((NSPoint) -> NSView?)?
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let local = convert(point, from: superview)
+        if !isHidden, visibleRect.contains(local), let target = artworkHitView?(local) {
+            return target
+        }
+        return super.hitTest(point)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        let column = column(withIdentifier: TrackTable.Artwork.column)
+        if column >= 0, !tableColumns[column].isHidden, rect(ofColumn: column).contains(point) {
+            // NSTableView can handle clicks itself even when artwork is layered over its rows.
+            // Never forward clicks in the artwork column to native row selection.
+            guard let target = artworkHitView?(point) else { return }
+            target.mouseDown(with: event)
+            if let up = window?.nextEvent(matching: .leftMouseUp) {
+                target.mouseUp(with: up)
+            }
+            return
+        }
+        super.mouseDown(with: event)
+    }
 
     private(set) var albumMenuRow: Int?
     private weak var menuRow: AlbumRowView?
