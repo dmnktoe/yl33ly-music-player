@@ -49,7 +49,7 @@ private struct ScrollingToolbarTitle: View {
     var body: some View {
         let distance = textWidth + Self.gap
         let cycle = Self.delay + distance / Self.speed
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
+        TimelineView(.animation) { context in
             let phase = max(0, context.date.timeIntervalSince(start)).truncatingRemainder(dividingBy: cycle)
             let offset = CGFloat(max(0, phase - Self.delay)) * Self.speed
             HStack(spacing: Self.gap) {
