@@ -11,6 +11,7 @@ struct ArtistTrackGrid: View {
     let columns: [GridItem]
     let session: AppModel.Session
     let pages: LibraryPageStack
+    var showsPlayCount = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
@@ -18,7 +19,7 @@ struct ArtistTrackGrid: View {
                 .font(.title3.weight(.semibold))
             LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xs) {
                 ForEach(tracks) { track in
-                    ArtistTrackTile(track: track, session: session, pages: pages) {
+                    ArtistTrackTile(track: track, session: session, pages: pages, showsPlayCount: showsPlayCount) {
                         play(track)
                     }
                 }
@@ -38,6 +39,7 @@ private struct ArtistTrackTile: View {
     let track: TrackRow
     let session: AppModel.Session
     let pages: LibraryPageStack
+    let showsPlayCount: Bool
     let play: () -> Void
 
     @Environment(\.undoManager) private var undoManager
@@ -49,6 +51,9 @@ private struct ArtistTrackTile: View {
 
     private var isCurrent: Bool { session.playback.track?.id == track.id }
     private var showsActions: Bool { hovered || focused }
+    private var isStarred: Bool {
+        session.content.tracks.first(where: { $0.id == track.id })?.isStarred ?? track.isStarred
+    }
 
     var body: some View {
         HStack(spacing: Spacing.s + 2) {
@@ -56,6 +61,14 @@ private struct ArtistTrackTile: View {
                 track: track, covers: session.covers, isCurrent: isCurrent,
                 openArtist: { pages.open(.artist($0.key)) }
             ) {
+                if showsPlayCount {
+                    Text(track.playCount.formatted())
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 24, alignment: .trailing)
+                        .help(Text("\(track.playCount) plays"))
+                }
                 favoriteButton
             }
             .albumNavigation { pages.open(.album($0)) }
@@ -112,20 +125,20 @@ private struct ArtistTrackTile: View {
 
     private var favoriteButton: some View {
         Button {
-            session.content.setStarred(!track.isStarred, for: [track.id], undoManager: undoManager)
+            session.content.setStarred(!isStarred, for: [track.id], undoManager: undoManager)
         } label: {
-            Image(systemName: track.isStarred ? "heart.fill" : "heart")
+            Image(systemName: isStarred ? "heart.fill" : "heart")
                 .font(.caption.weight(.medium))
-                .foregroundStyle(track.isStarred ? AnyShapeStyle(Palette.favorite) : AnyShapeStyle(.secondary))
+                .foregroundStyle(isStarred ? AnyShapeStyle(Palette.favorite) : AnyShapeStyle(.secondary))
                 .frame(width: 20, height: 24)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .help(track.isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
-        .accessibilityLabel(track.isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
-        .opacity(track.isStarred || showsActions ? 1 : 0)
-        .allowsHitTesting(track.isStarred || showsActions)
-        .accessibilityHidden(!track.isStarred && !showsActions)
+        .help(isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
+        .accessibilityLabel(isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
+        .opacity(isStarred || showsActions ? 1 : 0)
+        .allowsHitTesting(isStarred || showsActions)
+        .accessibilityHidden(!isStarred && !showsActions)
     }
 
     private var menuItems: some View {
