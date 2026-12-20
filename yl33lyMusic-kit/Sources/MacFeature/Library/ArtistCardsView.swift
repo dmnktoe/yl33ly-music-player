@@ -31,8 +31,9 @@ struct ArtistCardsView: View {
                 LibraryEmptyState(search: "", isFiltered: false)
             } else {
                 ScrollView {
-                    LazyVGrid(columns: columns, spacing: Self.spacing) {
-                        Section {
+                    VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
+                        PageHeadline(title: String(localized: "Artists"))
+                        LazyVGrid(columns: columns, spacing: Self.spacing) {
                             ForEach(artists) { artist in
                                 ArtistCard(
                                     name: artist.name.isEmpty ? String(localized: "Unknown Artist") : artist.name,
@@ -43,12 +44,10 @@ struct ArtistCardsView: View {
                                 )
                                 .symbolContextMenu { menu(artist.id) }
                             }
-                        } header: {
-                            PageHeadline(title: String(localized: "Artists"))
                         }
                     }
                     .background(LegacyScroller())
-                    .padding(Self.margin)
+                    .padding(PageHeadline.pageInset)
                     .animation(.snappy(duration: 0.34), value: coverSize)
                     .opacity(width > 0 ? 1 : 0)
                 }
