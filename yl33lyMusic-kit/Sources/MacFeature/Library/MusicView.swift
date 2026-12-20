@@ -55,6 +55,7 @@ struct MusicView: View {
                 list(artwork: false)
             }
         }
+        .stableDisplayMode(mode)
         .onChange(of: mode, initial: true) {
             if mode == .grid || mode == .coverFlow { mode = .list }
             if mode == .albumList, !TrackTable.Artwork.groupingFields.contains(sortField) {

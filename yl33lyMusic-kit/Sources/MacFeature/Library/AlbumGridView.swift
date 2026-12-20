@@ -68,7 +68,7 @@ struct AlbumGridView: View {
                         .opacity(size.width > 0 ? 1 : 0)
                 }
             } else {
-                ScrollView {
+                LibraryScrollView {
                     VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
                         PageHeadline(title: filter.compilationsOnly ? String(localized: "Compilations") : String(localized: "Albums"))
                         LazyVGrid(columns: columns, spacing: Self.rowSpacing) {
@@ -97,7 +97,6 @@ struct AlbumGridView: View {
                             }
                         }
                     }
-                    .background(OverlayScroller())
                     .padding(PageHeadline.pageInset)
                     .animation(.snappy(duration: 0.34), value: coverSize)
                     .opacity(size.width > 0 ? 1 : 0)
