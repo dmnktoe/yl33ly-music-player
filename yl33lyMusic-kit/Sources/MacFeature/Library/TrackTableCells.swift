@@ -9,6 +9,7 @@ final class TrackTableView: NSTableView {
     private var isTrimming = false
     var coverMenu: ((NSPoint) -> NSMenu?)?
     var artworkHitView: ((NSPoint) -> NSView?)?
+    var isPlaceholderRow: ((Int) -> Bool)?
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         let local = convert(point, from: superview)
@@ -31,6 +32,8 @@ final class TrackTableView: NSTableView {
             }
             return
         }
+        let clicked = row(at: point)
+        if clicked >= 0, isPlaceholderRow?(clicked) == true { return }
         super.mouseDown(with: event)
     }
 
