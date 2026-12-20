@@ -92,20 +92,14 @@ public struct CoverMarquee: View {
     public var body: some View {
         let tiles = repeated
         let cycle = CGFloat(tiles.count) * (Self.tileSide + Spacing.m)
+        let strip = CoverMarqueeStrip(tiles: tiles, covers: covers)
         TimelineView(.animation(paused: reduceMotion || holdsStill || tiles.isEmpty)) { context in
             let travel = CGFloat(context.date.timeIntervalSinceReferenceDate) * speed
             let remainder = travel.truncatingRemainder(dividingBy: max(cycle, 1))
             let phase = remainder < 0 ? remainder + cycle : remainder
             Color.clear
                 .overlay(alignment: .leading) {
-                    HStack(spacing: Spacing.m) {
-                        ForEach(Array((tiles + tiles + tiles).enumerated()), id: \.offset) { _, id in
-                            CoverView(id: id, size: .grid, covers: covers)
-                                .frame(width: Self.tileSide, height: Self.tileSide)
-                                .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
-                        }
-                    }
-                    .fixedSize()
+                    strip.equatable()
                     .offset(x: phase - 2 * cycle)
                 }
         }
@@ -121,4 +115,25 @@ public struct CoverMarquee: View {
 
     private static let tileSide: CGFloat = 108
     private static let minimumTiles = 8
+}
+
+// Keep artwork loading and layout independent of the animation clock.
+private struct CoverMarqueeStrip: View, Equatable {
+    let tiles: [String]
+    let covers: CoverArtCache
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.tiles == rhs.tiles && lhs.covers === rhs.covers
+    }
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            ForEach(Array((tiles + tiles + tiles).enumerated()), id: \.offset) { _, id in
+                CoverView(id: id, size: .grid, covers: covers)
+                    .frame(width: 108, height: 108)
+                    .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
+            }
+        }
+        .fixedSize()
+    }
 }
