@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.11.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.10.2...v1.11.0) (2026-12-21)
+
+
+### What’s New
+
+* **favorites:** confirm favorite changes with native toasts and haptics ([#298](https://github.com/dmnktoe/yl33ly-music-player/issues/298)) ([25a3648](https://github.com/dmnktoe/yl33ly-music-player/commit/25a3648c8349246196211077c74cf4c93ee076c9))
+* **ios:** refresh home, search and library navigation ([#259](https://github.com/dmnktoe/yl33ly-music-player/issues/259)) ([d8bfc59](https://github.com/dmnktoe/yl33ly-music-player/commit/d8bfc594797b6903476c82ce0814c28a2bb470e8))
+* **macos:** add chromatic glass and ambient artwork to Now Playing ([#294](https://github.com/dmnktoe/yl33ly-music-player/issues/294)) ([d36d10b](https://github.com/dmnktoe/yl33ly-music-player/commit/d36d10b4b516c29b7124b8b1f603aa570ecf6f8b))
+* use black and white accents and keep favorites pink on iOS and macOS ([#308](https://github.com/dmnktoe/yl33ly-music-player/issues/308)) ([55d6878](https://github.com/dmnktoe/yl33ly-music-player/commit/55d6878eb403afe36706484cc317a6b1c03b9265))
+* use the disk app icon on iOS and macOS ([#303](https://github.com/dmnktoe/yl33ly-music-player/issues/303)) ([0369492](https://github.com/dmnktoe/yl33ly-music-player/commit/03694923a734422f8ecb18688250dfabbef94817))
+
+
+### Fixes
+
+* **macos:** align the server footer with the library status bar ([#307](https://github.com/dmnktoe/yl33ly-music-player/issues/307)) ([2c19dc2](https://github.com/dmnktoe/yl33ly-music-player/commit/2c19dc26261e40e89971bbc3ea2d007cefffd384))
+* **macos:** distinguish selected, hovered and pressed view controls ([#306](https://github.com/dmnktoe/yl33ly-music-player/issues/306)) ([11b27db](https://github.com/dmnktoe/yl33ly-music-player/commit/11b27db00501b27263f2bc4ad6cd56d4895a92f1))
+* **macos:** resize Home album grids as the window changes ([#302](https://github.com/dmnktoe/yl33ly-music-player/issues/302)) ([ba1640f](https://github.com/dmnktoe/yl33ly-music-player/commit/ba1640f51c02705ff4ffc344547d4cf66adbb5ec))
+* **macos:** show active shuffle and repeat modes in the toolbar ([#305](https://github.com/dmnktoe/yl33ly-music-player/issues/305)) ([69f119c](https://github.com/dmnktoe/yl33ly-music-player/commit/69f119cdace1c83db23e76b30dfd5f68473e72c2))
+* **macos:** use a subtle highlight for selected sidebar rows ([#304](https://github.com/dmnktoe/yl33ly-music-player/issues/304)) ([c29b478](https://github.com/dmnktoe/yl33ly-music-player/commit/c29b478f23a735b3f88b2dff070f906ecab06c60))
+
 ## [1.10.2](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.10.1...v1.10.2) (2026-12-20)
 
 
