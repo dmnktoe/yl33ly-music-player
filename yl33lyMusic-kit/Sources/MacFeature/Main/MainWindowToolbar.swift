@@ -181,13 +181,9 @@ private struct PlaybackOptions: View {
         _ title: LocalizedStringKey, systemImage: String, isOn: Bool, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            let label = Label(title, systemImage: systemImage).labelStyle(.iconOnly)
-            if isOn {
-                label.foregroundStyle(.tint)
-            } else {
-                label
-            }
+            Label(title, systemImage: systemImage)
         }
+        .buttonStyle(PlayerToolbarButtonStyle(selected: isOn))
         .disabled(session.radio.station != nil)
         .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
     }
