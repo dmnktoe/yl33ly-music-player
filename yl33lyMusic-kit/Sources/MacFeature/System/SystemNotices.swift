@@ -27,6 +27,9 @@ final class SystemNotices: NSObject, UNUserNotificationCenterDelegate {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         center.setNotificationCategories(Set(Self.categories))
+        app.notices.favoriteHaptic = { adding in
+            NSHapticFeedbackManager.defaultPerformer.perform(adding ? .alignment : .levelChange, performanceTime: .now)
+        }
         app.notices.externalDelivery = { [weak self] notice in self?.deliver(notice) ?? false }
         Task { authorization = await center.notificationSettings().authorizationStatus }
         songWatch?.cancel()

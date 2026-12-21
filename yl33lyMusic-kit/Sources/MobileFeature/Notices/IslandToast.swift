@@ -26,7 +26,9 @@ struct IslandToastHost: View {
                     if let shown {
                         toast(shown.notice, island: island)
                             .id(shown.id)
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { hitArea.frame = $0 }
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                                hitArea.frame = shown.notice.key == .favorite ? .null : $0
+                            }
                             .onDisappear { hitArea.frame = .null }
                     }
                 }
@@ -38,7 +40,7 @@ struct IslandToastHost: View {
         .onChange(of: voiceOver, initial: true) { center.readingScale = voiceOver ? Self.voiceOverReading : 1 }
         .sensoryFeedback(trigger: shown?.id) { _, id in
             guard id != nil, let notice = shown?.notice else { return nil }
-            return notice.severity.feedback
+            return notice.key == .favorite ? nil : notice.severity.feedback
         }
     }
 
@@ -50,7 +52,7 @@ struct IslandToastHost: View {
         let shape = ConcentricRectangle(corners: .concentric(minimum: .fixed(island.cutout.height / 2)), isUniform: true)
         return NoticeLabel(
             systemImage: notice.systemImage, title: notice.title, message: notice.message,
-            tint: notice.severity.tint, actionTitle: notice.action?.title,
+            tint: notice.key == .favorite ? Palette.favorite : notice.severity.tint, actionTitle: notice.action?.title,
             actionSystemImage: notice.action?.systemImage
         ) {
             if let action = notice.action { center.perform(action) }

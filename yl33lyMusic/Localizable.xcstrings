@@ -531,6 +531,16 @@
         }
       }
     },
+    "Added to Favorites" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Favoriten hinzugefügt"
+          }
+        }
+      }
+    },
     "Added to Queue" : {
       "localizations" : {
         "de" : {
@@ -5217,6 +5227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entfernen …"
+          }
+        }
+      }
+    },
+    "Removed from Favorites" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Favoriten entfernt"
           }
         }
       }

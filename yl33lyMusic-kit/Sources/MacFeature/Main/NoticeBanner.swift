@@ -6,16 +6,26 @@ import yl33lyMusicCore
 
 struct NoticeBanner: View {
     let center: NoticeCenter
+    var favoritesOnly = false
+
+    @Environment(\.appearsActive) private var appearsActive
 
     @State private var isHovering = false
     @State private var drag: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
+    private var visibleEntry: NoticeCenter.Entry? {
+        guard let entry = center.current else { return nil }
+        if entry.notice.key == .favorite { return appearsActive ? entry : nil }
+        return favoritesOnly ? nil : entry
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
-            if let entry = center.current {
+            if let entry = visibleEntry {
                 banner(entry.notice)
+                    .allowsHitTesting(entry.notice.key != .favorite)
                     .id(entry.id)
                     .transition(transition)
             }
@@ -23,9 +33,9 @@ struct NoticeBanner: View {
         .frame(maxWidth: .infinity, alignment: .top)
         .padding(.top, Spacing.s)
         .padding(.horizontal, Spacing.l)
-        .animation(reduceMotion ? Self.fade : Motion.notice, value: center.current?.id)
-        .animation(Motion.quick, value: center.current?.revision)
-        .onChange(of: center.current?.id) { announce(center.current?.notice) }
+        .animation(reduceMotion ? Self.fade : Motion.notice, value: visibleEntry?.id)
+        .animation(Motion.quick, value: visibleEntry?.revision)
+        .onChange(of: center.current?.id) { announce(visibleEntry?.notice) }
         .onChange(of: voiceOver, initial: true) { center.readingScale = voiceOver ? Self.voiceOverReading : 1 }
     }
 
@@ -33,7 +43,7 @@ struct NoticeBanner: View {
         let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
         return NoticeLabel(
             systemImage: notice.systemImage, title: notice.title, message: notice.message,
-            tint: notice.severity.tint, actionTitle: notice.action?.title,
+            tint: notice.key == .favorite ? Palette.favorite : notice.severity.tint, actionTitle: notice.action?.title,
             actionSystemImage: notice.action?.systemImage
         ) {
             if let action = notice.action { center.perform(action) }
@@ -41,7 +51,7 @@ struct NoticeBanner: View {
         .padding(.vertical, Spacing.m)
         .padding(.leading, Spacing.m)
         .padding(.trailing, Spacing.l)
-        .frame(maxWidth: Self.maximumWidth)
+        .frame(maxWidth: notice.key == .favorite ? 340 : Self.maximumWidth)
         .glassEffect(.regular, in: shape)
         .overlay(alignment: .topLeading) {
             if isHovering {

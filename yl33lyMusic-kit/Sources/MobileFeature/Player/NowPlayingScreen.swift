@@ -356,8 +356,6 @@ private struct FavoriteHeart: View {
             }
         }
         .accessibilityLabel(isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
-        .sensoryFeedback(.impact(weight: .medium), trigger: additions)
-        .sensoryFeedback(.impact(weight: .light), trigger: removals)
     }
 }
 

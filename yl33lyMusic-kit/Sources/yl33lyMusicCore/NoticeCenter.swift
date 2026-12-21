@@ -22,6 +22,7 @@ public final class NoticeCenter {
         public static let manual = Timing(duration: { _ in nil }, gap: .zero)
 
         public static func reading(_ notice: Notice) -> Duration {
+            if notice.key == .favorite { return .seconds(1.8) }
             let base: Duration = switch notice.severity {
             case .info, .success: .seconds(2.6)
             case .warning: .seconds(4.5)
@@ -40,6 +41,8 @@ public final class NoticeCenter {
         didSet { if readingScale != oldValue { restartTimer() } }
     }
 
+    @ObservationIgnored public var favoriteHaptic: ((Bool) -> Void)?
+    @ObservationIgnored private var favoriteRevision = 0
     @ObservationIgnored public var handler: ((Notice.Action) -> Bool)?
     @ObservationIgnored public var externalDelivery: ((Notice) -> Bool)?
 
@@ -54,6 +57,27 @@ public final class NoticeCenter {
     }
 
     public var isHeld: Bool { holds > 0 }
+
+    func beginFavoriteEdit(adding: Bool) -> Int {
+        favoriteRevision += 1
+        pending.removeAll { $0.notice.key == .favorite }
+        if current?.notice.key == .favorite { dismiss() }
+        favoriteHaptic?(adding)
+        return favoriteRevision
+    }
+
+    func confirmFavoriteEdit(_ revision: Int, added: Bool, item: String) {
+        guard revision == favoriteRevision else { return }
+        favoriteRevision += 1
+        let confirmation = Notice.favoriteChanged(added: added, item: item)
+        post(confirmation)
+        guard let entry = pending.first(where: { $0.notice.key == .favorite }),
+              let lifetime = timing.duration(confirmation) else { return }
+        Task { [weak self] in
+            try? await Task.sleep(for: lifetime)
+            self?.pending.removeAll { $0.id == entry.id }
+        }
+    }
 
     public func post(_ notice: Notice) {
         if externalDelivery?(notice) == true { return }
@@ -96,6 +120,7 @@ public final class NoticeCenter {
     }
 
     public func dismissAll() {
+        favoriteRevision += 1
         pending.removeAll()
         promotion?.cancel()
         promotion = nil

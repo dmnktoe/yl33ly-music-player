@@ -63,6 +63,7 @@ public struct MacScenes: Scene {
 
         Window("Song Info", id: LibraryTools.infoWindow) {
             TrackInfoWindow()
+                .overlay(alignment: .top) { NoticeBanner(center: app.notices, favoritesOnly: true) }
                 .environment(app)
                 .tint(Palette.accent)
         }
@@ -73,6 +74,7 @@ public struct MacScenes: Scene {
 
         Window("Duplicates", id: LibraryTools.duplicatesWindow) {
             DuplicatesWindow()
+                .overlay(alignment: .top) { NoticeBanner(center: app.notices, favoritesOnly: true) }
                 .environment(app)
                 .tint(Palette.accent)
         }
@@ -83,6 +85,7 @@ public struct MacScenes: Scene {
 
         Window("Gaps", id: LibraryTools.gapsWindow) {
             GapsWindow()
+                .overlay(alignment: .top) { NoticeBanner(center: app.notices, favoritesOnly: true) }
                 .environment(app)
                 .tint(Palette.accent)
         }
@@ -123,6 +126,7 @@ public struct MacScenes: Scene {
 
         MenuBarExtra(isInserted: $showsMenuBarPlayer) {
             MenuBarPlayerView()
+                .overlay(alignment: .top) { NoticeBanner(center: app.notices, favoritesOnly: true) }
                 .environment(app)
                 .tint(Palette.accent)
         } label: {
