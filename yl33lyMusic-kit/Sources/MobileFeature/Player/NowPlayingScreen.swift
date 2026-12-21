@@ -212,14 +212,10 @@ struct NowPlayingScreen: View {
 
             if let track = playback.track {
                 let row = session.content.row(for: track.id) ?? track
-                Button(
-                    row.isStarred ? "Remove from Favorites" : "Add to Favorites",
-                    systemImage: row.isStarred ? "heart.fill" : "heart"
-                ) {
-                    session.content.setStarred(!row.isStarred, for: [row.id])
+                FavoriteHeart(isStarred: row.isStarred) {
+                    session.content.setStarred($0, for: [row.id])
                 }
-                .buttonStyle(CircleStyle(highlight: row.isStarred ? Palette.favorite : nil))
-                .contentTransition(.symbolEffect(.replace))
+                .id(row.id)
                 Menu {
                     TrackMenu(track: row, session: session)
                 } label: {
@@ -229,15 +225,6 @@ struct NowPlayingScreen: View {
             }
         }
         .labelStyle(.iconOnly)
-        .sensoryFeedback(trigger: favoriteState) { old, new in
-            guard old.trackID == new.trackID, old.isStarred != new.isStarred else { return nil }
-            return new.isStarred ? .impact(weight: .medium) : .impact(weight: .light)
-        }
-    }
-
-    private var favoriteState: FavoriteState {
-        let row = playback.track.map { session.content.row(for: $0.id) ?? $0 }
-        return FavoriteState(trackID: row?.id, isStarred: row?.isStarred ?? false)
     }
 
     private var transport: some View {
@@ -317,9 +304,84 @@ struct NowPlayingScreen: View {
     private static let routeSide: CGFloat = 28
 }
 
-private struct FavoriteState: Equatable {
-    var trackID: String?
-    var isStarred: Bool
+private struct FavoriteHeart: View {
+    let isStarred: Bool
+    let setStarred: (Bool) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var additions = 0
+    @State private var removals = 0
+
+    var body: some View {
+        Button {
+            if isStarred {
+                removals += 1
+            } else {
+                additions += 1
+            }
+            setStarred(!isStarred)
+        } label: {
+            if reduceMotion {
+                Image(systemName: isStarred ? "heart.fill" : "heart")
+                    .contentTransition(.identity)
+            } else {
+                ZStack {
+                    Image(systemName: "heart")
+                        .keyframeAnimator(initialValue: CGFloat(1), trigger: removals) { content, scale in
+                            content.scaleEffect(scale)
+                        } keyframes: { _ in
+                            CubicKeyframe(0.86, duration: 0.08)
+                            CubicKeyframe(1, duration: 0.16)
+                        }
+                        .opacity(isStarred ? 0 : 1)
+                    Image(systemName: "heart.fill")
+                        .symbolEffect(.bounce.up, options: .speed(1.5), value: additions)
+                        .opacity(isStarred ? 1 : 0)
+                }
+            }
+        }
+        .buttonStyle(CircleStyle(highlight: isStarred ? Palette.favorite : nil))
+        .overlay {
+            if !reduceMotion {
+                Color.clear
+                    .keyframeAnimator(initialValue: CGFloat.zero, trigger: additions) { content, phase in
+                        content.overlay { HeartBloom(phase: phase) }
+                    } keyframes: { _ in
+                        MoveKeyframe(0)
+                        LinearKeyframe(1, duration: 0.44)
+                    }
+                    .opacity(isStarred ? 1 : 0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityLabel(isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
+        .sensoryFeedback(.impact(weight: .medium), trigger: additions)
+        .sensoryFeedback(.impact(weight: .light), trigger: removals)
+    }
+}
+
+private struct HeartBloom: View {
+    let phase: CGFloat
+
+    var body: some View {
+        let travel = 1 - (1 - phase) * (1 - phase)
+        let intensity = max(0, sin(phase * .pi))
+        ZStack {
+            Circle()
+                .stroke(Palette.favorite, lineWidth: 1.5 * (1 - phase))
+                .scaleEffect(0.52 + travel * 0.68)
+                .opacity(0.55 * intensity)
+            ForEach(0..<6, id: \.self) { index in
+                Circle()
+                    .fill(Palette.favorite.mix(with: .white, by: index.isMultiple(of: 2) ? 0.32 : 0.12))
+                    .frame(width: 2.5, height: 2.5)
+                    .scaleEffect(intensity)
+                    .offset(y: -11 - 12 * travel)
+                    .rotationEffect(.degrees(Double(index) * 60 + 15))
+            }
+        }
+    }
 }
 
 private struct CircleLabel: ViewModifier {
