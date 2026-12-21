@@ -28,6 +28,8 @@ targets:
       - path: yl33lyMusic
         excludes:
           - Info.plist
+          - AppIcon.icon
+      - path: disk.icon
     dependencies:
       - package: yl33lyMusic-kit
         product: yl33lyMusicCore
@@ -108,6 +110,8 @@ targets:
       - path: yl33lyMusic-mac
         excludes:
           - Info.plist
+          - AppIcon.icon
+      - path: disk.icon
       - path: yl33lyMusic/Assets.xcassets
       - path: yl33lyMusic/Localizable.xcstrings
       - path: yl33lyMusic/InfoPlist.xcstrings
