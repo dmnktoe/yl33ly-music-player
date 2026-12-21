@@ -381,7 +381,7 @@ struct LibraryHomeScreen: View {
                 } label: {
                     Image(systemName: "play.fill")
                         .font(.system(size: ContinueListeningCard.playGlyph, weight: .bold))
-                        .foregroundStyle(cardPalette(for: album) == nil ? Color.white : Color.black)
+                        .foregroundStyle(cardPalette(for: album) == nil ? Palette.onAccent : Color.black)
                         .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
                         .glassEffect(
                             .regular.tint(cardPalette(for: album) == nil ? Palette.accent : .white.opacity(ContinueListeningCard.playTint)).interactive(),
@@ -576,6 +576,7 @@ struct LibraryHomeScreen: View {
                 ForEach(SmartList.allCases) { list in
                     NavigationLink(value: MobileRoute.smartList(list)) {
                         smartCard(title: list.title, systemImage: list.systemImage, count: smartLists.count(list))
+                            .tint(list == .favorites ? Palette.favorite : Palette.accent)
                     }
                     .buttonStyle(PressStyle())
                     .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 5, span: isCompact ? 4 : 1, spacing: Spacing.m)
@@ -941,6 +942,7 @@ struct LibraryBrowseScreen: View {
             }
             NavigationLink(value: MobileRoute.smartList(.favorites)) {
                 ListRow(title: "Favorites", systemImage: "heart.fill")
+                    .tint(Palette.favorite)
             }
             NavigationLink(value: MobileRoute.radio) {
                 ListRow(title: "Radio", systemImage: "dot.radiowaves.left.and.right", count: session.radio.stations.count)

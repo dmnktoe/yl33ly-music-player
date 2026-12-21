@@ -335,7 +335,7 @@ private struct PlaylistGridCard: View {
         Button(action: play) {
             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                 .font(.footnote.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Palette.onAccent)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: PlaylistMetric.playButton, height: PlaylistMetric.playButton)
                 .glassEffect(.regular.tint(.accentColor), in: .circle)

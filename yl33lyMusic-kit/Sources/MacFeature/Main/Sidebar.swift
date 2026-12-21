@@ -486,6 +486,7 @@ struct SidebarRow: View {
         } icon: {
             Image(systemName: systemImage)
                 .imageScale(.medium)
+                .foregroundStyle(systemImage == SmartList.favorites.systemImage ? Palette.favorite : Palette.accent)
         }
         .badge(count)
     }

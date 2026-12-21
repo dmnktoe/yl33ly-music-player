@@ -42,7 +42,7 @@ public struct Elevation: Sendable {
 
 public enum Palette {
     public static let accent = Color("AccentColor")
-    public static let favorite = accent
+    public static let favorite = Color("FavoriteColor")
     public static let success = Color.green
     public static let warning = Color.orange
     public static let error = Color.red
@@ -51,7 +51,11 @@ public enum Palette {
     public static let selectedFill = Color.primary.opacity(0.14)
 
     #if os(macOS)
-    public static let accentNSColor = NSColor(named: "AccentColor") ?? .controlAccentColor
+    public static let accentNSColor = NSColor(named: "AccentColor") ?? .labelColor
+    public static let favoriteNSColor = NSColor(favorite)
+    public static let onAccent = Color(nsColor: .textBackgroundColor)
+    #elseif os(iOS)
+    public static let onAccent = Color(uiColor: .systemBackground)
     #endif
 }
 

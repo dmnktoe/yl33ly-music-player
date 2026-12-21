@@ -125,7 +125,7 @@ struct CoverHeroCard: View {
         Button(action: action) {
             Image(systemName: "play.fill")
                 .font(.system(size: Self.playGlyph, weight: .bold))
-                .foregroundStyle(isTinted ? Color.black : Color.white)
+                .foregroundStyle(isTinted ? Color.black : Palette.onAccent)
                 .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
                 .contentShape(.circle)
         }

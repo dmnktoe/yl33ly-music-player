@@ -464,7 +464,7 @@ struct SettingsIcon: View {
             .symbolVariant(.fill)
             .font(.system(size: Self.glyph, weight: .medium))
             .imageScale(.medium)
-            .foregroundStyle(.white)
+            .foregroundStyle(color == Palette.accent ? Palette.onAccent : .white)
             .frame(width: Self.side, height: Self.side)
             .background(color, in: .rect(cornerRadius: Self.radius, style: .continuous))
             .accessibilityHidden(true)
@@ -540,7 +540,7 @@ private struct Monogram: View {
     var body: some View {
         Text(verbatim: title.first.map { String($0).uppercased() } ?? "N")
             .font(font)
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.onAccent)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.accent.gradient, in: .circle)
     }
