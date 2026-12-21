@@ -208,7 +208,7 @@ struct PlayerToolbarDivider: View {
 }
 
 struct PlayerToolbarButtonStyle: ButtonStyle {
-    var selected = false
+    var selected: Bool? = nil
     var standalone = false
     @Environment(\.isEnabled) private var isEnabled
 
@@ -217,14 +217,12 @@ struct PlayerToolbarButtonStyle: ButtonStyle {
             .labelStyle(.iconOnly)
             .font(.system(size: 16, weight: .semibold))
             .frame(width: standalone ? NowPlayingDisplay.height : PlayerToolbarMetrics.buttonWidth, height: NowPlayingDisplay.height)
-            .background {
-                Capsule()
-                    .fill(Color.primary.opacity(selected ? 0.20 : configuration.isPressed ? 0.13 : 0))
-                    .padding(.vertical, selected ? Spacing.xs : 0)
-            }
-            .modifier(ToolbarHover())
-            .opacity(isEnabled ? 1 : 0.4)
             .contentShape(.rect)
+            .modifier(ToolbarHover(
+                selected: selected == true, isPressed: configuration.isPressed,
+                inset: selected != nil && !standalone
+            ))
+            .opacity(isEnabled ? 1 : 0.4)
     }
 }
 
@@ -309,14 +307,41 @@ private struct VolumeSlider: View {
     }
 }
 
-struct ToolbarHover: ViewModifier {
+struct ToolbarSelectionStyle: ButtonStyle {
+    let selected: Bool
     @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(.rect)
+            .modifier(ToolbarHover(selected: selected, isPressed: configuration.isPressed))
+            .opacity(isEnabled ? 1 : 0.4)
+    }
+}
+
+struct ToolbarHover: ViewModifier {
+    var selected = false
+    var isPressed = false
+    var inset = false
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isHovered = false
+
+    private var fillOpacity: Double {
+        if isEnabled && isPressed { return selected ? 0.34 : 0.14 }
+        if isEnabled && isHovered { return selected ? 0.27 : 0.08 }
+        return selected ? 0.19 : 0
+    }
 
     func body(content: Content) -> some View {
         content
             .background {
-                Capsule().fill(.primary.opacity(isEnabled && isHovered ? 0.08 : 0))
+                Capsule()
+                    .fill(Color.primary.opacity(fillOpacity))
+                    .padding(.horizontal, inset ? 1 : 0)
+                    .padding(.vertical, inset ? Spacing.xs : 0)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: fillOpacity)
+                    .allowsHitTesting(false)
             }
             .onHover { isHovered = $0 }
     }

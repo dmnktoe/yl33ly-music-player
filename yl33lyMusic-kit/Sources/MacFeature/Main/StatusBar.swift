@@ -69,7 +69,9 @@ struct StatusBar: View {
                                     .frame(width: 26, height: 20)
                                     .contentShape(.rect)
                             }
-                            .buttonStyle(.borderless)
+                            .buttonStyle(ToolbarSelectionStyle(selected: presenter.isShown))
+                            .foregroundStyle(.primary)
+                            .accessibilityAddTraits(presenter.isShown ? .isSelected : [])
                             .help("View Options (⌘J)")
                             .accessibilityLabel("View Options")
                             .popover(isPresented: $presenter.isShown, arrowEdge: .top) {
@@ -119,8 +121,8 @@ struct StatusBar: View {
                 .frame(width: 26, height: 22)
                 .contentShape(.rect)
         }
-        .buttonStyle(.borderless)
-        .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+        .buttonStyle(ToolbarSelectionStyle(selected: active))
+        .foregroundStyle(active ? Color.primary : Color.secondary)
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(active ? .isSelected : [])
@@ -136,8 +138,8 @@ struct StatusBar: View {
                 .frame(width: 26, height: 20)
                 .contentShape(.rect)
         }
-        .buttonStyle(.borderless)
-        .foregroundStyle(showHeader ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+        .buttonStyle(ToolbarSelectionStyle(selected: showHeader))
+        .foregroundStyle(showHeader ? Color.primary : Color.secondary)
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(showHeader ? .isSelected : [])
@@ -153,8 +155,8 @@ struct StatusBar: View {
                 .frame(width: 26, height: 20)
                 .contentShape(.rect)
         }
-        .buttonStyle(.borderless)
-        .foregroundStyle(showBrowser ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+        .buttonStyle(ToolbarSelectionStyle(selected: showBrowser))
+        .foregroundStyle(showBrowser ? Color.primary : Color.secondary)
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(showBrowser ? .isSelected : [])
