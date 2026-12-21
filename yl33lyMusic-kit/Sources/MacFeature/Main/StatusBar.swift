@@ -29,7 +29,8 @@ struct StatusBar: View {
     @FocusState private var isFilterFocused: Bool
 
     private static let inset = Spacing.s
-    private static let height = FilterField.height + 2 * Spacing.xs
+    // Both window footers put a native divider above this content area.
+    static let contentHeight = FilterField.height + 2 * Spacing.xs
 
     static func artistCount(_ count: Int, isLoaded: Bool) -> String {
         guard isLoaded else { return String(localized: "Loading Library…") }
@@ -57,7 +58,7 @@ struct StatusBar: View {
                 .accessibilityLabel(text)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, textInset)
-                .frame(height: Self.height)
+                .frame(height: Self.contentHeight)
                 .overlay(alignment: .leading) {
                     HStack(spacing: Spacing.xxs) {
                         if tools.hasOptions {
