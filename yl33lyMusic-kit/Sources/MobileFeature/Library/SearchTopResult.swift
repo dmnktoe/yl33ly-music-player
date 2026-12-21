@@ -29,7 +29,7 @@ struct SearchTopResult<Menu: View>: View {
             Button(action: hit.play) {
                 Image(systemName: hit.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: SearchTopResultCard.playGlyph, weight: .bold))
-                    .foregroundStyle(hit.coverID == nil ? Color.white : Color.black)
+                    .foregroundStyle(hit.coverID == nil ? Palette.onAccent : Color.black)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
                     .glassEffect(

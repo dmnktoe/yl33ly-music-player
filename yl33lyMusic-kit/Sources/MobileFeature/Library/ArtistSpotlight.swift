@@ -86,7 +86,7 @@ struct ArtistSpotlightShelf: View {
             } label: {
                 Image(systemName: "shuffle")
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.onAccent)
                     .frame(width: Self.shuffleSize, height: Self.shuffleSize)
                     .glassEffect(.regular.tint(.accentColor), in: .circle)
                     .padding(Spacing.l)

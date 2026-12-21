@@ -97,13 +97,13 @@ struct ArtistSpotlightShelf: View {
             } label: {
                 Image(systemName: "shuffle")
                     .font(.body.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.onAccent)
                     .frame(width: Self.shuffleSize, height: Self.shuffleSize)
                     .contentShape(.circle)
             }
             .buttonStyle(.plain)
             .pointerStyle(.link)
-            .glassEffect(.regular.tint(.accentColor).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Palette.accent).interactive(), in: .circle)
             .padding(Spacing.l)
             .accessibilityLabel(Text("Shuffle \(artist.name)"))
             .help(Text("Shuffle \(artist.name)"))

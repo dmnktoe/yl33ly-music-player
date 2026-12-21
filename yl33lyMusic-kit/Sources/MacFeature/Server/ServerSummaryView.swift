@@ -262,7 +262,7 @@ struct ServerSummaryView: View {
                 HStack(spacing: Spacing.l) {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: Self.figureSymbolSize, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.onAccent)
                         .symbolEffect(.rotate, isActive: app.isSynchronizing)
                         .frame(width: Self.figureBadgeSize, height: Self.figureBadgeSize)
                         .background(Palette.accent.gradient, in: .circle)
