@@ -554,43 +554,36 @@ private struct SidebarAccountBar: View {
     @Environment(AppModel.self) private var app
     @State private var isHovered = false
 
-    static let height: CGFloat = 54
+    private var serverName: String { app.accountList.title(for: session.account) }
 
     private var isSelected: Bool { session.playlists.selection == .server }
 
     var body: some View {
         VStack(spacing: 0) {
             Divider()
-            HStack(spacing: 10) {
+            HStack(spacing: Spacing.xs) {
                 Button {
                     session.playlists.selection = .server
                 } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 6) {
                         Image(systemName: "server.rack")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 28, height: 28)
-                            .background(.tint, in: .rect(cornerRadius: 7, style: .continuous))
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(verbatim: app.accountList.title(for: session.account))
-                                .font(.system(size: 12, weight: .semibold))
-                                .lineLimit(1)
-                            HStack(spacing: 5) {
-                                Circle()
-                                    .fill(app.connection.statusColor)
-                                    .frame(width: 6, height: 6)
-                                Text(statusText)
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                            }
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(Color(nsColor: .textBackgroundColor))
+                            .frame(width: 20, height: 20)
+                            .background(Palette.accent, in: .rect(cornerRadius: 5, style: .continuous))
+                        ViewThatFits(in: .horizontal) {
+                            serverLabel(showsStatus: true).fixedSize(horizontal: true, vertical: false)
+                            serverLabel(showsStatus: false)
                         }
                         Spacer(minLength: 0)
                     }
+                    .frame(height: 24)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .help(String(localized: "Server Details"))
+                .accessibilityLabel(Text(verbatim: serverName))
+                .accessibilityValue(Text(verbatim: statusText))
+                .help(Text(verbatim: "\(serverName) · \(statusText)"))
 
                 Menu {
                     ServerMenuItems(management: servers)
@@ -598,7 +591,7 @@ private struct SidebarAccountBar: View {
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
-                        .frame(width: 20, height: 20)
+                        .frame(width: 24, height: 24)
                         .contentShape(.rect)
                 }
                 .menuStyle(.button)
@@ -614,7 +607,7 @@ private struct SidebarAccountBar: View {
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.secondary)
                         .symbolEffect(.rotate, options: .repeating, isActive: app.isSynchronizing)
-                        .frame(width: 20, height: 20)
+                        .frame(width: 24, height: 24)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -622,20 +615,34 @@ private struct SidebarAccountBar: View {
                 .accessibilityLabel("Sync Library")
                 .help("Sync Library")
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, Spacing.xs)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(.quaternary.opacity(isSelected ? 1 : isHovered ? 0.6 : 0))
             )
-            .padding(.horizontal, 8)
-            .frame(maxHeight: .infinity)
+            .padding(.horizontal, Spacing.s)
+            .frame(height: StatusBar.contentHeight)
             .onHover { isHovered = $0 }
             .symbolContextMenu { ServerMenuItems(management: servers) }
         }
-        .frame(height: Self.height)
         .background(.bar, ignoresSafeAreaEdges: .bottom)
         .allowsWindowActivationEvents(true)
+    }
+
+    private func serverLabel(showsStatus: Bool) -> some View {
+        HStack(spacing: Spacing.xs) {
+            Text(verbatim: serverName)
+                .font(.system(size: 12, weight: .semibold))
+            Circle()
+                .fill(app.connection.statusColor)
+                .frame(width: 6, height: 6)
+            if showsStatus {
+                Text(statusText)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .lineLimit(1)
     }
 
     private var statusText: String {
