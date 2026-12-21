@@ -51,6 +51,7 @@ struct HomeView: View {
     let pages: LibraryPageStack
 
     @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let home: HomeArrangement
     let layout: MainWindowLayout
 
@@ -246,9 +247,11 @@ struct HomeView: View {
                     } else {
                         ForEach(albums.prefix(columns.count * rows)) { album in
                             AlbumTileButton(album: album, session: session, pages: pages)
+                                .transition(.opacity)
                         }
                     }
                 }
+                .animation(reduceMotion ? nil : Motion.quick, value: layout.homeColumns.library)
             }
         }
     }
