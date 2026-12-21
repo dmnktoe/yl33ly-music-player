@@ -1161,12 +1161,32 @@
         }
       }
     },
+    "Drag the handles to change the order. Hidden sections stay off Home." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehe die Griffe, um die Reihenfolge zu ändern. Ausgeblendete Bereiche erscheinen auf Start nicht."
+          }
+        }
+      }
+    },
     "Drag the handles to change the order. Hidden sections stay out of the Library home." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zieh an den Griffen, um die Reihenfolge zu ändern. Ausgeblendete Bereiche erscheinen nicht auf der Mediathek-Startseite."
+          }
+        }
+      }
+    },
+    "Edit Sections" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereiche bearbeiten"
           }
         }
       }
@@ -1247,6 +1267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cover-Animationen anhalten"
+          }
+        }
+      }
+    },
+    "Home, Library and Search always stay. Up to %lld more tabs fit in between." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start, Mediathek und Suche bleiben verfügbar. Dazwischen passen bis zu %lld weitere Tabs."
           }
         }
       }
@@ -1431,6 +1461,16 @@
         }
       }
     },
+    "Random Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zufällige Titel"
+          }
+        }
+      }
+    },
     "Remaining Time" : {
       "localizations" : {
         "de" : {
@@ -1457,6 +1497,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf Standard zurücksetzen"
+          }
+        }
+      }
+    },
+    "Search Artists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interpreten suchen"
+          }
+        }
+      }
+    },
+    "Search Library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediathek durchsuchen"
           }
         }
       }
@@ -7051,6 +7111,16 @@
         }
       }
     },
+    "Top Hits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Treffer"
+          }
+        }
+      }
+    },
     "Top Rated" : {
       "localizations" : {
         "de" : {
@@ -7427,6 +7497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "WLAN"
+          }
+        }
+      }
+    },
+    "Wide Layout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei mehr Platz"
           }
         }
       }
