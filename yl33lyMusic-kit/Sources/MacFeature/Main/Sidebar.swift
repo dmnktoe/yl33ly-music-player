@@ -69,7 +69,7 @@ struct Sidebar: View {
             Section("Library") {
                 SidebarRow(Text("Home"), systemImage: "house")
                     .sidebarItem(SidebarItem.home, selected: model.selection)
-                    .background(OverlayScroller())
+                    .background(OverlayScroller(hidesSelection: true))
                 SidebarRow(Text("Songs"), systemImage: "music.note")
                     .sidebarItem(SidebarItem.music, selected: model.selection)
                 SidebarRow(Text("Artists"), systemImage: "music.mic")
@@ -238,9 +238,9 @@ private struct PlaylistRow: View {
             PlaylistThumbnail(coverIDs: coverIDs, covers: session.covers, isReadOnly: playlist.isReadOnly)
         }
         .badge(session.content.isLoaded ? playlist.trackIDs.count : 0)
-        .listRowBackground(
-            isTargeted ? DropHighlight() : nil
-        )
+        .overlay {
+            if isTargeted { DropHighlight().allowsHitTesting(false) }
+        }
         .dropDestination(for: TrackSelection.self) { selections, _ in
             let ids = selections.flatMap { $0.trackIDs }
             guard !playlist.isReadOnly, !ids.isEmpty else { return false }
@@ -653,6 +653,12 @@ private extension View {
     func sidebarItem(_ item: SidebarItem, selected: SidebarItem?) -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
+            .listRowBackground(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.primary.opacity(selected == item ? 0.09 : 0))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 1)
+            )
             .tag(item)
             .simultaneousGesture(TapGesture().onEnded {
                 if selected == item { WindowState.shared.rootRequests += 1 }

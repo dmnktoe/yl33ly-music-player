@@ -46,13 +46,20 @@ struct LibraryScrollView<Content: View>: View {
 }
 
 struct OverlayScroller: NSViewRepresentable {
-    func makeNSView(context: Context) -> Probe { Probe() }
+    var hidesSelection = false
+
+    func makeNSView(context: Context) -> Probe {
+        let probe = Probe()
+        probe.hidesSelection = hidesSelection
+        return probe
+    }
 
     func updateNSView(_ probe: Probe, context: Context) {
         probe.configure()
     }
 
     final class Probe: NSView {
+        var hidesSelection = false
         private static let styles = NSMapTable<NSScrollView, NSKeyValueObservation>.weakToStrongObjects()
 
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -64,6 +71,9 @@ struct OverlayScroller: NSViewRepresentable {
 
         func configure() {
             guard window != nil, let scrollView = enclosingScrollView else { return }
+            if hidesSelection, let table = scrollView.documentView as? NSTableView, table.selectionHighlightStyle != .none {
+                table.selectionHighlightStyle = .none
+            }
             if scrollView.scrollerStyle != .overlay { scrollView.scrollerStyle = .overlay }
             guard Self.styles.object(forKey: scrollView) == nil else { return }
             let observation = scrollView.observe(\.scrollerStyle) { scrollView, _ in
