@@ -14,6 +14,7 @@ public nonisolated enum Notice: Hashable, Sendable {
     case downloadsFailed(count: Int, reason: String)
     case playlistEditFailed(PlaylistEdit, reason: String)
     case libraryEditFailed(LibraryEdit, reason: String)
+    case favoriteChanged(added: Bool, item: String)
     case smartPlaylistsNotSaved
     case addedToQueue(count: Int, placement: QueuePlacement)
     case addedToPlaylist(name: String, count: Int)
@@ -49,7 +50,7 @@ public nonisolated enum Notice: Hashable, Sendable {
 
     public enum Key: Hashable, Sendable {
         case playback, station, connection, sync, keychain, downloads, playlistEdit, libraryEdit
-        case smartPlaylists, queue, playlistAdd, similarSongs, playlistFile
+        case favorite, smartPlaylists, queue, playlistAdd, similarSongs, playlistFile
     }
 
     public var key: Key {
@@ -62,6 +63,7 @@ public nonisolated enum Notice: Hashable, Sendable {
         case .downloadsFailed: .downloads
         case .playlistEditFailed: .playlistEdit
         case .libraryEditFailed: .libraryEdit
+        case .favoriteChanged: .favorite
         case .smartPlaylistsNotSaved: .smartPlaylists
         case .addedToQueue: .queue
         case .addedToPlaylist: .playlistAdd
@@ -72,7 +74,7 @@ public nonisolated enum Notice: Hashable, Sendable {
 
     public var severity: Severity {
         switch self {
-        case .addedToQueue, .addedToPlaylist: .success
+        case .addedToQueue, .addedToPlaylist, .favoriteChanged: .success
         case .noSimilarSongs: .info
         case .serverUnreachable, .passwordNotSaved, .stationWithoutStream, .playlistFileEmpty, .playlistFileUnmatched:
             .warning
@@ -96,6 +98,7 @@ public nonisolated enum Notice: Hashable, Sendable {
         case .playlistEditFailed: "music.note.list"
         case .libraryEditFailed(.rating, _): "star.slash.fill"
         case .libraryEditFailed(.favorite, _): "heart.slash.fill"
+        case .favoriteChanged(let added, _): added ? "heart.fill" : "heart"
         case .smartPlaylistsNotSaved: "gearshape.fill"
         case .addedToQueue(_, .next): "text.line.first.and.arrowtriangle.forward"
         case .addedToQueue(_, .later): "text.line.last.and.arrowtriangle.forward"
@@ -118,6 +121,8 @@ public nonisolated enum Notice: Hashable, Sendable {
         case .downloadsFailed: String(localized: "Download Failed")
         case .playlistEditFailed: String(localized: "Playlist Not Saved")
         case .libraryEditFailed: String(localized: "Not Saved")
+        case .favoriteChanged(let added, _):
+            added ? String(localized: "Added to Favorites") : String(localized: "Removed from Favorites")
         case .smartPlaylistsNotSaved: String(localized: "Smart Playlists Not Saved")
         case .addedToQueue(_, .next): String(localized: "Playing Next")
         case .addedToQueue(_, .later): String(localized: "Added to Queue")
@@ -154,6 +159,7 @@ public nonisolated enum Notice: Hashable, Sendable {
             "\(edit.failure) \(reason)"
         case .libraryEditFailed(let edit, let reason):
             "\(edit.failure) \(reason)"
+        case .favoriteChanged(_, let item): item
         case .smartPlaylistsNotSaved:
             String(localized: "The smart playlists couldn’t be saved on this device.")
         case .addedToQueue(let count, _):

@@ -198,7 +198,8 @@ public final class LibraryContent {
     }
 
     public func setStarred(_ starred: Bool, for ids: [String], undoManager: UndoManager? = nil) {
-        if let undoManager, !ids.isEmpty {
+        guard let first = ids.first else { return }
+        if let undoManager {
             let previous = Dictionary(grouping: ids) { row(for: $0)?.isStarred ?? false }
             undoManager.registerEdit(on: self, named: String(localized: "Favorite")) { content, manager in
                 for (value, group) in previous {
@@ -211,7 +212,11 @@ public final class LibraryContent {
             row.isStarred = starred
             row.dateStarred = starred ? row.dateStarred ?? date : nil
         }
-        change(ids, apply, failure: .favorite) { library, client in
+        let item = ids.count == 1 ? row(for: first)?.title ?? "" : String(localized: "\(ids.count.formatted()) songs")
+        let edit = notices.beginFavoriteEdit(adding: starred)
+        change(ids, apply, failure: .favorite, onSuccess: { [notices] in
+            notices.confirmFavoriteEdit(edit, added: starred, item: item)
+        }) { library, client in
             try await library.setStarred(starred, trackIDs: ids, using: client)
         }
     }
@@ -237,6 +242,7 @@ public final class LibraryContent {
         _ ids: [String],
         _ apply: @escaping (inout TrackRow) -> Void,
         failure: Notice.LibraryEdit,
+        onSuccess: (() -> Void)? = nil,
         send: @escaping (Library, SubsonicClient?) async throws -> Void
     ) {
         guard !ids.isEmpty else { return }
@@ -254,6 +260,7 @@ public final class LibraryContent {
             do {
                 try await send(library, AppProfile.demoTrackCount == nil ? client : nil)
                 overlays[key] = nil
+                onSuccess?()
             } catch {
                 Self.log.error("Edit failed: \(String(describing: error), privacy: .public)")
                 overlays[key] = nil

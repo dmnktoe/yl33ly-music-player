@@ -3,6 +3,7 @@ import AudioEngine
 import yl33lyMusicCore
 import OSLog
 import SwiftUI
+import UIKit
 
 public struct MobileScene: Scene {
     let app: AppModel
@@ -10,6 +11,9 @@ public struct MobileScene: Scene {
 
     public init(app: AppModel) {
         self.app = app
+        app.notices.favoriteHaptic = { adding in
+            UIImpactFeedbackGenerator(style: adding ? .medium : .light).impactOccurred()
+        }
         WidgetCommands.install(app: app)
         do {
             try PlaybackSession.configure()

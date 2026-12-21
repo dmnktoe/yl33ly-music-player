@@ -61,6 +61,9 @@ public final class Playback {
     private let defaults: UserDefaults
     private let player = AudioPlayer()
     private let commands: AsyncStream<@Sendable (AudioPlayer) async -> Void>.Continuation
+    #if os(iOS)
+    @ObservationIgnored private var remoteFavorite: RemoteFavoriteCommand?
+    #endif
     @ObservationIgnored private var nowPlaying: NowPlayingCenter?
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
 
@@ -174,6 +177,15 @@ public final class Playback {
         nowPlaying = NowPlayingCenter(covers: covers) { [weak self] command in
             self?.handle(command)
         }
+        #if os(iOS)
+        remoteFavorite = RemoteFavoriteCommand { [weak self] in
+            guard let self, let id = self.track?.id, self.radio?.isActive != true,
+                  let row = self.content.row(for: id) else { return nil }
+            return RemoteFavoriteItem(id: id, starred: row.isStarred)
+        } save: { [weak self] id, starred in
+            self?.content.setStarred(starred, for: [id])
+        }
+        #endif
         lifecycleObserver = NotificationCenter.default.addObserver(
             forName: AppLifecycle.suspendNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -186,6 +198,10 @@ public final class Playback {
         restoreState = .closed
         if let lifecycleObserver { NotificationCenter.default.removeObserver(lifecycleObserver) }
         lifecycleObserver = nil
+        #if os(iOS)
+        remoteFavorite?.unregister()
+        remoteFavorite = nil
+        #endif
         radio?.stop()
         stop()
         nowPlaying?.unregister()

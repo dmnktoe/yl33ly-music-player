@@ -57,6 +57,55 @@ struct NoticeMappingTests {
 @MainActor
 @Suite("Notice center")
 struct NoticeCenterTests {
+    @Test("Only the last successful favorite edit confirms, with one impact per action")
+    func favoriteEdits() {
+        let center = NoticeCenter(timing: .manual)
+        var impacts: [Bool] = []
+        center.favoriteHaptic = { impacts.append($0) }
+        let add = center.beginFavoriteEdit(adding: true)
+        let remove = center.beginFavoriteEdit(adding: false)
+        center.confirmFavoriteEdit(add, added: true, item: "Song")
+        #expect(center.current == nil)
+        center.confirmFavoriteEdit(remove, added: false, item: "Song")
+        center.confirmFavoriteEdit(remove, added: false, item: "Song")
+        #expect(center.current?.notice == .favoriteChanged(added: false, item: "Song"))
+        #expect(center.current?.notice.systemImage == "heart")
+        #expect(center.current?.revision == 0)
+        #expect(impacts == [true, false])
+        #expect(center.pending.isEmpty)
+    }
+
+    @Test("A failed reversal cannot leave an earlier confirmation visible or queued")
+    func favoriteFailure() {
+        let center = NoticeCenter(timing: .manual)
+        let add = center.beginFavoriteEdit(adding: true)
+        center.confirmFavoriteEdit(add, added: true, item: "Song")
+        #expect(center.current?.notice.systemImage == "heart.fill")
+        _ = center.beginFavoriteEdit(adding: false)
+        center.post(.libraryEditFailed(.favorite, reason: "Offline"))
+        #expect(center.current?.notice.severity == .error)
+        let retry = center.beginFavoriteEdit(adding: false)
+        center.confirmFavoriteEdit(retry, added: false, item: "Song")
+        #expect(center.pending.count == 1)
+        let latest = center.beginFavoriteEdit(adding: true)
+        #expect(center.pending.isEmpty)
+        center.dismissAll()
+        center.confirmFavoriteEdit(latest, added: true, item: "Song")
+        #expect(center.current == nil)
+    }
+
+    @Test("A favorite confirmation expires behind a longer warning")
+    func favoriteExpiry() async throws {
+        let center = NoticeCenter(timing: .init(duration: { $0.key == .favorite ? .milliseconds(40) : nil }, gap: .zero))
+        center.post(.passwordNotSaved)
+        let edit = center.beginFavoriteEdit(adding: true)
+        center.confirmFavoriteEdit(edit, added: true, item: "Song")
+        #expect(center.pending.count == 1)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(center.current?.notice == .passwordNotSaved)
+        #expect(center.pending.isEmpty)
+    }
+
     @Test("Shows the first notice and queues the rest in order")
     func queues() {
         let center = NoticeCenter(timing: .manual)
