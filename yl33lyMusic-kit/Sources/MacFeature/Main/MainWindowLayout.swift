@@ -26,14 +26,12 @@ struct PlayerToolbarMetrics: Equatable {
 @Observable
 final class MainWindowLayout {
     private(set) var homeColumns = HomeView.Columns(width: 0)
-
     private(set) var isLiveResizing = false
-    @ObservationIgnored private var detailWidth: CGFloat = 0
 
     func update(detailWidth: CGFloat) {
         guard detailWidth.isFinite, detailWidth > 0 else { return }
-        self.detailWidth = detailWidth
-        if !isLiveResizing { updateHomeColumns() }
+        let columns = HomeView.Columns(width: detailWidth)
+        if homeColumns != columns { homeColumns = columns }
     }
 
     func beginLiveResize() {
@@ -42,12 +40,6 @@ final class MainWindowLayout {
 
     func endLiveResize() {
         isLiveResizing = false
-        updateHomeColumns()
-    }
-
-    private func updateHomeColumns() {
-        let columns = HomeView.Columns(width: detailWidth)
-        if homeColumns != columns { homeColumns = columns }
     }
 }
 
