@@ -82,7 +82,7 @@ struct ToolbarViewModeSwitch: View {
                 .glassEffectTransition(.matchedGeometry)
             } else {
                 Button("View", systemImage: "slider.horizontal.3") { showingModes.toggle() }
-                    .buttonStyle(PlayerToolbarButtonStyle(standalone: true))
+                    .buttonStyle(PlayerToolbarButtonStyle(selected: showingModes, standalone: true))
                     .disabled(available.isEmpty)
                     .help("View")
                     .glassEffect(.regular.interactive(), in: .circle)
@@ -106,10 +106,8 @@ struct ToolbarViewModeSwitch: View {
                                     .padding(Spacing.s)
                                     .contentShape(.rect)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(ToolbarSelectionStyle(selected: selected == item))
                                 .foregroundStyle(Color.primary.opacity(selected == item ? 1 : 0.86))
-                                .background(.primary.opacity(selected == item ? 0.12 : 0), in: .capsule)
-                                .modifier(ToolbarHover())
                                 .help(title(item))
                                 .disabled(!available.contains(item))
                                 .accessibilityAddTraits(selected == item ? .isSelected : [])
