@@ -10,8 +10,8 @@ struct Scrubber: NSViewRepresentable {
     let duration: TimeInterval
     let downloaded: Double?
     let ink: NSColor
-    var isAccent = true
     var isLoading = false
+    var toolbar: ToolbarScrubberStyle?
     let onSeek: (TimeInterval) -> Void
 
     func makeNSView(context: Context) -> ScrubberControl {
@@ -24,7 +24,7 @@ struct Scrubber: NSViewRepresentable {
 
     func updateNSView(_ control: ScrubberControl, context: Context) {
         control.ink = ink
-        control.isAccent = isAccent
+        control.toolbar = toolbar
         control.isLoading = isLoading
         control.duration = duration
         control.downloaded = downloaded
@@ -33,9 +33,15 @@ struct Scrubber: NSViewRepresentable {
     }
 }
 
+struct ToolbarScrubberStyle: Equatable {
+    let accent: NSColor
+    let increasedContrast: Bool
+    let motion: Bool
+}
+
 final class ScrubberControl: NSView {
     var position: TimeInterval = 0 {
-        didSet { if position != oldValue, dragged == nil { place(.glide) } }
+        didSet { if position != oldValue, dragged == nil { place(toolbar == nil ? .glide : .instant) } }
     }
     var duration: TimeInterval = 0 {
         didSet { if duration != oldValue { place(.instant) } }
@@ -46,11 +52,30 @@ final class ScrubberControl: NSView {
     var ink = NSColor.labelColor {
         didSet { if ink != oldValue { colorize() } }
     }
-    var isAccent = true {
-        didSet { if isAccent != oldValue { colorize() } }
+    var toolbar: ToolbarScrubberStyle? {
+        didSet {
+            guard toolbar != oldValue else { return }
+            let previous = fill.presentation()?.colors ?? fill.colors
+            colorize()
+            if let toolbar, let oldValue, toolbar.motion, !toolbar.increasedContrast, oldValue.accent != toolbar.accent {
+                let fade = CABasicAnimation(keyPath: "colors")
+                fade.fromValue = previous
+                fade.toValue = fill.colors
+                fade.duration = NowPlayingDisplay.fadeDuration
+                fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                fill.add(fade, forKey: "colors")
+            }
+            place(.instant)
+            if toolbar?.motion != oldValue?.motion { animateSweep() }
+        }
     }
     var isLoading = false {
-        didSet { if isLoading != oldValue { animateSweep() } }
+        didSet {
+            if isLoading != oldValue {
+                place(.instant)
+                animateSweep()
+            }
+        }
     }
     var onSeek: ((TimeInterval) -> Void)?
 
@@ -60,6 +85,7 @@ final class ScrubberControl: NSView {
     private let track = CALayer()
     private let buffer = CALayer()
     private let fill = CAGradientLayer()
+    private let tip = CALayer()
     private let knob = CALayer()
     private let sweepClip = CALayer()
     private let sweep = CAGradientLayer()
@@ -91,7 +117,7 @@ final class ScrubberControl: NSView {
         sweep.endPoint = CGPoint(x: 1, y: 0.5)
         sweep.locations = [0, 0.7, 1]
         sweepClip.addSublayer(sweep)
-        for sublayer in [track, buffer, sweepClip, fill, knob] { layer?.addSublayer(sublayer) }
+        for sublayer in [track, buffer, sweepClip, fill, tip, knob] { layer?.addSublayer(sublayer) }
         colorize()
     }
 
@@ -113,20 +139,27 @@ final class ScrubberControl: NSView {
     }
 
     private func colorize() {
+        fill.removeAnimation(forKey: "colors")
         effectiveAppearance.performAsCurrentDrawingAppearance {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
-            let accent = Palette.accentNSColor
-            track.backgroundColor = ink.withAlphaComponent(0.14).cgColor
-            buffer.backgroundColor = ink.withAlphaComponent(0.14).cgColor
-            if isAccent {
+            let increased = toolbar?.increasedContrast == true
+            track.backgroundColor = ink.withAlphaComponent(increased ? 0.22 : 0.14).cgColor
+            buffer.backgroundColor = ink.withAlphaComponent(increased ? 0.24 : 0.14).cgColor
+            if let toolbar {
+                let label = ink.usingColorSpace(.sRGB) ?? .black
+                let color = toolbar.accent.usingColorSpace(.sRGB) ?? label
+                let tint = color.blended(withFraction: label.redComponent > 0.5 ? 0.58 : 0.72, of: label) ?? label
+                let elapsed = increased ? label : tint
+                let highlight = elapsed.blended(withFraction: 0.09, of: .white) ?? elapsed
+                fill.colors = [elapsed.cgColor, increased ? label.cgColor : highlight.cgColor]
+                tip.backgroundColor = label.cgColor
+            } else {
+                let accent = Palette.accentNSColor
                 fill.colors = [
                     accent.cgColor,
                     (accent.blended(withFraction: 0.35, of: .white) ?? accent).cgColor,
                 ]
-            } else {
-                let solid = ink.withAlphaComponent(Self.inkFill).cgColor
-                fill.colors = [solid, solid]
             }
             sweep.colors = [
                 ink.withAlphaComponent(0).cgColor,
@@ -148,14 +181,19 @@ final class ScrubberControl: NSView {
     private func place(_ motion: Motion) {
         let active = isHovered || dragged != nil
         let inset = Self.knobSize / 2
-        let height = active ? Self.activeHeight : Self.restingHeight
+        let height: CGFloat
+        if let toolbar {
+            height = dragged != nil ? Self.activeHeight : (isHovered || toolbar.increasedContrast ? Self.restingHeight : 2)
+        } else {
+            height = active ? Self.activeHeight : Self.restingHeight
+        }
         let width = max(0, bounds.width - 2 * inset)
         let y = bounds.midY - height / 2
         let share = fraction
         let size = duration > 0 && active ? Self.knobSize : 0
 
         CATransaction.begin()
-        switch motion {
+        switch toolbar?.motion == false ? .instant : motion {
         case .instant:
             CATransaction.setDisableActions(true)
         case .glide:
@@ -172,6 +210,10 @@ final class ScrubberControl: NSView {
         buffer.cornerRadius = height / 2
         fill.frame = CGRect(x: inset, y: y, width: width * share, height: height)
         fill.cornerRadius = height / 2
+        tip.opacity = toolbar != nil && !active && share > 0 && !isLoading ? 0.72 : 0
+        tip.bounds = CGRect(x: 0, y: 0, width: height + 1, height: height + 1)
+        tip.cornerRadius = (height + 1) / 2
+        tip.position = CGPoint(x: inset + width * share, y: bounds.midY)
         knob.bounds = CGRect(x: 0, y: 0, width: size, height: size)
         knob.cornerRadius = size / 2
         knob.position = CGPoint(x: inset + width * share, y: bounds.midY)
@@ -179,14 +221,18 @@ final class ScrubberControl: NSView {
         sweepClip.cornerRadius = height / 2
         sweep.frame = CGRect(x: 0, y: 0, width: width * Self.sweepBand, height: height)
         CATransaction.commit()
-        if motion == .instant, isLoading { animateSweep() }
+        if isLoading, sweepWidth != width { animateSweep() }
     }
 
+    private var sweepWidth: CGFloat = 0
+
     private func animateSweep() {
+        sweepWidth = sweepClip.bounds.width
         sweep.removeAllAnimations()
         sweepClip.removeAllAnimations()
         sweepClip.opacity = isLoading ? 1 : 0
         guard isLoading else { return }
+        guard toolbar?.motion != false else { return }
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             let pulse = CABasicAnimation(keyPath: "opacity")
             pulse.fromValue = 0.3
@@ -207,7 +253,6 @@ final class ScrubberControl: NSView {
         sweep.add(travel, forKey: "sweep")
     }
 
-    private static let inkFill: CGFloat = 0.85
     private static let sweepPeak: CGFloat = 0.55
     private static let sweepBand: CGFloat = 0.45
     private static let sweepPeriod: CFTimeInterval = 1.4

@@ -1,4 +1,5 @@
 #if os(macOS)
+import AppKit
 import AudioEngine
 import DesignSystem
 import LibraryStore
@@ -15,7 +16,9 @@ struct NowPlayingDisplay: View {
     let isResizing: Bool
 
     @Environment(AppModel.self) private var app
-    @State private var tint = CoverTint()
+    @Environment(\.appearsActive) private var appearsActive
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var tint = CoverTint(includesAmbience: true)
     @State private var showsLoading = false
     @State private var isHovered = false
 
@@ -29,10 +32,18 @@ struct NowPlayingDisplay: View {
     static let subtitleFont = Font.system(size: 10)
     static let glyph: CGFloat = 12
     private static let minimumWidthForTimeLabels: CGFloat = 212
-    private static let tintOpacity = 0.14
+    static let fadeDuration = 0.8
+    static let coverFade = Animation.easeInOut(duration: fadeDuration)
+
+    private var motion: Bool { appearsActive && !reduceMotion }
 
     private var isLoading: Bool {
         session.radio.isActive ? session.radio.status == .loading : session.playback.status == .loading
+    }
+
+    private struct ArtworkRequest: Equatable {
+        let source: ObjectIdentifier
+        let id: String?
     }
 
     private var coverID: String? {
@@ -40,22 +51,32 @@ struct NowPlayingDisplay: View {
     }
 
     var body: some View {
+        let artworkID = coverID
         content
             .frame(width: displayWidth, height: Self.height)
-            .glassEffect(.regular.tint(tint.palette.isColorful ? tint.palette.accent.opacity(Self.tintOpacity) : .clear), in: .capsule)
+            .background {
+                ZStack {
+                    if let treatment = tint.treatment {
+                        ToolbarAmbience(treatment: treatment)
+                            .id(treatment.id)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(motion ? Self.coverFade : nil, value: tint.treatment?.id)
+            }
+            .glassEffect(.regular, in: .capsule)
             .onHover { isHovered = $0 }
-            .animation(Motion.standard, value: tint.palette)
-            .task(id: coverID) {
-                await tint.update(coverID: coverID, covers: session.covers)
+            .task(id: ArtworkRequest(source: ObjectIdentifier(session.covers), id: artworkID)) {
+                await tint.update(coverID: artworkID, covers: session.covers)
             }
             .task(id: isLoading) {
                 guard isLoading else {
-                    withAnimation(.easeOut(duration: 0.35)) { showsLoading = false }
+                    withAnimation(motion ? .easeOut(duration: 0.35) : nil) { showsLoading = false }
                     return
                 }
                 try? await Task.sleep(for: .milliseconds(300))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeIn(duration: 0.25)) { showsLoading = true }
+                withAnimation(motion ? .easeIn(duration: 0.25) : nil) { showsLoading = true }
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(showsLoading ? String(localized: "Loading") : String(localized: "Now Playing"))
@@ -69,7 +90,9 @@ struct NowPlayingDisplay: View {
         } else if let track = playback.track {
             TrackDisplay(
                 track: track, playback: playback, session: session, smartLists: smartLists, pages: pages,
-                isLoading: showsLoading, isHovered: isHovered, timeWidth: timeLabelWidth, allowsMarquee: !isResizing && displayWidth >= 164
+                isLoading: showsLoading, isHovered: isHovered, timeWidth: timeLabelWidth,
+                allowsMarquee: !isResizing && displayWidth >= 164 && playback.isPlaying && motion,
+                tint: tint, motion: motion && !isResizing
             )
         } else if let progress = app.syncProgress {
             DisplayRow {
@@ -196,8 +219,10 @@ private struct DisplayRow<Artwork: View, Center: View, Accessory: View>: View {
     let artwork: Artwork
     let center: Center
     let accessory: Accessory
+    private let raisesArtwork: Bool
 
-    init(@ViewBuilder artwork: () -> Artwork, @ViewBuilder center: () -> Center, @ViewBuilder accessory: () -> Accessory) {
+    init(raisesArtwork: Bool = false, @ViewBuilder artwork: () -> Artwork, @ViewBuilder center: () -> Center, @ViewBuilder accessory: () -> Accessory) {
+        self.raisesArtwork = raisesArtwork
         self.artwork = artwork()
         self.center = center()
         self.accessory = accessory()
@@ -211,6 +236,7 @@ private struct DisplayRow<Artwork: View, Center: View, Accessory: View>: View {
                 .overlay {
                     NowPlayingDisplay.artworkShape.strokeBorder(.primary.opacity(0.1), lineWidth: Stroke.hairline)
                 }
+                .shadow(color: .black.opacity(raisesArtwork ? 0.22 : 0), radius: 1.5, y: 1)
             center
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             accessory
@@ -248,7 +274,7 @@ private struct DisplayTitle<Subtitle: View>: View {
     }
 }
 
-private struct PlaceholderArtwork: View {
+struct PlaceholderArtwork: View {
     var body: some View {
         Rectangle()
             .fill(.quaternary)
@@ -296,6 +322,11 @@ private struct TrackDisplay: View {
     let isHovered: Bool
     let timeWidth: CGFloat
     let allowsMarquee: Bool
+    let tint: CoverTint
+    let motion: Bool
+
+    @State private var artworkHovered = false
+    @Environment(\.colorSchemeContrast) private var contrast
 
     @AppStorage(SettingsKey.showsRemainingTime) private var showsRemaining = true
 
@@ -307,23 +338,37 @@ private struct TrackDisplay: View {
 
     var body: some View {
         let context = PlayingContext.current(in: session, smartLists: smartLists)
-        DisplayRow {
+        let palette = tint.palette
+        let scrubberStyle = ToolbarScrubberStyle(
+            accent: palette.isColorful ? NSColor(palette.accent) : .labelColor,
+            increasedContrast: contrast == .increased, motion: motion
+        )
+        DisplayRow(raisesArtwork: true) {
             Button {
                 PlayingContext.open(in: session, smartLists: smartLists, pages: pages)
             } label: {
                 DisplayArtwork(isLoading: isLoading) {
-                    CoverView(id: track.coverArt, size: .thumbnail, covers: session.covers)
+                    ToolbarRecord(treatment: tint.treatment, isHovered: artworkHovered, motion: motion)
                 }
             }
             .buttonStyle(.plain)
-            .modifier(ToolbarHover())
+            .onHover { artworkHovered = $0 }
             .pointerStyle(.link)
             .help(context.map { String(localized: "Show \($0.title)") } ?? String(localized: "Show \(track.album)"))
             .accessibilityLabel(context.map { String(localized: "Show \($0.title)") } ?? String(localized: "Show \(track.album)"))
         } center: {
             VStack(spacing: 0) {
-                ToolbarMarquee(text: track.title, font: NowPlayingDisplay.titleFont, isEnabled: allowsMarquee)
-                    .frame(height: Self.titleHeight)
+                ZStack {
+                    ToolbarMarquee(text: track.title, font: NowPlayingDisplay.titleFont, isEnabled: allowsMarquee)
+                        .id(track.id)
+                        .transition(.asymmetric(
+                            insertion: .offset(y: 3).combined(with: .opacity),
+                            removal: .offset(y: -3).combined(with: .opacity)
+                        ))
+                }
+                .frame(height: Self.titleHeight)
+                .clipped()
+                .animation(motion ? Motion.standard : nil, value: track.id)
                 TimelineView(.animation(minimumInterval: 0.25, paused: !playback.isPositionRunning)) { timeline in
                     let position = playback.position(at: timeline.date)
                     VStack(spacing: 0) {
@@ -348,7 +393,8 @@ private struct TrackDisplay: View {
                         .frame(height: Self.subtitleHeight)
                         Scrubber(
                             position: position, duration: playback.duration,
-                            downloaded: playback.downloaded, ink: .labelColor, isAccent: false, isLoading: isLoading
+                            downloaded: playback.downloaded, ink: .labelColor, isLoading: isLoading,
+                            toolbar: scrubberStyle
                         ) { playback.seek(to: $0) }
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(height: Self.scrubberHeight)
@@ -356,10 +402,10 @@ private struct TrackDisplay: View {
                 }
             }
         } accessory: {
-            LiveLevelIndicator(isAnimating: playback.isPlaying)
+            LiveLevelIndicator(isAnimating: playback.isPlaying && motion && !isLoading)
                 .frame(width: Self.levelWidth, height: Self.levelHeight)
                 .opacity(isLoading ? 0 : 1)
-                .animation(Motion.standard, value: isLoading)
+                .animation(motion ? Motion.standard : nil, value: isLoading)
                 .accessibilityHidden(true)
         }
     }
@@ -372,7 +418,7 @@ private struct TrackDisplay: View {
             .frame(width: timeWidth, alignment: .leading)
             .clipped()
             .opacity(isHovered && timeWidth == NowPlayingDisplay.timeWidth ? 1 : 0)
-            .animation(Motion.quick, value: isHovered)
+            .animation(motion ? Motion.quick : nil, value: isHovered)
             .accessibilityHidden(true)
     }
 
@@ -393,7 +439,7 @@ private struct TrackDisplay: View {
         .opacity(isHovered && timeWidth == NowPlayingDisplay.timeWidth ? 1 : 0)
         .allowsHitTesting(isHovered && timeWidth == NowPlayingDisplay.timeWidth)
         .accessibilityHidden(timeWidth < NowPlayingDisplay.timeWidth)
-        .animation(Motion.quick, value: isHovered)
+        .animation(motion ? Motion.quick : nil, value: isHovered)
         .help("Click to switch between remaining time and total duration")
         .accessibilityLabel(timeLabel(trailing))
     }
@@ -456,6 +502,8 @@ private struct LiveTrack: View {
     let statusText: String
     let isLoading: Bool
 
+    @Environment(\.appearsActive) private var appearsActive
+
     private static let levelWidth: CGFloat = 11
     private static let levelHeight: CGFloat = 8
     private static let labelTracking: CGFloat = 0.6
@@ -464,7 +512,7 @@ private struct LiveTrack: View {
     var body: some View {
         let isLive = status == .playing
         HStack(spacing: 0) {
-            LiveLevelIndicator(isAnimating: isLive)
+            LiveLevelIndicator(isAnimating: isLive && appearsActive)
                 .frame(width: Self.levelWidth, height: Self.levelHeight)
                 .frame(width: NowPlayingDisplay.timeWidth, alignment: .leading)
             Capsule()
@@ -489,14 +537,15 @@ private struct LiveTrack: View {
 
 private struct LiveSweep: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
-        TimelineView(.animation) { context in
+        TimelineView(.animation(paused: reduceMotion || !appearsActive)) { context in
             let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Self.period) / Self.period
             GeometryReader { proxy in
                 let band = proxy.size.width * Self.bandFraction
-                if reduceMotion {
-                    Rectangle().fill(.primary.opacity(Self.peak * (0.5 + 0.5 * sin(phase * 2 * .pi))))
+                if reduceMotion || !appearsActive {
+                    Rectangle().fill(.primary.opacity(Self.peak / 2))
                 } else {
                     LinearGradient(
                         stops: [

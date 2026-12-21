@@ -93,6 +93,7 @@ let package = Package(
             resources: [.copy("Fixtures")]
         ),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
+        .testTarget(name: "MacFeatureTests", dependencies: ["MacFeature"]),
         .testTarget(name: "yl33lyMusicCoreTests", dependencies: ["yl33lyMusicCore"]),
         .testTarget(name: "NowPlayingShareTests", dependencies: ["NowPlayingShare"]),
     ],

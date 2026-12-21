@@ -1,5 +1,6 @@
 #if os(macOS)
 import CoreGraphics
+import CoreImage
 import LibraryStore
 import yl33lyMusicCore
 import Observation
@@ -85,41 +86,90 @@ nonisolated struct CoverPalette: Equatable, Sendable {
     }
 }
 
+nonisolated final class CoverTreatment: Sendable {
+    let id: String
+    let image: CGImage
+    let palette: CoverPalette
+    let ambient: CGImage?
+
+    private static let context = CIContext(options: [.cacheIntermediates: false])
+
+    init(id: String, image: CGImage, includesAmbience: Bool) {
+        self.id = id
+        self.image = image
+        palette = CoverPalette.make(from: image)
+        guard includesAmbience, palette.isColorful else {
+            ambient = nil
+            return
+        }
+        let side: CGFloat = 24
+        let sample = CIImage(cgImage: image).transformed(
+            by: CGAffineTransform(scaleX: side / CGFloat(image.width), y: side / CGFloat(image.height))
+        )
+        let blur = sample.clampedToExtent().applyingGaussianBlur(sigma: side / 5)
+        ambient = Self.context.createCGImage(blur, from: CGRect(x: 0, y: 0, width: side, height: side))
+    }
+}
+
 @Observable
 final class CoverTint {
-    private(set) var palette = CoverPalette.neutral
-    @ObservationIgnored private var coverID: String?
-    @ObservationIgnored private var cache: [String: CoverPalette] = [:]
+    private(set) var treatment: CoverTreatment?
+    var palette: CoverPalette { treatment?.palette ?? .neutral }
+
+    private let includesAmbience: Bool
+    private let cache = NSCache<NSString, CoverTreatment>()
+    @ObservationIgnored private weak var source: CoverArtCache?
+    @ObservationIgnored private var request = 0
+
+    init(includesAmbience: Bool = false) {
+        self.includesAmbience = includesAmbience
+        cache.countLimit = 96
+        cache.totalCostLimit = 4 * 1024 * 1024
+    }
 
     func update(coverID: String?, covers: CoverArtCache) async {
-        guard coverID != self.coverID else { return }
-        self.coverID = coverID
+        guard !Task.isCancelled else { return }
+        request += 1
+        let current = request
+        if source !== covers {
+            source = covers
+            cache.removeAllObjects()
+            treatment = nil
+        }
         guard let coverID else {
-            apply(.neutral)
+            treatment = nil
             return
         }
-        if let known = cache[coverID] {
-            apply(known)
+        guard treatment?.id != coverID else { return }
+        if let known = cache.object(forKey: coverID as NSString) {
+            treatment = known
             return
         }
-        let image: CGImage? = if let cached = covers.cachedImage(id: coverID, size: .thumbnail) {
-            cached
-        } else {
+
+        let fallback = Task {
+            try await Task.sleep(for: .milliseconds(250))
+            if !Task.isCancelled, current == request { treatment = nil }
+        }
+        defer { fallback.cancel() }
+        let thumbnail = await withTaskCancellationHandler {
             try? await covers.image(id: coverID, size: .thumbnail)
+        } onCancel: {
+            fallback.cancel()
         }
-        guard let image, coverID == self.coverID else { return }
-        let palette = await Self.extract(image)
-        cache[coverID] = palette
-        if coverID == self.coverID { apply(palette) }
+        guard !Task.isCancelled, current == request else { return }
+        guard let thumbnail else {
+            treatment = nil
+            return
+        }
+        let result = await Self.extract(id: coverID, image: thumbnail, includesAmbience: includesAmbience)
+        guard !Task.isCancelled, current == request else { return }
+        cache.setObject(result, forKey: coverID as NSString, cost: thumbnail.bytesPerRow * thumbnail.height)
+        treatment = result
     }
 
     @concurrent
-    private nonisolated static func extract(_ image: CGImage) async -> CoverPalette {
-        CoverPalette.make(from: image)
-    }
-
-    private func apply(_ palette: CoverPalette) {
-        withAnimation(.easeInOut(duration: 0.9)) { self.palette = palette }
+    private nonisolated static func extract(id: String, image: CGImage, includesAmbience: Bool) async -> CoverTreatment {
+        CoverTreatment(id: id, image: image, includesAmbience: includesAmbience)
     }
 }
 #endif
