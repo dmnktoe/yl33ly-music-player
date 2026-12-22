@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Player tests
-        run: YL33LY_MUSIC_AUDIO_DEVICE_TESTS=1 swift test --package-path yl33lyMusic-kit --filter AudioEngineTests.PlayerTests
+        run: YL33LY_MUSIC_AUDIO_DEVICE_TESTS=1 swift test --package-path yl33ly-music-kit --filter AudioEngineTests.PlayerTests
 
   apps:
     name: ${{ matrix.name }}

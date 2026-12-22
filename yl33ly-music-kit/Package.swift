@@ -8,7 +8,7 @@ let appLayer: [SwiftSetting] = [
 ]
 
 let package = Package(
-    name: "yl33lyMusic-kit",
+    name: "yl33ly-music-kit",
     defaultLocalization: "en",
     platforms: [.macOS("27.0"), .iOS("27.0")],
     products: [

@@ -11,8 +11,8 @@ options:
       buildPhase: resources
 
 packages:
-  yl33lyMusic-kit:
-    path: yl33lyMusic-kit
+  yl33ly-music-kit:
+    path: yl33ly-music-kit
 
 fileGroups:
   - Config
@@ -31,9 +31,9 @@ targets:
           - AppIcon.icon
       - path: disk.icon
     dependencies:
-      - package: yl33lyMusic-kit
+      - package: yl33ly-music-kit
         product: yl33lyMusicCore
-      - package: yl33lyMusic-kit
+      - package: yl33ly-music-kit
         product: MobileFeature
       - target: yl33lyMusicWidgets
         embed: true
@@ -85,7 +85,7 @@ targets:
         excludes:
           - Info.plist
     dependencies:
-      - package: yl33lyMusic-kit
+      - package: yl33ly-music-kit
         product: WidgetFeature
     configFiles:
       Debug: Config/Widgets.xcconfig
@@ -116,9 +116,9 @@ targets:
       - path: yl33lyMusic/Localizable.xcstrings
       - path: yl33lyMusic/InfoPlist.xcstrings
     dependencies:
-      - package: yl33lyMusic-kit
+      - package: yl33ly-music-kit
         product: yl33lyMusicCore
-      - package: yl33lyMusic-kit
+      - package: yl33ly-music-kit
         product: MacFeature
     configFiles:
       Debug: Config/Mac.xcconfig
