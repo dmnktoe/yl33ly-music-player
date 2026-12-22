@@ -25,6 +25,9 @@ struct MobileRootView: View {
             }
         }
         .task { await app.start() }
+        .onChange(of: HomeScreenActions.Inputs(session: app.session), initial: true) {
+            HomeScreenActions.shared.publish(session: app.session)
+        }
         .onOpenURL { url in
             widgetLink = WidgetLink(url: url)
         }

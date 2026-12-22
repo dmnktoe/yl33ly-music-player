@@ -33,7 +33,9 @@ struct SearchScreen: View {
         .searchable(text: $text, isPresented: $isSearching,
                     placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Library")
         .autocorrectionDisabled()
-        .onChange(of: activation) { isSearching = true }
+        .onChange(of: activation, initial: true) { _, value in
+            if value > 0 { isSearching = true }
+        }
         .task(id: session.content.revision) {
             genres = await GenreTile.tiles(genres: session.content.browser.genres, albums: session.content.albums)
         }
