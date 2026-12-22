@@ -7,12 +7,22 @@ extension AppModel.Session {
     private static let mixLog = Logger(subsystem: AppProfile.bundleID, category: "Playback")
 
     public func playSimilar(to track: TrackRow) async {
+        guard let ids = await similarMix(to: track) else { return }
+        playback.play(trackIDs: ids, startAt: 0)
+    }
+
+    public func createSimilarPlaylist(to track: TrackRow) async -> String? {
+        guard let ids = await similarMix(to: track) else { return nil }
+        return await playlists.create(namedLike: track.title, trackIDs: ids)
+    }
+
+    private func similarMix(to track: TrackRow) async -> [String]? {
         var suggestions: [String] = []
         if AppProfile.demoTrackCount == nil {
             do {
                 suggestions = try await client.similarSongs(id: track.id, count: TrackMix.limit).map(\.id)
             } catch is CancellationError {
-                return
+                return nil
             } catch {
                 Self.mixLog.error("Similar songs not loaded: \(String(describing: error), privacy: .public)")
             }
@@ -26,9 +36,9 @@ extension AppModel.Session {
         Self.mixLog.info("Similar songs: \(ids.count) tracks, from the server=\(fromServer)")
         guard !ids.isEmpty else {
             playback.notices.post(.noSimilarSongs)
-            return
+            return nil
         }
-        playback.play(trackIDs: ids, startAt: 0)
+        return ids
     }
 
     @concurrent

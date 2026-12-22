@@ -1141,6 +1141,16 @@
         }
       }
     },
+    "Create Similar Playlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnliche Playlist erstellen"
+          }
+        }
+      }
+    },
     "Dark" : {
       "localizations" : {
         "de" : {

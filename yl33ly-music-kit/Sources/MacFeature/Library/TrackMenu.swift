@@ -139,6 +139,11 @@ struct TrackMenuItems: View {
             Task { await session.playSimilar(to: single) }
         }
         .disabled(single == nil || session == nil)
+        Button("Create Similar Playlist", systemImage: "wand.and.stars") {
+            guard let single, let session else { return }
+            Task { _ = await session.createSimilarPlaylist(to: single) }
+        }
+        .disabled(single == nil || session == nil)
         let lists = context?.playlists.editable ?? []
         Menu("Add to Playlist", systemImage: TrackMenuIcon.playlist) {
             Button("New Playlist", systemImage: TrackMenuIcon.newPlaylist) { context?.playlists.create(trackIDs: context?.ordered() ?? []) }

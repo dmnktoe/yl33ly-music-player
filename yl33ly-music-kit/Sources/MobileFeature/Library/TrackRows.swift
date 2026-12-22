@@ -109,6 +109,12 @@ struct TrackMenu: View {
         Button("Play Similar Songs", systemImage: "sparkles") {
             Task { await session.playSimilar(to: track) }
         }
+        Button("Create Similar Playlist", systemImage: "wand.and.stars") {
+            Task {
+                guard let id = await session.createSimilarPlaylist(to: track) else { return }
+                navigator?.show(.playlist(id))
+            }
+        }
 
         Divider()
 

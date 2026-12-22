@@ -127,6 +127,22 @@ public final class PlaylistsModel {
         }
     }
 
+    public func create(namedLike title: String, trackIDs: [String]) async -> String? {
+        let name = Self.unusedName(like: title, taken: Set(all.map(\.name)))
+        let created = CreatedPlaylist()
+        await withCheckedContinuation { continuation in
+            enqueue(failure: .create) { [self] in
+                let id = try await library.createPlaylist(name: name, trackIDs: trackIDs, using: client)
+                Self.log.info("Created from a mix with \(trackIDs.count) tracks")
+                created.id = id
+                selection = .playlist(id)
+            } finally: {
+                continuation.resume()
+            }
+        }
+        return created.id
+    }
+
     public func rename(_ id: String, to name: String, undoManager: UndoManager? = nil) {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let previous = all.first(where: { $0.id == id })?.name
@@ -266,11 +282,16 @@ public final class PlaylistsModel {
     }
 
     private func unusedName() -> String {
-        let taken = Set(all.map(\.name))
-        if !taken.contains(Self.untitled) { return Self.untitled }
+        Self.unusedName(like: Self.untitled, taken: Set(all.map(\.name)))
+    }
+
+    static func unusedName(like title: String, taken: Set<String>) -> String {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = trimmed.isEmpty ? untitled : trimmed
+        guard taken.contains(base) else { return base }
         var number = 2
-        while taken.contains("\(Self.untitled) \(number)") { number += 1 }
-        return "\(Self.untitled) \(number)"
+        while taken.contains("\(base) \(number)") { number += 1 }
+        return "\(base) \(number)"
     }
 }
 
