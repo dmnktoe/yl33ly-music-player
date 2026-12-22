@@ -121,6 +121,8 @@ struct TrackTable: NSViewRepresentable {
     static let trackNumberColumn = NSUserInterfaceItemIdentifier(TrackSortField.trackNumber.rawValue)
     static let heartColumn = NSUserInterfaceItemIdentifier("heart")
     static let heartWidth: CGFloat = 22
+    static let playingColumn = NSUserInterfaceItemIdentifier("nowPlaying")
+    static let playingWidth: CGFloat = 22
 
     let rows: [TrackRow]
     let generation: Int
@@ -209,6 +211,15 @@ struct TrackTable: NSViewRepresentable {
         heart.sortDescriptorPrototype = NSSortDescriptor(key: TrackSortField.favorite.rawValue, ascending: false)
         heart.headerToolTip = String(localized: "Favorite")
         table.addTableColumn(heart)
+
+        let playing = NSTableColumn(identifier: Self.playingColumn)
+        playing.title = ""
+        playing.headerToolTip = String(localized: "Now Playing")
+        playing.width = Self.playingWidth
+        playing.minWidth = Self.playingWidth
+        playing.maxWidth = Self.playingWidth
+        playing.resizingMask = []
+        table.addTableColumn(playing)
         if playlist != nil || albumDetail != nil {
             let column = NSTableColumn(identifier: Self.positionColumn)
             column.title = isAlbumDetail ? "#" : String(localized: "Pos.")
@@ -269,7 +280,7 @@ struct TrackTable: NSViewRepresentable {
             table.autosaveTableColumns = true
         }
         let leading = artwork != nil ? 1 : 0
-        let pinned = [Self.heartColumn, Self.positionColumn, Self.trackNumberColumn].filter {
+        let pinned = [Self.heartColumn, Self.playingColumn, Self.positionColumn, Self.trackNumberColumn].filter {
             table.column(withIdentifier: $0) >= 0
         }
         for (offset, identifier) in pinned.enumerated() {
@@ -279,6 +290,7 @@ struct TrackTable: NSViewRepresentable {
                 table.moveColumn(index, toColumn: destination)
             }
         }
+        playing.isHidden = false
         coordinator.apply(appearance, to: table)
 
         table.dataSource = coordinator
@@ -421,7 +433,7 @@ struct TrackTable: NSViewRepresentable {
             let oldMark = mark
             mark = parent.nowPlaying
             if generation == parent.generation, !appearanceChanged, oldMark != mark {
-                reloadTitles(of: [oldMark?.id, mark?.id])
+                reloadTitles(of: [oldMark?.id, mark?.id], includingPlayingIndicator: true)
             }
 
             if generation != parent.generation || needsReload || albumChanged {
@@ -519,7 +531,7 @@ struct TrackTable: NSViewRepresentable {
             table.scroll(NSPoint(x: table.visibleRect.minX, y: rect.minY - anchor.offset))
         }
 
-        private func reloadTitles(of ids: [String?]) {
+        private func reloadTitles(of ids: [String?], includingPlayingIndicator: Bool = false) {
             guard let table else { return }
             let column = table.column(withIdentifier: NSUserInterfaceItemIdentifier(TrackSortField.title.rawValue))
             guard column >= 0 else { return }
@@ -530,7 +542,10 @@ struct TrackTable: NSViewRepresentable {
                 indexes.insert(tableRow(ofTrack: index))
             }
             if !indexes.isEmpty {
-                table.reloadData(forRowIndexes: indexes, columnIndexes: IndexSet(integer: column))
+                var columns = IndexSet(integer: column)
+                let playing = table.column(withIdentifier: TrackTable.playingColumn)
+                if includingPlayingIndicator, playing >= 0 { columns.insert(playing) }
+                table.reloadData(forRowIndexes: indexes, columnIndexes: columns)
             }
         }
 
@@ -677,6 +692,7 @@ struct TrackTable: NSViewRepresentable {
             if heart >= 0 {
                 let lastPinned = max(
                     heart,
+                    tableView.column(withIdentifier: TrackTable.playingColumn),
                     tableView.column(withIdentifier: TrackTable.positionColumn),
                     tableView.column(withIdentifier: TrackTable.trackNumberColumn)
                 )
@@ -809,6 +825,18 @@ struct TrackTable: NSViewRepresentable {
                 cell.control.onChange = { [weak self] starred in self?.parent.onStar(starred, item.id) }
                 return cell
             }
+            if tableColumn.identifier == TrackTable.playingColumn {
+                guard let mark, mark.id == rows[index].id else { return nil }
+                let cell = tableView.makeView(withIdentifier: TextCell.identifier, owner: nil) as? TextCell ?? TextCell()
+                cell.label.stringValue = ""
+                cell.textColor = Palette.accentNSColor
+                cell.setIcon(
+                    mark.isPlaying ? "speaker.wave.2.fill" : "speaker.fill",
+                    label: mark.isPlaying ? String(localized: "Now Playing") : String(localized: "Paused"),
+                    animated: mark.isPlaying
+                )
+                return cell
+            }
             if tableColumn.identifier == TrackTable.positionColumn {
                 let cell = tableView.makeView(withIdentifier: TextCell.identifier, owner: nil) as? TextCell ?? TextCell()
                 if let detail = parent.albumDetail {
@@ -869,10 +897,7 @@ struct TrackTable: NSViewRepresentable {
                 if field == .title, let mark, mark.id == item.id {
                     cell.label.font = playingFont
                     cell.textColor = Palette.accentNSColor
-                    cell.setIcon(
-                        mark.isPlaying ? "speaker.wave.2.fill" : "speaker.fill", label: mark.isPlaying ? String(localized: "Now Playing") : String(localized: "Paused"),
-                        animated: mark.isPlaying
-                    )
+                    cell.setIcon(nil, label: nil)
                 } else {
                     cell.label.font = isNumber ? numberFont : textFont
                     cell.textColor = field == .title ? .labelColor : .secondaryLabelColor
