@@ -373,16 +373,6 @@ private struct TrackDisplay: View {
                 }
                 .frame(height: Self.titleHeight)
                 .clipped()
-                .contentShape(.rect)
-                .symbolContextMenu {
-                    PageTrackMenu(
-                        rows: [session.content.row(for: track.id) ?? track],
-                        session: session, pages: pages
-                    ) {
-                        guard playback.track?.id == track.id, session.radio.station == nil else { return }
-                        if !playback.isPlaying { playback.togglePlayPause() }
-                    }
-                }
                 .animation(motion ? Motion.standard : nil, value: track.id)
                 TimelineView(.animation(minimumInterval: 0.25, paused: !playback.isPositionRunning)) { timeline in
                     let position = playback.position(at: timeline.date)
@@ -427,6 +417,16 @@ private struct TrackDisplay: View {
                         .frame(width: NowPlayingDisplay.artworkSide)
                 }
                 favoriteButton
+            }
+        }
+        .contentShape(Rectangle())
+        .symbolContextMenu {
+            PageTrackMenu(
+                rows: [session.content.row(for: track.id) ?? track],
+                session: session, pages: pages
+            ) {
+                guard playback.track?.id == track.id, session.radio.station == nil else { return }
+                if !playback.isPlaying { playback.togglePlayPause() }
             }
         }
     }
