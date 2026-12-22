@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.12.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.11.0...v1.12.0) (2026-12-22)
+
+
+### What’s New
+
+* **ios:** add Home Screen quick actions ([#317](https://github.com/dmnktoe/yl33ly-music-player/issues/317)) ([30e212a](https://github.com/dmnktoe/yl33ly-music-player/commit/30e212a5626abd2d3457cb7cbc6c1e3069bd3450))
+* **macos:** add favorite and track context menu to Now Playing toolbar ([#313](https://github.com/dmnktoe/yl33ly-music-player/issues/313)) ([06b4995](https://github.com/dmnktoe/yl33ly-music-player/commit/06b4995acf55d5b19d4ad89b50c3f4454be10c42))
+
+
+### Fixes
+
+* **ios:** adapt accessory playback controls to tab bar placement ([#312](https://github.com/dmnktoe/yl33ly-music-player/issues/312)) ([8d49a57](https://github.com/dmnktoe/yl33ly-music-player/commit/8d49a57b161cc246fcf3c88d01c576df7570c783))
+* **macos:** align Most Played header with playlist metadata ([#315](https://github.com/dmnktoe/yl33ly-music-player/issues/315)) ([559ec09](https://github.com/dmnktoe/yl33ly-music-player/commit/559ec09d0ab0c7fb6f4a7f14ba5ed0486f3c989f))
+* **macos:** compact track list status and numbering columns ([#314](https://github.com/dmnktoe/yl33ly-music-player/issues/314)) ([cad03fa](https://github.com/dmnktoe/yl33ly-music-player/commit/cad03fa63930bee6380ad33f2066791e9ea5f545))
+
 ## [1.11.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.10.2...v1.11.0) (2026-12-21)
 
 
