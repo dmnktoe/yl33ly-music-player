@@ -96,7 +96,7 @@ public struct TrackLabel<Accessory: View>: View {
                     }
                 }
                 .font(.subheadline)
-                .frame(width: 28)
+                .frame(width: TrackLabelStyle.numberWidth)
             }
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {

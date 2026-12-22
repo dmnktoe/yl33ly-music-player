@@ -584,27 +584,16 @@ struct TrackTable: NSViewRepresentable {
         }
 
         private func rebuildAlbumRows(_ detail: AlbumDetail) {
-            var order = rows.indices.map { index in
-                let track = rows[index]
-                let placement = detail.placements[track.id]
-                return (
-                    disc: placement?.disc ?? max(1, track.discNumber),
-                    position: placement?.position ?? track.trackNumber,
-                    index: index,
-                    missing: nil as ReleaseTrack?
-                )
-            }
-            order += detail.missing.map { ($0.disc, $0.position, -1, $0) }
-            order.sort { ($0.disc, $0.position, $0.index) < ($1.disc, $1.position, $1.index) }
+            let order = AlbumListEntry.arrange(rows, missing: detail.missing, placements: detail.placements)
             showsDiscNumber = Set(order.map(\.disc)).count > 1
-            display = order.map(\.index)
+            display = order.map { $0.index ?? -1 }
             tableRows = Array(repeating: 0, count: rows.count)
             missingByRow = [:]
             for (row, entry) in order.enumerated() {
                 if let missing = entry.missing {
                     missingByRow[row] = missing
-                } else {
-                    tableRows[entry.index] = row
+                } else if let index = entry.index {
+                    tableRows[index] = row
                 }
             }
         }

@@ -50,6 +50,7 @@ public struct TrackLabelStyle: Sendable, Equatable {
     var titleFont: Font? { density == .compact ? .subheadline : nil }
     var subtitleFont: Font { density == .compact ? .footnote : .subheadline }
 
+    static let numberWidth: CGFloat = 28
     private static let compactArtwork: CGFloat = 34
     private static let spaciousArtwork: CGFloat = 56
 }

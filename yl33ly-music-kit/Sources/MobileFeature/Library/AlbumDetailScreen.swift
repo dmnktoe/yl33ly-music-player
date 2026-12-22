@@ -13,19 +13,27 @@ struct AlbumDetailScreen: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(Navigator.self) private var navigator: Navigator?
-    @State private var lines: [Line] = []
+    @State private var tracks: [TrackRow] = []
     @State private var isReady = false
     @State private var coverAccent: CoverAccent?
-    @State private var release: Album?
+    @State private var missingTracks = MissingTracksLookup()
     @State private var isShowingCover = false
+    @AppStorage(SettingsKey.showMissingAlbumTracks, store: AppProfile.defaults) private var showMissingAlbumTracks = false
+    @Environment(\.openURL) private var openURL
+    @Environment(\.showsRowSeparators) private var showsSeparators
     @Namespace private var coverTransition
 
-    nonisolated struct Line: Sendable {
-        var track: TrackRow
-        var discHeader: Int?
+    private struct AlbumRequest: Equatable {
+        var id: String
+        var retry: Int
     }
 
-    private var tracks: [TrackRow] { lines.map(\.track) }
+    private var entries: [AlbumListEntry] {
+        guard case .matched(let missing, let placements) = missingTracks.match(tracks, byDefault: showMissingAlbumTracks) else {
+            return AlbumListEntry.arrange(tracks, missing: [], placements: [:])
+        }
+        return AlbumListEntry.arrange(tracks, missing: missing, placements: placements)
+    }
 
     private var playback: Playback { session.playback }
     private var album: AlbumRow? { session.content.albums.first { $0.id == albumID } }
@@ -40,17 +48,21 @@ struct AlbumDetailScreen: View {
             .navigationSubtitle(album?.artist ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { downloadButton }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    downloadButton
+                    albumMenu
+                }
             }
             .task(id: session.content.revision) {
-                lines = await Self.albumLines(albumID, in: session.content.tracks)
+                tracks = await Self.albumTracks(albumID, in: session.content.tracks)
                 isReady = true
             }
-            .task(id: albumID) {
-                release = nil
-                let album = try? await session.client.album(id: albumID).album
-                guard !Task.isCancelled else { return }
-                release = album
+            .task(id: AlbumRequest(id: albumID, retry: missingTracks.albumRetry)) {
+                guard missingTracks.release?.id != albumID else { return }
+                await missingTracks.loadAlbum { try await session.client.album(id: albumID).album }
+            }
+            .task(id: missingTracks.request(byDefault: showMissingAlbumTracks)) {
+                await missingTracks.loadTracks(for: missingTracks.request(byDefault: showMissingAlbumTracks))
             }
             .overlay {
                 if isReady, tracks.isEmpty {
@@ -96,20 +108,20 @@ struct AlbumDetailScreen: View {
             }
 
             Section {
-                ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                    if let disc = line.discHeader {
-                        Text("Disc \(disc)")
+                let shown = entries
+                let hasDiscs = Set(shown.map(\.disc)).count > 1
+                ForEach(Array(shown.enumerated()), id: \.offset) { row, entry in
+                    if hasDiscs, row == 0 || shown[row - 1].disc != entry.disc {
+                        Text("Disc \(entry.disc)")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                             .listRowSeparator(.hidden)
                     }
-                    Button {
-                        playback.play(trackIDs: tracks.map(\.id), startAt: index)
-                    } label: {
-                        TrackRowView(track: line.track, session: session, number: line.track.trackNumber)
+                    if let index = entry.index {
+                        trackRow(tracks[index], at: index, number: entry.position)
+                    } else if let missing = entry.missing {
+                        missingRow(missing)
                     }
-                    .buttonStyle(.plain)
-                    .trackActions(line.track, session: session)
                 }
             } footer: {
                 if !tracks.isEmpty {
@@ -119,6 +131,45 @@ struct AlbumDetailScreen: View {
             .listSectionSeparator(.hidden, edges: .bottom)
         }
         .listStyle(.plain)
+    }
+
+    private func trackRow(_ track: TrackRow, at index: Int, number: Int) -> some View {
+        Button {
+            playback.play(trackIDs: tracks.map(\.id), startAt: index)
+        } label: {
+            TrackRowView(track: track, session: session, number: number)
+        }
+        .buttonStyle(.plain)
+        .trackActions(track, session: session)
+    }
+
+    private func missingRow(_ track: ReleaseTrack) -> some View {
+        MissingTrackLabel(number: track.number, title: track.title, duration: track.duration)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("\(track.title) — Not in Your Library"))
+            .listRowSeparator(showsSeparators ? .automatic : .hidden)
+    }
+
+    private var albumMenu: some View {
+        Menu("More", systemImage: "ellipsis") {
+            Toggle("Show Missing Album Tracks", isOn: Binding(
+                get: { missingTracks.musicBrainzID != nil && missingTracks.isShown(byDefault: showMissingAlbumTracks) },
+                set: { missingTracks.choice = $0 }
+            ))
+            .disabled(missingTracks.musicBrainzID == nil)
+
+            if let status = missingTracks.status(of: tracks, byDefault: showMissingAlbumTracks) {
+                Text(status)
+            }
+            if missingTracks.canRetry(byDefault: showMissingAlbumTracks) {
+                Button("Try Again", systemImage: "arrow.clockwise") { missingTracks.retry() }
+            }
+            if let url = missingTracks.releaseURL {
+                Divider()
+                Button("MusicBrainz", systemImage: "arrow.up.right") { openURL(url) }
+            }
+        }
+        .disabled(tracks.isEmpty)
     }
 
     private func artistLine(_ album: AlbumRow) -> some View {
@@ -221,7 +272,7 @@ struct AlbumDetailScreen: View {
     }
 
     private var info: ReleaseInfo {
-        ReleaseInfo(release: release, album: album)
+        ReleaseInfo(release: missingTracks.release, album: album)
     }
 
     private func details(of album: AlbumRow) -> String {
@@ -232,14 +283,9 @@ struct AlbumDetailScreen: View {
     }
 
     @concurrent
-    private nonisolated static func albumLines(_ albumID: String, in tracks: [TrackRow]) async -> [Line] {
-        let sorted = tracks.filter { $0.albumID == albumID }
-            .sorted { ($0.discNumber, $0.trackNumber, $0.sortTitle) < ($1.discNumber, $1.trackNumber, $1.sortTitle) }
-        let hasDiscs = Set(sorted.map(\.discNumber)).count > 1
-        return sorted.enumerated().map { index, track in
-            let startsDisc = index == 0 || sorted[index - 1].discNumber != track.discNumber
-            return Line(track: track, discHeader: hasDiscs && startsDisc ? max(track.discNumber, 1) : nil)
-        }
+    private nonisolated static func albumTracks(_ albumID: String, in tracks: [TrackRow]) async -> [TrackRow] {
+        tracks.filter { $0.albumID == albumID }
+            .sorted { (max($0.discNumber, 1), $0.trackNumber, $0.sortTitle) < (max($1.discNumber, 1), $1.trackNumber, $1.sortTitle) }
     }
 }
 #endif

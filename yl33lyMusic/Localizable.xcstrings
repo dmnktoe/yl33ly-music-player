@@ -171,6 +171,16 @@
         }
       }
     },
+    "%@ — Not in Your Library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – nicht in deiner Mediathek"
+          }
+        }
+      }
+    },
     "%@, %@ and %@ on %@" : {
       "localizations" : {
         "de" : {

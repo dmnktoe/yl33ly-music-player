@@ -17,34 +17,8 @@ struct AlbumPageView: View {
     @State private var showsTrackProgress = false
     @State private var selection = Set<TrackRow.ID>()
     @State private var artworkAccent = HeaderAccentState()
-    @State private var release: Album?
-    @State private var albumLookupFailed = false
-    @State private var albumRetry = 0
-    @State private var releaseRetry = 0
-    @State private var missingTracksOverride: Bool?
-    @State private var releaseLookup = ReleaseLookup.idle
+    @State private var missingTracks = MissingTracksLookup()
     @AppStorage(SettingsKey.showMissingAlbumTracks, store: AppProfile.defaults) private var showMissingAlbumTracks = false
-
-    private enum ReleaseLookup {
-        case idle, loading, failed
-        case loaded([ReleaseTrack])
-    }
-
-    private struct ReleaseRequest: Equatable {
-        let id: UUID
-        let retry: Int
-    }
-
-    private var musicBrainzID: UUID? {
-        release?.musicBrainzID.flatMap { UUID(uuidString: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
-    }
-
-    private var showsMissingTracks: Bool { missingTracksOverride ?? showMissingAlbumTracks }
-
-    private var releaseRequest: ReleaseRequest? {
-        guard showsMissingTracks, let musicBrainzID else { return nil }
-        return ReleaseRequest(id: musicBrainzID, retry: releaseRetry)
-    }
 
     nonisolated struct Page: Sendable {
         var id: String?
@@ -98,31 +72,11 @@ struct AlbumPageView: View {
         .listStyle(.plain)
         .contentMargins(.top, 0, for: .scrollContent)
         .tint(accentColor)
-        .task(id: albumRetry) {
-            albumLookupFailed = false
-            do {
-                let album = try await session.client.album(id: albumID).album
-                guard !Task.isCancelled else { return }
-                release = album
-            } catch {
-                guard !Task.isCancelled else { return }
-                albumLookupFailed = true
-            }
+        .task(id: missingTracks.albumRetry) {
+            await missingTracks.loadAlbum { try await session.client.album(id: albumID).album }
         }
-        .task(id: releaseRequest) {
-            guard let request = releaseRequest else {
-                releaseLookup = .idle
-                return
-            }
-            releaseLookup = .loading
-            do {
-                let tracks = try await MusicBrainz.tracks(releaseID: request.id)
-                guard !Task.isCancelled else { return }
-                releaseLookup = .loaded(tracks)
-            } catch {
-                guard !Task.isCancelled else { return }
-                releaseLookup = .failed
-            }
+        .task(id: missingTracks.request(byDefault: showMissingAlbumTracks)) {
+            await missingTracks.loadTracks(for: missingTracks.request(byDefault: showMissingAlbumTracks))
         }
         .overlay {
             if page.isReady, page.album == nil, page.tracks.isEmpty {
@@ -169,7 +123,7 @@ struct AlbumPageView: View {
     }
 
     private var info: ReleaseInfo {
-        ReleaseInfo(release: release, album: page.album)
+        ReleaseInfo(release: missingTracks.release, album: page.album)
     }
 
     private var kicker: String {
@@ -334,30 +288,26 @@ struct AlbumPageView: View {
     // MARK: - Songs
 
     private var trackMatch: ReleaseTrackMatch? {
-        guard showsMissingTracks, case .loaded(let tracks) = releaseLookup else { return nil }
-        return ReleaseTrackMatch.compare(page.tracks, with: tracks)
+        missingTracks.match(page.tracks, byDefault: showMissingAlbumTracks)
     }
 
     private var missingTracksMenu: some View {
         Menu {
             Toggle("Show Missing Album Tracks", isOn: Binding(
-                get: { musicBrainzID != nil && showsMissingTracks },
-                set: { missingTracksOverride = $0 }
+                get: { missingTracks.musicBrainzID != nil && missingTracks.isShown(byDefault: showMissingAlbumTracks) },
+                set: { missingTracks.choice = $0 }
             ))
-            .disabled(musicBrainzID == nil)
+            .disabled(missingTracks.musicBrainzID == nil)
 
-            if let status = missingTrackStatus {
+            if let status = missingTracks.status(of: page.tracks, byDefault: showMissingAlbumTracks) {
                 Text(status)
             }
 
-            if albumLookupFailed {
-                Button("Try Again", systemImage: "arrow.clockwise") { albumRetry += 1 }
-            } else if showsMissingTracks, case .failed = releaseLookup {
-                Button("Try Again", systemImage: "arrow.clockwise") { releaseRetry += 1 }
+            if missingTracks.canRetry(byDefault: showMissingAlbumTracks) {
+                Button("Try Again", systemImage: "arrow.clockwise") { missingTracks.retry() }
             }
 
-            if let musicBrainzID,
-               let url = URL(string: "https://musicbrainz.org/release/\(musicBrainzID.uuidString.lowercased())") {
+            if let url = missingTracks.releaseURL {
                 Divider()
                 Button("MusicBrainz", systemImage: "arrow.up.right") { openURL(url) }
             }
@@ -376,33 +326,6 @@ struct AlbumPageView: View {
         .disabled(page.tracks.isEmpty)
         .help("Missing Tracks")
         .accessibilityLabel("Missing Tracks")
-    }
-
-    private var missingTrackStatus: String? {
-        if albumLookupFailed {
-            return String(localized: "Couldn’t load the album’s release information.")
-        }
-        guard release != nil else { return String(localized: "Checking album metadata…") }
-        guard musicBrainzID != nil else { return String(localized: "This album has no MusicBrainz release ID.") }
-        guard showsMissingTracks else { return nil }
-
-        switch releaseLookup {
-        case .idle, .loading:
-            return String(localized: "Checking MusicBrainz…")
-        case .failed:
-            return String(localized: "Couldn’t load the MusicBrainz track list.")
-        case .loaded:
-            switch trackMatch {
-            case .ambiguous:
-                return String(localized: "The tracks in your library couldn’t be matched to this edition.")
-            case .matched(let tracks, _) where tracks.count == 1:
-                return String(localized: "1 missing track is dimmed in the list.")
-            case .matched(let tracks, _) where !tracks.isEmpty:
-                return String(localized: "\(tracks.count) missing tracks are dimmed in the list.")
-            default:
-                return String(localized: "All tracks from this edition are in your library.")
-            }
-        }
     }
 
     private var trackTable: some View {
