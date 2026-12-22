@@ -84,6 +84,8 @@ struct Sidebar: View {
                     .sidebarItem(SidebarItem.playlists, selected: model.selection)
                 SidebarRow(Text("Radio"), systemImage: "dot.radiowaves.left.and.right")
                     .sidebarItem(SidebarItem.radio, selected: model.selection)
+                SidebarRow(Text(verbatim: ReplayModel.title), systemImage: ReplayModel.systemImage)
+                    .sidebarItem(SidebarItem.replay, selected: model.selection)
             }
 
             Section {

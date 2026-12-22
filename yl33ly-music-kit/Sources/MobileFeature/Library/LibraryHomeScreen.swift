@@ -210,6 +210,7 @@ struct LibraryHomeScreen: View {
         case .smartPlaylists: smartPlaylistShelf
         case .artists: artistSpotlight
         case .decades: decadeShelf
+        case .replay: replayCard
         }
     }
 
@@ -475,6 +476,37 @@ struct LibraryHomeScreen: View {
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var replayCard: some View {
+        if !isPlaceholder {
+            NavigationLink(value: MobileRoute.replay) {
+                HStack(spacing: Spacing.m) {
+                    Image(systemName: ReplayModel.systemImage)
+                        .font(.title2)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(verbatim: ReplayModel.title)
+                            .font(.headline)
+                        Text("Your top songs, albums, artists and genres")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: Spacing.s)
+                    Image(systemName: "chevron.forward")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(Spacing.l)
+                .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: CardMetric.radius, style: .continuous))
+                .contentShape(.rect)
+            }
+            .buttonStyle(PressStyle())
+            .padding(.horizontal, Self.margin)
         }
     }
 

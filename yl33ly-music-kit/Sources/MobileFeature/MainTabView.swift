@@ -189,6 +189,7 @@ struct MainTabView: View {
         case .songs: TrackListScreen(session: session, title: String(localized: "Songs"), source: .library)
         case .genres: GenreListScreen(session: session)
         case .radio: RadioScreen(session: session)
+        case .replay: ReplayScreen(session: session)
         case .settings: SettingsScreen(session: session)
         }
     }

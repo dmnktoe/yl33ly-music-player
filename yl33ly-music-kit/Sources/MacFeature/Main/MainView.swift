@@ -173,6 +173,8 @@ struct MainView: View {
             ServerSummaryView(session: session)
         case .radio:
             RadioView(session: session)
+        case .replay:
+            ReplayView(session: session, pages: pages)
         case .playlist:
             EmptyView()
         }

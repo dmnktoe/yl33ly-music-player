@@ -30,7 +30,7 @@ struct ToolbarViewModeSwitch: View {
             browse($genres, section: .genres)
         case .playlists, .radio:
             modeMenu(.constant(.grid), available: [.grid]) { $0.title }
-        case .home:
+        case .home, .replay:
             modeMenu(.constant(.grid), available: []) { $0.title }
         case .smart(.mostPlayed), .server:
             modeMenu(.constant(.list), available: []) { $0.title }

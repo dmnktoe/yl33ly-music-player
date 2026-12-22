@@ -16,6 +16,7 @@ enum MobileRoute: Hashable {
     case playlists
     case playlist(String)
     case radio
+    case replay
     case smartPlaylist(String)
     case dailyMix
     case randomSongs([String])
@@ -62,6 +63,8 @@ extension View {
                 PlaylistDetailScreen(session: session, playlistID: id)
             case .radio:
                 RadioScreen(session: session)
+            case .replay:
+                ReplayScreen(session: session)
             case .dailyMix:
                 DailyMixScreen(session: session)
             case .randomSongs(let ids):

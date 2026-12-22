@@ -92,6 +92,7 @@ public final class Playback {
     @ObservationIgnored private var consecutiveFailures = 0
     @ObservationIgnored private var needsReload = false
     private let scrobbles: ScrobbleBacklog
+    let history: PlayHistory
 
     @ObservationIgnored private var startedAt = Date()
     @ObservationIgnored private var listened: Duration = .zero
@@ -132,6 +133,7 @@ public final class Playback {
         self.content = content
         self.defaults = defaults
         scrobbles = ScrobbleBacklog(location: library.location)
+        history = PlayHistory(location: library.location)
         queueFile = QueueSnapshotFile(location: library.location)
         let (stream, continuation) = AsyncStream<@Sendable (AudioPlayer) async -> Void>.makeStream()
         commands = continuation
@@ -742,7 +744,7 @@ public final class Playback {
         let threshold = row.duration > 0 ? min(Double(row.duration) / 2, 240) : 240
         guard listened >= .seconds(threshold) else { return }
         didSubmit = true
-        let (client, library, content, scrobbles, startedAt) = (client, library, content, scrobbles, startedAt)
+        let (client, library, content, scrobbles, history, startedAt) = (client, library, content, scrobbles, history, startedAt)
         content.recordPlay(trackID: row.id, at: startedAt)
         Task {
             do {
@@ -751,6 +753,7 @@ public final class Playback {
                 Self.log.error("Play not counted: \(String(describing: error), privacy: .public)")
             }
             guard AppProfile.demoTrackCount == nil else { return }
+            await history.record(trackID: row.id, at: startedAt)
             let sent = await scrobbles.submit(trackID: row.id, playedAt: startedAt, using: client)
             if !sent { Self.log.info("Play queued, the server is currently unreachable") }
         }
