@@ -17,10 +17,12 @@ struct MainTabView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var tab = Tabs.home
+    @State private var quickActions = HomeScreenActions.shared
     @State private var smartLists = SmartLists()
     @State private var isPlayerOpen = false
     @State private var awaitsPlayer = false
     @State private var libraryNavigator = Navigator()
+    @State private var searchNavigator = Navigator()
     @State private var searchActivation = 0
     @State private var barMenu = PopupBarMenu()
     @State private var songInfo = SongInfoPresenter()
@@ -84,6 +86,11 @@ struct MainTabView: View {
             await smartLists.update(from: session.content)
             await session.smartPlaylists.update()
         }
+        .task(id: quickActions.pending) {
+            guard let request = quickActions.pending, quickActions.claim(request) else { return }
+            defer { quickActions.finish(request) }
+            await openQuickAction(request)
+        }
         .onChange(of: widgetLink, initial: true) { _, link in
             guard let link else { return }
             widgetLink = nil
@@ -132,7 +139,9 @@ struct MainTabView: View {
                 }
             }
             Tab(value: Tabs.search, role: .search) {
-                stack { SearchScreen(session: session, activation: searchActivation) }
+                TabStack(session: session, smartLists: smartLists, navigator: searchNavigator) {
+                    SearchScreen(session: session, activation: searchActivation)
+                }
             }
             if showsLibrarySidebar {
                 sidebarSections
@@ -186,6 +195,44 @@ struct MainTabView: View {
 
     private func stack<Root: View>(@ViewBuilder _ root: () -> Root) -> TabStack<Root> {
         TabStack(session: session, smartLists: smartLists, root: root)
+    }
+
+    private func openQuickAction(_ request: HomeScreenActions.Request) async {
+        if request.kind == .search {
+            isPlayerOpen = false
+            searchNavigator.path = []
+            tab = .search
+            searchActivation += 1
+            return
+        }
+        guard request.serverID == session.library.location.serverID else { return }
+        // Cold launch may still be reading the library or restoring the saved queue.
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(15))
+        while !Task.isCancelled, clock.now < deadline {
+            if session.content.isLoaded {
+                switch request.kind {
+                case .search:
+                    return
+                case .latestRelease:
+                    guard let id = request.itemID,
+                          session.content.albums.contains(where: { $0.id == id }) else { return }
+                    showInLibrary(.album(id))
+                    return
+                case .continueListening:
+                    if let track = session.playback.track {
+                        guard track.id == request.itemID else { return }
+                        session.playback.resume()
+                        return
+                    }
+                case .shuffleFavorites:
+                    let ids = session.content.tracks.filter(\.isStarred).map(\.id)
+                    if !ids.isEmpty { session.playback.playShuffled(ids) }
+                    return
+                }
+            }
+            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+        }
     }
 
     private func open(_ link: WidgetLink) {

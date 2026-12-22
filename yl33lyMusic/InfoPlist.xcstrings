@@ -1,26 +1,36 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "NSLocalNetworkUsageDescription" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "yl33ly Music verbindet sich mit deinem Navidrome-Server im lokalen Netzwerk."
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yl33ly Music verbindet sich mit deinem Navidrome-Server im lokalen Netzwerk."
           }
         }
       }
     },
-    "yl33ly Music Song" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "yl33ly-Music-Titel"
+    "yl33ly Music Song": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yl33ly-Music-Titel"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchen"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }
