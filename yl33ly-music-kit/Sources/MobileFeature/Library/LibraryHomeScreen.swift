@@ -49,6 +49,16 @@ struct LibraryHomeScreen: View {
         content.isLoaded && content.tracks.isEmpty && !app.isSynchronizing && !isAwaitingFirstSync
     }
 
+    private var failure: String? {
+        guard content.isLoaded else { return content.loadError }
+        guard isEmptyLibrary else { return nil }
+        return switch app.connection {
+        case .offline(let reason): reason
+        case .unauthorized: String(localized: "The server rejected the password. Enter it again in Settings.")
+        case .unknown, .online: app.syncError
+        }
+    }
+
     var body: some View {
         home
         .navigationTitle("yl33ly Music")
@@ -121,19 +131,17 @@ struct LibraryHomeScreen: View {
             }
             playlistCovers = covers
         }
-        .overlay {
-            if !content.isLoaded, let error = content.loadError {
-                ContentUnavailableView(
-                    "Library Unavailable", systemImage: "externaldrive.badge.exclamationmark",
-                    description: Text("\(error) Pull down to try again.")
-                )
-            }
-        }
     }
 
     private var home: some View {
         ScrollView {
-            if isEmptyLibrary {
+            if let failure {
+                ContentUnavailableView(
+                    "Library Unavailable", systemImage: "externaldrive.badge.exclamationmark",
+                    description: Text("\(failure) Pull down to try again.")
+                )
+                .containerRelativeFrame(.vertical)
+            } else if isEmptyLibrary {
                 ContentUnavailableView(
                     "No Music Yet", systemImage: "music.note.house",
                     description: Text("No songs were found on the server. Pull down to sync again.")
@@ -264,7 +272,7 @@ struct LibraryHomeScreen: View {
 
     @ViewBuilder
     private var randomSongs: some View {
-        let tracks = content.rows(for: randomTrackIDs)
+        let tracks = isPlaceholder ? Self.placeholderTracks : content.rows(for: randomTrackIDs)
         let ids = tracks.map(\.id)
         if !tracks.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.m) {
@@ -309,6 +317,7 @@ struct LibraryHomeScreen: View {
                     }
                 }
             }
+            .allowsHitTesting(!isPlaceholder)
         }
     }
 
@@ -409,7 +418,10 @@ struct LibraryHomeScreen: View {
 
     @ViewBuilder
     private var mixOfTheDay: some View {
-        if !isPlaceholder, !mix.trackIDs.isEmpty {
+        if isPlaceholder {
+            DailyMixPlaceholder(title: Self.placeholderAlbum, detail: Self.placeholderDetail)
+                .frame(height: isCompact ? Self.mixHeight : Self.mixHeightRegular)
+        } else if !mix.trackIDs.isEmpty {
             let playback = session.playback
             let isCurrent = playback.isPlaying(from: mix.trackIDs)
             DailyMixPoster(
@@ -729,6 +741,55 @@ struct LibraryHomeScreen: View {
     private static let placeholderPlaylist = "Playlist"
     private static let placeholderDetail = "24 songs"
     private static let placeholderDecade = "’80s"
+    private static let placeholderTracks = (0..<randomColumnRows * 3).map { index in
+        TrackRow(
+            id: "placeholder-\(index)", title: "Song Title", artist: placeholderArtist, album: placeholderAlbum, albumID: nil,
+            albumArtist: placeholderArtist, albumArtistID: nil, duration: 200
+        )
+    }
+}
+
+private struct DailyMixPlaceholder: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Spacing.m) {
+                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
+                    .fill(.quaternary)
+                    .frame(width: Self.dayStampSide, height: Self.dayStampSide)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Mix of the Day")
+                        .font(.headline.weight(.bold))
+                    Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
+                        .font(.subheadline.weight(.medium))
+                }
+            }
+            Spacer(minLength: Spacing.xl)
+            Text(verbatim: title)
+                .font(.system(.largeTitle, weight: .heavy))
+                .lineLimit(1)
+            Text(verbatim: detail)
+                .font(.subheadline.weight(.semibold))
+                .padding(.top, Spacing.xxs)
+            HStack(spacing: Spacing.m) {
+                Capsule()
+                    .frame(width: Self.playWidth, height: Self.controlHeight)
+                Circle()
+                    .frame(width: Self.controlHeight, height: Self.controlHeight)
+            }
+            .foregroundStyle(.quaternary)
+            .padding(.top, Spacing.l)
+        }
+        .padding(Spacing.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemBackground))
+    }
+
+    private static let dayStampSide: CGFloat = 40
+    private static let playWidth: CGFloat = 168
+    private static let controlHeight: CGFloat = 44
 }
 
 private struct SyncPhase: Equatable {
