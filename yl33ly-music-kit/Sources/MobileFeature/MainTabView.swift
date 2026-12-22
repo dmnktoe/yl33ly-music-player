@@ -22,6 +22,7 @@ struct MainTabView: View {
     @State private var isPlayerOpen = false
     @State private var awaitsPlayer = false
     @State private var libraryNavigator = Navigator()
+    @State private var searchNavigator = Navigator()
     @State private var searchActivation = 0
     @State private var barMenu = PopupBarMenu()
     @State private var songInfo = SongInfoPresenter()
@@ -138,8 +139,9 @@ struct MainTabView: View {
                 }
             }
             Tab(value: Tabs.search, role: .search) {
-                stack { SearchScreen(session: session, activation: searchActivation) }
-                    .id(searchActivation)
+                TabStack(session: session, smartLists: smartLists, navigator: searchNavigator) {
+                    SearchScreen(session: session, activation: searchActivation)
+                }
             }
             if showsLibrarySidebar {
                 sidebarSections
@@ -198,6 +200,7 @@ struct MainTabView: View {
     private func openQuickAction(_ request: HomeScreenActions.Request) async {
         if request.kind == .search {
             isPlayerOpen = false
+            searchNavigator.path = []
             tab = .search
             searchActivation += 1
             return
