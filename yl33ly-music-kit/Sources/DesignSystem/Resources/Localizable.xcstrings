@@ -51,6 +51,16 @@
         }
       }
     },
+    "Not in Library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in der Mediathek"
+          }
+        }
+      }
+    },
     "Other" : {
       "localizations" : {
         "de" : {

@@ -1031,6 +1031,16 @@
         }
       }
     },
+    "Artists You Might Like" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Künstler, die dir gefallen könnten"
+          }
+        }
+      }
+    },
     "Artwork Cache" : {
       "localizations" : {
         "de" : {
@@ -1077,6 +1087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hintergrund"
+          }
+        }
+      }
+    },
+    "Based on “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basierend auf „%@“"
           }
         }
       }
@@ -1571,6 +1591,16 @@
         }
       }
     },
+    "Needs ListenBrainz. Artist pages show similar artists even without the suggestions on Home." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigt ListenBrainz. Künstlerseiten zeigen ähnliche Künstler auch ohne die Vorschläge auf Start."
+          }
+        }
+      }
+    },
     "New and announced releases by up to 40 of your favorite and most played artists. Once a day, the MusicBrainz IDs of these artists are sent to musicbrainz.org." : {
       "localizations" : {
         "de" : {
@@ -1617,6 +1647,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht verfügbar"
+          }
+        }
+      }
+    },
+    "Not in your library. Based on “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in deiner Mediathek. Basierend auf „%@“."
           }
         }
       }
@@ -6341,6 +6381,16 @@
         }
       }
     },
+    "Similar artists that aren’t in your library. Sends the MusicBrainz IDs of the artists you open to listenbrainz.org, and for the suggestions on Home those of 5 favorite artists once a day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnliche Künstler, die nicht in deiner Mediathek sind. Sendet die MusicBrainz-IDs der geöffneten Künstler an listenbrainz.org, für die Vorschläge auf Start einmal am Tag die von 5 Lieblingskünstlern."
+          }
+        }
+      }
+    },
     "since %@" : {
       "localizations" : {
         "de" : {
@@ -6807,6 +6857,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Streaming-Qualität"
+          }
+        }
+      }
+    },
+    "Suggest Artists on Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Künstler auf Start vorschlagen"
           }
         }
       }

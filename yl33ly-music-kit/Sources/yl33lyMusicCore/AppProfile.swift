@@ -154,6 +154,8 @@ public enum SettingsKey {
     public static let keptOffline = "keptOffline"
 
     public static let showsNewReleases = "showsNewReleases"
+    public static let showsArtistSuggestions = "showsArtistSuggestions"
+    public static let usesListenBrainz = "usesListenBrainz"
     public static let usesMusicBrainz = "usesMusicBrainz"
     public static let usesStationWebsites = "usesStationWebsites"
 }

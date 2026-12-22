@@ -18,7 +18,8 @@ struct ArtistPageView: View {
     @State private var info: ArtistInfo?
     @State private var profile: ArtistProfile?
     @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
-    @State private var similar: [SimilarArtist] = []
+    @State private var related = RelatedArtists()
+    @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
     @State private var showsBiography = false
     @State private var showsSkeleton = false
 
@@ -84,11 +85,6 @@ struct ArtistPageView: View {
         }
 
         private static let genreLimit = 3
-    }
-
-    struct SimilarArtist: Identifiable {
-        let id: String
-        let name: String
     }
 
     private struct Inputs: Hashable {
@@ -184,7 +180,15 @@ struct ArtistPageView: View {
                 biography = text
             }
             info = loaded
-            withAnimation(fade) { similar = Self.similarArtists(loaded, in: session.content) }
+        }
+        .task(id: RelatedInputs(isLoaded: info != nil, usesListenBrainz: usesListenBrainz)) {
+            guard let info else { return }
+            let own = session.artistSuggestions.related(from: info)
+            withAnimation(fade) { related = own }
+            guard usesListenBrainz, let id = info.musicBrainzID else { return }
+            let extended = await session.artistSuggestions.extend(own, artistID: id, name: name ?? "")
+            guard !Task.isCancelled else { return }
+            withAnimation(fade) { related = extended }
         }
         .task(id: profileID) {
             guard let profileID else {
@@ -229,6 +233,11 @@ struct ArtistPageView: View {
 
     private var profileID: String? { usesMusicBrainz ? info?.musicBrainzID : nil }
 
+    private struct RelatedInputs: Equatable {
+        var isLoaded: Bool
+        var usesListenBrainz: Bool
+    }
+
     private var inputs: Inputs {
         Inputs(revision: session.content.revision, artistKey: artistKey)
     }
@@ -263,7 +272,7 @@ struct ArtistPageView: View {
                     showsMosaic ? Text("Compilations") : Text("Compilations & Appearances"), page.albums.appearances
                 )
             }
-            if !similar.isEmpty {
+            if !related.isEmpty {
                 similarShelf
             }
         }
@@ -584,7 +593,7 @@ struct ArtistPageView: View {
                 .font(.title3.weight(.semibold))
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: Spacing.xl) {
-                    ForEach(similar) { artist in
+                    ForEach(related.known) { artist in
                         Button {
                             pages.open(.artist(artist.id))
                         } label: {
@@ -605,18 +614,15 @@ struct ArtistPageView: View {
                         .buttonStyle(.plain)
                         .pointerStyle(.link)
                     }
+                    ForEach(related.suggested) { artist in
+                        SuggestedArtistButton(artist: artist, session: session)
+                            .frame(width: Self.similarSide)
+                    }
                 }
                 .padding(.vertical, Spacing.xs)
             }
             .scrollIndicators(.hidden)
         }
-    }
-
-    private static func similarArtists(_ info: ArtistInfo, in content: LibraryContent) -> [SimilarArtist] {
-        let known = Set(content.browser.artists(genre: nil).map(\.id))
-        return info.similarArtists
-            .filter { known.contains($0.id) }
-            .map { SimilarArtist(id: $0.id, name: $0.name) }
     }
 
     private static func knownArtist(key: String, in content: LibraryContent) -> ArtistIdentity? {

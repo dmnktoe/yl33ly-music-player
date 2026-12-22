@@ -6,6 +6,8 @@ import yl33lyMusicCore
 struct IntegrationSettings: View {
     @Environment(AppModel.self) private var app
     @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
+    @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
+    @AppStorage(SettingsKey.showsArtistSuggestions, store: AppProfile.defaults) private var showsArtistSuggestions = true
     @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
 
     var body: some View {
@@ -57,8 +59,19 @@ struct IntegrationSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .disabled(!usesMusicBrainz)
+            Section {
+                Toggle("Suggest Artists on Home", isOn: $showsArtistSuggestions)
+            } header: {
+                Text("Artists You Might Like")
+            } footer: {
+                Text("Needs ListenBrainz. Artist pages show similar artists even without the suggestions on Home.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .disabled(!usesListenBrainz)
         }
         .formStyle(.grouped)
+        .onChange(of: showsArtistSuggestions) { app.session?.artistSuggestions.settingsChanged() }
+        .onChange(of: usesListenBrainz) { app.session?.artistSuggestions.settingsChanged() }
         .onChange(of: showsNewReleases) { app.session?.newReleases.settingsChanged() }
         .onChange(of: usesMusicBrainz) { app.session?.newReleases.settingsChanged() }
     }
