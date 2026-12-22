@@ -12,9 +12,7 @@
       "changelog-path": "CHANGELOG.md",
       "exclude-paths": [
         "yl33ly-music-kit/Sources/MobileFeature",
-        "yl33lyMusic-kit/Sources/MobileFeature",
         "yl33ly-music-kit/Sources/WidgetFeature",
-        "yl33lyMusic-kit/Sources/WidgetFeature",
         "yl33lyMusic-widgets",
         "yl33lyMusic/Info.plist",
         "yl33lyMusic/yl33lyMusic.entitlements",
