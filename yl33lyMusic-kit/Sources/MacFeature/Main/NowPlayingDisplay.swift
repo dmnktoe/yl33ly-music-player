@@ -90,7 +90,9 @@ struct NowPlayingDisplay: View {
         } else if let track = playback.track {
             TrackDisplay(
                 track: track, playback: playback, session: session, smartLists: smartLists, pages: pages,
-                isLoading: showsLoading, isHovered: isHovered, timeWidth: timeLabelWidth,
+                isLoading: showsLoading, isHovered: isHovered,
+                timeWidth: displayWidth >= 240 ? min(timeLabelWidth, max(0, (displayWidth - Self.minimumWidthForTimeLabels - Self.artworkSide) / 2)) : timeLabelWidth,
+                showsLevel: displayWidth >= 240,
                 allowsMarquee: !isResizing && displayWidth >= 164 && playback.isPlaying && motion,
                 tint: tint, motion: motion && !isResizing
             )
@@ -220,9 +222,11 @@ private struct DisplayRow<Artwork: View, Center: View, Accessory: View>: View {
     let center: Center
     let accessory: Accessory
     private let raisesArtwork: Bool
+    private let accessoryWidth: CGFloat
 
-    init(raisesArtwork: Bool = false, @ViewBuilder artwork: () -> Artwork, @ViewBuilder center: () -> Center, @ViewBuilder accessory: () -> Accessory) {
+    init(raisesArtwork: Bool = false, accessoryWidth: CGFloat = NowPlayingDisplay.artworkSide, @ViewBuilder artwork: () -> Artwork, @ViewBuilder center: () -> Center, @ViewBuilder accessory: () -> Accessory) {
         self.raisesArtwork = raisesArtwork
+        self.accessoryWidth = accessoryWidth
         self.artwork = artwork()
         self.center = center()
         self.accessory = accessory()
@@ -240,7 +244,7 @@ private struct DisplayRow<Artwork: View, Center: View, Accessory: View>: View {
             center
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             accessory
-                .frame(width: NowPlayingDisplay.artworkSide, height: NowPlayingDisplay.artworkSide)
+                .frame(width: accessoryWidth, height: NowPlayingDisplay.artworkSide)
         }
         .padding(.horizontal, NowPlayingDisplay.inset)
     }
@@ -321,6 +325,7 @@ private struct TrackDisplay: View {
     let isLoading: Bool
     let isHovered: Bool
     let timeWidth: CGFloat
+    let showsLevel: Bool
     let allowsMarquee: Bool
     let tint: CoverTint
     let motion: Bool
@@ -343,7 +348,7 @@ private struct TrackDisplay: View {
             accent: palette.isColorful ? NSColor(palette.accent) : .labelColor,
             increasedContrast: contrast == .increased, motion: motion
         )
-        DisplayRow(raisesArtwork: true) {
+        DisplayRow(raisesArtwork: true, accessoryWidth: NowPlayingDisplay.artworkSide * (showsLevel ? 2 : 1)) {
             Button {
                 PlayingContext.open(in: session, smartLists: smartLists, pages: pages)
             } label: {
@@ -402,12 +407,39 @@ private struct TrackDisplay: View {
                 }
             }
         } accessory: {
-            LiveLevelIndicator(isAnimating: playback.isPlaying && motion && !isLoading)
-                .frame(width: Self.levelWidth, height: Self.levelHeight)
-                .opacity(isLoading ? 0 : 1)
-                .animation(motion ? Motion.standard : nil, value: isLoading)
-                .accessibilityHidden(true)
+            HStack(spacing: 0) {
+                if showsLevel {
+                    LiveLevelIndicator(isAnimating: playback.isPlaying && motion && !isLoading)
+                        .frame(width: Self.levelWidth, height: Self.levelHeight)
+                        .opacity(isLoading ? 0 : 1)
+                        .animation(motion ? Motion.standard : nil, value: isLoading)
+                        .accessibilityHidden(true)
+                        .frame(width: NowPlayingDisplay.artworkSide)
+                }
+                favoriteButton
+            }
         }
+    }
+
+    private var favoriteButton: some View {
+        let row = session.content.row(for: track.id)
+        let isStarred = row?.isStarred ?? false
+        let title = isStarred ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites")
+        return Button {
+            guard playback.track?.id == track.id, session.radio.station == nil,
+                  let current = session.content.row(for: track.id) else { return }
+            session.content.setStarred(!current.isStarred, for: [current.id])
+        } label: {
+            Image(systemName: isStarred ? "heart.fill" : "heart")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(isStarred ? Palette.favorite : Color.secondary)
+                .frame(width: NowPlayingDisplay.artworkSide, height: NowPlayingDisplay.artworkSide)
+                .accessibilityLabel(title)
+        }
+        .buttonStyle(ToolbarSelectionStyle(selected: false))
+        .disabled(row == nil)
+        .help(title)
+        .accessibilityAddTraits(isStarred ? [.isToggle, .isSelected] : .isToggle)
     }
 
     private func elapsedTime(at position: TimeInterval) -> some View {
