@@ -5131,16 +5131,6 @@
         }
       }
     },
-    "Play Similar Songs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ähnliche Titel spielen"
-          }
-        }
-      }
-    },
     "Play Song" : {
       "localizations" : {
         "de" : {

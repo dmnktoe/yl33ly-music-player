@@ -106,9 +106,6 @@ struct TrackMenu: View {
         Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") {
             session.playback.enqueue([track.id])
         }
-        Button("Play Similar Songs", systemImage: "sparkles") {
-            Task { await session.playSimilar(to: track) }
-        }
         Button("Start Endless Mix", systemImage: "infinity") {
             Task { await session.startEndlessMix(from: track) }
         }

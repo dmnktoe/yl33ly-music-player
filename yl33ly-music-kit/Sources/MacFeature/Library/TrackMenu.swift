@@ -134,11 +134,6 @@ struct TrackMenuItems: View {
             context?.playback.enqueue(context?.ordered() ?? [])
         })
         .disabled(rows.isEmpty)
-        Button("Play Similar Songs", systemImage: "sparkles") {
-            guard let single, let session else { return }
-            Task { await session.playSimilar(to: single) }
-        }
-        .disabled(single == nil || session == nil)
         Button("Start Endless Mix", systemImage: "infinity") {
             guard let single, let session else { return }
             Task { await session.startEndlessMix(from: single) }
