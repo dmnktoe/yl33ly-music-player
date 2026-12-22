@@ -125,12 +125,14 @@ private struct TopSongsHeader: View {
                 Text(SmartList.mostPlayed.title)
                     .font(.largeTitle.weight(.bold))
                     .tracking(PlaylistHeader.titleTracking)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .textSelection(.enabled)
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: details)
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .frame(minHeight: DetailHeaderInsets.metadataHeight)
                     .padding(.top, Spacing.xxs)
                 PlayShuffleButtons(
                     emphasis: .tinted(accentColor),
@@ -143,13 +145,12 @@ private struct TopSongsHeader: View {
             .layoutPriority(1)
             Spacer(minLength: Spacing.xl)
             ViewThatFits(in: .horizontal) {
-                ranking
+                ranking.frame(height: PlaylistHeader.artworkSide, alignment: .center)
                 Color.clear.frame(width: 0, height: 0)
             }
         }
-        .padding(.horizontal, Spacing.xl)
-        .padding(.top, Spacing.xl)
-        .padding(.bottom, Spacing.l)
+        .modifier(DetailHeaderInsets())
+        .frame(height: PlaylistHeader.height)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             LinearGradient(
