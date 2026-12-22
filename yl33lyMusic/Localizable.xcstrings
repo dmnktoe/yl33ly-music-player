@@ -1281,6 +1281,16 @@
         }
       }
     },
+    "Endless Mix" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endlosmix"
+          }
+        }
+      }
+    },
     "Everything else in yl33ly Music works without these services. Turning one off stops its requests right away." : {
       "localizations" : {
         "de" : {
@@ -6751,6 +6761,16 @@
         }
       }
     },
+    "Start Endless Mix" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endlosmix starten"
+          }
+        }
+      }
+    },
     "Station Icons" : {
       "localizations" : {
         "de" : {
@@ -6797,6 +6817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stopp"
+          }
+        }
+      }
+    },
+    "Stop Endless Mix" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endlosmix beenden"
           }
         }
       }

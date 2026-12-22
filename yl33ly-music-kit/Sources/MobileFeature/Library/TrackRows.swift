@@ -109,6 +109,9 @@ struct TrackMenu: View {
         Button("Play Similar Songs", systemImage: "sparkles") {
             Task { await session.playSimilar(to: track) }
         }
+        Button("Start Endless Mix", systemImage: "infinity") {
+            Task { await session.startEndlessMix(from: track) }
+        }
 
         Divider()
 

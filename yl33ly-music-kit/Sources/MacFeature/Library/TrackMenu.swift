@@ -139,6 +139,11 @@ struct TrackMenuItems: View {
             Task { await session.playSimilar(to: single) }
         }
         .disabled(single == nil || session == nil)
+        Button("Start Endless Mix", systemImage: "infinity") {
+            guard let single, let session else { return }
+            Task { await session.startEndlessMix(from: single) }
+        }
+        .disabled(single == nil || session == nil)
         let lists = context?.playlists.editable ?? []
         Menu("Add to Playlist", systemImage: TrackMenuIcon.playlist) {
             Button("New Playlist", systemImage: TrackMenuIcon.newPlaylist) { context?.playlists.create(trackIDs: context?.ordered() ?? []) }
