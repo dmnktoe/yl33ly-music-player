@@ -67,7 +67,7 @@ enum GridColumns {
 }
 
 nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
-    case continueListening, randomSongs, recentlyPlayed, favorites, recentlyAdded, dailyMix, madeForYou, playlists, smartPlaylists, artists, decades
+    case continueListening, randomSongs, recentlyPlayed, favorites, recentlyAdded, newReleases, dailyMix, madeForYou, playlists, smartPlaylists, artists, decades
 
     var id: Self { self }
 
@@ -78,6 +78,7 @@ nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
         case .recentlyPlayed: String(localized: "Recently Played")
         case .favorites: String(localized: "Favorites")
         case .recentlyAdded: String(localized: "Recently Added")
+        case .newReleases: String(localized: "New Releases")
         case .dailyMix: String(localized: "Mix of the Day")
         case .madeForYou: String(localized: "Made for You")
         case .playlists: String(localized: "Playlists")
@@ -94,6 +95,7 @@ nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
         case .recentlyPlayed: "clock.arrow.circlepath"
         case .favorites: "heart"
         case .recentlyAdded: "plus.square.on.square"
+        case .newReleases: "calendar.badge.plus"
         case .dailyMix: "sparkles"
         case .madeForYou: "wand.and.stars"
         case .playlists: "music.note.list"

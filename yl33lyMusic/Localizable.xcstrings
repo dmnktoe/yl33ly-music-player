@@ -1371,6 +1371,16 @@
         }
       }
     },
+    "In Library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Mediathek"
+          }
+        }
+      }
+    },
     "In the Tab Bar" : {
       "localizations" : {
         "de" : {
@@ -1397,6 +1407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ISRC"
+          }
+        }
+      }
+    },
+    "Last Checked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt geprüft"
           }
         }
       }
@@ -1521,6 +1541,16 @@
         }
       }
     },
+    "MusicBrainz couldn’t be reached." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MusicBrainz ist nicht erreichbar."
+          }
+        }
+      }
+    },
     "MusicBrainz is turned off in Settings under Integrations." : {
       "localizations" : {
         "de" : {
@@ -1537,6 +1567,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Navigation"
+          }
+        }
+      }
+    },
+    "New and announced releases by up to 40 of your favorite and most played artists. Once a day, the MusicBrainz IDs of these artists are sent to musicbrainz.org." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue und angekündigte Veröffentlichungen von bis zu 40 deiner favorisierten und meistgespielten Künstler. Einmal am Tag werden die MusicBrainz-IDs dieser Künstler an musicbrainz.org gesendet."
+          }
+        }
+      }
+    },
+    "New Releases" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuerscheinungen"
           }
         }
       }
@@ -1571,12 +1621,32 @@
         }
       }
     },
+    "Not Yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht"
+          }
+        }
+      }
+    },
     "Notifications" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mitteilungen"
+          }
+        }
+      }
+    },
+    "Opens MusicBrainz" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet MusicBrainz"
           }
         }
       }
@@ -1777,6 +1847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fehlende Titel anzeigen"
+          }
+        }
+      }
+    },
+    "Show New Releases on Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuerscheinungen auf Start zeigen"
           }
         }
       }
@@ -7577,6 +7657,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zwischen Mediathek und Suche passen bis zu %lld Tabs."
+          }
+        }
+      }
+    },
+    "Upcoming" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angekündigt"
           }
         }
       }

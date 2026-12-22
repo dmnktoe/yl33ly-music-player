@@ -39,6 +39,7 @@ public final class AppModel {
         public let lyrics: LyricsModel
         public let smartPlaylists: SmartPlaylists
         public let downloads: DownloadsModel
+        public let newReleases: NewReleases
 
         public var hasPlayer: Bool {
             playback.track != nil || radio.station != nil
@@ -225,7 +226,8 @@ public final class AppModel {
             radio: RadioPlayer(client: client, playback: playback, notices: notices),
             lyrics: LyricsModel(client: client, playback: playback),
             smartPlaylists: SmartPlaylists(location: library.location, content: content, notices: notices),
-            downloads: downloads
+            downloads: downloads,
+            newReleases: NewReleases(client: client, content: content, location: library.location)
         )
     }
 
@@ -253,6 +255,7 @@ public final class AppModel {
         session.playback.shutdown()
         stopCoverPrefetch()
         await stopRefresh()
+        session.newReleases.cancel()
         await session.downloads.shutdown()
         self.session = nil
         capabilities = nil
@@ -406,6 +409,7 @@ public final class AppModel {
             prefetchCovers()
             session.downloads.libraryDidSync()
             await loadCapabilities(using: session.client)
+            session.newReleases.checkIfDue()
             let seconds = Double(summary.duration.components.seconds) + Double(summary.duration.components.attoseconds) / 1e18
             Self.log.info(
                 "Sync finished in \(seconds, format: .fixed(precision: 2)) s: library loaded=\(summary.didSyncLibrary), tracks +\(summary.tracks.added) ~\(summary.tracks.updated) -\(summary.tracks.removed), albums +\(summary.albums.added) ~\(summary.albums.updated) -\(summary.albums.removed), playlists +\(summary.playlists.added) ~\(summary.playlists.updated) -\(summary.playlists.removed), favorites ~\(summary.favoritesChanged)"
