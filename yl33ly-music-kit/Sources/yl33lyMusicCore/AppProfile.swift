@@ -152,5 +152,8 @@ public enum SettingsKey {
 
     public static let downloadOverCellular = "downloadOverCellular"
     public static let keptOffline = "keptOffline"
+
+    public static let usesMusicBrainz = "usesMusicBrainz"
+    public static let usesStationWebsites = "usesStationWebsites"
 }
 

@@ -1061,6 +1061,16 @@
         }
       }
     },
+    "Available" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verfügbar"
+          }
+        }
+      }
+    },
     "Background" : {
       "localizations" : {
         "de" : {
@@ -1181,6 +1191,26 @@
         }
       }
     },
+    "Details about artists and the full track lists of albums. Sends the MusicBrainz IDs of the artists and albums you open to musicbrainz.org." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angaben zu Künstlern und vollständige Titellisten von Alben. Sendet die MusicBrainz-IDs der geöffneten Künstler und Alben an musicbrainz.org."
+          }
+        }
+      }
+    },
+    "Detected at every sync. The server decides which features it offers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird bei jedem Abgleich erkannt. Der Server bestimmt, welche Funktionen er anbietet."
+          }
+        }
+      }
+    },
     "Disk Usage" : {
       "localizations" : {
         "de" : {
@@ -1227,6 +1257,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bereiche bearbeiten"
+          }
+        }
+      }
+    },
+    "Everything else in yl33ly Music works without these services. Turning one off stops its requests right away." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles andere in yl33ly Music funktioniert ohne diese Dienste. Wenn du einen ausschaltest, enden seine Anfragen sofort."
           }
         }
       }
@@ -1321,12 +1361,32 @@
         }
       }
     },
+    "Icons of internet radio stations. Loads the homepage of each station shown." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbole der Internetradiosender. Lädt die Homepage jedes angezeigten Senders."
+          }
+        }
+      }
+    },
     "In the Tab Bar" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In der Tab-Leiste"
+          }
+        }
+      }
+    },
+    "Integrations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integrationen"
           }
         }
       }
@@ -1461,6 +1521,16 @@
         }
       }
     },
+    "MusicBrainz is turned off in Settings under Integrations." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MusicBrainz ist in den Einstellungen unter „Integrationen“ ausgeschaltet."
+          }
+        }
+      }
+    },
     "Navigation" : {
       "localizations" : {
         "de" : {
@@ -1491,6 +1561,16 @@
         }
       }
     },
+    "Not Available" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar"
+          }
+        }
+      }
+    },
     "Notifications" : {
       "localizations" : {
         "de" : {
@@ -1507,6 +1587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weitere Server"
+          }
+        }
+      }
+    },
+    "Outside Services" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Externe Dienste"
           }
         }
       }
@@ -6441,6 +6531,16 @@
         }
       }
     },
+    "Sonic Similarity" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klangähnlichkeit"
+          }
+        }
+      }
+    },
     "Sort" : {
       "localizations" : {
         "de" : {
@@ -6517,6 +6617,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sterne"
+          }
+        }
+      }
+    },
+    "Station Icons" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendersymbole"
           }
         }
       }
@@ -7767,6 +7877,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Passwort wird im Schlüsselbund gesichert."
+          }
+        }
+      }
+    },
+    "Your Server" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Server"
           }
         }
       }

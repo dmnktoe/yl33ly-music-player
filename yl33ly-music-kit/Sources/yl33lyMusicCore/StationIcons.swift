@@ -27,14 +27,14 @@ public final class StationIcons {
               let key = Self.key(for: station),
               let homePage = Self.secure(station.homePageURL) else { return nil }
         if let image = images[key] { return image }
-        if missing.contains(key) { return nil }
+        if missing.contains(key) || !OutsideService.stationWebsites.isEnabled { return nil }
         let task = running[key] ?? Task { await Self.fetchIcon(homePage: homePage) }
         running[key] = task
         let image = await task.value
         running[key] = nil
         if let image {
             images[key] = image
-        } else {
+        } else if OutsideService.stationWebsites.isEnabled {
             missing.insert(key)
         }
         return image
@@ -151,7 +151,7 @@ public final class StationIcons {
     }
 
     private nonisolated static func declaredIcons(homePage: URL) async -> [Candidate] {
-        guard let (data, response) = try? await URLSession.shared.data(for: request(homePage)),
+        guard let (data, response) = try? await OutsideService.stationWebsites.data(for: request(homePage)),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let html = String(data: data.prefix(256 * 1024), encoding: .utf8)
                 ?? String(data: data.prefix(256 * 1024), encoding: .isoLatin1) else { return [] }
@@ -188,7 +188,7 @@ public final class StationIcons {
     }
 
     private nonisolated static func download(_ url: URL) async -> CGImage? {
-        guard let (data, response) = try? await URLSession.shared.data(for: request(url)),
+        guard let (data, response) = try? await OutsideService.stationWebsites.data(for: request(url)),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let count = CGImageSourceGetCount(source)

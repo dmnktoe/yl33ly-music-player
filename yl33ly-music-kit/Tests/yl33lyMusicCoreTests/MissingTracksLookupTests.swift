@@ -28,6 +28,17 @@ struct MissingTracksLookupTests {
         #expect(lookup.request(byDefault: true) == nil)
     }
 
+    @Test("Turning MusicBrainz off ends the lookup")
+    func notAllowed() async throws {
+        let lookup = MissingTracksLookup()
+        await lookup.loadAlbum { try Self.album(musicBrainzID: releaseID) }
+        lookup.choice = true
+        lookup.isAllowed = false
+        #expect(lookup.request(byDefault: true) == nil)
+        #expect(!lookup.isAvailable)
+        #expect(!lookup.canRetry(byDefault: true))
+    }
+
     @Test("An album without a release ID asks for nothing")
     func noReleaseID() async throws {
         let lookup = MissingTracksLookup()

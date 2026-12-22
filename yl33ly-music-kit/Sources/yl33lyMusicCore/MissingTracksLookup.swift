@@ -18,6 +18,7 @@ public final class MissingTracksLookup {
     public private(set) var release: Album?
     public private(set) var albumRetry = 0
     public var choice: Bool?
+    public var isAllowed = true
     private var albumLookupFailed = false
     private var releaseRetry = 0
     private var phase = Phase.idle
@@ -33,7 +34,9 @@ public final class MissingTracksLookup {
         musicBrainzID.flatMap { URL(string: "https://musicbrainz.org/release/\($0.uuidString.lowercased())") }
     }
 
-    public func isShown(byDefault: Bool) -> Bool { choice ?? byDefault }
+    public var isAvailable: Bool { isAllowed && musicBrainzID != nil }
+
+    public func isShown(byDefault: Bool) -> Bool { isAllowed && (choice ?? byDefault) }
 
     public func request(byDefault: Bool) -> Request? {
         guard isShown(byDefault: byDefault), let musicBrainzID else { return nil }
@@ -97,6 +100,7 @@ public final class MissingTracksLookup {
         }
         guard release != nil else { return String(localized: "Checking album metadata…") }
         guard musicBrainzID != nil else { return String(localized: "This album has no MusicBrainz release ID.") }
+        guard isAllowed else { return String(localized: "MusicBrainz is turned off in Settings under Integrations.") }
         guard isShown(byDefault: byDefault) else { return nil }
 
         switch phase {

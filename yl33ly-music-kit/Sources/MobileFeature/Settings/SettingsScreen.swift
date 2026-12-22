@@ -42,6 +42,7 @@ struct SettingsScreen: View {
                 Section("Library") {
                     pageRow(.downloads, value: downloadsValue)
                     pageRow(.sync, value: syncValue)
+                    pageRow(.integrations)
                     pageRow(.storage)
                 }
                 aboutSection
@@ -207,6 +208,8 @@ struct SettingsScreen: View {
             }
         case .sync:
             page("Sync") { syncSection }
+        case .integrations:
+            IntegrationsScreen()
         case .storage:
             StorageScreen(session: session)
         case .about:
@@ -370,7 +373,7 @@ struct SettingsScreen: View {
 }
 
 private enum SettingsPage: CaseIterable, Identifiable {
-    case server, display, playback, equalizer, downloads, sync, storage, about
+    case server, display, playback, equalizer, downloads, sync, integrations, storage, about
 
     var id: Self { self }
 
@@ -382,6 +385,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         case .equalizer: String(localized: "Equalizer")
         case .downloads: String(localized: "Downloads")
         case .sync: String(localized: "Sync")
+        case .integrations: String(localized: "Integrations")
         case .storage: String(localized: "Storage")
         case .about: String(localized: "About yl33ly Music")
         }
@@ -395,6 +399,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         case .equalizer: "slider.vertical.3"
         case .downloads: "arrow.down.to.line"
         case .sync: "arrow.triangle.2.circlepath"
+        case .integrations: "puzzlepiece.extension.fill"
         case .storage: "internaldrive.fill"
         case .about: "info"
         }
@@ -408,6 +413,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         case .equalizer: .orange
         case .downloads: .teal
         case .sync: .green
+        case .integrations: .purple
         case .storage: .gray
         case .about: .gray
         }
@@ -432,6 +438,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         case .equalizer: [String(localized: "Preamp")]
         case .downloads: [String(localized: "Cellular")]
         case .sync: [String(localized: "Reload Entire Library"), String(localized: "Check for Changes When Opened")]
+        case .integrations: OutsideService.allCases.map(\.title) + ServerCapability.allCases.map(\.title)
         case .storage: [String(localized: "Covers")]
         case .about: [
             String(localized: "Version"), String(localized: "Release Notes"), String(localized: "Report a Problem"),

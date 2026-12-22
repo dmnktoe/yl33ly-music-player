@@ -10,7 +10,7 @@ struct SettingsView: View {
     @State private var selection = Category.general
 
     private enum Category: String, CaseIterable, Identifiable {
-        case general, library, playback, notifications, server, storage
+        case general, library, playback, notifications, server, integrations, storage
 
         var id: Self { self }
 
@@ -21,6 +21,7 @@ struct SettingsView: View {
             case .playback: "Playback"
             case .notifications: "Notifications"
             case .server: "Server"
+            case .integrations: "Integrations"
             case .storage: "Storage"
             }
         }
@@ -32,6 +33,7 @@ struct SettingsView: View {
             case .playback: "play.circle"
             case .notifications: "bell"
             case .server: "server.rack"
+            case .integrations: "puzzlepiece.extension"
             case .storage: "internaldrive"
             }
         }
@@ -43,6 +45,7 @@ struct SettingsView: View {
             case .playback: PlaybackSettings()
             case .notifications: NotificationSettings()
             case .server: ServerSettings()
+            case .integrations: IntegrationSettings()
             case .storage: StorageSettings()
             }
         }

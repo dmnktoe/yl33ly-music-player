@@ -18,6 +18,7 @@ struct AlbumDetailScreen: View {
     @State private var coverAccent: CoverAccent?
     @State private var missingTracks = MissingTracksLookup()
     @State private var isShowingCover = false
+    @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     @AppStorage(SettingsKey.showMissingAlbumTracks, store: AppProfile.defaults) private var showMissingAlbumTracks = false
     @Environment(\.openURL) private var openURL
     @Environment(\.showsRowSeparators) private var showsSeparators
@@ -57,6 +58,7 @@ struct AlbumDetailScreen: View {
                 tracks = await Self.albumTracks(albumID, in: session.content.tracks)
                 isReady = true
             }
+            .onChange(of: usesMusicBrainz, initial: true) { _, isOn in missingTracks.isAllowed = isOn }
             .task(id: AlbumRequest(id: albumID, retry: missingTracks.albumRetry)) {
                 guard missingTracks.release?.id != albumID else { return }
                 await missingTracks.loadAlbum { try await session.client.album(id: albumID).album }
@@ -153,10 +155,10 @@ struct AlbumDetailScreen: View {
     private var albumMenu: some View {
         Menu("More", systemImage: "ellipsis") {
             Toggle("Show Missing Album Tracks", isOn: Binding(
-                get: { missingTracks.musicBrainzID != nil && missingTracks.isShown(byDefault: showMissingAlbumTracks) },
+                get: { missingTracks.isAvailable && missingTracks.isShown(byDefault: showMissingAlbumTracks) },
                 set: { missingTracks.choice = $0 }
             ))
-            .disabled(missingTracks.musicBrainzID == nil)
+            .disabled(!missingTracks.isAvailable)
 
             if let status = missingTracks.status(of: tracks, byDefault: showMissingAlbumTracks) {
                 Text(status)

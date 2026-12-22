@@ -95,6 +95,7 @@ public final class AppModel {
     public private(set) var lastRefresh: Date?
     public private(set) var launchError: String?
     public private(set) var pendingAccount: Account?
+    public private(set) var capabilities: Set<ServerCapability>?
 
     public private(set) var accountList = AccountList() {
         didSet { storeAccounts() }
@@ -241,6 +242,7 @@ public final class AppModel {
         launchError = nil
         pendingAccount = nil
         lastRefresh = nil
+        capabilities = nil
         stage = .ready
         pruneCoverCache()
     }
@@ -253,6 +255,7 @@ public final class AppModel {
         await stopRefresh()
         await session.downloads.shutdown()
         self.session = nil
+        capabilities = nil
         connection = .unknown
         syncError = nil
         notices.dismissAll()
@@ -402,6 +405,7 @@ public final class AppModel {
             session.playback.restoreQueue()
             prefetchCovers()
             session.downloads.libraryDidSync()
+            await loadCapabilities(using: session.client)
             let seconds = Double(summary.duration.components.seconds) + Double(summary.duration.components.attoseconds) / 1e18
             Self.log.info(
                 "Sync finished in \(seconds, format: .fixed(precision: 2)) s: library loaded=\(summary.didSyncLibrary), tracks +\(summary.tracks.added) ~\(summary.tracks.updated) -\(summary.tracks.removed), albums +\(summary.albums.added) ~\(summary.albums.updated) -\(summary.albums.removed), playlists +\(summary.playlists.added) ~\(summary.playlists.updated) -\(summary.playlists.removed), favorites ~\(summary.favoritesChanged)"
@@ -421,6 +425,16 @@ public final class AppModel {
                 notices.post(notice)
                 Self.log.error("Sync failed: \(String(describing: error), privacy: .private)")
             }
+        }
+    }
+
+    private func loadCapabilities(using client: SubsonicClient) async {
+        do {
+            let extensions = try await client.openSubsonicExtensions()
+            guard !Task.isCancelled else { return }
+            capabilities = ServerCapability.detected(in: extensions)
+        } catch {
+            Self.log.info("Server capabilities not loaded: \(String(describing: error), privacy: .private)")
         }
     }
 
