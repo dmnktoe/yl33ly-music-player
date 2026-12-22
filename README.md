@@ -14,7 +14,7 @@ Your own library on the device: instant, offline, gapless.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/dmnktoe/yl33ly-music-player/ci.yml?branch=main&logo=github&logoColor=fff&label=ci&labelColor=000&style=plastic)](https://github.com/dmnktoe/yl33ly-music-player/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/dmnktoe/yl33ly-music-player?logo=semanticrelease&logoColor=fff&label=release&labelColor=000&color=f34174&style=plastic)](https://github.com/dmnktoe/yl33ly-music-player/releases/latest)
-[![Swift](https://img.shields.io/badge/swift-6.2-f05138?logo=swift&logoColor=fff&labelColor=000&style=plastic)](yl33lyMusic-kit/Package.swift)
+[![Swift](https://img.shields.io/badge/swift-6.2-f05138?logo=swift&logoColor=fff&labelColor=000&style=plastic)](yl33ly-music-kit/Package.swift)
 [![Xcode](https://img.shields.io/badge/xcode-27-f34174?logo=xcode&logoColor=fff&labelColor=000&style=plastic)](#building)
 [![macOS](https://img.shields.io/badge/macos-27-000?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
 [![iOS](https://img.shields.io/badge/ios-27-000?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
@@ -89,7 +89,7 @@ scripts/test.sh
 
 ## Code
 
-The app folders hold an entry point and resources. All real code lives in the local Swift package `yl33lyMusic-kit`, in modules that depend on each other in one direction:
+The app folders hold an entry point and resources. All real code lives in the local Swift package `yl33ly-music-kit`, in modules that depend on each other in one direction:
 
 | Module | Contents |
 |---|---|

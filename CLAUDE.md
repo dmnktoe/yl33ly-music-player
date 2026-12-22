@@ -9,7 +9,7 @@ A native client for [Navidrome](https://www.navidrome.org) (Subsonic / OpenSubso
 ## Stack
 
 - **Xcode 27**, Swift tools 6.2, Swift 6 language mode with complete concurrency checking, macOS 27 / iOS 27 deployment
-- **SwiftPM local package** `yl33lyMusic-kit`: every line of real code
+- **SwiftPM local package** `yl33ly-music-kit`: every line of real code
 - **XcodeGen**: `project.yml` is the source of truth for targets and `Info.plist` values; the `.xcodeproj` is generated and not checked in
 - **xcconfig** build settings in `Config/` (`Shared`, `Mac`, `iOS`, `Widgets`)
 - SwiftUI everywhere, AppKit where SwiftUI falls short on the Mac (the track table is an `NSTableView`), SwiftData for the library mirror, `AVAudioEngine` for playback
@@ -68,7 +68,7 @@ The schemes are `yl33lyMusic-mac` (Mac) and `yl33lyMusic` (iPhone, iPad and widg
 
 ## Testing
 
-Tests live in `yl33lyMusic-kit/Tests/`, one target per module that has them, and use Swift Testing.
+Tests live in `yl33ly-music-kit/Tests/`, one target per module that has them, and use Swift Testing.
 
 - `NavidromeKitTests` decode recorded Navidrome responses (`Fixtures/`). Keep the fixture data as recorded.
 - `LibraryStoreTests` run sync, edits and playlists against `FakeNavidrome`, an in-process server.
