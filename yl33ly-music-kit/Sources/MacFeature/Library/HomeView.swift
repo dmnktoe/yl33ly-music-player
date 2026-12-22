@@ -105,6 +105,9 @@ struct HomeView: View {
             }
             albumShelf("Recently Added", albums: home.recent, rows: 2)
             mixOfTheDay
+            if !isPlaceholder, playlists.showsMixShelf {
+                MadeForYouShelf(session: session, columnCount: layout.homeColumns.decades)
+            }
             playlistShelf
             smartShelf
             artistSpotlight
@@ -258,14 +261,14 @@ struct HomeView: View {
 
     @ViewBuilder
     private var playlistShelf: some View {
-        if !isPlaceholder, !playlists.all.isEmpty {
+        if !isPlaceholder, !playlists.regular.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 header("Playlists") {
                     Button("Show All") { playlists.selection = .playlists }
                         .buttonStyle(.accentLink)
                 }
                 LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xl) {
-                    ForEach(playlists.all.prefix(columns.count)) { playlist in
+                    ForEach(playlists.regular.prefix(columns.count)) { playlist in
                         playlistCard(playlist)
                     }
                 }

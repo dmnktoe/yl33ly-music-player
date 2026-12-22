@@ -41,12 +41,14 @@ public final class PlaylistsModel {
         public var name: String
         public var isReadOnly: Bool
         public var trackIDs: [String]
+        public var mix: ServerMix?
 
-        public init(id: String, name: String, isReadOnly: Bool, trackIDs: [String]) {
+        public init(id: String, name: String, isReadOnly: Bool, trackIDs: [String], mix: ServerMix? = nil) {
             self.id = id
             self.name = name
             self.isReadOnly = isReadOnly
             self.trackIDs = trackIDs
+            self.mix = mix
         }
     }
 
@@ -62,12 +64,17 @@ public final class PlaylistsModel {
     }
     public var reveal: BrowserSelection?
     public private(set) var pendingTracks: [String: [String]] = [:]
+    public var showsMixShelf = true
+    public private(set) var shelfChoices: Set<String> {
+        didSet { AppProfile.defaults.set(shelfChoices.sorted(), forKey: shelfKey) }
+    }
 
     @ObservationIgnored private let library: Library
     @ObservationIgnored private let client: SubsonicClient
     @ObservationIgnored private var tail: Task<Void, Never>?
     @ObservationIgnored private var pendingCount: [String: Int] = [:]
     @ObservationIgnored private let selectionKey: String
+    @ObservationIgnored private let shelfKey: String
 
     @ObservationIgnored public let notices: NoticeCenter
 
@@ -76,6 +83,8 @@ public final class PlaylistsModel {
         self.client = client
         self.notices = notices
         selectionKey = Self.selectionKey(forServer: library.location.serverID)
+        shelfKey = Self.shelfKey(forServer: library.location.serverID)
+        shelfChoices = Set(AppProfile.defaults.stringArray(forKey: shelfKey) ?? [])
         if let stored = AppProfile.defaults.string(forKey: selectionKey),
            let item = SidebarItem(storageKey: stored) {
             selection = item
@@ -88,6 +97,10 @@ public final class PlaylistsModel {
         "\(SettingsKey.sidebarSelection).\(serverID)"
     }
 
+    static func shelfKey(forServer serverID: String) -> String {
+        "\(SettingsKey.madeForYouPlaylists).\(serverID)"
+    }
+
     static func adoptSharedSelection(forServer serverID: String, defaults: UserDefaults) {
         let key = selectionKey(forServer: serverID)
         guard defaults.object(forKey: key) == nil,
@@ -97,9 +110,21 @@ public final class PlaylistsModel {
 
     static func removeSettings(forServer serverID: String, defaults: UserDefaults) {
         defaults.removeObject(forKey: selectionKey(forServer: serverID))
+        defaults.removeObject(forKey: shelfKey(forServer: serverID))
     }
 
-    public var editable: [Summary] { all.filter { !$0.isReadOnly } }
+    public var editable: [Summary] { all.filter { !$0.isReadOnly && $0.mix == nil } }
+    public var regular: [Summary] { showsMixShelf ? all.filter { $0.mix == nil } : all }
+
+    // MARK: - Made for You
+
+    public var hasShelfEntries: Bool { all.contains { $0.mix != nil || shelfChoices.contains($0.id) } }
+
+    public func isOnShelf(_ id: String) -> Bool { shelfChoices.contains(id) }
+
+    public func setOnShelf(_ isOnShelf: Bool, for id: String) {
+        if isOnShelf { shelfChoices.insert(id) } else { shelfChoices.remove(id) }
+    }
 
     public func tracks(of id: String) -> [String] {
         pendingTracks[id] ?? all.first { $0.id == id }?.trackIDs ?? []

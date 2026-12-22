@@ -57,7 +57,7 @@ struct PlaylistListScreen: View {
     var body: some View {
         List {
             Section {
-                if playlists.all.isEmpty {
+                if playlists.regular.isEmpty {
                     emptyState
                 } else {
                     switch layout {
@@ -78,7 +78,7 @@ struct PlaylistListScreen: View {
         .navigationTitle("Playlists")
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if !playlists.all.isEmpty {
+                if !playlists.regular.isEmpty {
                     Menu("View", systemImage: layout.systemImage) {
                         Picker("View", selection: $storedLayout) {
                             ForEach(Layout.allCases) { layout in
@@ -137,7 +137,7 @@ struct PlaylistListScreen: View {
     }
 
     private var gridLines: [GridLine] {
-        let all = playlists.all
+        let all = playlists.regular
         return stride(from: 0, to: all.count, by: columnCount).map { start in
             GridLine(items: Array(all[start..<min(start + columnCount, all.count)]))
         }
@@ -172,7 +172,7 @@ struct PlaylistListScreen: View {
     }
 
     private var rows: some View {
-        ForEach(playlists.all) { playlist in
+        ForEach(playlists.regular) { playlist in
             NavigationLink(value: MobileRoute.playlist(playlist.id)) {
                 PlaylistListRow(
                     name: playlist.name,
@@ -204,6 +204,10 @@ struct PlaylistListScreen: View {
         }
         Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") {
             session.playback.enqueue(ids)
+        }
+        if playlists.showsMixShelf {
+            Divider()
+            ShelfChoiceButton(playlistID: playlist.id, playlists: playlists)
         }
         if !playlist.isReadOnly {
             Divider()
