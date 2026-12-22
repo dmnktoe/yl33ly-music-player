@@ -13,15 +13,20 @@ public enum MixShelf {
     ) -> [MixShelfEntry] {
         let slot = timeSlot(at: now)
         let mixes = playlists.compactMap { playlist in playlist.mix.map { (playlist: playlist, mix: $0) } }
-        let prefix = sharedPrefix(of: mixes.filter { $0.mix.label == nil })
+        let prefix = sharedPrefix(of: mixes.filter { $0.mix.label == nil && !$0.mix.isListenBrainz })
         let entries = mixes
             .sorted { first, second in
                 let ranks = (rank(first.mix, during: slot), rank(second.mix, during: slot))
                 if ranks.0 != ranks.1 { return ranks.0 < ranks.1 }
-                let order = first.mix.slot.localizedStandardCompare(second.mix.slot)
-                return order == .orderedSame ? first.playlist.id < second.playlist.id : order == .orderedAscending
+                if first.mix.slot != second.mix.slot {
+                    return first.mix.slot.localizedStandardCompare(second.mix.slot) == .orderedAscending
+                }
+                return first.playlist.id < second.playlist.id
             }
-            .map { MixShelfEntry(playlist: $0.playlist, title: $0.mix.label ?? title(of: $0.playlist.name, without: prefix)) }
+            .map { playlist, mix in
+                let name = title(of: playlist.name, without: mix.isListenBrainz ? listenBrainzPrefix : prefix)
+                return MixShelfEntry(playlist: playlist, title: mix.label ?? name)
+            }
         let added = playlists
             .filter { $0.mix == nil && chosen.contains($0.id) }
             .map { MixShelfEntry(playlist: $0, title: $0.name) }
@@ -56,8 +61,10 @@ public enum MixShelf {
         return String(name.dropFirst(prefix.count))
     }
 
+    private static let listenBrainzPrefix = "ListenBrainz "
+
     private static let kindOrder = [
-        "dailymix", "onrepeat", "essentials", "loved", "rediscover", "discovery", "newmusic", "neverplayed", "blend",
-        ServerMix.timeOfDayKind, "genreradio", "artistradio", "decade", "wrapped",
+        "dailymix", ServerMix.listenBrainzKind, "onrepeat", "essentials", "loved", "rediscover", "discovery", "newmusic",
+        "neverplayed", "blend", ServerMix.timeOfDayKind, "genreradio", "artistradio", "decade", "wrapped",
     ]
 }

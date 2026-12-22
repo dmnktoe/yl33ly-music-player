@@ -134,7 +134,7 @@ private struct LibrarySettings: View {
             Section {
                 Toggle("Show Made for You on Home", isOn: $showsMadeForYou)
             } footer: {
-                Text("Mixes made by the server, for example by the NaviBeat Mixes plugin. When this is off, they appear with your playlists.")
+                Text("Mixes made by the server, for example by the NaviBeat Mixes and ListenBrainz plugins. When this is off, they appear with your playlists.")
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {

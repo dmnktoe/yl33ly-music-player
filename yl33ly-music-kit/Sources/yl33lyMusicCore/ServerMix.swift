@@ -55,10 +55,19 @@ public nonisolated struct ServerMix: Hashable, Sendable {
     public let systemImage: String
     public let tint: Tint
 
+    public var isListenBrainz: Bool { kind == Self.listenBrainzKind }
+
     public init?(comment: String?) {
         guard let comment else { return nil }
         let lines = comment.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-        guard let descriptor = lines.first(where: { $0.hasPrefix(Self.descriptorPrefix) }) else { return nil }
+        if let descriptor = lines.first(where: { $0.hasPrefix(Self.descriptorPrefix) }) {
+            self.init(descriptor: descriptor, lines: lines)
+        } else {
+            self.init(listenBrainz: lines)
+        }
+    }
+
+    private init?(descriptor: String, lines: [String]) {
         let fields = descriptor.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
         guard fields.count == Self.descriptorFields, !fields[1].isEmpty, fields[1] != Self.controlKind,
               let date = Self.day(fields[3]), Int(fields[5]) != nil else { return nil }
@@ -66,21 +75,31 @@ public nonisolated struct ServerMix: Hashable, Sendable {
         slot = fields[2]
         self.date = date
 
-        let look = Self.looks[kind == Self.timeOfDayKind ? slot : kind] ?? Self.genericLook
         if let button = lines.first(where: { $0.hasPrefix(Self.buttonPrefix) }).flatMap(Button.init(line:)) {
             label = button.label
             systemImage = Self.symbols[button.glyph] ?? Self.unknownSymbol
             tint = button.tint.readable
         } else {
+            let look = Self.looks[kind == Self.timeOfDayKind ? slot : kind] ?? Self.genericLook
             label = nil
             systemImage = look.systemImage
             tint = look.tint
         }
     }
 
+    private init?(listenBrainz lines: [String]) {
+        guard let date = Self.importDay(lines) ?? Self.generationDay(lines) else { return nil }
+        kind = Self.listenBrainzKind
+        slot = ""
+        self.date = date
+        label = nil
+        systemImage = Self.listenBrainzLook.systemImage
+        tint = Self.listenBrainzLook.tint
+    }
+
     public func freshness(on now: Date = .now) -> String {
         let calendar = Calendar.current
-        let days = calendar.dateComponents([.day], from: date, to: calendar.startOfDay(for: now)).day ?? 0
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
         return switch days {
         case ...0: String(localized: "Updated today")
         case 1: String(localized: "Updated yesterday")
@@ -108,9 +127,35 @@ public nonisolated struct ServerMix: Hashable, Sendable {
     private static func day(_ text: String) -> Date? {
         let fields = text.split(separator: "-", omittingEmptySubsequences: false).map { Int($0) }
         guard fields.count == 3, let year = fields[0], let month = fields[1], let day = fields[2] else { return nil }
+        return Self.day(year: year, month: month, day: day)
+    }
+
+    private static func day(year: Int, month: Int, day: Int) -> Date? {
         let components = DateComponents(calendar: Calendar(identifier: .gregorian), year: year, month: month, day: day)
         return components.isValidDate ? components.date : nil
     }
+
+    private static func importDay(_ lines: [String]) -> Date? {
+        guard let source = lines.first, source.hasPrefix(importPrefix), source.contains(listenBrainzPlaylist),
+              let updated = lines.first(where: { $0.hasPrefix(updatePrefix) }) else { return nil }
+        return ISO8601DateFormatter().date(from: String(updated.dropFirst(updatePrefix.count)))
+    }
+
+    private static func generationDay(_ lines: [String]) -> Date? {
+        guard let line = lines.first, line.hasPrefix(generationPrefix), line.contains(generationMarker) else { return nil }
+        let fields = line.dropFirst(generationPrefix.count).split(separator: " ")
+        guard fields.count > 3, let day = Int(fields[1]), let month = months.firstIndex(of: String(fields[2])),
+              let year = Int(fields[3]) else { return nil }
+        return Self.day(year: year, month: month + 1, day: day)
+    }
+
+    private static let importPrefix = "Imported from playlist "
+    private static let listenBrainzPlaylist = "listenbrainz.org/playlist/"
+    private static let updatePrefix = "Updated on: "
+    private static let generationPrefix = "Jams generated on "
+    private static let generationMarker = " recommendations generated on "
+    private static let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    static let listenBrainzKind = "listenbrainz"
 
     private static let descriptorPrefix = "nb1:"
     private static let descriptorFields = 6
@@ -149,6 +194,7 @@ public nonisolated struct ServerMix: Hashable, Sendable {
         "neverplayed": Look("circle.dashed", 0x3E4C5C),
         "blend": Look("person.2", 0x4B3F72),
     ]
+    private static let listenBrainzLook = Look("headphones", 0x353070)
     private static let genericLook = Look(unknownSymbol, 0x45454F)
     private static let unknownSymbol = "music.note"
 

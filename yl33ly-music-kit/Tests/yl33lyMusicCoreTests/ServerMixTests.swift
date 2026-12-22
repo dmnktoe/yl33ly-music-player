@@ -2,6 +2,19 @@ import Foundation
 import Testing
 @testable import yl33lyMusicCore
 
+private let importedComment = """
+    Imported from playlist https://listenbrainz.org/playlist/00000000-0000-0000-0000-000000000000\r
+    Updated on: 2026-12-22T10:05:12Z\r
+    Tracks not matched:\r
+     - Harvest Moon by Neil Young
+    """
+private let generatedComment = """
+    Jams generated on Tue, 22 Dec 2026 08:14:03 CET with 1000 recommendations generated on Mon, 21 Dec 2026 02:00:00 UTC.\r
+    Excluded by rating rules: \r
+     - \r
+    Excluded for being recent: 12
+    """
+
 @MainActor
 @Suite("Server mixes")
 struct ServerMixTests {
@@ -84,6 +97,36 @@ struct ServerMixTests {
     func defaultContrast(kind: String) throws {
         let mix = try #require(ServerMix(comment: comment(kind, kind)))
         #expect(mix.tint.contrastWithWhite >= ServerMix.Tint.minimumContrast)
+    }
+
+    // MARK: - ListenBrainz
+
+    @Test("Playlists from the ListenBrainz importer are mixes", arguments: [importedComment, generatedComment])
+    func listenBrainz(comment: String) throws {
+        let mix = try #require(ServerMix(comment: comment))
+        #expect(mix.isListenBrainz)
+        #expect(mix.tint.contrastWithWhite >= ServerMix.Tint.minimumContrast)
+        #expect(Calendar.current.isDate(mix.date, inSameDayAs: try date(hour: 11)))
+    }
+
+    @Test("Similar comments are not ListenBrainz imports", arguments: [
+        "Imported from playlist https://listenbrainz.org/playlist/1", "Imported from playlist Summer\nUpdated on: 2026-12-22T10:05:12Z",
+        "Imported from playlist https://listenbrainz.org/playlist/1\nUpdated on: yesterday", "Jams generated on my old laptop",
+        "Jams generated on Tue, 42 Dec 2026 08:14:03 CET with 9 recommendations generated on Mon", "Updated on: 2026-12-22T10:05:12Z",
+    ])
+    func notListenBrainz(comment: String) {
+        #expect(ServerMix(comment: comment) == nil)
+    }
+
+    @Test("ListenBrainz playlists follow the daily mixes and leave the other titles alone")
+    func listenBrainzOnShelf() throws {
+        let playlists = [
+            playlist("Mix · On Repeat", comment("onrepeat", "onrepeat")), playlist("My Jams", generatedComment),
+            playlist("ListenBrainz Weekly Exploration", importedComment),
+            playlist("Mix · Daily Mix 1", comment("dailymix", "dailymix-1")),
+        ]
+        let entries = MixShelf.arrange(playlists, at: try date(hour: 8))
+        #expect(entries.map(\.title) == ["Daily Mix 1", "Weekly Exploration", "My Jams", "On Repeat"])
     }
 
     // MARK: - Shelf

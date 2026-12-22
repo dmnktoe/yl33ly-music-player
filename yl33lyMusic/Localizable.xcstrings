@@ -1401,12 +1401,12 @@
         }
       }
     },
-    "Mixes made by the server, for example by the NaviBeat Mixes plugin. When this is off, they appear with your playlists." : {
+    "Mixes made by the server, for example by the NaviBeat Mixes and ListenBrainz plugins. When this is off, they appear with your playlists." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vom Server erstellte Mixe, zum Beispiel vom Plug-in NaviBeat Mixes. Ist dies ausgeschaltet, erscheinen sie bei deinen Playlists."
+            "value" : "Vom Server erstellte Mixe, zum Beispiel von den Plug-ins NaviBeat Mixes und ListenBrainz. Ist dies ausgeschaltet, erscheinen sie bei deinen Playlists."
           }
         }
       }
