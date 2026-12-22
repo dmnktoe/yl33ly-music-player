@@ -15,6 +15,7 @@ struct PlayerPopup: View {
     @State private var barProgress: Float = 0
     @AppStorage(SettingsKey.mobilePlayerProgress, store: AppProfile.defaults) private var showsBarProgress = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.popupBarPlacement) private var popupBarPlacement
 
     private var playback: Playback { session.playback }
     private var radio: RadioPlayer { session.radio }
@@ -103,12 +104,16 @@ struct PlayerPopup: View {
             progress: showsBarProgress && entry.id == playback.queue.current?.id ? barProgress : nil
         ) {
             ToolbarItemGroup(placement: .popupBar) {
-                let isLoading = playback.status == .loading && entry.id == playback.queue.current?.id
-                Button { playback.togglePlayPause() } label: {
-                    LoadingRing(systemImage: playback.isPlaying ? "pause.fill" : "play.fill", isLoading: isLoading)
+                if popupBarPlacement != .inline {
+                    let isLoading = playback.status == .loading && entry.id == playback.queue.current?.id
+                    Button { playback.togglePlayPause() } label: {
+                        LoadingRing(systemImage: playback.isPlaying ? "pause.fill" : "play.fill", isLoading: isLoading)
+                    }
+                    .accessibilityLabel(playback.isPlaying ? Text("Pause") : Text("Play"))
+                    .accessibilityValue(isLoading ? Text("Loading…") : Text(verbatim: ""))
                 }
-                .accessibilityLabel(playback.isPlaying ? Text("Pause") : Text("Play"))
-                .accessibilityValue(isLoading ? Text("Loading…") : Text(verbatim: ""))
+                PopupBarButton(title: "Next", systemImage: "forward.fill") { playback.next() }
+                    .disabled(playback.nextEntry == nil)
             }
         }
     }
