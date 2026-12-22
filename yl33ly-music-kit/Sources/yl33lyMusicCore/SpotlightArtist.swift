@@ -41,5 +41,5 @@ public nonisolated struct SpotlightArtist: Sendable, Identifiable, Hashable {
             .map(\.id)
     }
 
-    private static let limit = 8
+    public static let limit = 8
 }

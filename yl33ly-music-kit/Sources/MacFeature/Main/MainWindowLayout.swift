@@ -25,6 +25,7 @@ struct PlayerToolbarMetrics: Equatable {
 
 @Observable
 final class MainWindowLayout {
+    private(set) var isMeasured = false
     private(set) var homeColumns = HomeView.Columns(width: 0)
     private(set) var isLiveResizing = false
 
@@ -32,6 +33,7 @@ final class MainWindowLayout {
         guard detailWidth.isFinite, detailWidth > 0 else { return }
         let columns = HomeView.Columns(width: detailWidth)
         if homeColumns != columns { homeColumns = columns }
+        if !isMeasured { isMeasured = true }
     }
 
     func beginLiveResize() {
