@@ -21,8 +21,8 @@ struct TrackColumn {
     let maxWidth: CGFloat
     var isHiddenByDefault = false
 
-    static let numberingWidth: CGFloat = 48
-    static let numberingMinimum: CGFloat = 40
+    static let numberingWidth: CGFloat = 28
+    static let numberingMinimum: CGFloat = 24
     static let numberingMaximum: CGFloat = 80
 
     static let all: [TrackColumn] = [
@@ -122,7 +122,9 @@ struct TrackTable: NSViewRepresentable {
     static let heartColumn = NSUserInterfaceItemIdentifier("heart")
     static let heartWidth: CGFloat = 22
     static let playingColumn = NSUserInterfaceItemIdentifier("nowPlaying")
-    static let playingWidth: CGFloat = 22
+    static let playingWidth: CGFloat = 20
+    static let playlistPositionWidth: CGFloat = 32
+    static let albumPositionWidth: CGFloat = 32
 
     let rows: [TrackRow]
     let generation: Int
@@ -224,9 +226,9 @@ struct TrackTable: NSViewRepresentable {
             let column = NSTableColumn(identifier: Self.positionColumn)
             column.title = isAlbumDetail ? "#" : String(localized: "Pos.")
             column.headerCell.alignment = .right
-            column.minWidth = isAlbumDetail ? 36 : TrackColumn.numberingMinimum
-            column.maxWidth = isAlbumDetail ? 36 : TrackColumn.numberingMaximum
-            column.width = isAlbumDetail ? 36 : TrackColumn.numberingWidth
+            column.minWidth = isAlbumDetail ? Self.albumPositionWidth : TrackColumn.numberingMinimum
+            column.maxWidth = isAlbumDetail ? Self.albumPositionWidth : TrackColumn.numberingMaximum
+            column.width = isAlbumDetail ? Self.albumPositionWidth : Self.playlistPositionWidth
             column.resizingMask = isAlbumDetail ? [] : .userResizingMask
             column.sortDescriptorPrototype = NSSortDescriptor(key: Self.positionColumn.rawValue, ascending: true)
             column.headerToolTip = albumDetail == nil
@@ -280,7 +282,7 @@ struct TrackTable: NSViewRepresentable {
             table.autosaveTableColumns = true
         }
         let leading = artwork != nil ? 1 : 0
-        let pinned = [Self.heartColumn, Self.playingColumn, Self.positionColumn, Self.trackNumberColumn].filter {
+        let pinned = [Self.playingColumn, Self.heartColumn, Self.positionColumn, Self.trackNumberColumn].filter {
             table.column(withIdentifier: $0) >= 0
         }
         for (offset, identifier) in pinned.enumerated() {
@@ -291,6 +293,14 @@ struct TrackTable: NSViewRepresentable {
             }
         }
         playing.isHidden = false
+        playing.width = Self.playingWidth
+        // Migrate saved widths for the compact leading number columns without changing other columns.
+        if let position = table.tableColumn(withIdentifier: Self.positionColumn) {
+            position.width = min(position.width, isAlbumDetail ? Self.albumPositionWidth : Self.playlistPositionWidth)
+        }
+        if let number = table.tableColumn(withIdentifier: Self.trackNumberColumn) {
+            number.width = min(number.width, TrackColumn.numberingWidth)
+        }
         coordinator.apply(appearance, to: table)
 
         table.dataSource = coordinator
@@ -827,14 +837,8 @@ struct TrackTable: NSViewRepresentable {
             }
             if tableColumn.identifier == TrackTable.playingColumn {
                 guard let mark, mark.id == rows[index].id else { return nil }
-                let cell = tableView.makeView(withIdentifier: TextCell.identifier, owner: nil) as? TextCell ?? TextCell()
-                cell.label.stringValue = ""
-                cell.textColor = Palette.accentNSColor
-                cell.setIcon(
-                    mark.isPlaying ? "speaker.wave.2.fill" : "speaker.fill",
-                    label: mark.isPlaying ? String(localized: "Now Playing") : String(localized: "Paused"),
-                    animated: mark.isPlaying
-                )
+                let cell = tableView.makeView(withIdentifier: PlaybackStatusCell.identifier, owner: nil) as? PlaybackStatusCell ?? PlaybackStatusCell()
+                cell.configure(isPlaying: mark.isPlaying)
                 return cell
             }
             if tableColumn.identifier == TrackTable.positionColumn {
@@ -1200,6 +1204,45 @@ struct TrackTable: NSViewRepresentable {
             })
         }
     }
+}
+/// A fixed-width, nonanimated status glyph, independent of title and number cells.
+private final class PlaybackStatusCell: NSTableCellView {
+    static let identifier = NSUserInterfaceItemIdentifier("playbackStatus")
+    private let glyph = NSImageView()
+
+    init() {
+        super.init(frame: .zero)
+        identifier = Self.identifier
+        glyph.translatesAutoresizingMaskIntoConstraints = false
+        glyph.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
+        glyph.imageScaling = .scaleProportionallyDown
+        addSubview(glyph)
+        NSLayoutConstraint.activate([
+            glyph.centerXAnchor.constraint(equalTo: centerXAnchor),
+            glyph.centerYAnchor.constraint(equalTo: centerYAnchor),
+            glyph.widthAnchor.constraint(equalToConstant: 16),
+            glyph.heightAnchor.constraint(equalToConstant: 16),
+        ])
+    }
+
+    func configure(isPlaying: Bool) {
+        glyph.image = NSImage(
+            systemSymbolName: isPlaying ? "speaker.wave.2.fill" : "speaker.fill",
+            accessibilityDescription: isPlaying ? String(localized: "Now Playing") : String(localized: "Paused")
+        )
+        updateTint()
+    }
+
+    override var backgroundStyle: NSView.BackgroundStyle {
+        didSet { updateTint() }
+    }
+
+    private func updateTint() {
+        glyph.contentTintColor = backgroundStyle == .emphasized ? .alternateSelectedControlTextColor : Palette.accentNSColor
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("Created in code only") }
 }
 #endif
 
