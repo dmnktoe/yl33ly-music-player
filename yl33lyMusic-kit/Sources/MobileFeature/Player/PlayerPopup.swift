@@ -109,8 +109,6 @@ struct PlayerPopup: View {
                 }
                 .accessibilityLabel(playback.isPlaying ? Text("Pause") : Text("Play"))
                 .accessibilityValue(isLoading ? Text("Loading…") : Text(verbatim: ""))
-                PopupBarButton(title: "Next", systemImage: "forward.fill") { playback.next() }
-                    .disabled(playback.nextEntry == nil)
             }
         }
     }
