@@ -183,7 +183,8 @@ nonisolated struct TabChoice: RawRepresentable, Equatable, Sendable {
     var pages: [LibraryPage]
 
     init(pages: [LibraryPage]) {
-        self.pages = Array(pages.prefix(Self.limit))
+        var seen = Set<LibraryPage>()
+        self.pages = Array(pages.filter { seen.insert($0).inserted }.prefix(Self.limit))
     }
 
     init?(rawValue: String) {
