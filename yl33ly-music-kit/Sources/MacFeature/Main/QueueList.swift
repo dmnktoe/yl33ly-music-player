@@ -37,7 +37,11 @@ struct QueueList: View {
                 endlessMix(mix)
             }
 
-            if shown.isEmpty {
+            if shown.isEmpty, playback.isFindingSimilarSongs {
+                ProgressView("Finding Similar Songs…")
+                    .controlSize(.small)
+                    .padding(.vertical, Spacing.xl)
+            } else if shown.isEmpty {
                 ContentUnavailableView(
                     "No Upcoming Songs", systemImage: "music.note.list",
                     description: Text(emptyNote)

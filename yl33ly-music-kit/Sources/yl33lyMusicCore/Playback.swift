@@ -30,6 +30,7 @@ public final class Playback {
     public private(set) var volume: Double
     public private(set) var equalizer: Equalizer
     public private(set) var endlessMix: EndlessMix?
+    public private(set) var isFindingSimilarSongs = false
 
     typealias EndlessSource = @MainActor (_ played: [TrackRow]) async -> [TrackRow]
     @ObservationIgnored private var endlessSource: EndlessSource?
@@ -414,6 +415,12 @@ public final class Playback {
         continueEndlessMix()
     }
 
+    public func moveInQueue(_ entryIDs: Set<Int>, before target: Int?) {
+        queue.moveUpcoming(entryIDs, before: target)
+        planNext()
+        scheduleSave()
+    }
+
     public func clearUpcoming() {
         endEndlessMix()
         queue.removeUpcoming()
@@ -423,17 +430,29 @@ public final class Playback {
 
     // MARK: - Endless Mix
 
-    func play(_ mix: EndlessMix, trackIDs: [String], source: @escaping EndlessSource) {
-        play(trackIDs: trackIDs, startAt: 0)
+    func play(
+        _ mix: EndlessMix, seed: TrackRow, opening: @escaping EndlessSource, source: @escaping EndlessSource
+    ) {
+        play(trackIDs: [seed.id], startAt: 0)
         guard track != nil else { return }
         endlessMix = mix
         endlessSource = source
-        continueEndlessMix()
+        isFindingSimilarSongs = true
+        endlessTask = Task { [weak self] in
+            let candidates = await opening([seed])
+            guard let self, !Task.isCancelled else { return }
+            self.endlessTask = nil
+            self.isFindingSimilarSongs = false
+            guard !self.extendQueue(from: candidates) else { return }
+            self.endEndlessMix()
+            self.notices.post(.noSimilarSongs)
+        }
     }
 
     public func endEndlessMix() {
         endlessTask?.cancel()
         endlessTask = nil
+        isFindingSimilarSongs = false
         endlessSource = nil
         if endlessMix != nil { endlessMix = nil }
     }
@@ -442,25 +461,29 @@ public final class Playback {
         guard endlessMix != nil, let source = endlessSource, endlessTask == nil, let index = queue.currentIndex,
               EndlessMix.needsMore(upcoming: queue.upcoming.count) else { return }
         let played = content.rows(for: queue.order[...index].suffix(EndlessMix.seedCount).map(\.trackID))
+        isFindingSimilarSongs = true
         endlessTask = Task { [weak self] in
             let candidates = await source(played)
             guard let self, !Task.isCancelled else { return }
             self.endlessTask = nil
+            self.isFindingSimilarSongs = false
             self.extendQueue(from: candidates)
         }
     }
 
-    private func extendQueue(from candidates: [TrackRow]) {
-        guard var mix = endlessMix else { return }
+    @discardableResult
+    private func extendQueue(from candidates: [TrackRow]) -> Bool {
+        guard var mix = endlessMix else { return false }
         let tail = content.rows(for: queue.order.suffix(EndlessMix.artistWindow).map(\.trackID))
         let ids = mix.pick(from: candidates, after: tail)
-        guard !ids.isEmpty else { return }
+        guard !ids.isEmpty else { return false }
         endlessMix = mix
         queue.append(ids)
         Self.log.info("Endless mix continued with \(ids.count) tracks")
         planNext()
         scheduleSave()
         scheduleServerSave(immediately: false)
+        return true
     }
 
     // MARK: - Loading

@@ -19,21 +19,22 @@ struct EndlessMixTests {
         #expect(!EndlessMix.needsMore(upcoming: EndlessMix.lowWater))
     }
 
-    @Test("The mix starts with its seed and takes one batch")
-    func start() {
-        var mix = EndlessMix(name: "Seed")
+    @Test("The first batch leaves out the seed that already plays")
+    func firstBatch() {
         let seed = track("seed", artist: "Seed")
-        let ids = mix.start(with: seed, candidates: [seed] + varied(60))
-        #expect(ids.first == "seed")
-        #expect(ids.count == EndlessMix.batch + 1)
+        var mix = EndlessMix(name: "Seed", artistKey: "seed", seed: seed)
+        let ids = mix.pick(from: [seed] + varied(60), after: [seed])
+        #expect(!ids.contains("seed"))
+        #expect(ids.count == EndlessMix.batch)
         #expect(Set(ids).count == ids.count)
     }
 
     @Test("A track is offered only once per mix")
     func noRepeats() {
-        var mix = EndlessMix(name: "Seed")
+        let seed = track("seed", artist: "Seed")
+        var mix = EndlessMix(name: "Seed", artistKey: "seed", seed: seed)
         let pool = varied(40)
-        let first = mix.start(with: track("seed", artist: "Seed"), candidates: pool)
+        let first = mix.pick(from: pool, after: [seed])
         let second = mix.pick(from: pool, after: [])
         #expect(Set(first).isDisjoint(with: second))
         #expect(second.count == 40 - EndlessMix.batch)
@@ -43,7 +44,7 @@ struct EndlessMixTests {
 
     @Test("One artist appears at most twice in any eight tracks")
     func artistLimit() {
-        var mix = EndlessMix(name: "Seed")
+        var mix = EndlessMix(name: "Seed", artistKey: "seed", seed: track("seed", artist: "Seed"))
         let same = (0..<20).map { track("s\($0)", artist: "Same") }
         let rows = same + varied(20)
         let names = Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0.artist) })

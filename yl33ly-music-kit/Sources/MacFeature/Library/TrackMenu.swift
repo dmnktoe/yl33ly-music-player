@@ -136,7 +136,7 @@ struct TrackMenuItems: View {
         .disabled(rows.isEmpty)
         Button("Start Endless Mix", systemImage: "infinity") {
             guard let single, let session else { return }
-            Task { await session.startEndlessMix(from: single) }
+            session.startEndlessMix(from: single)
         }
         .disabled(single == nil || session == nil)
         let lists = context?.playlists.editable ?? []

@@ -98,6 +98,20 @@ public struct PlayQueue: Sendable, Equatable {
         currentIndex = current.flatMap { order.firstIndex(of: $0) }
     }
 
+    public mutating func moveUpcoming(_ ids: Set<Int>, before target: Int?) {
+        let moving = ids.intersection(upcoming.map(\.id))
+        guard !moving.isEmpty, target.map({ id in !moving.contains(id) && upcoming.contains { $0.id == id } }) ?? true else { return }
+        order = Self.moving(moving, before: target, in: order)
+        if !isShuffled { list = Self.moving(moving, before: target, in: list) }
+    }
+
+    private static func moving(_ ids: Set<Int>, before target: Int?, in entries: [Entry]) -> [Entry] {
+        var result = entries.filter { !ids.contains($0.id) }
+        let position = target.flatMap { id in result.firstIndex { $0.id == id } } ?? result.endIndex
+        result.insert(contentsOf: entries.filter { ids.contains($0.id) }, at: position)
+        return result
+    }
+
     public mutating func removeUpcoming() {
         remove(Set(upcoming.map(\.id)))
     }

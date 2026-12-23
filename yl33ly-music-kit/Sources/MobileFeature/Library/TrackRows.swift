@@ -107,7 +107,7 @@ struct TrackMenu: View {
             session.playback.enqueue([track.id])
         }
         Button("Start Endless Mix", systemImage: "infinity") {
-            Task { await session.startEndlessMix(from: track) }
+            session.startEndlessMix(from: track)
         }
 
         Divider()

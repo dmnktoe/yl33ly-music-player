@@ -262,6 +262,37 @@ struct PlayQueueTests {
         #expect(queue.currentIndex == 0)
     }
 
+    @Test("Moving upcoming songs changes what plays next and keeps the current song")
+    func moveUpcoming() {
+        var queue = PlayQueue()
+        queue.replace(with: ids, startAt: 1)
+        let order = queue.order
+        queue.moveUpcoming([order[4].id], before: order[2].id)
+        #expect(tracks(queue) == ["a", "b", "e", "c", "d"])
+        #expect(queue.sourceOrder == queue.order)
+        #expect(queue.current?.trackID == "b")
+        #expect(queue.peekNext()?.trackID == "e")
+
+        queue.moveUpcoming([order[4].id, order[2].id], before: nil)
+        #expect(tracks(queue) == ["a", "b", "d", "e", "c"])
+
+        queue.moveUpcoming([order[0].id, order[1].id], before: nil)
+        queue.moveUpcoming([order[3].id], before: order[0].id)
+        #expect(tracks(queue) == ["a", "b", "d", "e", "c"])
+    }
+
+    @Test("Moving songs while shuffled keeps the original order")
+    func moveUpcomingShuffled() {
+        var queue = PlayQueue()
+        queue.replace(with: ids)
+        queue.setShuffled(true)
+        let last = queue.order[4]
+        queue.moveUpcoming([last.id], before: queue.order[1].id)
+        #expect(queue.order[1] == last)
+        queue.setShuffled(false)
+        #expect(tracks(queue) == ids)
+    }
+
     @Test("Removing upcoming songs and jumping")
     func removeUpcomingAndJump() {
         var queue = PlayQueue()
