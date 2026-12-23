@@ -78,8 +78,6 @@ struct FavoritesSpotlight: View {
                     .symbolEffect(.bounce, value: favorites.rows.count)
                 Text("Favorites")
                     .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .tracking(Self.eyebrowTracking)
                     .foregroundStyle(.secondary)
             }
             .padding(.bottom, Spacing.xxs)
@@ -201,7 +199,6 @@ struct FavoritesSpotlight: View {
 
     private static let bottomInset: CGFloat = Spacing.xl
     private static let badgeSide: CGFloat = 20
-    private static let eyebrowTracking: CGFloat = 0.4
     private static let titleTracking: CGFloat = -0.5
     private static let titleMinimumScale: CGFloat = 0.8
     private static let compactCard: CGFloat = 156

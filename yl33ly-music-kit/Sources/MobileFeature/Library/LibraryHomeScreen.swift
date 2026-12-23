@@ -1142,8 +1142,6 @@ struct ContinueListeningCard: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Continue Listening")
                     .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .tracking(0.4)
                     .foregroundStyle(isTinted ? AnyShapeStyle(.white.opacity(Self.eyebrowOpacity)) : AnyShapeStyle(.secondary))
                     .padding(.bottom, Spacing.xxs)
                 Text(verbatim: title)
