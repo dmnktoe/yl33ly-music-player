@@ -1,6 +1,7 @@
 #if os(iOS)
 import DesignSystem
 import LibraryStore
+import NavidromeKit
 import yl33lyMusicCore
 import SwiftUI
 import Tokens
@@ -76,9 +77,17 @@ struct AlbumGridScreen: View {
     @State private var isPastHero = false
     @State private var viewport = CGSize.zero
     @State private var biography: String?
+    @State private var info: ArtistInfo?
+    @State private var related = RelatedArtists()
+    @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
     @State private var showsBiography = false
     @State private var isReady = false
     @State private var mosaic: [String]?
+
+    private struct RelatedInputs: Equatable {
+        var isLoaded: Bool
+        var usesListenBrainz: Bool
+    }
 
     private struct Inputs: Equatable {
         var revision: Int
@@ -207,6 +216,9 @@ struct AlbumGridScreen: View {
             if !guests.isEmpty {
                 appearances
             }
+            if !related.isEmpty {
+                similarArtists
+            }
         }
         .ignoresSafeArea(.container, edges: heroCoverID == nil ? [] : .top)
         .scrollEdgeEffectHidden(heroCoverID != nil && !isPastHero, for: .top)
@@ -218,7 +230,18 @@ struct AlbumGridScreen: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .task(id: scope.artistKey) {
             guard let id = scope.artistKey.flatMap(ArtistKey.serverID) else { return }
-            biography = try? await session.client.artistInfo(id: id).plainBiography
+            guard let loaded = try? await session.client.artistInfo(id: id), !Task.isCancelled else { return }
+            biography = loaded.plainBiography
+            info = loaded
+        }
+        .task(id: RelatedInputs(isLoaded: info != nil, usesListenBrainz: usesListenBrainz)) {
+            guard let info else { return }
+            let own = session.artistSuggestions.related(from: info)
+            related = own
+            guard usesListenBrainz, let id = info.musicBrainzID else { return }
+            let extended = await session.artistSuggestions.extend(own, artistID: id, name: displayName)
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.standard) { related = extended }
         }
         .sheet(isPresented: $showsBiography) {
             BiographySheet(name: displayName, text: biography ?? "")
@@ -346,6 +369,45 @@ struct AlbumGridScreen: View {
         .padding(.horizontal, Spacing.l)
         .padding(.bottom, Spacing.xl)
     }
+
+    private var similarArtists: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Text("Similar Artists")
+                .font(.title3.weight(.semibold))
+                .tracking(-0.3)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, Spacing.l)
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .top, spacing: Spacing.l) {
+                    ForEach(related.known) { artist in
+                        NavigationLink(value: MobileRoute.artist(key: artist.id, name: artist.name)) {
+                            VStack(spacing: Spacing.s) {
+                                ArtistImage(
+                                    id: session.content.artistCovers.coverArt(artistKey: artist.id),
+                                    size: .grid, covers: session.covers
+                                )
+                                Text(verbatim: artist.name)
+                                    .font(.callout.weight(.medium))
+                                    .lineLimit(1)
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(PressStyle())
+                        .frame(width: Self.similarSide)
+                    }
+                    ForEach(related.suggested) { artist in
+                        SuggestedArtistButton(artist: artist, session: session)
+                            .frame(width: Self.similarSide)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, Spacing.l, for: .scrollContent)
+        }
+        .padding(.bottom, Spacing.xl)
+    }
+
+    private static let similarSide: CGFloat = 120
 
     @concurrent
     private nonisolated static func guests(of key: String, albums: [AlbumRow], tracks: [TrackRow]) async -> [TrackRow] {

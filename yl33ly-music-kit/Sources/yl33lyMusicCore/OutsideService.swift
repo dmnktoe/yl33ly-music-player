@@ -2,6 +2,7 @@ import Foundation
 
 public nonisolated enum OutsideService: String, CaseIterable, Identifiable, Sendable {
     case musicBrainz
+    case listenBrainz
     case stationWebsites
 
     public var id: Self { self }
@@ -10,6 +11,7 @@ public nonisolated enum OutsideService: String, CaseIterable, Identifiable, Send
     public var key: String {
         switch self {
         case .musicBrainz: SettingsKey.usesMusicBrainz
+        case .listenBrainz: SettingsKey.usesListenBrainz
         case .stationWebsites: SettingsKey.usesStationWebsites
         }
     }
@@ -17,12 +19,14 @@ public nonisolated enum OutsideService: String, CaseIterable, Identifiable, Send
     public var isOnByDefault: Bool {
         switch self {
         case .musicBrainz, .stationWebsites: true
+        case .listenBrainz: false
         }
     }
 
     public var title: String {
         switch self {
         case .musicBrainz: "MusicBrainz"
+        case .listenBrainz: "ListenBrainz"
         case .stationWebsites: String(localized: "Station Icons")
         }
     }
@@ -30,6 +34,7 @@ public nonisolated enum OutsideService: String, CaseIterable, Identifiable, Send
     public var systemImage: String {
         switch self {
         case .musicBrainz: "music.quarternote.3"
+        case .listenBrainz: "person.2.wave.2"
         case .stationWebsites: "dot.radiowaves.left.and.right"
         }
     }
@@ -38,6 +43,8 @@ public nonisolated enum OutsideService: String, CaseIterable, Identifiable, Send
         switch self {
         case .musicBrainz:
             String(localized: "Details about artists and the full track lists of albums. Sends the MusicBrainz IDs of the artists and albums you open to musicbrainz.org.")
+        case .listenBrainz:
+            String(localized: "Similar artists that aren’t in your library. Sends the MusicBrainz IDs of the artists you open to listenbrainz.org, and for the suggestions on Home those of 5 favorite artists once a day.")
         case .stationWebsites:
             String(localized: "Icons of internet radio stations. Loads the homepage of each station shown.")
         }

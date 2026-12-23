@@ -53,6 +53,8 @@ struct HomeView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
+    @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
+    @AppStorage(SettingsKey.showsArtistSuggestions, store: AppProfile.defaults) private var showsArtistSuggestions = true
     @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
     @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     let home: HomeArrangement
@@ -86,6 +88,7 @@ struct HomeView: View {
         }
         .task(id: content.revision) {
             guard content.isLoaded else { return }
+            session.artistSuggestions.arrange()
             await session.newReleases.arrange()
         }
         .overlay {
@@ -119,6 +122,7 @@ struct HomeView: View {
             playlistShelf
             smartShelf
             artistSpotlight
+            artistSuggestions
             decadeShelf
         }
         .padding(PageHeadline.pageInset)
@@ -268,6 +272,21 @@ struct HomeView: View {
                     }
                 }
                 .animation(reduceMotion || isPlaceholder ? nil : Motion.quick, value: layout.homeColumns.library)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var artistSuggestions: some View {
+        let artists = session.artistSuggestions.shelf
+        if usesListenBrainz, showsArtistSuggestions, !isPlaceholder, !artists.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                header("Artists You Might Like")
+                LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xl) {
+                    ForEach(artists.prefix(columns.count)) { artist in
+                        SuggestedArtistButton(artist: artist, session: session)
+                    }
+                }
             }
         }
     }

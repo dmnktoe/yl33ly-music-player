@@ -30,6 +30,8 @@ struct LibraryHomeScreen: View {
     @State private var continuePalette: ArtworkPalette?
     @State private var mix = DailyMix()
     @State private var decades: [Decade] = []
+    @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
+    @AppStorage(SettingsKey.showsArtistSuggestions, store: AppProfile.defaults) private var showsArtistSuggestions = true
     @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
     @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     @AppStorage(SettingsKey.mobileHomeSections) private var homeLayout = HomeLayout.standard
@@ -123,6 +125,7 @@ struct LibraryHomeScreen: View {
         }
         .task(id: content.revision) {
             guard content.isLoaded else { return }
+            session.artistSuggestions.arrange()
             await session.newReleases.arrange()
         }
         .task(id: PlaylistInputs(revision: content.revision, playlists: playlists.all)) {
@@ -213,6 +216,7 @@ struct LibraryHomeScreen: View {
         case .playlists: playlistShelf
         case .smartPlaylists: smartPlaylistShelf
         case .artists: artistSpotlight
+        case .artistSuggestions: artistSuggestions
         case .decades: decadeShelf
         }
     }
@@ -521,6 +525,22 @@ struct LibraryHomeScreen: View {
                     }
                 }
                 .padding(.horizontal, Self.margin)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var artistSuggestions: some View {
+        let artists = session.artistSuggestions.shelf
+        if usesListenBrainz, showsArtistSuggestions, !isPlaceholder, !artists.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                header("Artists You Might Like")
+                shelf {
+                    ForEach(artists) { artist in
+                        SuggestedArtistButton(artist: artist, session: session)
+                            .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 3 : 1, spacing: Spacing.m)
+                    }
+                }
             }
         }
     }
