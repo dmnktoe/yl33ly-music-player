@@ -67,7 +67,7 @@ enum GridColumns {
 }
 
 nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
-    case continueListening, randomSongs, recentlyPlayed, favorites, recentlyAdded, newReleases, dailyMix, madeForYou, playlists, smartPlaylists, artists, artistSuggestions, decades
+    case continueListening, randomSongs, recentlyAdded, recentlyPlayed, favorites, newReleases, dailyMix, madeForYou, playlists, smartPlaylists, artists, artistSuggestions, decades
 
     var id: Self { self }
 

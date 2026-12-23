@@ -89,12 +89,12 @@ struct LibraryHomeScreen: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("Shuffle All", systemImage: "shuffle") {
+                libraryMenu
+                Button("Shuffle All", systemImage: "play.fill") {
                     shuffles += 1
                     session.playback.playShuffled(content.tracks.map(\.id))
                 }
                 .disabled(content.tracks.isEmpty)
-                libraryMenu
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: shuffles)
