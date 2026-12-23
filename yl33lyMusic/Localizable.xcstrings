@@ -571,6 +571,16 @@
         }
       }
     },
+    "Adds the tab" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt den Tab hinzu"
+          }
+        }
+      }
+    },
     "Adjust volume" : {
       "localizations" : {
         "de" : {
@@ -897,6 +907,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle Genres"
+          }
+        }
+      }
+    },
+    "All places are taken. Remove a tab to add another one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Plätze sind belegt. Entferne einen Tab, um einen anderen hinzuzufügen."
           }
         }
       }
@@ -1281,12 +1301,12 @@
         }
       }
     },
-    "Home, Library and Search always stay. Up to %lld more tabs fit in between." : {
+    "Home, Library and Search always stay." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start, Mediathek und Suche bleiben verfügbar. Dazwischen passen bis zu %lld weitere Tabs."
+            "value" : "Start, Mediathek und Suche bleiben immer."
           }
         }
       }
@@ -1447,6 +1467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es ist kein Server eingerichtet."
+          }
+        }
+      }
+    },
+    "No tabs chosen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Tabs ausgewählt"
           }
         }
       }
@@ -7421,6 +7451,16 @@
         }
       }
     },
+    "Up to %lld tabs fit between Library and Search." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwischen Mediathek und Suche passen bis zu %lld Tabs."
+          }
+        }
+      }
+    },
     "Updated %@" : {
       "localizations" : {
         "de" : {
@@ -7717,6 +7757,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Passwort wird im Schlüsselbund gesichert."
+          }
+        }
+      }
+    },
+    "Your Tabs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Tabs"
           }
         }
       }
