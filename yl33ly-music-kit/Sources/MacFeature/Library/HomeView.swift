@@ -69,7 +69,7 @@ struct HomeView: View {
                         description: Text("No songs were found on the server.")
                     )
                     .containerRelativeFrame(.vertical)
-                } else {
+                } else if layout.isMeasured {
                     sections
                 }
             }
@@ -105,7 +105,7 @@ struct HomeView: View {
             }
             albumShelf("Recently Added", albums: home.recent, rows: 2)
             mixOfTheDay
-            if !isPlaceholder, playlists.showsMixShelf {
+            if playlists.showsMixShelf {
                 MadeForYouShelf(session: session, columnCount: layout.homeColumns.decades)
             }
             playlistShelf
@@ -153,14 +153,19 @@ struct HomeView: View {
     }
 
     private var spotlightColumns: Int {
-        min(layout.homeColumns.spotlight, isPlaceholder ? Self.minimumColumns : max(home.spotlight.count, 1))
+        min(layout.homeColumns.spotlight, isPlaceholder ? SpotlightArtist.limit : max(home.spotlight.count, 1))
     }
 
     // MARK: - Mix of the day
 
     @ViewBuilder
     private var mixOfTheDay: some View {
-        if !isPlaceholder, !home.mix.trackIDs.isEmpty {
+        if isPlaceholder {
+            RoundedRectangle(cornerRadius: Self.mixRadius, style: .continuous)
+                .fill(.quaternary)
+                .frame(height: Self.mixHeight)
+                .accessibilityHidden(true)
+        } else if !home.mix.trackIDs.isEmpty {
             let isCurrent = playback.isPlaying(from: home.mix.trackIDs)
             DailyMixPoster(
                 eyebrow: String(localized: "Mix of the Day"),
@@ -254,14 +259,14 @@ struct HomeView: View {
                         }
                     }
                 }
-                .animation(reduceMotion ? nil : Motion.quick, value: layout.homeColumns.library)
+                .animation(reduceMotion || isPlaceholder ? nil : Motion.quick, value: layout.homeColumns.library)
             }
         }
     }
 
     @ViewBuilder
     private var playlistShelf: some View {
-        if !isPlaceholder, !playlists.regular.isEmpty {
+        if !playlists.regular.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 header("Playlists") {
                     Button("Show All") { playlists.selection = .playlists }
@@ -296,33 +301,30 @@ struct HomeView: View {
         }
     }
 
-    @ViewBuilder
     private var smartShelf: some View {
-        if !isPlaceholder {
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                header("Smart Playlists")
-                LazyVGrid(columns: Self.smartColumns, alignment: .leading, spacing: Spacing.m) {
-                    ForEach(SmartList.allCases) { list in
-                        Button {
-                            playlists.selection = .smart(list)
-                        } label: {
-                            SmartPlaylistCard(title: list.title, detail: songCount(smartLists.count(list)), systemImage: list.systemImage)
-                        }
-                        .buttonStyle(.plain)
-                        .pointerStyle(.link)
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            header("Smart Playlists")
+            LazyVGrid(columns: Self.smartColumns, alignment: .leading, spacing: Spacing.m) {
+                ForEach(SmartList.allCases) { list in
+                    Button {
+                        playlists.selection = .smart(list)
+                    } label: {
+                        SmartPlaylistCard(title: list.title, detail: songCount(smartLists.count(list)), systemImage: list.systemImage)
                     }
-                    ForEach(session.smartPlaylists.definitions) { playlist in
-                        Button {
-                            playlists.selection = .smartPlaylist(playlist.id)
-                        } label: {
-                            SmartPlaylistCard(
-                                title: playlist.name, detail: songCount(session.smartPlaylists.count(playlist.id)),
-                                systemImage: SmartPlaylists.systemImage
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .pointerStyle(.link)
+                    .buttonStyle(.plain)
+                    .pointerStyle(.link)
+                }
+                ForEach(session.smartPlaylists.definitions) { playlist in
+                    Button {
+                        playlists.selection = .smartPlaylist(playlist.id)
+                    } label: {
+                        SmartPlaylistCard(
+                            title: playlist.name, detail: songCount(session.smartPlaylists.count(playlist.id)),
+                            systemImage: SmartPlaylists.systemImage
+                        )
                     }
+                    .buttonStyle(.plain)
+                    .pointerStyle(.link)
                 }
             }
         }
@@ -435,7 +437,7 @@ private struct HomeTileSkeleton: View {
     let index: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
+        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
             RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                 .fill(.quaternary)
                 .aspectRatio(1, contentMode: .fit)
