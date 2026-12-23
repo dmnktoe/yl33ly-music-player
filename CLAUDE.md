@@ -43,7 +43,7 @@ The schemes are `yl33lyMusic-mac` (Mac) and `yl33lyMusic` (iPhone, iPad and widg
 
 **Imports.** No umbrella re-exports: a file imports the modules it names. Reading the import block tells you which layers it touches.
 
-**App folders.** `yl33lyMusic/`, `yl33lyMusic-mac/` and `yl33lyMusic-widgets/` hold an `@main` struct, `Info.plist`, entitlements and resources, nothing else. `yl33lyMusic/` also holds what both apps share: `Assets.xcassets` and the String Catalogs. Both apps use the icon `cd.icon` in the repository root.
+**App folders.** `yl33ly-music/`, `yl33ly-music-mac/` and `yl33ly-music-widgets/` hold an `@main` struct, `Info.plist`, entitlements and resources, nothing else. `yl33ly-music/` also holds what both apps share: `Assets.xcassets` and the String Catalogs. Both apps use the icon `cd.icon` in the repository root.
 
 **Platforms.** `MacFeature` files sit inside `#if os(macOS)`, `MobileFeature` and `WidgetFeature` files inside `#if os(iOS)`, so `swift test` builds the whole package on a Mac. Everything else compiles for both.
 
@@ -54,7 +54,7 @@ The schemes are `yl33lyMusic-mac` (Mac) and `yl33lyMusic` (iPhone, iPad and widg
 ## Conventions
 
 - English everywhere: code, logs, tests, docs and the interface. German is a translation.
-- Interface text in `yl33lyMusicCore`, `MacFeature` and `MobileFeature` is `String(localized:)` or a SwiftUI string literal; both look in the app bundle, so new strings go into `yl33lyMusic/Localizable.xcstrings` with their German translation. Modules that ship their own catalog (`NavidromeKit`, `AudioEngine`, `DesignSystem`, `WidgetFeature`) pass `bundle: .module`. Stored keys and identifiers are never translated.
+- Interface text in `yl33lyMusicCore`, `MacFeature` and `MobileFeature` is `String(localized:)` or a SwiftUI string literal; both look in the app bundle, so new strings go into `yl33ly-music/Localizable.xcstrings` with their German translation. Modules that ship their own catalog (`NavidromeKit`, `AudioEngine`, `DesignSystem`, `WidgetFeature`) pass `bundle: .module`. Stored keys and identifiers are never translated.
 - Swift API Design Guidelines; `lowerCamelCase` static members.
 - Use tokens (`Spacing`, `Radius`, `CoverMetric`, `Elevation`, `Palette`, `Emphasis`, `Stroke`, `Motion`) instead of raw numbers in views, unless the value is genuinely one-off.
 - Log with `Logger(subsystem: AppProfile.bundleID, category: …)`. Titles, names, paths and server addresses are never logged `.public`.
