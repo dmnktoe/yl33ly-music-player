@@ -11,7 +11,7 @@ public final class MissingTracksLookup {
     }
 
     private enum Phase {
-        case idle, loading, failed
+        case idle, loading, busy, failed
         case loaded([ReleaseTrack])
     }
 
@@ -69,6 +69,9 @@ public final class MissingTracksLookup {
             guard !Task.isCancelled else { return }
             phase = .loaded(tracks)
             loadedID = request.id
+        } catch MusicBrainzError.busy {
+            guard !Task.isCancelled else { return }
+            phase = .busy
         } catch {
             guard !Task.isCancelled else { return }
             phase = .failed
@@ -82,8 +85,11 @@ public final class MissingTracksLookup {
 
     public func canRetry(byDefault: Bool) -> Bool {
         if albumLookupFailed { return true }
-        guard isShown(byDefault: byDefault), case .failed = phase else { return false }
-        return true
+        guard isShown(byDefault: byDefault) else { return false }
+        switch phase {
+        case .busy, .failed: return true
+        default: return false
+        }
     }
 
     public func retry() {
@@ -106,6 +112,8 @@ public final class MissingTracksLookup {
         switch phase {
         case .idle, .loading:
             return String(localized: "Checking MusicBrainz…")
+        case .busy:
+            return String(localized: "MusicBrainz is busy right now. Try again in a moment.")
         case .failed:
             return String(localized: "Couldn’t load the MusicBrainz track list.")
         case .loaded:

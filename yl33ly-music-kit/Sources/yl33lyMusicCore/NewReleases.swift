@@ -125,8 +125,7 @@ extension MusicBrainz {
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue("yl33lyMusic/\(AppProfile.version) ( \(AppProfile.repositoryURL.absoluteString) )", forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await OutsideService.musicBrainz.data(for: request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let data = try await MusicBrainzRequests.shared.data(for: request)
         return try ReleaseGroupSearch.decode(data, artistKeys: artistKeys)
     }
 }

@@ -23,17 +23,11 @@ extension MusicBrainz {
 private actor ReleaseTrackCache {
     private var cached: [UUID: [ReleaseTrack]] = [:]
     private var pending: [UUID: Task<[ReleaseTrack], Error>] = [:]
-    private var nextRequest = ContinuousClock.now
 
     func tracks(for id: UUID, userAgent: String) async throws -> [ReleaseTrack] {
         if let tracks = cached[id] { return tracks }
         if let task = pending[id] { return try await task.value }
-        let start = max(nextRequest, .now)
-        nextRequest = start.advanced(by: .seconds(1))
-        let task = Task {
-            try await ContinuousClock().sleep(until: start)
-            return try await Self.fetch(id, userAgent: userAgent)
-        }
+        let task = Task { try await Self.fetch(id, userAgent: userAgent) }
         pending[id] = task
         defer { pending[id] = nil }
         let result = try await task.value
@@ -45,9 +39,7 @@ private actor ReleaseTrackCache {
         let url = URL(string: "https://musicbrainz.org/ws/2/release/\(id.uuidString.lowercased())?inc=recordings&fmt=json")!
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-        let (data, response) = try await OutsideService.musicBrainz.data(for: request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        return try ReleaseTrack.decodeRelease(data)
+        return try ReleaseTrack.decodeRelease(try await MusicBrainzRequests.shared.data(for: request))
     }
 }
 
