@@ -1581,6 +1581,16 @@
         }
       }
     },
+    "MusicBrainz is busy right now. Try again in a moment." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MusicBrainz ist gerade überlastet. Versuche es gleich noch einmal."
+          }
+        }
+      }
+    },
     "MusicBrainz is turned off in Settings under Integrations." : {
       "localizations" : {
         "de" : {
