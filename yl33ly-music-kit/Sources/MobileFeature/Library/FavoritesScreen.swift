@@ -142,7 +142,7 @@ struct FavoritesScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
                 PlayShuffleButtons(
-                    emphasis: .neutral,
+                    emphasis: .onArtwork,
                     isPlaying: playback.isPlaying(fromAnyOrderOf: rows.map(\.id)) && playback.isPlaying,
                     play: {
                         if playback.isPlaying(fromAnyOrderOf: rows.map(\.id)) {
