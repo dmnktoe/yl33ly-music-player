@@ -28,7 +28,7 @@ public struct PlayPauseLabel: View {
         let play = String(localized: "Play", bundle: .module)
         let pause = String(localized: "Pause", bundle: .module)
         Label {
-            ZStack {
+            ZStack(alignment: .leading) {
                 Text(play).hidden()
                 Text(pause).hidden()
                 Text(isPlaying ? pause : play)

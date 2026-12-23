@@ -6,6 +6,7 @@ public struct PlayShuffleButtons: View {
         case accent
         case neutral
         case tinted(Color)
+        case onArtwork
     }
 
     @Environment(\.self) private var environment
@@ -43,7 +44,7 @@ public struct PlayShuffleButtons: View {
             buttons
         case .neutral:
             buttons.tint(Color.primary)
-        case .tinted:
+        case .tinted, .onArtwork:
             buttons
         }
     }
@@ -61,6 +62,9 @@ public struct PlayShuffleButtons: View {
         case .accent, .neutral:
             Button(action: shuffle) { label }
                 .buttonStyle(.glass)
+        case .onArtwork:
+            Button(action: shuffle) { label }
+                .buttonStyle(ArtworkButtonStyle(fill: .white.opacity(Self.artworkFill), foreground: .white))
         }
     }
 
@@ -71,8 +75,9 @@ public struct PlayShuffleButtons: View {
             .frame(maxWidth: .infinity)
         switch emphasis {
         case .accent:
-            Button(action: play) { label }
+            Button(action: play) { label.foregroundStyle(Palette.onAccent) }
                 .buttonStyle(.glassProminent)
+                .tint(Palette.accent)
         case .tinted(let color):
             #if os(macOS)
             Button(action: play) { label.foregroundStyle(Color.white) }
@@ -86,8 +91,13 @@ public struct PlayShuffleButtons: View {
         case .neutral:
             Button(action: play) { label }
                 .buttonStyle(.glass)
+        case .onArtwork:
+            Button(action: play) { label }
+                .buttonStyle(ArtworkButtonStyle(fill: .white, foreground: .black))
         }
     }
+
+    private static let artworkFill = 0.22
 
     #if os(macOS)
     private func playBackground(for tint: Color) -> Color {
@@ -111,6 +121,24 @@ public struct PlayShuffleButtons: View {
 
     private static let minimumWhiteContrast: Float = 3
     #endif
+}
+
+private struct ArtworkButtonStyle: ButtonStyle {
+    let fill: Color
+    let foreground: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(foreground)
+            .padding(.horizontal, Spacing.l)
+            .frame(minHeight: Self.height)
+            .background(fill, in: .capsule)
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? Self.pressedOpacity : 1)
+    }
+
+    private static let height: CGFloat = 50
+    private static let pressedOpacity = 0.7
 }
 
 #if os(macOS)
