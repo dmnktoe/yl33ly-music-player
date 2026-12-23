@@ -9,9 +9,11 @@ struct PlaylistDetailScreen: View {
     let session: AppModel.Session
     let playlistID: String
 
+    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var entries: [Entry] = []
     @State private var editMode = EditMode.inactive
+    @State private var coverAccent: CoverAccent?
     @State private var isRenaming = false
     @State private var newName = ""
 
@@ -30,7 +32,7 @@ struct PlaylistDetailScreen: View {
     private var playlists: PlaylistsModel { session.playlists }
     private var playback: Playback { session.playback }
     private var summary: PlaylistsModel.Summary? { playlists.all.first { $0.id == playlistID } }
-    private var isEditable: Bool { summary?.isReadOnly == false }
+    private var isEditable: Bool { summary?.isReadOnly == false && summary?.mix == nil }
     private var trackIDs: [String] { playlists.tracks(of: playlistID) }
 
     var body: some View {
@@ -58,24 +60,25 @@ struct PlaylistDetailScreen: View {
             .listSectionSeparator(.hidden, edges: .bottom)
         }
         .listStyle(.plain)
+        .refreshable { await app.refreshAndWait() }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .environment(\.editMode, $editMode)
         .toolbar {
-            if isEditable, !entries.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) { editButton }
-            }
-            if isEditable {
+            if editMode.isEditing {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu("More", systemImage: "ellipsis") {
-                        Button("Rename", systemImage: "pencil") {
-                            newName = title
-                            isRenaming = true
-                        }
+                    Button("Done", systemImage: "checkmark", role: .confirm) { setEditing(false) }
+                }
+            } else {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if !entries.isEmpty {
+                        downloadButton
+                    }
+                    if isEditable || !entries.isEmpty {
+                        playlistMenu
                     }
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) { downloadButton }
         }
         .task(id: Inputs(revision: session.content.revision, trackIDs: trackIDs)) {
             entries = makeEntries()
@@ -88,6 +91,9 @@ struct PlaylistDetailScreen: View {
                 )
             }
         }
+        .onChange(of: isEditable && !entries.isEmpty) { _, canEdit in
+            if !canEdit { setEditing(false) }
+        }
         .onChange(of: summary == nil) { _, isGone in
             if isGone { dismiss() }
         }
@@ -98,7 +104,11 @@ struct PlaylistDetailScreen: View {
         }
     }
 
-    private var title: String { summary?.name ?? String(localized: "Playlist") }
+    private var title: String {
+        guard let summary else { return String(localized: "Playlist") }
+        guard summary.mix != nil else { return summary.name }
+        return MixShelf.arrange(playlists.all).first { $0.id == playlistID }?.title ?? summary.name
+    }
 
     private var header: some View {
         VStack(spacing: Spacing.l) {
@@ -112,11 +122,19 @@ struct PlaylistDetailScreen: View {
                     .font(.title2.weight(.semibold))
                     .tracking(-0.4)
                     .multilineTextAlignment(.center)
-                Text(Formats.count(entries.count, one: String(localized: "song"), many: String(localized: "songs")))
-                    .font(.subheadline)
+                if summary?.mix != nil {
+                    Label("Made for You", systemImage: "wand.and.stars")
+                        .labelIconToTitleSpacing(Spacing.xs)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.tint)
+                }
+                Text(verbatim: details)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
             PlayShuffleButtons(
+                emphasis: .tinted(accentColor),
                 isPlaying: playback.isPlaying(fromAnyOrderOf: shownTrackIDs) && playback.isPlaying,
                 play: {
                     if playback.isPlaying(fromAnyOrderOf: shownTrackIDs) {
@@ -130,16 +148,67 @@ struct PlaylistDetailScreen: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, Spacing.s)
+        .tint(accentColor)
+        .animation(Motion.standard, value: coverAccent)
+        .task(id: accentCoverID) {
+            guard let id = accentCoverID,
+                  let image = try? await session.covers.image(id: id, size: .large) else { return }
+            let accent = await CoverAccent.extract(from: image)
+            guard !Task.isCancelled else { return }
+            coverAccent = accent
+        }
     }
 
-    private static let artworkWidth: CGFloat = 248
-    private var editButton: some View {
-        Button(
-            editMode.isEditing ? String(localized: "Done") : String(localized: "Edit"),
-            systemImage: editMode.isEditing ? "checkmark" : "pencil"
-        ) {
-            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+    private var accentCoverID: String? { entries.lazy.compactMap(\.row.coverArt).first }
+
+    private var accentColor: Color {
+        switch coverAccent {
+        case .color(let color): color
+        case .monochrome: Color.primary
+        case nil: Palette.accent
         }
+    }
+
+    private var details: String {
+        let seconds = entries.reduce(0) { $0 + $1.row.duration }
+        var parts = [
+            Formats.count(entries.count, one: String(localized: "song"), many: String(localized: "songs")),
+            Formats.totalDuration(seconds: seconds),
+        ]
+        if let mix = summary?.mix { parts.append(mix.freshness()) }
+        return parts.joined(separator: " · ")
+    }
+
+    private static let artworkWidth: CGFloat = 264
+
+    private var playlistMenu: some View {
+        Menu("More", systemImage: "ellipsis") {
+            if !entries.isEmpty {
+                Section {
+                    Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+                        playback.playNext(shownTrackIDs)
+                    }
+                    Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") {
+                        playback.enqueue(shownTrackIDs)
+                    }
+                }
+            }
+            if isEditable {
+                Section {
+                    if !entries.isEmpty {
+                        Button("Edit Songs", systemImage: "line.3.horizontal") { setEditing(true) }
+                    }
+                    Button("Rename", systemImage: "pencil") {
+                        newName = title
+                        isRenaming = true
+                    }
+                }
+            }
+        }
+    }
+
+    private func setEditing(_ isEditing: Bool) {
+        withAnimation { editMode = isEditing ? .active : .inactive }
     }
 
     private var rows: some DynamicViewContent {
