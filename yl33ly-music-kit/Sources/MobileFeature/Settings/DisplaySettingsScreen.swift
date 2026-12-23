@@ -24,6 +24,7 @@ struct DisplaySettingsScreen: View {
     @AppStorage(SettingsKey.mobileAlbumLayout) private var albumLayout = CollectionLayout.grid
     @AppStorage(SettingsKey.mobilePlaylistLayout) private var playlistLayout = CollectionLayout.grid
     @AppStorage(SettingsKey.showFeaturedOnlyArtists, store: AppProfile.defaults) private var showFeaturedOnlyArtists = true
+    @AppStorage(SettingsKey.showMissingAlbumTracks, store: AppProfile.defaults) private var showMissingAlbumTracks = false
     @AppStorage(SettingsKey.mobileArtistLayout) private var artistLayout = CollectionLayout.list
     @AppStorage(SettingsKey.mobileHomeSections) private var homeLayout = HomeLayout.standard
     @AppStorage(SettingsKey.mobileTabs) private var tabChoice = TabChoice.standard
@@ -38,6 +39,7 @@ struct DisplaySettingsScreen: View {
             appearanceSection
             songSection
             gridSection
+            albumSection
             navigationSection
             playerSection
         }
@@ -131,6 +133,18 @@ struct DisplaySettingsScreen: View {
             ForEach(CollectionLayout.allCases) { layout in
                 Label(layout.title, systemImage: layout.systemImage).tag(layout)
             }
+        }
+    }
+
+    // MARK: - Albums
+
+    private var albumSection: some View {
+        Section {
+            Toggle("Show Missing Album Tracks", isOn: $showMissingAlbumTracks)
+        } header: {
+            Text(verbatim: "MusicBrainz")
+        } footer: {
+            Text("Show tracks you do not own by default when MusicBrainz identifies the album edition.")
         }
     }
 

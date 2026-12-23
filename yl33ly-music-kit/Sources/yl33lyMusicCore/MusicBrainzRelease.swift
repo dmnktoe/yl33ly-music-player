@@ -118,3 +118,27 @@ public nonisolated enum ReleaseTrackMatch: Equatable, Sendable {
             .joined(separator: " ")
     }
 }
+
+public nonisolated struct AlbumListEntry: Sendable, Equatable {
+    public let disc: Int
+    public let position: Int
+    public let index: Int?
+    public let missing: ReleaseTrack?
+
+    public static func arrange(
+        _ tracks: [TrackRow], missing: [ReleaseTrack], placements: [TrackRow.ID: ReleaseTrack]
+    ) -> [AlbumListEntry] {
+        let owned = tracks.indices.map { index in
+            let track = tracks[index]
+            let placement = placements[track.id]
+            return AlbumListEntry(
+                disc: placement?.disc ?? max(1, track.discNumber), position: placement?.position ?? track.trackNumber,
+                index: index, missing: nil
+            )
+        }
+        let absent = missing.map { AlbumListEntry(disc: $0.disc, position: $0.position, index: nil, missing: $0) }
+        return (owned + absent).sorted {
+            ($0.disc, $0.position, $0.index ?? -1) < ($1.disc, $1.position, $1.index ?? -1)
+        }
+    }
+}
