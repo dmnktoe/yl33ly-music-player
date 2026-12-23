@@ -15,7 +15,7 @@
         "yl33ly-music-kit/Sources/WidgetFeature",
         "yl33ly-music-widgets",
         "yl33ly-music/Info.plist",
-        "yl33ly-music/yl33lyMusic.entitlements",
+        "yl33ly-music/yl33ly-music.entitlements",
         "yl33ly-music/yl33lyMusicApp.swift",
         "Config/iOS.xcconfig",
         "Config/Widgets.xcconfig"

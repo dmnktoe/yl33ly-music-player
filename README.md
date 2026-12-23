@@ -94,10 +94,10 @@ you need xcode 27 and [xcodegen](https://github.com/yonaskolb/XcodeGen). the xco
 ```bash
 brew install xcodegen
 scripts/generate.sh
-open yl33lyMusic.xcodeproj
+open yl33ly-music.xcodeproj
 ```
 
-the schemes are `yl33lyMusic-mac` (macos) and `yl33lyMusic` (iphone and ipad). the tests need no network:
+the schemes are `yl33ly-music-mac` (macos) and `yl33ly-music` (iphone and ipad). the tests need no network:
 
 ```bash
 scripts/test.sh

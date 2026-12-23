@@ -19,10 +19,10 @@ A native client for [Navidrome](https://www.navidrome.org) (Subsonic / OpenSubso
 
 | Command | Purpose |
 | --- | --- |
-| `scripts/generate.sh` | generate `yl33lyMusic.xcodeproj`; needs XcodeGen |
+| `scripts/generate.sh` | generate `yl33ly-music.xcodeproj`; needs XcodeGen |
 | `scripts/test.sh` | run the kit tests; extra arguments go to `swift test` |
 
-The schemes are `yl33lyMusic-mac` (Mac) and `yl33lyMusic` (iPhone, iPad and widgets); `.github/workflows/ci.yml` has the full `xcodebuild` calls. Building and testing need a Mac. Without one, leave both to CI and say what you couldn't verify.
+The schemes are `yl33ly-music-mac` (Mac) and `yl33ly-music` (iPhone, iPad and widgets); `.github/workflows/ci.yml` has the full `xcodebuild` calls. Building and testing need a Mac. Without one, leave both to CI and say what you couldn't verify.
 
 ## Layering
 

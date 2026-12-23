@@ -1,4 +1,4 @@
-name: yl33lyMusic
+name: yl33ly-music
 options:
   deploymentTarget:
     macOS: "27.0"
@@ -20,7 +20,7 @@ fileGroups:
   - CLAUDE.md
 
 targets:
-  yl33lyMusic:
+  yl33ly-music:
     type: application
     scheme: {}
     platform: iOS
@@ -34,7 +34,7 @@ targets:
         product: yl33lyMusicCore
       - package: yl33ly-music-kit
         product: MobileFeature
-      - target: yl33lyMusicWidgets
+      - target: yl33ly-music-widgets
         embed: true
     configFiles:
       Debug: Config/iOS.xcconfig
@@ -75,7 +75,7 @@ targets:
             UTTypeDescription: yl33ly Music Song
             UTTypeConformsTo: [public.data]
 
-  yl33lyMusicWidgets:
+  yl33ly-music-widgets:
     type: app-extension
     scheme: {}
     platform: iOS
@@ -101,7 +101,7 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
-  yl33lyMusic-mac:
+  yl33ly-music-mac:
     type: application
     scheme: {}
     platform: macOS
