@@ -7,6 +7,8 @@
 
 # ⇝yl33ly music
 
+･ﾟ⋆ ♪ ♫ ･ﾟ⋆
+
 **swiftui · swiftdata · avaudioengine · xcodegen**
 
 native [navidrome](https://www.navidrome.org) client for mac, iphone and ipad.<br>
@@ -20,19 +22,21 @@ your own library on the device: instant, offline, gapless.
 [![ios](https://img.shields.io/badge/ios-27-000?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
 [![navidrome](https://img.shields.io/badge/navidrome-opensubsonic-f34174?labelColor=000&style=plastic)](https://www.navidrome.org)
 
-[screenshots](#screenshots) · [features](#features) · [building](#building) · [code](#code)
+[screenshots](#screenshots) ⋆ [features](#features) ⋆ [building](#building) ⋆ [code](#code)
+
+▰▰▰▱▱▱▰▰▰▱▱▱▰▰▰
 
 </div>
 
-a navidrome client in the spirit of itunes. the library lives on the device: browsing, sorting and searching stay instant, even when the server is gone. audio streams through its own engine, gapless and crossfaded.
+( o.o ) ·° ⋆ a navidrome client in the spirit of itunes. the library lives on the device: browsing, sorting and searching stay instant, even when the server is gone. audio streams through its own engine, gapless and crossfaded.
 
 on the mac a full library manager: home page, track table, column browser, album grid, cover flow, mini player, menu bar player. on iphone and ipad a player with the artwork behind everything and the queue shared with the mac.
 
-## screenshots
+## ⇝screenshots
 
 <table>
   <tr>
-    <th colspan="2">mac</th>
+    <th colspan="2">✦ ✧ ⋆ mac ⋆ ✧ ✦</th>
   </tr>
   <tr>
     <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-home-dark.png"><img src="docs/mac-home-light.png" alt="the home page on the mac"></picture></td>
@@ -54,7 +58,7 @@ on the mac a full library manager: home page, track table, column browser, album
 
 <table>
   <tr>
-    <th colspan="4">iphone</th>
+    <th colspan="4">♡ ♥ ♡ iphone ♡ ♥ ♡</th>
   </tr>
   <tr>
     <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ios-home-dark.png"><img src="docs/ios-home-light.png" alt="the home page on the iphone"></picture></td>
@@ -70,18 +74,20 @@ on the mac a full library manager: home page, track table, column browser, album
   </tr>
 </table>
 
-## features
+## ⇝features
 
 | | |
 |---|---|
-| **library** | local mirror with background sync, search that ignores case and accents, ratings, favourites, playlists, smart playlists with rules, several servers, offline downloads, undo |
-| **playback** | gapless, crossfade, replaygain, ten-band equalizer, queue shared with the server, lyrics, internet radio, endless mix with similar songs, scrobbling to navidrome |
-| **mac** | home page, track table, column browser, album grid, cover flow, mini player, menu bar player, get info, duplicate and gap checks, a shortcut for everything, updates through [sparkle](https://sparkle-project.org) |
-| **iphone and ipad** | home page with sections you arrange yourself, library, search, playlists, full player, background audio, airplay, now playing and most played widgets. not part of a release yet |
+| ✦ **library** | local mirror with background sync, search that ignores case and accents, ratings, favourites, playlists, smart playlists with rules, several servers, offline downloads, undo |
+| ☆ **home** | mix of the day, mixes from your server, decades, new and upcoming releases, artists you don't have yet |
+| ♪ **playback** | gapless, crossfade, replaygain, ten-band equalizer, queue shared with the server, lyrics, internet radio, endless mix with similar songs, scrobbling to navidrome |
+| ◆ **mac** | track table, column browser, album grid, cover flow, mini player, menu bar player, get info, duplicate and gap checks, a shortcut for everything, updates through [sparkle](https://sparkle-project.org) |
+| ♥ **iphone and ipad** | tabs and home sections you arrange yourself, full player, a queue you can reorder, background audio, airplay, home screen quick actions, now playing and most played widgets. not part of a release yet |
+| ◇ **outside services** | missing album tracks and artist details from [musicbrainz](https://musicbrainz.org), similar artists from [listenbrainz](https://listenbrainz.org), station icons. each one has its own switch, listenbrainz is off until you turn it on |
 
-english, with a german translation.
+▰▱▰▱▰▱ english, with a german translation
 
-## building
+## ⇝building
 
 you need xcode 27 and [xcodegen](https://github.com/yonaskolb/XcodeGen). the xcode project is generated from `project.yml` and not checked in.
 
@@ -97,7 +103,7 @@ the schemes are `yl33lyMusic-mac` (macos) and `yl33lyMusic` (iphone and ipad). t
 scripts/test.sh
 ```
 
-## code
+## ⇝code
 
 the app folders hold an entry point and resources. all real code lives in the local swift package `yl33ly-music-kit`, in modules that depend on each other in one direction:
 
@@ -110,11 +116,13 @@ the app folders hold an entry point and resources. all real code lives in the lo
 | `AudioEngine` | progressive download, decoding, gapless mixdown, crossfade, the player on `AVAudioEngine` |
 | `NavidromeKit` | the subsonic and opensubsonic client |
 
-conventions are in [claude.md](CLAUDE.md).
+↳↳↳ conventions are in [claude.md](CLAUDE.md)
 
-## license
+## ⇝license
 
 [mit](LICENSE)
+
+╱╱ #welovemusic ╱╱
 
 *ੈ✩‧₊˚༺☆༻*ੈ✩‧₊˚
 
