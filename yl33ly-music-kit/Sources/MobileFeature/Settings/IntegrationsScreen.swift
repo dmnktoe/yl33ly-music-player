@@ -5,6 +5,8 @@ import yl33lyMusicCore
 
 struct IntegrationsScreen: View {
     @Environment(AppModel.self) private var app
+    @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
+    @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
 
     var body: some View {
         Form {
@@ -30,9 +32,33 @@ struct IntegrationsScreen: View {
             } footer: {
                 Text("Everything else in yl33ly Music works without these services. Turning one off stops its requests right away.")
             }
+            Section {
+                Toggle("Show New Releases on Home", isOn: $showsNewReleases)
+                if showsNewReleases, usesMusicBrainz, let releases = app.session?.newReleases {
+                    LabeledContent("Last Checked") {
+                        if releases.isChecking {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else if releases.hasFailed {
+                            Text("MusicBrainz couldn’t be reached.")
+                        } else if let date = releases.lastCheck {
+                            Text(date, format: .relative(presentation: .named))
+                        } else {
+                            Text("Not Yet")
+                        }
+                    }
+                }
+            } header: {
+                Text("New Releases")
+            } footer: {
+                Text("New and announced releases by up to 40 of your favorite and most played artists. Once a day, the MusicBrainz IDs of these artists are sent to musicbrainz.org.")
+            }
+            .disabled(!usesMusicBrainz)
         }
         .navigationTitle("Integrations")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: showsNewReleases) { app.session?.newReleases.settingsChanged() }
+        .onChange(of: usesMusicBrainz) { app.session?.newReleases.settingsChanged() }
     }
 
     private func state(of capability: ServerCapability) -> String {

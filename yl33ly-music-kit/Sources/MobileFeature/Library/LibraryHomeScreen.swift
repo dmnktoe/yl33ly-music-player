@@ -30,6 +30,8 @@ struct LibraryHomeScreen: View {
     @State private var continuePalette: ArtworkPalette?
     @State private var mix = DailyMix()
     @State private var decades: [Decade] = []
+    @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
+    @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     @AppStorage(SettingsKey.mobileHomeSections) private var homeLayout = HomeLayout.standard
 
     private struct PlaylistInputs: Equatable {
@@ -119,6 +121,10 @@ struct LibraryHomeScreen: View {
             updateRandomTracks()
             isArranged = true
         }
+        .task(id: content.revision) {
+            guard content.isLoaded else { return }
+            await session.newReleases.arrange()
+        }
         .task(id: PlaylistInputs(revision: content.revision, playlists: playlists.all)) {
             var covers: [String: [String]] = [:]
             for playlist in playlists.all {
@@ -200,6 +206,7 @@ struct LibraryHomeScreen: View {
                 session: session, favorites: favorites, isPlaceholder: isPlaceholder, isCompact: isCompact, margin: Self.margin
             )
         case .recentlyAdded: recentlyAdded
+        case .newReleases: newReleases
         case .dailyMix: mixOfTheDay
         case .madeForYou:
             MadeForYouShelf(session: session, covers: playlistCovers, isCompact: isCompact, margin: Self.margin)
@@ -515,6 +522,37 @@ struct LibraryHomeScreen: View {
                 }
                 .padding(.horizontal, Self.margin)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var newReleases: some View {
+        let items = session.newReleases.items
+        if showsNewReleases, usesMusicBrainz, !isPlaceholder, !items.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                header("New Releases")
+                shelf {
+                    ForEach(items) { item in
+                        newRelease(item)
+                            .buttonStyle(PressStyle())
+                            .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 4 : 1, spacing: Spacing.m)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func newRelease(_ item: NewReleaseItem) -> some View {
+        let tile = ReleaseTile(
+            title: item.release.title, artist: item.release.artist, detail: item.detail, badge: item.badge,
+            coverID: item.coverID, covers: session.covers
+        )
+        if let albumID = item.albumID {
+            NavigationLink(value: MobileRoute.album(albumID)) { tile }
+        } else if let url = item.release.url {
+            Link(destination: url) { tile }
+                .accessibilityHint(Text("Opens MusicBrainz"))
         }
     }
 

@@ -52,6 +52,9 @@ struct HomeView: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openURL) private var openURL
+    @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
+    @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     let home: HomeArrangement
     let layout: MainWindowLayout
 
@@ -81,6 +84,10 @@ struct HomeView: View {
         .task(id: content.revision) {
             await home.update(from: content)
         }
+        .task(id: content.revision) {
+            guard content.isLoaded else { return }
+            await session.newReleases.arrange()
+        }
         .overlay {
             if !content.isLoaded, let error = content.loadError {
                 ContentUnavailableView("Library Unavailable", systemImage: "externaldrive.badge.exclamationmark", description: Text(error))
@@ -104,6 +111,7 @@ struct HomeView: View {
                 playlists.selection = .smart(.favorites)
             }
             albumShelf("Recently Added", albums: home.recent, rows: 2)
+            newReleases
             mixOfTheDay
             if playlists.showsMixShelf {
                 MadeForYouShelf(session: session, columnCount: layout.homeColumns.decades)
@@ -260,6 +268,35 @@ struct HomeView: View {
                     }
                 }
                 .animation(reduceMotion || isPlaceholder ? nil : Motion.quick, value: layout.homeColumns.library)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var newReleases: some View {
+        let items = session.newReleases.items
+        if showsNewReleases, usesMusicBrainz, !isPlaceholder, !items.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                header("New Releases")
+                LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xl) {
+                    ForEach(items.prefix(columns.count * 2)) { item in
+                        Button {
+                            if let albumID = item.albumID {
+                                pages.open(.album(albumID))
+                            } else if let url = item.release.url {
+                                openURL(url)
+                            }
+                        } label: {
+                            ReleaseTile(
+                                title: item.release.title, artist: item.release.artist, detail: item.detail, badge: item.badge,
+                                coverID: item.coverID, covers: session.covers
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .pointerStyle(.link)
+                        .help(item.albumID == nil ? Text("Opens MusicBrainz") : Text(verbatim: item.release.title))
+                    }
+                }
             }
         }
     }
