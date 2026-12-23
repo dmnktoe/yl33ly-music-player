@@ -101,17 +101,20 @@ struct TopSongsScreen: View {
     }
 
     private func podium(_ track: TrackRow, rank: Int, rows: [TrackRow]) -> some View {
-        Button {
-            playback.play(trackIDs: rows.map(\.id), startAt: rank - 1)
+        Menu {
+            TrackMenu(track: track, session: session)
         } label: {
             PodiumTile(
                 rank: rank, coverID: track.coverArt, title: track.title,
                 detail: Formats.count(track.playCount, one: String(localized: "play"), many: String(localized: "plays")),
                 covers: session.covers, side: rank == 1 ? Self.firstPodium : Self.otherPodium
             )
+        } primaryAction: {
+            playback.play(trackIDs: rows.map(\.id), startAt: rank - 1)
         }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
         .buttonStyle(PressStyle())
-        .contextMenu { TrackMenu(track: track, session: session) }
     }
 
     private static let margin: CGFloat = Spacing.l + Spacing.xs
