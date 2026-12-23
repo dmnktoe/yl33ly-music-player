@@ -17,6 +17,7 @@ struct ArtistPageView: View {
     @State private var biography: Biography
     @State private var info: ArtistInfo?
     @State private var profile: ArtistProfile?
+    @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     @State private var similar: [SimilarArtist] = []
     @State private var showsBiography = false
     @State private var showsSkeleton = false
@@ -184,8 +185,13 @@ struct ArtistPageView: View {
             }
             info = loaded
             withAnimation(fade) { similar = Self.similarArtists(loaded, in: session.content) }
-            guard let mbid = loaded.musicBrainzID, let found = await MusicBrainz.profile(artistID: mbid) else { return }
-            guard !Task.isCancelled else { return }
+        }
+        .task(id: profileID) {
+            guard let profileID else {
+                profile = nil
+                return
+            }
+            guard let found = await MusicBrainz.profile(artistID: profileID), !Task.isCancelled else { return }
             withAnimation(fade) { profile = found }
         }
         .task {
@@ -220,6 +226,8 @@ struct ArtistPageView: View {
             }
         }
     }
+
+    private var profileID: String? { usesMusicBrainz ? info?.musicBrainzID : nil }
 
     private var inputs: Inputs {
         Inputs(revision: session.content.revision, artistKey: artistKey)

@@ -166,7 +166,7 @@ public enum MusicBrainz {
             profiles[id] = profile
             return profile
         } catch {
-            if !(error is CancellationError), !Task.isCancelled {
+            if !(error is CancellationError), (error as? URLError)?.code != .cancelled, !Task.isCancelled {
                 log.error("Lookup failed: \(error.localizedDescription, privacy: .public)")
                 profiles[id] = .some(nil)
             }
@@ -176,7 +176,7 @@ public enum MusicBrainz {
 
     @concurrent
     private nonisolated static func fetch(_ request: URLRequest) async throws -> ArtistProfile {
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await OutsideService.musicBrainz.data(for: request)
         guard let status = (response as? HTTPURLResponse)?.statusCode, status == 200 else {
             throw URLError(.badServerResponse)
         }

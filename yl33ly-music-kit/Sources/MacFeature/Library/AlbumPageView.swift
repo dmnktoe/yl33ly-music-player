@@ -18,6 +18,7 @@ struct AlbumPageView: View {
     @State private var selection = Set<TrackRow.ID>()
     @State private var artworkAccent = HeaderAccentState()
     @State private var missingTracks = MissingTracksLookup()
+    @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     @AppStorage(SettingsKey.showMissingAlbumTracks, store: AppProfile.defaults) private var showMissingAlbumTracks = false
 
     nonisolated struct Page: Sendable {
@@ -72,6 +73,7 @@ struct AlbumPageView: View {
         .listStyle(.plain)
         .contentMargins(.top, 0, for: .scrollContent)
         .tint(accentColor)
+        .onChange(of: usesMusicBrainz, initial: true) { _, isOn in missingTracks.isAllowed = isOn }
         .task(id: missingTracks.albumRetry) {
             await missingTracks.loadAlbum { try await session.client.album(id: albumID).album }
         }
@@ -294,10 +296,10 @@ struct AlbumPageView: View {
     private var missingTracksMenu: some View {
         Menu {
             Toggle("Show Missing Album Tracks", isOn: Binding(
-                get: { missingTracks.musicBrainzID != nil && missingTracks.isShown(byDefault: showMissingAlbumTracks) },
+                get: { missingTracks.isAvailable && missingTracks.isShown(byDefault: showMissingAlbumTracks) },
                 set: { missingTracks.choice = $0 }
             ))
-            .disabled(missingTracks.musicBrainzID == nil)
+            .disabled(!missingTracks.isAvailable)
 
             if let status = missingTracks.status(of: page.tracks, byDefault: showMissingAlbumTracks) {
                 Text(status)

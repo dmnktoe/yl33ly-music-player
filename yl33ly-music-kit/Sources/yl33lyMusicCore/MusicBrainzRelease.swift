@@ -45,7 +45,7 @@ private actor ReleaseTrackCache {
         let url = URL(string: "https://musicbrainz.org/ws/2/release/\(id.uuidString.lowercased())?inc=recordings&fmt=json")!
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await OutsideService.musicBrainz.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return try ReleaseTrack.decodeRelease(data)
     }
