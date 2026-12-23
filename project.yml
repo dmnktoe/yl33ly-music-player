@@ -29,7 +29,7 @@ targets:
         excludes:
           - Info.plist
           - AppIcon.icon
-      - path: disk.icon
+      - path: cd.icon
     dependencies:
       - package: yl33ly-music-kit
         product: yl33lyMusicCore
@@ -111,7 +111,7 @@ targets:
         excludes:
           - Info.plist
           - AppIcon.icon
-      - path: disk.icon
+      - path: cd.icon
       - path: yl33lyMusic/Assets.xcassets
       - path: yl33lyMusic/Localizable.xcstrings
       - path: yl33lyMusic/InfoPlist.xcstrings

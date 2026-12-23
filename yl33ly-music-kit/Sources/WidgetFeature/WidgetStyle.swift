@@ -186,13 +186,9 @@ struct WidgetSectionHeader: View {
     var body: some View {
         Text(title)
             .font(.caption2.weight(.semibold))
-            .textCase(.uppercase)
-            .kerning(Self.kerning)
             .foregroundStyle(WidgetText.secondary)
             .lineLimit(1)
             .widgetAccentable()
     }
-
-    private static let kerning: CGFloat = 0.4
 }
 #endif

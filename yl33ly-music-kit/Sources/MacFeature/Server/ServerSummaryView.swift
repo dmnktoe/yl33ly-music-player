@@ -183,9 +183,11 @@ struct ServerSummaryView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: Self.passwordWidth)
                     .onSubmit(signInAgain)
-                Button("Sign In", action: signInAgain)
-                    .buttonStyle(.glassProminent)
-                    .disabled(newPassword.isEmpty || isSigningIn)
+                Button(action: signInAgain) {
+                    Text("Sign In").foregroundStyle(newPassword.isEmpty || isSigningIn ? Color.secondary : Palette.onAccent)
+                }
+                .buttonStyle(.glassProminent)
+                .disabled(newPassword.isEmpty || isSigningIn)
                 if isSigningIn { ProgressView().controlSize(.small) }
             }
             if let signInError {
@@ -275,9 +277,11 @@ struct ServerSummaryView: View {
                     Button("Reload Entire Library") { app.refresh(mode: .full) }
                         .buttonStyle(.bordered)
                         .help("Downloads the entire library again, including ratings and play counts from other devices")
-                    Button("Sync Now") { app.refresh() }
-                        .buttonStyle(.glassProminent)
-                        .help("Downloads changes if the server has scanned since the last sync")
+                    Button { app.refresh() } label: {
+                        Text("Sync Now").foregroundStyle(app.isSynchronizing ? Color.secondary : Palette.onAccent)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .help("Downloads changes if the server has scanned since the last sync")
                 }
                 .controlSize(.large)
                 .disabled(app.isSynchronizing)

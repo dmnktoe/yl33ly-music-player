@@ -222,8 +222,10 @@ struct PlaylistListScreen: View {
         } description: {
             Text("Tap the plus button to create one.")
         } actions: {
-            Button("New Playlist", systemImage: "plus") { playlists.create() }
-                .buttonStyle(.glassProminent)
+            Button { playlists.create() } label: {
+                Label("New Playlist", systemImage: "plus").foregroundStyle(Palette.onAccent)
+            }
+            .buttonStyle(.glassProminent)
         }
         .listRowSeparator(.hidden)
     }

@@ -264,12 +264,15 @@ private struct MenuBarNowPlaying: View {
                 .disabled(!hasTrack)
                 .help("Previous")
 
-            Button(isPlaying ? "Pause" : "Play", systemImage: isPlaying ? "pause.fill" : "play.fill") {
+            Button {
                 if isRadio {
                     radio.togglePlayPause()
                 } else {
                     playback.togglePlayPause()
                 }
+            } label: {
+                Label(isPlaying ? "Pause" : "Play", systemImage: isPlaying ? "pause.fill" : "play.fill")
+                    .foregroundStyle(Palette.onAccent)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.circle)

@@ -130,26 +130,11 @@ struct AlbumGridScreen: View {
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if let key = scope.artistKey {
-                    Button("Start Endless Mix", systemImage: "infinity") {
-                        Task { await session.startEndlessMix(artistKey: key, name: displayName) }
-                    }
-                    .disabled(albums.isEmpty && guests.isEmpty)
-                    .tint(heroCoverID == nil ? nil : Color.primary)
+                    artistMenu(key: key)
+                } else {
+                    layoutButton
+                    Menu("Sort", systemImage: "arrow.up.arrow.down") { orderPicker }
                 }
-                Button(layout.toggleTitle, systemImage: layout.toggleSymbol) {
-                    withAnimation(reduceMotion ? nil : Motion.standard) {
-                        storedLayout = layout.toggled.rawValue
-                    }
-                }
-                .tint(heroCoverID == nil ? nil : Color.primary)
-                Menu("Sort", systemImage: "arrow.up.arrow.down") {
-                    Picker("Sort By", selection: $storedOrder) {
-                        ForEach(Order.allCases) { order in
-                            Text(order.title).tag(order.rawValue)
-                        }
-                    }
-                }
-                .tint(heroCoverID == nil ? nil : Color.primary)
             }
         }
         .task(id: Inputs(revision: session.content.revision, order: storedOrder)) {
@@ -262,6 +247,39 @@ struct AlbumGridScreen: View {
     private var heroHeight: CGFloat {
         guard viewport.width > 0 else { return Self.heroFallbackHeight }
         return min(viewport.width, viewport.height * Self.heroHeightShare)
+    }
+
+    private func artistMenu(key: String) -> some View {
+        Menu("More", systemImage: "ellipsis") {
+            Section {
+                Button("Start Endless Mix", systemImage: "infinity") {
+                    Task { await session.startEndlessMix(artistKey: key, name: displayName) }
+                }
+                .disabled(albums.isEmpty && guests.isEmpty)
+            }
+            Section {
+                layoutButton
+                orderPicker
+                    .pickerStyle(.menu)
+            }
+        }
+        .tint(heroCoverID == nil ? nil : Color.primary)
+    }
+
+    private var layoutButton: some View {
+        Button(layout.toggleTitle, systemImage: layout.toggleSymbol) {
+            withAnimation(reduceMotion ? nil : Motion.standard) {
+                storedLayout = layout.toggled.rawValue
+            }
+        }
+    }
+
+    private var orderPicker: some View {
+        Picker("Sort By", systemImage: "arrow.up.arrow.down", selection: $storedOrder) {
+            ForEach(Order.allCases) { order in
+                Text(order.title).tag(order.rawValue)
+            }
+        }
     }
 
     private func artistHero(coverID: String) -> some View {

@@ -139,6 +139,7 @@ struct ServerSetupView: View {
                         Text(isConnecting ? "Connecting…" : "Connect")
                     }
                     .frame(maxWidth: .infinity)
+                    .foregroundStyle(canConnect ? Palette.onAccent : Color.secondary)
                 }
                 .buttonStyle(.glassProminent)
                 .keyboardShortcut(.defaultAction)

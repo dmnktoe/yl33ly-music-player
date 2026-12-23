@@ -89,12 +89,12 @@ struct LibraryHomeScreen: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("Shuffle All", systemImage: "shuffle") {
+                libraryMenu
+                Button("Shuffle All", systemImage: "play.fill") {
                     shuffles += 1
                     session.playback.playShuffled(content.tracks.map(\.id))
                 }
                 .disabled(content.tracks.isEmpty)
-                libraryMenu
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: shuffles)
@@ -1142,8 +1142,6 @@ struct ContinueListeningCard: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Continue Listening")
                     .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .tracking(0.4)
                     .foregroundStyle(isTinted ? AnyShapeStyle(.white.opacity(Self.eyebrowOpacity)) : AnyShapeStyle(.secondary))
                     .padding(.bottom, Spacing.xxs)
                 Text(verbatim: title)

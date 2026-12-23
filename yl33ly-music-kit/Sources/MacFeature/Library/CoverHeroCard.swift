@@ -39,8 +39,6 @@ struct CoverHeroCard: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: eyebrow)
                     .font(.callout.weight(.bold))
-                    .textCase(.uppercase)
-                    .tracking(Self.eyebrowTracking)
                     .foregroundStyle(isTinted ? AnyShapeStyle(.white.opacity(Self.eyebrowOpacity)) : AnyShapeStyle(.secondary))
                     .padding(.bottom, Spacing.xxs)
                 link(title, open: openTitle)
@@ -157,7 +155,6 @@ struct CoverHeroCard: View {
     private static let eyebrowOpacity = 0.65
     private static let subtitleOpacity = 0.75
     private static let edgeOpacity = 0.12
-    private static let eyebrowTracking: CGFloat = 0.4
     private static let titleTracking: CGFloat = -0.3
     private static let coverShadowOpacity = 0.35
     private static let coverShadowRadius: CGFloat = 12

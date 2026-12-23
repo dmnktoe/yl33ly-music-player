@@ -24,7 +24,7 @@ Your own library on the device: instant, offline, gapless.
 
 </div>
 
-A Navidrome client in the spirit of iTunes. The library's metadata is mirrored on the device, so browsing, sorting and searching stay instant and keep working when the server is out of reach; audio streams from the server through an engine of its own, gapless and crossfaded. On the Mac a full library manager: track table, column browser, album grid, Cover Flow, mini player and a menu bar player. On iPhone and iPad a player in the style of Music, with the artwork behind everything and the queue shared with the Mac.
+A Navidrome client in the spirit of iTunes. The library's metadata is mirrored on the device, so browsing, sorting and searching stay instant and keep working when the server is out of reach; audio streams from the server through an engine of its own, gapless and crossfaded. On the Mac a full library manager: home page, track table, column browser, album grid, Cover Flow, mini player and a menu bar player. On iPhone and iPad a player in the style of Music, with the artwork behind everything and the queue shared with the Mac.
 
 ## Screenshots
 
@@ -33,12 +33,20 @@ A Navidrome client in the spirit of iTunes. The library's metadata is mirrored o
     <th colspan="2">Mac</th>
   </tr>
   <tr>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-home-dark.png"><img src="docs/mac-home-light.png" alt="The home page on the Mac"></picture></td>
     <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-grid-dark.png"><img src="docs/mac-grid-light.png" alt="The album grid on the Mac"></picture></td>
-    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-songs-dark.png"><img src="docs/mac-songs-light.png" alt="The song list on the Mac"></picture></td>
   </tr>
   <tr>
+    <td align="center">Home</td>
     <td align="center">Album grid</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-songs-dark.png"><img src="docs/mac-songs-light.png" alt="The song list on the Mac"></picture></td>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-coverflow-dark.png"><img src="docs/mac-coverflow-light.png" alt="Cover Flow on the Mac"></picture></td>
+  </tr>
+  <tr>
     <td align="center">Songs</td>
+    <td align="center">Cover Flow</td>
   </tr>
 </table>
 
@@ -47,13 +55,13 @@ A Navidrome client in the spirit of iTunes. The library's metadata is mirrored o
     <th colspan="4">iPhone</th>
   </tr>
   <tr>
-    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ios-library-dark.png"><img src="docs/ios-library-light.png" alt="The library home on the iPhone"></picture></td>
+    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ios-home-dark.png"><img src="docs/ios-home-light.png" alt="The home page on the iPhone"></picture></td>
     <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ios-artist-dark.png"><img src="docs/ios-artist-light.png" alt="An artist on the iPhone"></picture></td>
     <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ios-album-dark.png"><img src="docs/ios-album-light.png" alt="An album on the iPhone"></picture></td>
     <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ios-player-dark.png"><img src="docs/ios-player-light.png" alt="The full player on the iPhone"></picture></td>
   </tr>
   <tr>
-    <td align="center">Library</td>
+    <td align="center">Home</td>
     <td align="center">Artist</td>
     <td align="center">Album</td>
     <td align="center">Now Playing</td>
@@ -65,9 +73,9 @@ A Navidrome client in the spirit of iTunes. The library's metadata is mirrored o
 | | |
 |---|---|
 | **Library** | Local mirror with background sync, search that ignores case and accents, ratings, favourites, playlists, smart playlists with rules, several servers, offline downloads, undo |
-| **Playback** | Gapless, crossfade, ReplayGain, ten-band equalizer, queue shared with the server, lyrics, internet radio, similar-song mixes, scrobbling to Navidrome |
-| **Mac** | Track table, column browser, album grid, Cover Flow, mini player, menu bar player, Get Info, duplicate and gap checks, a shortcut for everything, updates through [Sparkle](https://sparkle-project.org) |
-| **iPhone and iPad** | Library, search, playlists, full player, background audio, AirPlay, Now Playing and Most Played widgets. Not part of a release yet |
+| **Playback** | Gapless, crossfade, ReplayGain, ten-band equalizer, queue shared with the server, lyrics, internet radio, Endless Mix with similar songs, scrobbling to Navidrome |
+| **Mac** | Home page, track table, column browser, album grid, Cover Flow, mini player, menu bar player, Get Info, duplicate and gap checks, a shortcut for everything, updates through [Sparkle](https://sparkle-project.org) |
+| **iPhone and iPad** | Home page with sections you arrange yourself, library, search, playlists, full player, background audio, AirPlay, Now Playing and Most Played widgets. Not part of a release yet |
 
 English, with a German translation.
 

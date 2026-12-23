@@ -278,10 +278,11 @@ private struct AppearanceThumbnail: View {
     }
 
     private func lineColor(at index: Int) -> Color {
+        if index == 0 { return Palette.accent }
         switch appearance {
-        case .light: return .black.opacity(index == 0 ? 1 : 0.18)
-        case .dark: return .white.opacity(index == 0 ? 1 : 0.3)
-        case .system: return .gray.opacity(index == 0 ? 1 : 0.45)
+        case .light: return .black.opacity(0.18)
+        case .dark: return .white.opacity(0.3)
+        case .system: return .gray.opacity(0.45)
         }
     }
 

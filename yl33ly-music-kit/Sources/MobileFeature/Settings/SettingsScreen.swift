@@ -471,7 +471,7 @@ struct SettingsIcon: View {
             .symbolVariant(.fill)
             .font(.system(size: Self.glyph, weight: .medium))
             .imageScale(.medium)
-            .foregroundStyle(color == Palette.accent ? Palette.onAccent : .white)
+            .foregroundStyle(.white)
             .frame(width: Self.side, height: Self.side)
             .background(color, in: .rect(cornerRadius: Self.radius, style: .continuous))
             .accessibilityHidden(true)

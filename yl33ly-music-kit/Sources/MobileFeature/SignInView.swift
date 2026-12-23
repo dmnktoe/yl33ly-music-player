@@ -135,6 +135,7 @@ struct SignInView: View {
                 Text(isConnecting ? "Connecting…" : "Connect")
             }
             .frame(maxWidth: .infinity)
+            .foregroundStyle(canConnect ? Palette.onAccent : Color.secondary)
         }
         .buttonStyle(.glassProminent)
         .controlSize(.extraLarge)
