@@ -23,7 +23,8 @@ struct LibraryHomeScreen: View {
     @State private var isArranged = false
     @State private var randomTrackIDs: [String] = []
     @State private var artistCount = 0
-    @State private var syncPill: SyncStatus?
+    @State private var syncStatus: SyncStatus?
+    @State private var spinnerStart = ContinuousClock.now
     @State private var isBadgeShown = false
     @State private var isPulling = false
     @State private var awaitsSyncResult = false
@@ -62,17 +63,14 @@ struct LibraryHomeScreen: View {
         }
     }
 
+    private var isLoading: Bool { syncStatus == .syncing || isPlaceholder }
+
     var body: some View {
         home
         .navigationTitle("yl33ly Music")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
-            if case .syncing(let progress)? = syncPill {
-                ToolbarItem(placement: .topBarLeading) {
-                    SyncPill(progress: progress)
-                        .fixedSize()
-                }
-            } else if syncPill == .failed {
+            if syncStatus == .failed {
                 ToolbarItem(placement: .topBarLeading) {
                     GlassEffectContainer {
                         if isBadgeShown {
@@ -90,11 +88,14 @@ struct LibraryHomeScreen: View {
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 libraryMenu
-                Button("Shuffle All", systemImage: "play.fill") {
+                Button {
+                    guard !content.tracks.isEmpty else { return }
                     shuffles += 1
                     session.playback.playShuffled(content.tracks.map(\.id))
+                } label: {
+                    ShuffleAllLabel(app: app, isLoading: isLoading)
                 }
-                .disabled(content.tracks.isEmpty)
+                .disabled(content.tracks.isEmpty && !isLoading)
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: shuffles)
@@ -171,24 +172,22 @@ struct LibraryHomeScreen: View {
         .disabled(isPlaceholder)
         .skeletonShimmer(isActive: isPlaceholder)
         .animation(Motion.standard, value: isPlaceholder)
-        .onChange(of: app.syncProgress) { _, progress in
-            if case .syncing? = syncPill, !isPulling, let progress { syncPill = .syncing(progress) }
-        }
         .task(id: SyncPhase(isSynchronizing: app.isSynchronizing, isPulling: isPulling)) {
             guard !isPulling else { return }
             if app.isSynchronizing {
-                try? await Task.sleep(for: Self.pillDelay)
-                guard !Task.isCancelled, let progress = app.syncProgress else { return }
                 isBadgeShown = false
-                withAnimation(Motion.standard) { syncPill = .syncing(progress) }
+                spinnerStart = .now
+                withAnimation(Motion.standard) { syncStatus = .syncing }
             } else if app.syncError != nil {
                 awaitsSyncResult = false
-                syncPill = .failed
+                syncStatus = .failed
                 await showBadge()
-            } else if syncPill != nil || awaitsSyncResult {
+            } else if syncStatus != nil || awaitsSyncResult {
                 awaitsSyncResult = false
                 isBadgeShown = false
-                withAnimation(Motion.standard) { syncPill = nil }
+                try? await Task.sleep(until: spinnerStart + Self.spinnerMinimum)
+                guard !Task.isCancelled else { return }
+                withAnimation(Motion.standard) { syncStatus = nil }
             }
         }
     }
@@ -780,7 +779,7 @@ struct LibraryHomeScreen: View {
     private static let placeholderCount = 4
     private static let refreshHold: Duration = .milliseconds(700)
     private static let refreshSettle: Duration = .milliseconds(500)
-    private static let pillDelay: Duration = .milliseconds(600)
+    private static let spinnerMinimum: Duration = .milliseconds(800)
     private static let badgeSettle: Duration = .milliseconds(50)
     private static let badgeMorph: Animation = .bouncy(duration: 0.5)
     private static let pinnedCount = 6
@@ -851,27 +850,24 @@ private struct SyncPhase: Equatable {
 }
 
 private enum SyncStatus: Equatable {
-    case syncing(SyncProgress)
-    case failed
+    case syncing, failed
 }
 
-private struct SyncPill: View {
-    let progress: SyncProgress
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+private struct ShuffleAllLabel: View {
+    let app: AppModel
+    let isLoading: Bool
 
     var body: some View {
-        HStack(spacing: Spacing.s) {
-            Image(systemName: "arrow.triangle.2.circlepath")
-                .symbolEffect(.rotate, options: .repeat(.continuous), isActive: !reduceMotion)
-            Text(progress.label)
-                .monospacedDigit()
-                .contentTransition(.numericText())
+        ZStack {
+            if isLoading {
+                ProgressView()
+            } else {
+                Image(systemName: "play.fill")
+            }
         }
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Shuffle All"))
+        .accessibilityValue(Text(verbatim: isLoading ? app.syncProgress?.label ?? "" : ""))
     }
 }
 
