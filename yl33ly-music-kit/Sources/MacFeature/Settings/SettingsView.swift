@@ -49,15 +49,65 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        TabView(selection: $selection) {
-            ForEach(Category.allCases) { category in
-                Tab(category.title, systemImage: category.icon, value: category) {
-                    category.pane
+        VStack(spacing: 0) {
+            HStack(spacing: Spacing.xs) {
+                ForEach(Category.allCases) { category in
+                    SettingsTab(title: category.title, icon: category.icon, isSelected: category == selection) {
+                        selection = category
+                    }
                 }
             }
+            .padding(.horizontal, Spacing.m)
+            .padding(.bottom, Spacing.s)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isTabBar)
+            Divider()
+            selection.pane
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .navigationTitle(Text(selection.title))
         .frame(minWidth: 620, idealWidth: 660, minHeight: 420, idealHeight: 490)
     }
+}
+
+private struct SettingsTab: View {
+    let title: LocalizedStringKey
+    let icon: String
+    let isSelected: Bool
+    let select: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: select) {
+            VStack(spacing: Spacing.xs) {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .frame(height: Self.iconHeight)
+                Text(title)
+                    .font(.callout)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(isSelected ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.secondary))
+            .frame(minWidth: Self.minimumWidth)
+            .padding(.horizontal, Spacing.s)
+            .padding(.vertical, Spacing.xs)
+            .background(background, in: .rect(cornerRadius: Radius.tile, style: .continuous))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var background: Color {
+        if isSelected { return Palette.selectedFill }
+        return isHovered ? Palette.hoverFill : .clear
+    }
+
+    private static let iconHeight: CGFloat = 24
+    private static let minimumWidth: CGFloat = 56
 }
 
 private struct GeneralSettings: View {
