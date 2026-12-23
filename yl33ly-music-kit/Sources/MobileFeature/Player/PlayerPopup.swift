@@ -104,16 +104,16 @@ struct PlayerPopup: View {
             progress: showsBarProgress && entry.id == playback.queue.current?.id ? barProgress : nil
         ) {
             ToolbarItemGroup(placement: .popupBar) {
-                if popupBarPlacement != .inline {
-                    let isLoading = playback.status == .loading && entry.id == playback.queue.current?.id
-                    Button { playback.togglePlayPause() } label: {
-                        LoadingRing(systemImage: playback.isPlaying ? "pause.fill" : "play.fill", isLoading: isLoading)
-                    }
-                    .accessibilityLabel(playback.isPlaying ? Text("Pause") : Text("Play"))
-                    .accessibilityValue(isLoading ? Text("Loading…") : Text(verbatim: ""))
+                let isLoading = playback.status == .loading && entry.id == playback.queue.current?.id
+                Button { playback.togglePlayPause() } label: {
+                    LoadingRing(systemImage: playback.isPlaying ? "pause.fill" : "play.fill", isLoading: isLoading)
                 }
-                PopupBarButton(title: "Next", systemImage: "forward.fill") { playback.next() }
-                    .disabled(playback.nextEntry == nil)
+                .accessibilityLabel(playback.isPlaying ? Text("Pause") : Text("Play"))
+                .accessibilityValue(isLoading ? Text("Loading…") : Text(verbatim: ""))
+                if popupBarPlacement != .inline {
+                    PopupBarButton(title: "Next", systemImage: "forward.fill") { playback.next() }
+                        .disabled(playback.nextEntry == nil)
+                }
             }
         }
     }
