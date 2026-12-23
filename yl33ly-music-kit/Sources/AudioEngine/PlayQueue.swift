@@ -23,6 +23,7 @@ public struct PlayQueue: Sendable, Equatable {
     public var repeatMode: RepeatMode = .off
     public private(set) var isShuffled = false
     private var nextID = 0
+    private var played: Set<Int> = []
 
     public init() {}
 
@@ -48,6 +49,7 @@ public struct PlayQueue: Sendable, Equatable {
     public mutating func replace(with trackIDs: [String], startAt index: Int?, using generator: inout some RandomNumberGenerator) {
         list = makeEntries(trackIDs)
         order = list
+        played = []
         let start = index.flatMap { list.indices.contains($0) ? $0 : nil }
         if isShuffled {
             shuffleOrder(keepingFirst: start.map { list[$0] }, using: &generator)
@@ -103,6 +105,7 @@ public struct PlayQueue: Sendable, Equatable {
     public mutating func removeAll() {
         list = []
         order = []
+        played = []
         currentIndex = nil
     }
 
@@ -123,6 +126,7 @@ public struct PlayQueue: Sendable, Equatable {
         }
         list = source
         order = entries
+        played = []
         isShuffled = shuffled
         if entries.isEmpty {
             currentIndex = nil
@@ -131,6 +135,7 @@ public struct PlayQueue: Sendable, Equatable {
         } else {
             currentIndex = 0
         }
+        if shuffled, let currentIndex { played = Set(order[..<currentIndex].map(\.id)) }
     }
 
     // MARK: - Order
@@ -145,24 +150,22 @@ public struct PlayQueue: Sendable, Equatable {
         isShuffled = shuffled
         let current = current
         if shuffled {
-            shuffleOrder(keepingFirst: current, using: &generator)
-            currentIndex = current == nil ? nil : 0
+            let history = order[..<(currentIndex ?? 0)].filter { played.contains($0.id) }
+            shuffleOrder(keepingFirst: current, after: history, using: &generator)
+            currentIndex = current == nil ? nil : history.count
         } else {
             order = list
             currentIndex = current.flatMap { order.firstIndex(of: $0) }
         }
     }
 
-    private mutating func shuffleOrder(keepingFirst first: Entry?, using generator: inout some RandomNumberGenerator) {
-        var rest = list
-        if let first, let index = rest.firstIndex(of: first) {
-            rest.remove(at: index)
-            rest.shuffle(using: &generator)
-            order = [first] + rest
-        } else {
-            rest.shuffle(using: &generator)
-            order = rest
-        }
+    private mutating func shuffleOrder(
+        keepingFirst first: Entry?, after history: [Entry] = [], using generator: inout some RandomNumberGenerator
+    ) {
+        let kept = history + (first.map { [$0] } ?? [])
+        var rest = list.filter { !kept.contains($0) }
+        rest.shuffle(using: &generator)
+        order = kept + rest
     }
 
     // MARK: - Advancing
@@ -183,6 +186,7 @@ public struct PlayQueue: Sendable, Equatable {
     public mutating func advance(manually: Bool, using generator: inout some RandomNumberGenerator) -> Entry? {
         guard let index = currentIndex else { return nil }
         if !manually, repeatMode == .one { return order[index] }
+        played.insert(order[index].id)
         if index + 1 < order.count {
             currentIndex = index + 1
             return current
@@ -194,6 +198,7 @@ public struct PlayQueue: Sendable, Equatable {
         let finished = order
         order = upcomingRound(using: &generator)
         previousRound = finished
+        played = []
         currentIndex = 0
         return current
     }
@@ -243,6 +248,7 @@ public struct PlayQueue: Sendable, Equatable {
     @discardableResult
     public mutating func jump(to id: Int) -> Entry? {
         guard let index = order.firstIndex(where: { $0.id == id }) else { return nil }
+        if let current { played.insert(current.id) }
         currentIndex = index
         return current
     }
