@@ -48,6 +48,7 @@ public final class LibraryContent {
 
     public static func removeSettings(for location: LibraryLocation, defaults: UserDefaults = AppProfile.defaults) {
         defaults.removeObject(forKey: historyStartKey(location.serverID))
+        ResumePoint.remove(serverID: location.serverID, from: defaults)
     }
 
     private static func historyStartKey(_ serverID: String) -> String {

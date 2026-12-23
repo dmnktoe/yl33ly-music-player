@@ -5021,6 +5021,16 @@
         }
       }
     },
+    "Pause %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ anhalten"
+          }
+        }
+      }
+    },
     "Paused" : {
       "localizations" : {
         "de" : {

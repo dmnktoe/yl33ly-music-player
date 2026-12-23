@@ -185,7 +185,28 @@ struct TrackMenu: View {
     }
 }
 
+struct TrackListPlayButtons: View {
+    let playback: Playback
+    let trackIDs: [String]
+
+    var body: some View {
+        PlayShuffleButtons(
+            isPlaying: playback.isPlaying && playback.isPlaying(from: trackIDs),
+            play: { playback.toggleInOrder(trackIDs) },
+            shuffle: { playback.playShuffled(trackIDs) }
+        )
+    }
+}
+
 extension Playback {
+    func toggleInOrder(_ trackIDs: [String]) {
+        if isPlaying(from: trackIDs) {
+            togglePlayPause()
+        } else {
+            playInOrder(trackIDs)
+        }
+    }
+
     func playInOrder(_ trackIDs: [String]) {
         setShuffled(false)
         play(trackIDs: trackIDs, startAt: 0)

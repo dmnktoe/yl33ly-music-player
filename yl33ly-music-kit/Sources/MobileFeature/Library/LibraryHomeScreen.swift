@@ -110,10 +110,11 @@ struct LibraryHomeScreen: View {
                 isPulling = false
             }
         }
+        .task(id: session.playback.resumeAlbumID) { await arrangePlayed() }
         .task(id: content.revision) {
             let isLoaded = content.isLoaded
             recent = await HomeShelves.recentlyAdded(content.albums)
-            played = await HomeShelves.recentlyPlayed(tracks: content.tracks, albums: content.albums, since: content.historyStart)
+            await arrangePlayed()
             spotlight = await SpotlightArtist.pick(from: content.tracks)
             favorites = await FavoritesArrangement.arrange(content.tracks, order: .dateStarred)
             mix = await DailyMix.make(from: content.tracks)
@@ -267,6 +268,14 @@ struct LibraryHomeScreen: View {
         dynamicTypeSize.isAccessibilitySize ? 1 : (isCompact ? 5 : 2)
     }
 
+    private func arrangePlayed() async {
+        let arranged = await HomeShelves.recentlyPlayed(
+            tracks: content.tracks, albums: content.albums, since: content.historyStart, resuming: session.playback.resumePoint
+        )
+        guard !Task.isCancelled else { return }
+        played = arranged
+    }
+
     private func updateRandomTracks() {
         guard content.isLoaded else { return }
         randomTrackIDs = content.rows(for: randomTrackIDs).map(\.id)
@@ -296,7 +305,7 @@ struct LibraryHomeScreen: View {
                     }
                     .buttonStyle(.plain)
                     Spacer(minLength: Spacing.xs)
-                    Button("Play", systemImage: "play.fill") { session.playback.playInOrder(ids) }
+                    RandomSongsPlayButton(playback: session.playback, trackIDs: ids)
                     Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(ids) }
                 }
                 .labelStyle(.iconOnly)
@@ -391,23 +400,7 @@ struct LibraryHomeScreen: View {
             }
             .buttonStyle(PressStyle())
             .overlay(alignment: .trailing) {
-                Button {
-                    session.playback.playInOrder(session.playback.albumTrackIDs(album.id))
-                } label: {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: ContinueListeningCard.playGlyph, weight: .bold))
-                        .foregroundStyle(cardPalette(for: album) == nil ? Palette.onAccent : Color.black)
-                        .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
-                        .glassEffect(
-                            .regular.tint(cardPalette(for: album) == nil ? Palette.accent : .white.opacity(ContinueListeningCard.playTint)).interactive(),
-                            in: .circle
-                        )
-                        .padding(.trailing, ContinueListeningCard.playTrailing)
-                        .padding(.vertical, ContinueListeningCard.inset)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Play \(album.name)"))
+                ContinueListeningButton(playback: session.playback, album: album, isTinted: cardPalette(for: album) != nil)
             }
             .albumContextMenu(album, covers: session.covers) { albumActions(album) }
             .padding(.horizontal, Self.margin)
@@ -1119,6 +1112,46 @@ private struct RowStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(configuration.isPressed ? Color(.systemFill) : .clear)
+    }
+}
+
+private struct RandomSongsPlayButton: View {
+    let playback: Playback
+    let trackIDs: [String]
+
+    var body: some View {
+        Button {
+            playback.toggleInOrder(trackIDs)
+        } label: {
+            PlayPauseLabel(isPlaying: playback.isPlaying && playback.isPlaying(from: trackIDs))
+        }
+    }
+}
+
+private struct ContinueListeningButton: View {
+    let playback: Playback
+    let album: AlbumRow
+    let isTinted: Bool
+
+    private var isPlaying: Bool { playback.isPlaying(albumID: album.id) }
+
+    var body: some View {
+        Button {
+            playback.continueListening(to: album.id)
+        } label: {
+            PlayPauseIcon(isPlaying: isPlaying)
+                .font(.system(size: ContinueListeningCard.playGlyph, weight: .bold))
+                .foregroundStyle(isTinted ? Color.black : Palette.onAccent)
+                .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
+                .glassEffect(
+                    .regular.tint(isTinted ? .white.opacity(ContinueListeningCard.playTint) : Palette.accent).interactive(), in: .circle
+                )
+                .padding(.trailing, ContinueListeningCard.playTrailing)
+                .padding(.vertical, ContinueListeningCard.inset)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)"))
     }
 }
 

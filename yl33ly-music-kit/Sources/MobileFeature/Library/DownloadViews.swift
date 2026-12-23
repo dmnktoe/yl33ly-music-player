@@ -89,10 +89,7 @@ struct DownloadsScreen: View {
         List {
             if !groups.isEmpty {
                 Section {
-                    PlayShuffleButtons(
-                        play: { session.playback.playInOrder(allTrackIDs) },
-                        shuffle: { session.playback.playShuffled(allTrackIDs) }
-                    )
+                    TrackListPlayButtons(playback: session.playback, trackIDs: allTrackIDs)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 }

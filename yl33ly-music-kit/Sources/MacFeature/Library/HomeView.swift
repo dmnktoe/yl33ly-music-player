@@ -19,14 +19,22 @@ final class HomeArrangement {
 
     var isArranged: Bool { arrangedRevision != nil }
 
-    func update(from content: LibraryContent) async {
+    func updatePlayed(from content: LibraryContent, playback: Playback) async {
+        let arranged = await HomeShelves.recentlyPlayed(
+            tracks: content.tracks, albums: content.albums, since: content.historyStart, resuming: playback.resumePoint
+        )
+        guard !Task.isCancelled else { return }
+        played = arranged
+    }
+
+    func update(from content: LibraryContent, playback: Playback) async {
         guard content.isLoaded else { return }
         let revision = content.revision
         let today = Calendar.current.startOfDay(for: Date())
         guard revision != arrangedRevision || today != arrangedDay else { return }
         let added = await HomeShelves.recentlyAdded(content.albums)
         let recentlyPlayed = await HomeShelves.recentlyPlayed(
-            tracks: content.tracks, albums: content.albums, since: content.historyStart
+            tracks: content.tracks, albums: content.albums, since: content.historyStart, resuming: playback.resumePoint
         )
         let starred = await FavoritesArrangement.arrange(content.tracks, order: .dateStarred)
         let daily = await DailyMix.make(from: content.tracks)
@@ -84,7 +92,10 @@ struct HomeView: View {
             StatusBar(text: status)
         }
         .task(id: content.revision) {
-            await home.update(from: content)
+            await home.update(from: content, playback: playback)
+        }
+        .task(id: playback.resumeAlbumID) {
+            await home.updatePlayed(from: content, playback: playback)
         }
         .task(id: content.revision) {
             guard content.isLoaded else { return }
@@ -147,7 +158,8 @@ struct HomeView: View {
                 subtitle: album.artist, coverID: album.coverArt, covers: session.covers,
                 openTitle: { pages.open(.album(album.id)) },
                 openSubtitle: { pages.open(.artist(album.artistKey)) },
-                play: { PagePlayback.play(playback.albumTrackIDs(album.id), with: playback) }
+                isPlaying: playback.isPlaying(albumID: album.id),
+                play: { playback.continueListening(to: album.id) }
             )
             .symbolContextMenu { albumMenu(album) }
         }

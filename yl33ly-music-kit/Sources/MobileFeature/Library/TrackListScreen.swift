@@ -92,10 +92,7 @@ struct TrackListScreen: View {
         List {
             if !rows.isEmpty {
                 Section {
-                    PlayShuffleButtons(
-                        play: { playback.playInOrder(rows.map(\.id)) },
-                        shuffle: { playback.playShuffled(rows.map(\.id)) }
-                    )
+                    TrackListPlayButtons(playback: playback, trackIDs: rows.map(\.id))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 }
