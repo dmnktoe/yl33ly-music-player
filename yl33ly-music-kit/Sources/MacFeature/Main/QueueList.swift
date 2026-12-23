@@ -33,6 +33,10 @@ struct QueueList: View {
             .frame(minHeight: Self.headerHeight)
             .padding(.horizontal, Spacing.l)
 
+            if let mix = playback.endlessMix {
+                endlessMix(mix)
+            }
+
             if shown.isEmpty {
                 ContentUnavailableView(
                     "No Upcoming Songs", systemImage: "music.note.list",
@@ -64,6 +68,28 @@ struct QueueList: View {
             }
         }
         .frame(width: Self.width)
+    }
+
+    private func endlessMix(_ mix: EndlessMix) -> some View {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "infinity")
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Endless Mix")
+                Text("Based on “\(mix.name)”")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            Spacer(minLength: Spacing.s)
+            Button("Stop") { playback.endEndlessMix() }
+                .buttonStyle(.borderless)
+                .help("Stop Endless Mix")
+                .accessibilityLabel("Stop Endless Mix")
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.bottom, Spacing.s)
     }
 
     private var emptyNote: String {

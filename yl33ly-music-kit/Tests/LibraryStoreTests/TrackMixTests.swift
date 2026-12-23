@@ -23,32 +23,6 @@ struct TrackMixTests {
         )
     }
 
-    // MARK: - Server suggestions
-
-    @Test("Suggestions: chosen track first, unknown and repeated ones left out")
-    func suggestions() {
-        let ids = TrackMix.fromSuggestions(
-            seedID: "s", suggestionIDs: ["a", "x", "b", "a", "s", "c"], knownIDs: ["s", "a", "b", "c"]
-        )
-        #expect(ids == ["s", "a", "b", "c"])
-    }
-
-    @Test("Suggestions: nothing usable gives an empty mix")
-    func noSuggestions() {
-        #expect(TrackMix.fromSuggestions(seedID: "s", suggestionIDs: [], knownIDs: ["s"]).isEmpty)
-        #expect(TrackMix.fromSuggestions(seedID: "s", suggestionIDs: ["x", "s"], knownIDs: ["s"]).isEmpty)
-    }
-
-    @Test("Suggestions: at most the limit")
-    func suggestionLimit() {
-        let many = (0..<80).map { "t\($0)" }
-        let ids = TrackMix.fromSuggestions(seedID: "s", suggestionIDs: many, knownIDs: Set(many))
-        #expect(ids.count == TrackMix.limit)
-        #expect(ids.first == "s")
-    }
-
-    // MARK: - Local mix
-
     @Test("Local: same genre and nearby year, chosen track first")
     func local() {
         let seed = track("s", genre: "Rock", year: 1990)

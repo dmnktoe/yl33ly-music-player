@@ -129,6 +129,13 @@ struct AlbumGridScreen: View {
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
+                if let key = scope.artistKey {
+                    Button("Start Endless Mix", systemImage: "infinity") {
+                        Task { await session.startEndlessMix(artistKey: key, name: displayName) }
+                    }
+                    .disabled(albums.isEmpty && guests.isEmpty)
+                    .tint(heroCoverID == nil ? nil : Color.primary)
+                }
                 Button(layout.toggleTitle, systemImage: layout.toggleSymbol) {
                     withAnimation(reduceMotion ? nil : Motion.standard) {
                         storedLayout = layout.toggled.rawValue

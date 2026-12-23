@@ -46,6 +46,9 @@ struct QueueScreen: View {
                     }
                     .listSectionSeparator(.hidden)
                 }
+                if let mix = playback.endlessMix {
+                    endlessMix(mix)
+                }
                 if !shown.isEmpty {
                     Section {
                         ForEach(shown) { item in
@@ -105,6 +108,33 @@ struct QueueScreen: View {
                 }
             }
         }
+    }
+
+    private func endlessMix(_ mix: EndlessMix) -> some View {
+        Section {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: "infinity")
+                    .frame(width: CoverMetric.row, height: CoverMetric.row)
+                    .background(.fill.tertiary, in: .rect(cornerRadius: Radius.thumbnail, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("Endless Mix")
+                    Text("Based on “\(mix.name)”")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .lineLimit(1)
+                Spacer(minLength: Spacing.s)
+                Button("Stop") {
+                    withAnimation(Motion.standard) { playback.endEndlessMix() }
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .accessibilityLabel("Stop Endless Mix")
+            }
+            .listRowBackground(Color.clear)
+        }
+        .listSectionSeparator(.hidden)
     }
 
     private func sectionHeader(_ title: LocalizedStringKey) -> some View {
