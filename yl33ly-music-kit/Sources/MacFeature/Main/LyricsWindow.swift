@@ -4,6 +4,18 @@ import yl33lyMusicCore
 import SwiftUI
 import Tokens
 
+@Observable
+final class LyricsWindowState {
+    static let shared = LyricsWindowState()
+    static let id = "lyrics"
+
+    fileprivate(set) var isOpen = false
+
+    func toggle(open: OpenWindowAction, dismiss: DismissWindowAction) {
+        if isOpen { dismiss(id: Self.id) } else { open(id: Self.id) }
+    }
+}
+
 struct LyricsWindow: View {
     @Environment(AppModel.self) private var app
 
@@ -16,6 +28,8 @@ struct LyricsWindow: View {
             }
         }
         .frame(minWidth: 280, idealWidth: 360, minHeight: 320, idealHeight: 520)
+        .onAppear { LyricsWindowState.shared.isOpen = true }
+        .onDisappear { LyricsWindowState.shared.isOpen = false }
     }
 }
 

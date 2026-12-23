@@ -7,6 +7,7 @@ struct PlaybackCommands: Commands {
     let app: AppModel
 
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some Commands {
         CommandMenu("Controls") {
@@ -25,12 +26,16 @@ struct PlaybackCommands: Commands {
             .keyboardShortcut("l")
             .disabled(app.session?.playback.track == nil)
 
-            Button("Show Lyrics", systemImage: "quote.bubble") { openWindow(id: "lyrics") }
+            Button(lyrics.isOpen ? "Hide Lyrics" : "Show Lyrics", systemImage: "quote.bubble") {
+                lyrics.toggle(open: openWindow, dismiss: dismissWindow)
+            }
                 .labelStyle(.titleAndIcon)
                 .keyboardShortcut("l", modifiers: [.command, .shift])
-                .disabled(app.session == nil)
+                .disabled(app.session == nil && !lyrics.isOpen)
         }
     }
+
+    private var lyrics: LyricsWindowState { .shared }
 }
 
 struct PlaybackMenuItems: View {

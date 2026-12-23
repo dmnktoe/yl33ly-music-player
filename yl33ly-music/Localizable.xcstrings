@@ -3641,6 +3641,16 @@
         }
       }
     },
+    "Hide Lyrics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liedtext ausblenden"
+          }
+        }
+      }
+    },
     "Hide MiniPlayer" : {
       "localizations" : {
         "de" : {

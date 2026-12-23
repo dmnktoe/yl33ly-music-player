@@ -94,7 +94,7 @@ public struct MacScenes: Scene {
         .defaultLaunchBehavior(.suppressed)
         .commandsRemoved()
 
-        Window("Lyrics", id: "lyrics") {
+        Window("Lyrics", id: LyricsWindowState.id) {
             LyricsWindow()
                 .environment(app)
                 .tint(Palette.accent)

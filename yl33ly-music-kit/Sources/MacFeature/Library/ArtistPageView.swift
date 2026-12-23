@@ -340,24 +340,30 @@ struct ArtistPageView: View {
                 }
                 biographySlot
                 HStack(spacing: Spacing.xl) {
-                    PlayShuffleButtons(
-                        emphasis: .neutral,
-                        play: { PagePlayback.play(page.trackIDs, with: playback) },
-                        shuffle: { PagePlayback.shuffle(page.trackIDs, with: playback) }
-                    )
-                    .frame(width: Self.buttonsWidth)
-                    .disabled(page.trackIDs.isEmpty)
-                    Button {
-                        session.startEndlessMix(artistKey: artistKey, name: name ?? "")
-                    } label: {
-                        Label("Endless Mix", systemImage: "infinity")
-                            .fontWeight(.semibold)
+                    HStack(spacing: Spacing.m) {
+                        PlayShuffleButtons(
+                            emphasis: .neutral,
+                            play: { PagePlayback.play(page.trackIDs, with: playback) },
+                            shuffle: { PagePlayback.shuffle(page.trackIDs, with: playback) }
+                        )
+                        .frame(width: Self.buttonsWidth)
+                        .disabled(page.trackIDs.isEmpty)
+                        Button {
+                            session.startEndlessMix(artistKey: artistKey, name: name ?? "")
+                        } label: {
+                            Label("Endless Mix", systemImage: "infinity")
+                                .fontWeight(.semibold)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.glass)
+                        .controlSize(.large)
+                        .frame(width: (Self.buttonsWidth - Spacing.m) / 2)
+                        .tint(Color.primary)
+                        .disabled(page.trackIDs.isEmpty)
+                        .help("Start Endless Mix")
                     }
-                    .buttonStyle(.glass)
-                    .controlSize(.large)
-                    .tint(Color.primary)
-                    .disabled(page.trackIDs.isEmpty)
-                    .help("Start Endless Mix")
                     if !links.isEmpty {
                         ArtistLinkRow(links: links)
                             .transition(.opacity)
