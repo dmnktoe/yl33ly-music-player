@@ -348,7 +348,7 @@ struct ArtistPageView: View {
                     .frame(width: Self.buttonsWidth)
                     .disabled(page.trackIDs.isEmpty)
                     Button {
-                        Task { await session.startEndlessMix(artistKey: artistKey, name: name ?? "") }
+                        session.startEndlessMix(artistKey: artistKey, name: name ?? "")
                     } label: {
                         Label("Endless Mix", systemImage: "infinity")
                             .fontWeight(.semibold)

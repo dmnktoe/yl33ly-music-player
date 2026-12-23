@@ -5,7 +5,8 @@ import OSLog
 
 public nonisolated struct EndlessMix: Sendable, Equatable {
     public let name: String
-    private var offered: Set<String> = []
+    public let artistKey: String
+    private var offered: Set<String>
 
     static let batch = 25
     static let lowWater = 10
@@ -13,16 +14,13 @@ public nonisolated struct EndlessMix: Sendable, Equatable {
     static let artistWindow = 8
     static let artistLimit = 2
 
-    init(name: String) {
+    init(name: String, artistKey: String, seed: TrackRow) {
         self.name = name
+        self.artistKey = artistKey
+        offered = [seed.id]
     }
 
     static func needsMore(upcoming: Int) -> Bool { upcoming < lowWater }
-
-    mutating func start(with seed: TrackRow, candidates: [TrackRow]) -> [String] {
-        offered.insert(seed.id)
-        return [seed.id] + pick(from: candidates, after: [seed])
-    }
 
     mutating func pick(from candidates: [TrackRow], after tail: [TrackRow]) -> [String] {
         var seen = offered
@@ -54,28 +52,22 @@ public nonisolated struct EndlessMix: Sendable, Equatable {
 extension AppModel.Session {
     private static let endlessLog = Logger(subsystem: AppProfile.bundleID, category: "Playback")
 
-    public func startEndlessMix(from track: TrackRow) async {
-        await startEndlessMix(named: track.title, seed: track, similarTo: track.id)
+    public func startEndlessMix(from track: TrackRow) {
+        startEndlessMix(named: track.title, artistKey: track.linkedArtists.first?.key ?? track.albumArtistKey, seed: track, similarTo: track.id)
     }
 
-    public func startEndlessMix(artistKey: String, name: String) async {
+    public func startEndlessMix(artistKey: String, name: String) {
         guard let seed = TrackFilter(artistKey: artistKey).apply(to: content.tracks).randomElement() else { return }
-        await startEndlessMix(named: name, seed: seed, similarTo: ArtistKey.serverID(artistKey) ?? seed.id)
+        startEndlessMix(named: name, artistKey: artistKey, seed: seed, similarTo: ArtistKey.serverID(artistKey) ?? seed.id)
     }
 
-    private func startEndlessMix(named name: String, seed: TrackRow, similarTo id: String) async {
+    private func startEndlessMix(named name: String, artistKey: String, seed: TrackRow, similarTo id: String) {
         let (client, content) = (client, content)
-        let suggested = await Self.suggestions(similarTo: id, client: client, content: content) ?? []
-        guard !Task.isCancelled else { return }
-        var candidates = suggested
-        if candidates.isEmpty { candidates = await Self.localSuggestions(for: [seed], content: content) }
-        var mix = EndlessMix(name: name)
-        let ids = mix.start(with: seed, candidates: candidates)
-        guard ids.count > 1 else {
-            playback.notices.post(.noSimilarSongs)
-            return
-        }
-        playback.play(mix, trackIDs: ids) { played in
+        playback.play(EndlessMix(name: name, artistKey: artistKey, seed: seed), seed: seed) { _ in
+            let suggested = await Self.suggestions(similarTo: id, client: client, content: content) ?? []
+            guard suggested.isEmpty, !Task.isCancelled else { return suggested }
+            return await Self.localSuggestions(for: [seed], content: content)
+        } source: { played in
             var lists: [[TrackRow]] = []
             for track in played {
                 guard let found = await Self.suggestions(similarTo: track.id, client: client, content: content) else { return [] }

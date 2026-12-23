@@ -253,7 +253,7 @@ struct AlbumGridScreen: View {
         Menu("More", systemImage: "ellipsis") {
             Section {
                 Button("Start Endless Mix", systemImage: "infinity") {
-                    Task { await session.startEndlessMix(artistKey: key, name: displayName) }
+                    session.startEndlessMix(artistKey: key, name: displayName)
                 }
                 .disabled(albums.isEmpty && guests.isEmpty)
             }

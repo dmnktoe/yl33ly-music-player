@@ -99,7 +99,7 @@ struct ArtistSpotlightShelf: View {
             Button("Play", systemImage: "play") { session.playback.playInOrder(trackIDs(of: artist)) }
             Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(trackIDs(of: artist)) }
             Button("Start Endless Mix", systemImage: "infinity") {
-                Task { await session.startEndlessMix(artistKey: artist.id, name: artist.name) }
+                session.startEndlessMix(artistKey: artist.id, name: artist.name)
             }
         }
     }

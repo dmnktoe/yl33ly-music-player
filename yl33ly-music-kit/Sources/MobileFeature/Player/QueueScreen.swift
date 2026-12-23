@@ -10,9 +10,9 @@ struct QueueScreen: View {
     let session: AppModel.Session
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let limit = 200
-    private static let emptyOffset: CGFloat = 120
     private static let levelSide: CGFloat = 14
 
     private var playback: Playback { session.playback }
@@ -27,41 +27,69 @@ struct QueueScreen: View {
     var body: some View {
         let upcoming = playback.queue.upcoming
         let content = session.content
+        let current = playback.queue.current.flatMap { entry in
+            playback.track.map { Item(entry: entry, track: $0) }
+        }
         let shown = upcoming.prefix(Self.limit).compactMap { entry in
             content.row(for: entry.trackID).map { Item(entry: entry, track: $0) }
         }
 
         NavigationStack {
             List {
-                if let current = playback.track {
+                if let current {
                     Section {
-                        TrackLabel(track: current, covers: session.covers, isCurrent: true) {
-                            LiveLevelIndicator(isAnimating: playback.isPlaying)
-                                .foregroundStyle(.secondary)
-                                .frame(width: Self.levelSide, height: Self.levelSide)
+                        ZStack {
+                            TrackLabel(track: current.track, covers: session.covers, isCurrent: true) {
+                                LiveLevelIndicator(isAnimating: playback.isPlaying)
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: Self.levelSide, height: Self.levelSide)
+                            }
+                            .id(current.id)
+                            .transition(.opacity)
                         }
+                        .animation(reduceMotion ? nil : Motion.standard, value: current.id)
+                        .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
+                        if let mix = playback.endlessMix {
+                            endlessMix(mix)
+                        }
                     } header: {
                         sectionHeader("Now Playing")
                     }
                     .listSectionSeparator(.hidden)
                 }
-                if let mix = playback.endlessMix {
-                    endlessMix(mix)
-                }
-                if !shown.isEmpty {
+                if shown.isEmpty {
+                    emptyState
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, Spacing.l)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                } else {
                     Section {
                         ForEach(shown) { item in
                             Button {
                                 playback.jump(to: item.entry.id)
                             } label: {
-                                TrackLabel(track: item.track, covers: session.covers)
+                                HStack(spacing: Spacing.m) {
+                                    TrackLabel(track: item.track, covers: session.covers)
+                                    Image(systemName: "line.3.horizontal")
+                                        .foregroundStyle(.tertiary)
+                                        .accessibilityHidden(true)
+                                }
+                                .contentShape(.rect)
                             }
                             .buttonStyle(.plain)
                             .listRowBackground(Color.clear)
                         }
                         .onDelete { offsets in
                             playback.removeFromQueue(Set(offsets.map { shown[$0].entry.id }))
+                        }
+                        .onMove { offsets, destination in
+                            let following = shown.indices.contains(destination)
+                                ? shown[destination].id : upcoming.first { $0.id == shown.last?.id }.flatMap { last in
+                                    upcoming.drop { $0 != last }.dropFirst().first?.id
+                                }
+                            playback.moveInQueue(Set(offsets.map { shown[$0].id }), before: following)
                         }
                         if upcoming.count > Self.limit {
                             Text("and \((upcoming.count - Self.limit).formatted()) more")
@@ -98,43 +126,46 @@ struct QueueScreen: View {
                 }
             }
             .tint(.primary)
-            .overlay {
-                if shown.isEmpty {
-                    ContentUnavailableView(
-                        "No Upcoming Songs", systemImage: "music.note.list",
-                        description: Text(emptyNote)
-                    )
-                    .padding(.top, Self.emptyOffset)
-                }
-            }
+            .animation(reduceMotion ? nil : Motion.standard, value: shown.map(\.id))
+        }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        if playback.isFindingSimilarSongs {
+            ProgressView("Finding Similar Songs…")
+                .tint(.secondary)
+        } else {
+            ContentUnavailableView(
+                "No Upcoming Songs", systemImage: "music.note.list",
+                description: Text(emptyNote)
+            )
         }
     }
 
     private func endlessMix(_ mix: EndlessMix) -> some View {
-        Section {
-            HStack(spacing: Spacing.m) {
-                Image(systemName: "infinity")
-                    .frame(width: CoverMetric.row, height: CoverMetric.row)
-                    .background(.fill.tertiary, in: .rect(cornerRadius: Radius.thumbnail, style: .continuous))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("Endless Mix")
-                    Text("Based on “\(mix.name)”")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-                Spacer(minLength: Spacing.s)
-                Button("Stop") {
-                    withAnimation(Motion.standard) { playback.endEndlessMix() }
-                }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .accessibilityLabel("Stop Endless Mix")
+        HStack(spacing: Spacing.m) {
+            EndlessMixTile(
+                coverID: session.content.artistCovers.coverArt(artistKey: mix.artistKey), covers: session.covers
+            )
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("Endless Mix")
+                    .textShimmer(isActive: playback.isPlaying)
+                Text("Based on “\(mix.name)”")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
-            .listRowBackground(Color.clear)
+            .lineLimit(1)
+            Spacer(minLength: Spacing.s)
+            Button("Stop") {
+                withAnimation(Motion.standard) { playback.endEndlessMix() }
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .accessibilityLabel("Stop Endless Mix")
         }
-        .listSectionSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 
     private func sectionHeader(_ title: LocalizedStringKey) -> some View {
