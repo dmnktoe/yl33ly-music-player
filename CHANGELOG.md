@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.13.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.12.0...v1.13.0) (2026-12-23)
+
+
+### What’s New
+
+* **ios:** make choosing and ordering tabs easier to follow ([#338](https://github.com/dmnktoe/yl33ly-music-player/issues/338)) ([c18cd8c](https://github.com/dmnktoe/yl33ly-music-player/commit/c18cd8ca71e8707cbf4ffe457afae42f435c5ddd))
+* **ios:** show missing album tracks from MusicBrainz ([#340](https://github.com/dmnktoe/yl33ly-music-player/issues/340)) ([fa94234](https://github.com/dmnktoe/yl33ly-music-player/commit/fa94234e9d116d25d2361e5a133293952c3ec545))
+* new CD app icon, pink accent and a tidier iPhone home and artist page ([#353](https://github.com/dmnktoe/yl33ly-music-player/issues/353)) ([8dc392d](https://github.com/dmnktoe/yl33ly-music-player/commit/8dc392dee882be8acf5ab16167f3a6c2cb6ddd3c))
+* **playback:** keep similar songs playing with an endless mix ([#342](https://github.com/dmnktoe/yl33ly-music-player/issues/342)) ([55c60c0](https://github.com/dmnktoe/yl33ly-music-player/commit/55c60c035952937f9590f22d0d2f159e3c6eddde))
+* **settings:** choose which outside services the app may contact ([#343](https://github.com/dmnktoe/yl33ly-music-player/issues/343)) ([71d5cc6](https://github.com/dmnktoe/yl33ly-music-player/commit/71d5cc6728fea7da8356c3ea8a58e80860f257ee))
+* show new and upcoming releases on Home ([#344](https://github.com/dmnktoe/yl33ly-music-player/issues/344)) ([2c72145](https://github.com/dmnktoe/yl33ly-music-player/commit/2c72145ba16b56b145ab4f2c578872f9dcf488f5))
+* show server-made mixes on their own Home shelf ([#335](https://github.com/dmnktoe/yl33ly-music-player/issues/335)) ([3e78a51](https://github.com/dmnktoe/yl33ly-music-player/commit/3e78a515c07b3bf8f28df9c0a685a8aefd28a2fb))
+* start an Endless Mix right away and reorder the queue on iPhone ([#356](https://github.com/dmnktoe/yl33ly-music-player/issues/356)) ([99cf516](https://github.com/dmnktoe/yl33ly-music-player/commit/99cf516e1e1733c96d395efd20f40bd6125348ef))
+* suggest artists that are not in the library ([#345](https://github.com/dmnktoe/yl33ly-music-player/issues/345)) ([010a1b6](https://github.com/dmnktoe/yl33ly-music-player/commit/010a1b660b8e3657784a0696cc30017fa5204f42))
+
+
+### Fixes
+
+* don't queue songs again that already played when turning shuffle on ([#350](https://github.com/dmnktoe/yl33ly-music-player/issues/350)) ([ab781ab](https://github.com/dmnktoe/yl33ly-music-player/commit/ab781ab77e54bccafc849bb2910e8aa7d84f7d68))
+* keep Play and Pause labels aligned and readable in light and dark mode ([#349](https://github.com/dmnktoe/yl33ly-music-player/issues/349)) ([c48c8ee](https://github.com/dmnktoe/yl33ly-music-player/commit/c48c8eecfd8ca32a7348c5d7e1b8b02fbca7720e))
+* **macos:** bring back the native settings tabs ([#352](https://github.com/dmnktoe/yl33ly-music-player/issues/352)) ([c755be9](https://github.com/dmnktoe/yl33ly-music-player/commit/c755be972f24901fde9c4d3cec299a28bf0fd22b))
+* **macos:** keep the Home loading skeleton steady at every window size ([#336](https://github.com/dmnktoe/yl33ly-music-player/issues/336)) ([4719553](https://github.com/dmnktoe/yl33ly-music-player/commit/47195533edc284ba855e260675aa10c41218df5b))
+* **macos:** show the active settings tab in the primary color ([#346](https://github.com/dmnktoe/yl33ly-music-player/issues/346)) ([90c9c42](https://github.com/dmnktoe/yl33ly-music-player/commit/90c9c429ecea51d9204539a52f466501241cc22a))
+* try again when MusicBrainz is busy ([#351](https://github.com/dmnktoe/yl33ly-music-player/issues/351)) ([87b7dba](https://github.com/dmnktoe/yl33ly-music-player/commit/87b7dba42acb4be526411836ef00f210f9d5e884))
+
 ## [1.12.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.11.0...v1.12.0) (2026-12-22)
 
 
