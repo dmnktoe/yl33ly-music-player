@@ -43,7 +43,7 @@ The schemes are `yl33lyMusic-mac` (Mac) and `yl33lyMusic` (iPhone, iPad and widg
 
 **Imports.** No umbrella re-exports: a file imports the modules it names. Reading the import block tells you which layers it touches.
 
-**App folders.** `yl33lyMusic/`, `yl33lyMusic-mac/` and `yl33lyMusic-widgets/` hold an `@main` struct, `Info.plist`, entitlements and resources, nothing else. `yl33lyMusic/` also holds what both apps share: `Assets.xcassets` and the String Catalogs. Both apps use the icon `disk.icon` in the repository root.
+**App folders.** `yl33lyMusic/`, `yl33lyMusic-mac/` and `yl33lyMusic-widgets/` hold an `@main` struct, `Info.plist`, entitlements and resources, nothing else. `yl33lyMusic/` also holds what both apps share: `Assets.xcassets` and the String Catalogs. Both apps use the icon `cd.icon` in the repository root.
 
 **Platforms.** `MacFeature` files sit inside `#if os(macOS)`, `MobileFeature` and `WidgetFeature` files inside `#if os(iOS)`, so `swift test` builds the whole package on a Mac. Everything else compiles for both.
 
