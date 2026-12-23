@@ -82,6 +82,8 @@ public enum SettingsKey {
     public static let showColumnBrowser = "showColumnBrowser"
     public static let playlistCompactList = "playlistCompactList"
     public static let showPlaylistHeader = "showPlaylistHeader"
+    public static let showMadeForYou = "showMadeForYou"
+    public static let madeForYouPlaylists = "madeForYouPlaylists"
     public static let columnBrowserHeight = "columnBrowserHeight"
     public static let trackSortField = "trackSortField"
     public static let trackSortAscending = "trackSortAscending"

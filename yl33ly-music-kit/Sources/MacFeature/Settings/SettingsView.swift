@@ -110,6 +110,7 @@ private struct LibrarySettings: View {
     @AppStorage(SettingsKey.showFeaturedOnlyArtists, store: AppProfile.defaults) private var showFeaturedOnlyArtists = true
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsPlaylistHeader = true
     @AppStorage(SettingsKey.showMissingAlbumTracks, store: AppProfile.defaults) private var showMissingAlbumTracks = false
+    @AppStorage(SettingsKey.showMadeForYou, store: AppProfile.defaults) private var showsMadeForYou = true
 
     var body: some View {
         Form {
@@ -128,6 +129,12 @@ private struct LibrarySettings: View {
                 Text("Appearance")
             } footer: {
                 Text("Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites, Most Played and the Mix of the Day.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section {
+                Toggle("Show Made for You on Home", isOn: $showsMadeForYou)
+            } footer: {
+                Text("Mixes made by the server, for example by the NaviBeat Mixes and ListenBrainz plugins. When this is off, they appear with your playlists.")
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {

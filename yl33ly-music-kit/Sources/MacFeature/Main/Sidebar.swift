@@ -21,13 +21,16 @@ struct Sidebar: View {
     @AppStorage("sidebarArtworkExpanded") private var isArtworkExpanded = true
     @AppStorage("sidebarShowsSmartPlaylists") private var showsSmartPlaylists = true
     @AppStorage("sidebarShowsPlaylists") private var showsPlaylists = true
+    @AppStorage(SettingsKey.showMadeForYou, store: AppProfile.defaults) private var showsMadeForYou = true
     @Environment(\.undoManager) private var undoManager
 
     private var model: PlaylistsModel { session.playlists }
 
     private var summaries: [PlaylistsModel.Summary] {
         playlists.map {
-            PlaylistsModel.Summary(id: $0.id, name: $0.name, isReadOnly: $0.isReadOnly, trackIDs: $0.trackIDs)
+            PlaylistsModel.Summary(
+                id: $0.id, name: $0.name, isReadOnly: $0.isReadOnly, trackIDs: $0.trackIDs, mix: ServerMix(comment: $0.comment)
+            )
         }
     }
 
@@ -49,6 +52,9 @@ struct Sidebar: View {
             if case .playlist(let id) = model.selection, !new.contains(where: { $0.id == id }) {
                 model.selection = .music
             }
+        }
+        .onChange(of: showsMadeForYou, initial: true) { _, isShown in
+            model.showsMixShelf = isShown
         }
         .confirmationDialog(
             "Delete the playlist “\(deleting?.name ?? "")”?",
@@ -112,7 +118,7 @@ struct Sidebar: View {
 
             Section {
                 if showsPlaylists {
-                    ForEach(model.all) { playlist in
+                    ForEach(model.regular) { playlist in
                         PlaylistRow(playlist: playlist, session: session) { deleting = playlist }
                             .sidebarItem(SidebarItem.playlist(playlist.id), selected: model.selection)
                     }
@@ -254,6 +260,10 @@ private struct PlaylistRow: View {
             Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(known(model.tracks(of: playlist.id))) }
             Button("Play Next", systemImage: TrackMenuIcon.playNext) { session.playback.playNext(known(model.tracks(of: playlist.id))) }
             Button("Add to Up Next", systemImage: TrackMenuIcon.enqueue) { session.playback.enqueue(known(model.tracks(of: playlist.id))) }
+            if model.showsMixShelf {
+                Divider()
+                ShelfChoiceButton(playlistID: playlist.id, playlists: model)
+            }
             Divider()
             Button("Rename", systemImage: "pencil") { model.renaming = playlist.id }
                 .disabled(playlist.isReadOnly)

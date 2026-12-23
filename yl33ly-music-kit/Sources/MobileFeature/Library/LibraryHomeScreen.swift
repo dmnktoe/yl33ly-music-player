@@ -206,6 +206,8 @@ struct LibraryHomeScreen: View {
             )
         case .recentlyAdded: recentlyAdded
         case .dailyMix: mixOfTheDay
+        case .madeForYou:
+            MadeForYouShelf(session: session, covers: playlistCovers, isCompact: isCompact, margin: Self.margin)
         case .playlists: playlistShelf
         case .smartPlaylists: smartPlaylistShelf
         case .artists: artistSpotlight
@@ -536,7 +538,7 @@ struct LibraryHomeScreen: View {
 
     @ViewBuilder
     private var playlistShelf: some View {
-        if isPlaceholder || !playlists.all.isEmpty {
+        if isPlaceholder || !playlists.regular.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 header("Playlists") {
                     NavigationLink(value: MobileRoute.playlists) {
@@ -550,7 +552,7 @@ struct LibraryHomeScreen: View {
                     }
                 }
                 shelf {
-                    if isPlaceholder, playlists.all.isEmpty {
+                    if isPlaceholder, playlists.regular.isEmpty {
                         ForEach(0..<Self.placeholderCount, id: \.self) { _ in
                             PlaylistCard(
                                 name: Self.placeholderPlaylist, detail: Self.placeholderDetail, coverIDs: [],
@@ -559,7 +561,7 @@ struct LibraryHomeScreen: View {
                             .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 4 : 1, spacing: Spacing.m)
                         }
                     }
-                    ForEach(playlists.all) { playlist in
+                    ForEach(playlists.regular) { playlist in
                         NavigationLink(value: MobileRoute.playlist(playlist.id)) {
                             PlaylistCard(
                                 name: playlist.name,
@@ -999,7 +1001,7 @@ struct LibraryBrowseScreen: View {
                 ListRow(title: "Genres", systemImage: "guitars", count: content.browser.genres.count)
             }
             NavigationLink(value: MobileRoute.playlists) {
-                ListRow(title: "Playlists", systemImage: "music.note.list", count: session.playlists.all.count)
+                ListRow(title: "Playlists", systemImage: "music.note.list", count: session.playlists.regular.count)
             }
             NavigationLink(value: MobileRoute.smartList(.favorites)) {
                 ListRow(title: "Favorites", systemImage: "heart.fill")

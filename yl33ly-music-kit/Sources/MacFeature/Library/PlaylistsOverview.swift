@@ -29,7 +29,7 @@ struct PlaylistsOverview: View {
     }
 
     private var status: String {
-        let count = playlists.all.count + SmartList.allCases.count + session.smartPlaylists.definitions.count
+        let count = playlists.regular.count + SmartList.allCases.count + session.smartPlaylists.definitions.count
         return count == 1 ? String(localized: "1 playlist") : String(localized: "\(count.formatted()) playlists")
     }
 
@@ -37,7 +37,7 @@ struct PlaylistsOverview: View {
 
     @ViewBuilder
     private var playlistSection: some View {
-        if playlists.all.isEmpty {
+        if playlists.regular.isEmpty {
             ContentUnavailableView {
                 Label("No Playlists", systemImage: "music.note.list")
             } description: {
@@ -48,7 +48,7 @@ struct PlaylistsOverview: View {
             .frame(maxWidth: .infinity)
         } else {
             LazyVGrid(columns: Self.cardColumns, alignment: .leading, spacing: Spacing.xl) {
-                ForEach(playlists.all) { playlist in
+                ForEach(playlists.regular) { playlist in
                     card(playlist)
                 }
             }

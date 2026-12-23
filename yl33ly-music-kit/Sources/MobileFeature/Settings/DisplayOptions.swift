@@ -67,7 +67,7 @@ enum GridColumns {
 }
 
 nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
-    case continueListening, randomSongs, recentlyPlayed, favorites, recentlyAdded, dailyMix, playlists, smartPlaylists, artists, decades
+    case continueListening, randomSongs, recentlyPlayed, favorites, recentlyAdded, dailyMix, madeForYou, playlists, smartPlaylists, artists, decades
 
     var id: Self { self }
 
@@ -79,6 +79,7 @@ nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
         case .favorites: String(localized: "Favorites")
         case .recentlyAdded: String(localized: "Recently Added")
         case .dailyMix: String(localized: "Mix of the Day")
+        case .madeForYou: String(localized: "Made for You")
         case .playlists: String(localized: "Playlists")
         case .smartPlaylists: String(localized: "Smart Playlists")
         case .artists: String(localized: "Artist Spotlight")
@@ -94,6 +95,7 @@ nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
         case .favorites: "heart"
         case .recentlyAdded: "plus.square.on.square"
         case .dailyMix: "sparkles"
+        case .madeForYou: "wand.and.stars"
         case .playlists: "music.note.list"
         case .smartPlaylists: "gearshape.2"
         case .artists: "music.mic"
@@ -125,8 +127,10 @@ nonisolated struct HomeLayout: RawRepresentable, Equatable, Sendable {
             guard let section = HomeSection(rawValue: name), seen.insert(section).inserted else { continue }
             entries.append(Entry(section: section, isShown: !isHidden))
         }
-        for section in HomeSection.allCases where !seen.contains(section) {
-            entries.append(Entry(section: section, isShown: true))
+        for (index, section) in HomeSection.allCases.enumerated() where !seen.contains(section) {
+            let previous = index > 0 ? HomeSection.allCases[index - 1] : nil
+            let position = entries.firstIndex { $0.section == previous }.map { $0 + 1 } ?? 0
+            entries.insert(Entry(section: section, isShown: true), at: position)
         }
         self.entries = entries
     }

@@ -28,6 +28,7 @@ struct MainTabView: View {
     @State private var songInfo = SongInfoPresenter()
     @AppStorage(SettingsKey.mobilePlayerProgress) private var showsBarProgress = false
     @AppStorage(SettingsKey.mobileTabs) private var tabChoice = TabChoice.standard
+    @AppStorage(SettingsKey.mobileHomeSections) private var homeLayout = HomeLayout.standard
     private enum Tabs: Hashable {
         case home, library, search
         case page(LibraryPage)
@@ -36,7 +37,9 @@ struct MainTabView: View {
 
     private var summaries: [PlaylistsModel.Summary] {
         playlists.map {
-            PlaylistsModel.Summary(id: $0.id, name: $0.name, isReadOnly: $0.isReadOnly, trackIDs: $0.trackIDs)
+            PlaylistsModel.Summary(
+                id: $0.id, name: $0.name, isReadOnly: $0.isReadOnly, trackIDs: $0.trackIDs, mix: ServerMix(comment: $0.comment)
+            )
         }
     }
 
@@ -112,6 +115,9 @@ struct MainTabView: View {
             isPlayerOpen = false
             showInLibrary(.settings)
         }
+        .onChange(of: homeLayout.shown.contains(.madeForYou), initial: true) { _, isShown in
+            session.playlists.showsMixShelf = isShown
+        }
         .onChange(of: visibleTabPages) {
             if case .page(let page) = tab, !visibleTabPages.contains(page), !showsLibrarySidebar || page == .settings {
                 if page == .settings {
@@ -170,7 +176,7 @@ struct MainTabView: View {
         }
         .defaultVisibility(.hidden, for: .tabBar)
         TabSection("Playlists") {
-            ForEach(session.playlists.all) { playlist in
+            ForEach(session.playlists.regular) { playlist in
                 Tab(playlist.name, systemImage: "music.note.list", value: Tabs.playlist(playlist.id)) {
                     stack { PlaylistDetailScreen(session: session, playlistID: playlist.id) }
                 }

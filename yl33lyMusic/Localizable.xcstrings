@@ -1371,6 +1371,16 @@
         }
       }
     },
+    "Made for You" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für dich gemacht"
+          }
+        }
+      }
+    },
     "Menu Bar Icon" : {
       "localizations" : {
         "de" : {
@@ -1387,6 +1397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Player in der Menüleiste"
+          }
+        }
+      }
+    },
+    "Mixes made by the server, for example by the NaviBeat Mixes and ListenBrainz plugins. When this is off, they appear with your playlists." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Server erstellte Mixe, zum Beispiel von den Plug-ins NaviBeat Mixes und ListenBrainz. Ist dies ausgeschaltet, erscheinen sie bei deinen Playlists."
           }
         }
       }
@@ -1491,6 +1511,16 @@
         }
       }
     },
+    "Remove from Made for You" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus „Für dich gemacht“ entfernen"
+          }
+        }
+      }
+    },
     "Report a Problem" : {
       "localizations" : {
         "de" : {
@@ -1577,6 +1607,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genre anzeigen"
+          }
+        }
+      }
+    },
+    "Show in Made for You" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In „Für dich gemacht“ anzeigen"
+          }
+        }
+      }
+    },
+    "Show Less" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger anzeigen"
+          }
+        }
+      }
+    },
+    "Show Made for You on Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Für dich gemacht“ auf „Start“ anzeigen"
           }
         }
       }
@@ -7357,6 +7417,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als Nächstes"
+          }
+        }
+      }
+    },
+    "Updated %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiert am %@"
+          }
+        }
+      }
+    },
+    "Updated today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute aktualisiert"
+          }
+        }
+      }
+    },
+    "Updated yesterday" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern aktualisiert"
           }
         }
       }
