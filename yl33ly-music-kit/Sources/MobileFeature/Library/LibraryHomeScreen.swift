@@ -21,7 +21,6 @@ struct LibraryHomeScreen: View {
     @State private var favorites = FavoritesArrangement()
     @State private var playlistCovers: [String: [String]] = [:]
     @State private var isArranged = false
-    @State private var showsSearch = false
     @State private var randomTrackIDs: [String] = []
     @State private var artistCount = 0
     @State private var syncPill: SyncStatus?
@@ -63,11 +62,6 @@ struct LibraryHomeScreen: View {
         home
         .navigationTitle("yl33ly Music")
         .navigationBarTitleDisplayMode(.large)
-        .sheet(isPresented: $showsSearch) {
-            TabStack(session: session, smartLists: smartLists) {
-                HomeSearchScreen(session: session) { showsSearch = false }
-            }
-        }
         .toolbar {
             if case .syncing(let progress)? = syncPill {
                 ToolbarItem(placement: .topBarLeading) {
@@ -91,10 +85,11 @@ struct LibraryHomeScreen: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("Search Library", systemImage: "magnifyingglass") { showsSearch = true }
-                Button("Edit Sections", systemImage: "slider.horizontal.3") {
-                    navigator?.show(.homeSections)
+                Button("Shuffle All", systemImage: "shuffle") {
+                    shuffles += 1
+                    session.playback.playShuffled(content.tracks.map(\.id))
                 }
+                .disabled(content.tracks.isEmpty)
                 libraryMenu
             }
         }
@@ -220,17 +215,15 @@ struct LibraryHomeScreen: View {
     private var libraryMenu: some View {
         Menu("More", systemImage: "ellipsis") {
             Section {
+                Button("New Playlist", systemImage: "music.note.list") { playlists.create() }
+                Button("New Smart Playlist", systemImage: "gearshape.2") { session.smartPlaylists.createNew() }
+            }
+            Section {
+                Button("Edit Sections", systemImage: "slider.horizontal.3") { navigator?.show(.homeSections) }
                 Button("Sync Now", systemImage: "arrow.clockwise") { app.refresh() }
                     .disabled(app.isSynchronizing)
+                Button("Settings", systemImage: "gearshape") { navigator?.show(.settings) }
             }
-            Button("Shuffle All", systemImage: "dice.fill") {
-                shuffles += 1
-                session.playback.playShuffled(content.tracks.map(\.id))
-            }
-            .disabled(content.tracks.isEmpty)
-            Button("Settings", systemImage: "gearshape") { navigator?.show(.settings) }
-            Button("New Playlist", systemImage: "music.note.list") { playlists.create() }
-            Button("New Smart Playlist", systemImage: "gearshape.2") { session.smartPlaylists.createNew() }
             if app.accountList.accounts.count > 1 {
                 Section("Server") {
                     ForEach(app.accountList.accounts, id: \.self) { account in
