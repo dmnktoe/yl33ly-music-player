@@ -117,6 +117,33 @@ struct PlayQueueTests {
         #expect(queue.current == playing)
     }
 
+    @Test("Turning shuffle on doesn't bring back songs that already played", arguments: 1...20)
+    func shuffleKeepsHistory(seed: Int) {
+        var random = FixedRandom(seed: UInt64(seed))
+        var queue = PlayQueue()
+        queue.replace(with: ids, startAt: 1, using: &random)
+        queue.append(["x", "y"])
+        queue.advance(manually: false, using: &random)
+        queue.advance(manually: false, using: &random)
+        queue.setShuffled(true, using: &random)
+        #expect(queue.current?.trackID == "d")
+        #expect(queue.order.prefix(3).map(\.trackID) == ["b", "c", "d"])
+        #expect(queue.upcoming.map(\.trackID).sorted() == ["a", "e", "x", "y"])
+        #expect(queue.goBack()?.trackID == "c")
+    }
+
+    @Test("Turning shuffle on in a repeated round leaves out only the songs of that round")
+    func shuffleInRepeatedRound() {
+        var random = FixedRandom(seed: 4)
+        var queue = PlayQueue()
+        queue.repeatMode = .all
+        queue.replace(with: ids, startAt: 0, using: &random)
+        for _ in 0..<(ids.count + 1) { queue.advance(manually: false, using: &random) }
+        #expect(queue.current?.trackID == "b")
+        queue.setShuffled(true, using: &random)
+        #expect(queue.upcoming.map(\.trackID).sorted() == ["c", "d", "e"])
+    }
+
     @Test("A new list with shuffle on starts with the chosen song")
     func replaceWhileShuffled() {
         var random = FixedRandom(seed: 3)
