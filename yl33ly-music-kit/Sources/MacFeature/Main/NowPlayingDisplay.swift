@@ -379,15 +379,18 @@ private struct TrackDisplay: View {
                     VStack(spacing: 0) {
                         HStack(spacing: Spacing.xs) {
                             elapsedTime(at: position)
-                            NowPlayingSubtitle(
-                                track: track,
-                                openArtist: { pages.open(.artist($0)) },
-                                openAlbum: { pages.open(.album($0)) },
-                                context: context,
-                                openContext: {
-                                    if let context { pages.visit(context.item) }
-                                }
-                            )
+                            ToolbarMarquee(isEnabled: allowsMarquee, pausesOnHover: true) {
+                                NowPlayingSubtitle(
+                                    track: track,
+                                    openArtist: { pages.open(.artist($0)) },
+                                    openAlbum: { pages.open(.album($0)) },
+                                    context: context,
+                                    openContext: {
+                                        if let context { pages.visit(context.item) }
+                                    }
+                                )
+                            }
+                            .id(track.id)
                             .font(NowPlayingDisplay.subtitleFont)
                             .foregroundStyle(.secondary)
                             .frame(minWidth: 0, maxWidth: .infinity)
