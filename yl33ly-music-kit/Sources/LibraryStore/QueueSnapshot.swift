@@ -1,5 +1,26 @@
+import CryptoKit
 import Foundation
 import NavidromeKit
+
+public struct QueueFingerprint: Sendable, Hashable {
+    public let digest: String
+
+    public init(digest: String) {
+        self.digest = digest
+    }
+
+    public init(trackIDs: [String], currentTrackID: String?, positionMilliseconds: Int) {
+        let text = (trackIDs + ["", currentTrackID ?? "", String(positionMilliseconds)]).joined(separator: "\n")
+        digest = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    public init(_ queue: PlayQueue) {
+        self.init(
+            trackIDs: queue.songs.map(\.id), currentTrackID: queue.currentSongID,
+            positionMilliseconds: queue.positionMilliseconds
+        )
+    }
+}
 
 public struct QueueSnapshot: Codable, Sendable, Hashable {
     public var trackIDs: [String]
@@ -73,11 +94,22 @@ public struct QueueSnapshot: Codable, Sendable, Hashable {
     }
 
     public static func prefersServer(
-        local: QueueSnapshot?, serverChanged: Date?, serverChangedBy: String?, serverHasTracks: Bool, clientName: String
+        local: QueueSnapshot?, server: QueueFingerprint?, serverChanged: Date?, lastSynced: QueueFingerprint?
     ) -> Bool {
-        guard serverHasTracks, let serverChanged, serverChangedBy != clientName else { return false }
+        guard let server, let serverChanged, server != lastSynced else { return false }
         guard let local, !local.isEmpty else { return true }
-        return serverChanged > local.savedAt
+        return server != local.serverFingerprint && serverChanged > local.savedAt
+    }
+
+    public static let serverLimit = 1000
+
+    public var positionMilliseconds: Int { Int((position * 1000).rounded()) }
+
+    public var serverFingerprint: QueueFingerprint {
+        let window = serverWindow(limit: Self.serverLimit)
+        return QueueFingerprint(
+            trackIDs: window.trackIDs, currentTrackID: window.currentTrackID, positionMilliseconds: positionMilliseconds
+        )
     }
 
     public func serverWindow(limit: Int) -> (trackIDs: [String], currentTrackID: String?) {
