@@ -104,6 +104,10 @@ private struct TopSongsHeader: View {
     private var leader: TrackRow { rows[0] }
     private var ids: [String] { rows.map(\.id) }
 
+    private var mosaic: [String] {
+        CompilationMosaic.tiles(PlaylistArtwork.coverIDs(of: rows.prefix(Self.sampledRows)))
+    }
+
     private var coverAccent: CoverAccent? { artworkAccent.value(for: leader.coverArt, covers: session.covers) }
 
     private var accentColor: Color { HeaderAccents.color(coverAccent) }
@@ -117,23 +121,29 @@ private struct TopSongsHeader: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
-            fan
-                .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide, alignment: .bottom)
+            PlaylistArtwork(coverIDs: mosaic, covers: session.covers)
+                .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide)
+                .clipShape(.rect(cornerRadius: Radius.artwork))
+                .elevation(.artwork)
             PlaylistHeaderText(
                 kicker: String(localized: "Smart Playlist"), title: SmartList.mostPlayed.title, details: details,
                 accent: accentColor, trackIDs: ids, playback: playback
             )
-            Spacer(minLength: 0)
+            .layoutPriority(1)
+            Spacer(minLength: Spacing.l)
+            ViewThatFits(in: .horizontal) {
+                podium
+                Color.clear.frame(width: 0, height: 0)
+            }
+            .frame(maxHeight: .infinity, alignment: .center)
         }
         .modifier(DetailHeaderInsets())
         .frame(height: PlaylistHeader.height)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            LinearGradient(
-                colors: [accentColor.opacity(coverAccent == nil ? 0 : PlaylistHeader.washOpacity), .clear],
-                startPoint: .top, endPoint: .bottom
-            )
+            TopSongsBackdrop(coverIDs: rows.prefix(Self.places).map(\.coverArt), covers: session.covers)
         }
+        .environment(\.colorScheme, .dark)
         .tint(accentColor)
         .animation(Motion.standard, value: coverAccent)
         .task(id: leader.coverArt) {
@@ -144,25 +154,30 @@ private struct TopSongsHeader: View {
         }
     }
 
-    private var fan: some View {
-        let leaders = Array(rows.prefix(Self.places))
-        return CoverFan(ids: leaders.map(\.id), side: Self.fanSide) { index in
-            let track = leaders[index]
-            Button {
-                playback.play(trackIDs: ids, startAt: index)
-            } label: {
-                FanCover(
-                    coverID: track.coverArt, covers: session.covers, index: index, side: Self.fanSide,
-                    medal: .rank(index + 1)
-                )
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: "\(index + 1), \(track.title), \(playCount(track.playCount))"))
-            .help(Text(verbatim: "\(track.title) – \(track.artist), \(playCount(track.playCount))"))
+    private var podium: some View {
+        HStack(alignment: .bottom, spacing: Spacing.m) {
+            if rows.count > 1 { place(2) }
+            place(1)
+            if rows.count > 2 { place(3) }
         }
-        .background {
-            CoverGlow(coverIDs: leaders.map(\.coverArt), covers: session.covers, side: Self.fanSide * Self.glowScale)
+        .fixedSize()
+    }
+
+    private func place(_ rank: Int) -> some View {
+        let track = rows[rank - 1]
+        let side = rank == 1 ? Self.firstSide : Self.otherSide
+        let medal = rank == 1 ? Self.firstMedal : Self.otherMedal
+        return Button {
+            playback.play(trackIDs: ids, startAt: rank - 1)
+        } label: {
+            PodiumTile(
+                rank: rank, title: track.title, detail: playCount(track.playCount), coverID: track.coverArt,
+                covers: session.covers, side: side, medal: medal
+            )
         }
+        .buttonStyle(.plain)
+        .podiumMedal(rank: rank, tile: side, medal: medal)
+        .help(Text(verbatim: "\(track.title) – \(track.artist)"))
     }
 
     private func playCount(_ count: Int) -> String {
@@ -170,7 +185,49 @@ private struct TopSongsHeader: View {
     }
 
     private static let places = 3
-    private static let fanSide = PlaylistHeader.artworkSide / CoverFanMetric.width(count: places, side: 1)
-    private static let glowScale: CGFloat = 1.5
+    private static let sampledRows = 60
+    private static let firstSide: CGFloat = 112
+    private static let otherSide: CGFloat = 80
+    private static let firstMedal: CGFloat = 36
+    private static let otherMedal: CGFloat = 28
+}
+private struct TopSongsBackdrop: View {
+    let coverIDs: [String?]
+    let covers: CoverArtCache
+
+    var body: some View {
+        GeometryReader { proxy in
+            let count = CGFloat(max(coverIDs.count, 1))
+            let side = max(proxy.size.width / count, proxy.size.height) * Self.reach
+            ZStack {
+                Self.night
+                ForEach(Array(coverIDs.enumerated()), id: \.offset) { index, id in
+                    CoverView(id: id, size: .thumbnail, covers: covers)
+                        .frame(width: side, height: side)
+                        .clipShape(.circle)
+                        .blur(radius: side * Self.blurShare)
+                        .position(
+                            x: proxy.size.width * (CGFloat(index) + 0.5) / count,
+                            y: proxy.size.height * Self.rise
+                        )
+                }
+                .saturation(Self.saturation)
+                .opacity(Self.glow)
+                LinearGradient(
+                    colors: [.clear, Self.night.opacity(Self.veil)], startPoint: .top, endPoint: .bottom
+                )
+            }
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+
+    private static let night = Color(red: 0.05, green: 0.05, blue: 0.07)
+    private static let reach: CGFloat = 1.5
+    private static let blurShare: CGFloat = 0.28
+    private static let rise: CGFloat = 0.3
+    private static let saturation = 1.5
+    private static let glow = 0.6
+    private static let veil = 0.7
 }
 #endif

@@ -53,7 +53,7 @@ struct FavoritesView: View {
 
     private var banner: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
-            FavoritesFan(cards: fanCards, covers: session.covers, side: Self.fanSide) { index in
+            FavoritesFan(cards: fanCards, covers: session.covers, side: Self.fanSide, spread: Self.fanSpread) { index in
                 play(from: arrangement.leaders[index])
             }
             .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide, alignment: .bottom)
@@ -99,6 +99,10 @@ struct FavoritesView: View {
 
     private static let height = PlaylistHeader.height
     private static let fanCount = 3
-    private static let fanSide = PlaylistHeader.artworkSide / CoverFanMetric.width(count: fanCount, side: 1)
+    private static let fanSide: CGFloat = 164
+    private static let fanOverhang: CGFloat = Spacing.l + Spacing.xs
+    private static let fanSpread = CoverFanMetric.spread(
+        count: fanCount, side: fanSide, width: PlaylistHeader.artworkSide + 2 * fanOverhang
+    )
 }
 #endif
