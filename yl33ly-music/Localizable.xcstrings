@@ -1571,6 +1571,16 @@
         }
       }
     },
+    "Music you add to your server appears here after the next sync." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik, die du auf deinen Server lädst, erscheint hier nach dem nächsten Abgleich."
+          }
+        }
+      }
+    },
     "MusicBrainz" : {
       "localizations" : {
         "de" : {
@@ -4451,16 +4461,6 @@
         }
       }
     },
-    "No albums were found on the server." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf dem Server wurden keine Alben gefunden."
-          }
-        }
-      }
-    },
     "No Artists" : {
       "localizations" : {
         "de" : {
@@ -4547,16 +4547,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kein Liedtext gefunden"
-          }
-        }
-      }
-    },
-    "No Music" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Musik"
           }
         }
       }
@@ -4657,16 +4647,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine Titel ausgewählt"
-          }
-        }
-      }
-    },
-    "No songs were found on the server." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf dem Server wurden keine Titel gefunden."
           }
         }
       }
@@ -6997,6 +6977,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jetzt abgleichen"
+          }
+        }
+      }
+    },
+    "Sync with your server to load your library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte einen Abgleich mit deinem Server, um deine Mediathek zu laden."
           }
         }
       }

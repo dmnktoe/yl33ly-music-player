@@ -88,6 +88,13 @@ struct TrackTable: NSViewRepresentable {
         var remove: (IndexSet) -> Void
     }
 
+    struct OwnColumns {
+        let name: String
+        let shown: Set<TrackSortField>
+
+        static let recentlyAdded = OwnColumns(name: "RecentlyAdded", shown: [.dateAdded])
+    }
+
     struct AlbumDetail: Equatable {
         let missing: [ReleaseTrack]
         let placements: [TrackRow.ID: ReleaseTrack]
@@ -144,6 +151,7 @@ struct TrackTable: NSViewRepresentable {
     var albumDetail: AlbumDetail?
     var compactCovers: CoverArtCache?
     var compactColumnsRevision = 0
+    var ownColumns: OwnColumns?
 
     var displaySettings = TrackDisplaySettings()
 
@@ -278,8 +286,16 @@ struct TrackTable: NSViewRepresentable {
         if !isAlbumDetail {
             let autosave = artwork != nil ? "AlbumList" : playlist == nil ? "TrackList" : "PlaylistTracks"
             let name = displaySettings.section?.displayKey(autosave) ?? autosave
-            table.autosaveName = name + (AppProfile.name.map { "." + $0 } ?? "")
+            let profile = AppProfile.name.map { "." + $0 } ?? ""
+            table.autosaveName = name + profile
             table.autosaveTableColumns = true
+            if let ownColumns {
+                table.autosaveTableColumns = false
+                table.showColumns(ownColumns.shown, after: .album)
+                table.autosaveName = name + "." + ownColumns.name + profile
+                table.autosaveTableColumns = true
+                table.shownByDefault = ownColumns.shown
+            }
         }
         let leading = artwork != nil ? 1 : 0
         let pinned = [Self.playingColumn, Self.heartColumn, Self.positionColumn, Self.trackNumberColumn].filter {

@@ -298,22 +298,47 @@ struct LibraryEmptyState<Loading: View>: View {
         } else if app.session?.content.isLoaded == false {
             loading
         } else if case .offline(let reason) = app.connection {
-            ContentUnavailableView("Can’t Reach Server", systemImage: "wifi.slash", description: Text(reason))
+            ContentUnavailableView {
+                Label("Can’t Reach Server", systemImage: "wifi.slash")
+            } description: {
+                Text(reason)
+            } actions: {
+                syncButton("Try Again")
+            }
         } else if app.connection == .unauthorized {
             ContentUnavailableView(
                 "Sign-In Failed", systemImage: "lock",
                 description: Text("Enter your password again under “Server” in the sidebar.")
             )
         } else if let error = app.syncError {
-            ContentUnavailableView("Sync Failed", systemImage: "exclamationmark.triangle", description: Text(error))
+            ContentUnavailableView {
+                Label("Sync Failed", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(error)
+            } actions: {
+                syncButton("Try Again")
+            }
         } else if app.isSynchronizing || (states.first?.lastFullSync == nil && AppProfile.demoTrackCount == nil) {
             loading
         } else {
-            ContentUnavailableView(
-                "No Music", systemImage: "music.note",
-                description: Text("No albums were found on the server.")
-            )
+            ContentUnavailableView {
+                Label("No Music Yet", systemImage: "music.note.house")
+            } description: {
+                if app.connection == .unknown {
+                    Text("Sync with your server to load your library.")
+                } else {
+                    Text("Music you add to your server appears here after the next sync.")
+                }
+            } actions: {
+                syncButton("Sync Now")
+            }
         }
+    }
+
+    private func syncButton(_ title: LocalizedStringKey) -> some View {
+        Button(title) { app.refresh() }
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
     }
 }
 extension LibraryEmptyState where Loading == ProgressView<Text, EmptyView> {

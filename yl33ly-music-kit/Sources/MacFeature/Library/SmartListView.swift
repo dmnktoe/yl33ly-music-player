@@ -39,6 +39,11 @@ struct SmartListView: View {
         }
     }
 
+    private var ownColumns: TrackTable.OwnColumns? {
+        if case .builtIn(.recentlyAdded, _) = source { return .recentlyAdded }
+        return nil
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             PlaylistHeader(
@@ -52,7 +57,7 @@ struct SmartListView: View {
     }
 
     private var list: some View {
-        NumberedTrackList(trackIDs: trackIDs, session: session, sort: $sort, editing: nil) {
+        NumberedTrackList(trackIDs: trackIDs, session: session, sort: $sort, editing: nil, ownColumns: ownColumns) {
             switch source {
             case .builtIn(let list, _):
                 ContentUnavailableView(list.title, systemImage: list.systemImage, description: Text(list.emptyDescription))

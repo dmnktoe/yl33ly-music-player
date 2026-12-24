@@ -66,20 +66,17 @@ struct HomeView: View {
     private var isPlaceholder: Bool { content.loadError == nil && !(content.isLoaded && home.isArranged) }
 
     var body: some View {
-        LibraryScrollView {
-            Group {
-                if content.isLoaded, home.isArranged, content.tracks.isEmpty {
-                    ContentUnavailableView(
-                        "No Music Yet", systemImage: "music.note.house",
-                        description: Text("No songs were found on the server.")
-                    )
-                    .containerRelativeFrame(.vertical)
-                } else if layout.isMeasured {
-                    sections
+        Group {
+            if content.isLoaded, home.isArranged, content.tracks.isEmpty {
+                LibraryEmptyState(search: "", isFiltered: false)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                LibraryScrollView {
+                    if layout.isMeasured { sections }
                 }
+                .scrollEdgeEffectStyle(.hard, for: .top)
             }
         }
-        .scrollEdgeEffectStyle(.hard, for: .top)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBar(text: status)
         }
@@ -460,6 +457,7 @@ struct HomeView: View {
     private var status: String {
         if let progress = app.syncProgress { return progress.label }
         guard content.isLoaded else { return String(localized: "Loading Library…") }
+        guard !content.tracks.isEmpty else { return "" }
         return Formats.summary(tracks: content.tracks.count, seconds: content.totalDuration, bytes: content.totalSize)
     }
 

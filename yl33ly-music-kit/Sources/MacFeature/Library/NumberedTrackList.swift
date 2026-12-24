@@ -14,16 +14,18 @@ struct NumberedTrackList<Empty: View>: View {
     let session: AppModel.Session
     @Binding var sort: TrackSort?
     let editing: TrackOrderEditing?
+    let ownColumns: TrackTable.OwnColumns?
     let empty: Empty
 
     init(
         trackIDs: [String], session: AppModel.Session, sort: Binding<TrackSort?>,
-        editing: TrackOrderEditing?, @ViewBuilder empty: () -> Empty
+        editing: TrackOrderEditing?, ownColumns: TrackTable.OwnColumns? = nil, @ViewBuilder empty: () -> Empty
     ) {
         self.trackIDs = trackIDs
         self.session = session
         _sort = sort
         self.editing = editing
+        self.ownColumns = ownColumns
         self.empty = empty()
         let inputs = Inputs(trackIDs: trackIDs, revision: session.content.revision, isLoaded: session.content.isLoaded,
                             search: "", sort: sort.wrappedValue, positionAscending: true)
@@ -127,7 +129,7 @@ struct NumberedTrackList<Empty: View>: View {
                     move: { move($0, to: $1) }, remove: { remove($0) }
                 ),
                 downloads: session.downloads, compactCovers: playlistCompactList ? session.covers : nil,
-                compactColumnsRevision: ViewOptionsPresenter.shared.columnsRevision
+                compactColumnsRevision: ViewOptionsPresenter.shared.columnsRevision, ownColumns: ownColumns
             )
         }
     }
