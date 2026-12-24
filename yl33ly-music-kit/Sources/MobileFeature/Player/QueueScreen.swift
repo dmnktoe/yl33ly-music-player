@@ -99,7 +99,7 @@ struct QueueScreen: View {
                         }
                     } header: {
                         sectionHeader("Up Next") {
-                            Text(verbatim: summary(shown.map(\.track), total: upcoming.count))
+                            Text(verbatim: summary(session.content.rows(for: upcoming.lazy.map(\.trackID)), total: upcoming.count))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()

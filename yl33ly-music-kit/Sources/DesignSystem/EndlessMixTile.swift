@@ -1,15 +1,19 @@
-#if os(iOS)
 import LibraryStore
 import SwiftUI
 import Tokens
 
-struct EndlessMixTile: View {
+public struct EndlessMixTile: View {
     let coverID: String?
     let covers: CoverArtCache
 
     @State private var image: CGImage?
 
-    var body: some View {
+    public init(coverID: String?, covers: CoverArtCache) {
+        self.coverID = coverID
+        self.covers = covers
+    }
+
+    public var body: some View {
         Image(systemName: "infinity")
             .fontWeight(.semibold)
             .foregroundStyle(image == nil ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
@@ -37,4 +41,3 @@ struct EndlessMixTile: View {
 
     private static let shade = 0.5
 }
-#endif

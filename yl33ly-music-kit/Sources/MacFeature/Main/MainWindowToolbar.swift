@@ -13,7 +13,6 @@ struct MainWindowToolbar: View {
     let isSearching: Bool
     let sidebarHidden: Bool
 
-    @Environment(\.openWindow) private var openWindow
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
 
@@ -33,7 +32,7 @@ struct MainWindowToolbar: View {
                 PlaybackOptions(session: session, volumeWidth: metrics.volumeWidth)
                     .fixedSize(horizontal: true, vertical: false)
                 HStack(spacing: PlayerToolbarMetrics.groupSpacing) {
-                    LyricsToolbarButton(playback: session.playback) { openWindow(id: "lyrics") }
+                    LyricsToolbarButton(playback: session.playback)
                     ToolbarViewModeSwitch(selection: pages.root ?? session.playlists.selection ?? .music, expanded: expanded)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -59,14 +58,19 @@ struct MainWindowToolbar: View {
 
 private struct LyricsToolbarButton: View {
     let playback: Playback
-    let open: () -> Void
+
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
+
+    private var lyrics: LyricsWindowState { .shared }
 
     var body: some View {
-        Button("Show Lyrics", systemImage: "quote.bubble", action: open)
-            .buttonStyle(PlayerToolbarButtonStyle(standalone: true))
+        let title: LocalizedStringKey = lyrics.isOpen ? "Hide Lyrics" : "Show Lyrics"
+        Button(title, systemImage: "quote.bubble") { lyrics.toggle(open: openWindow, dismiss: dismissWindow) }
+            .buttonStyle(PlayerToolbarButtonStyle(selected: lyrics.isOpen, standalone: true))
             .glassEffect(.regular.interactive(), in: .circle)
-            .help("Show Lyrics")
-            .disabled(playback.track == nil)
+            .help(title)
+            .disabled(playback.track == nil && !lyrics.isOpen)
     }
 }
 
@@ -154,7 +158,7 @@ private struct PlaybackOptions: View {
         }
         .help("Up Next")
         .popover(isPresented: $showsQueue, arrowEdge: .bottom) {
-            QueueList(playback: session.playback, content: session.content)
+            QueueList(session: session)
         }
     }
 
