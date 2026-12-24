@@ -62,7 +62,7 @@ struct DisplaySettingsScreen: View {
         } header: {
             Text("Appearance")
         } footer: {
-            Text("Stops the moving covers behind Favorites and the drifting colours behind Now Playing.")
+            Text("Stops the drifting colours behind Now Playing.")
         }
     }
 

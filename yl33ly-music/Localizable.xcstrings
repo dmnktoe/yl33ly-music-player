@@ -6901,12 +6901,12 @@
         }
       }
     },
-    "Stops the moving covers behind Favorites and the drifting colours behind Now Playing." : {
+    "Stops the drifting colours behind Now Playing." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hält die laufenden Cover hinter den Favoriten und die wandernden Farben hinter „Läuft gerade“ an."
+            "value" : "Hält die wandernden Farben hinter „Läuft gerade“ an."
           }
         }
       }
