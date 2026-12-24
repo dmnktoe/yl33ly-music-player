@@ -3,12 +3,20 @@ import SwiftUI
 import Tokens
 
 public enum CoverFanMetric {
-    public static func width(count: Int, side: CGFloat) -> CGFloat {
+    public static func width(count: Int, side: CGFloat, spread: CGFloat = spreadShare) -> CGFloat {
         let depth = depth(of: max(count - 1, 0))
         let angle = depth * tilt * .pi / 180
         let scaled = side * (1 - depth * scaleStep)
-        let reach = depth * side * spreadShare + scaled * (cos(angle) / 2 + sin(angle))
+        let reach = depth * side * spread + scaled * (cos(angle) / 2 + sin(angle))
         return 2 * max(reach, side / 2)
+    }
+
+    public static func spread(count: Int, side: CGFloat, width: CGFloat) -> CGFloat {
+        let depth = depth(of: max(count - 1, 0))
+        guard depth > 0 else { return spreadShare }
+        let angle = depth * tilt * .pi / 180
+        let scaled = side * (1 - depth * scaleStep)
+        return max((width / 2 - scaled * (cos(angle) / 2 + sin(angle))) / (depth * side), 0)
     }
 
     public static func height(side: CGFloat) -> CGFloat {
@@ -27,7 +35,7 @@ public enum CoverFanMetric {
         index.isMultiple(of: 2) ? 1 : -1
     }
 
-    static let spreadShare: CGFloat = 0.316
+    public static let spreadShare: CGFloat = 0.316
     static let scaleStep: CGFloat = 0.14
     static let tilt: CGFloat = 5
     static let frontMedalShare: CGFloat = 0.23
@@ -37,13 +45,18 @@ public enum CoverFanMetric {
 public struct CoverFan<Card: View>: View {
     let ids: [String]
     let side: CGFloat
+    let spread: CGFloat
     let card: (Int) -> Card
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(ids: [String], side: CGFloat, @ViewBuilder card: @escaping (Int) -> Card) {
+    public init(
+        ids: [String], side: CGFloat, spread: CGFloat = CoverFanMetric.spreadShare,
+        @ViewBuilder card: @escaping (Int) -> Card
+    ) {
         self.ids = ids
         self.side = side
+        self.spread = spread
         self.card = card
     }
 
@@ -56,12 +69,12 @@ public struct CoverFan<Card: View>: View {
                     .frame(width: side, height: side)
                     .scaleEffect(1 - depth * CoverFanMetric.scaleStep)
                     .rotationEffect(.degrees(Double(depth * direction * CoverFanMetric.tilt)), anchor: .bottom)
-                    .offset(x: depth * direction * side * CoverFanMetric.spreadShare)
+                    .offset(x: depth * direction * side * spread)
                     .zIndex(Double(-depth))
             }
         }
         .frame(
-            width: CoverFanMetric.width(count: ids.count, side: side),
+            width: CoverFanMetric.width(count: ids.count, side: side, spread: spread),
             height: CoverFanMetric.height(side: side),
             alignment: .top
         )
@@ -85,21 +98,24 @@ public struct FavoritesFan: View {
     let cards: [Card]
     let covers: CoverArtCache
     let side: CGFloat
+    let spread: CGFloat
     let isPlaceholder: Bool
     let select: ((Int) -> Void)?
 
     public init(
-        cards: [Card], covers: CoverArtCache, side: CGFloat, isPlaceholder: Bool = false, select: ((Int) -> Void)? = nil
+        cards: [Card], covers: CoverArtCache, side: CGFloat, spread: CGFloat = CoverFanMetric.spreadShare,
+        isPlaceholder: Bool = false, select: ((Int) -> Void)? = nil
     ) {
         self.cards = cards
         self.covers = covers
         self.side = side
+        self.spread = spread
         self.isPlaceholder = isPlaceholder
         self.select = select
     }
 
     public var body: some View {
-        CoverFan(ids: cards.map(\.id), side: side) { index in
+        CoverFan(ids: cards.map(\.id), side: side, spread: spread) { index in
             let cover = FanCover(
                 coverID: cards[index].coverID, covers: covers, index: index, side: side,
                 medal: index == 0 && !isPlaceholder ? .symbol("heart.fill", Palette.favorite) : nil
