@@ -18,81 +18,57 @@ struct CoverHeroCard: View {
     var isPlaying = false
     var play: (() -> Void)?
 
-    @State private var palette: ArtworkPalette?
-
-    private var shownPalette: ArtworkPalette? {
-        coverID == nil ? nil : palette ?? .neutral
-    }
-
-    private var isTinted: Bool { shownPalette != nil }
-
     var body: some View {
         HStack(spacing: Spacing.xl) {
             artwork
                 .frame(width: Self.coverSide, height: Self.coverSide)
-                .overlay {
-                    if !isRound {
-                        RoundedRectangle(cornerRadius: Self.coverRadius, style: .continuous)
-                            .strokeBorder(.white.opacity(Self.edgeOpacity), lineWidth: Stroke.hairline)
-                    }
-                }
-                .shadow(color: .black.opacity(Self.coverShadowOpacity), radius: Self.coverShadowRadius, y: Self.coverShadowOffset)
+                .shadow(
+                    color: .black.opacity(Self.coverShadowOpacity), radius: Self.coverShadowRadius,
+                    x: Self.coverShadowX, y: Self.coverShadowY
+                )
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: eyebrow)
-                    .font(.callout.weight(.bold))
-                    .foregroundStyle(isTinted ? AnyShapeStyle(.white.opacity(Self.eyebrowOpacity)) : AnyShapeStyle(.secondary))
-                    .padding(.bottom, Spacing.xxs)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.secondary)
                 link(title, open: openTitle)
-                    .font(.title.weight(.bold))
+                    .font(.largeTitle.weight(.semibold))
                     .tracking(Self.titleTracking)
                     .lineLimit(2)
                 if !subtitle.isEmpty {
                     link(subtitle, open: openSubtitle)
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(isTinted ? AnyShapeStyle(.white.opacity(Self.subtitleOpacity)) : AnyShapeStyle(.secondary))
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
+                if let play {
+                    playButton(action: play)
+                        .padding(.top, Spacing.m)
+                }
             }
-            .padding(.trailing, Self.playInset)
             Spacer(minLength: 0)
         }
-        .foregroundStyle(isTinted ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         .padding(Self.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            if let shownPalette {
-                MeshGradient(width: 3, height: 3, points: Self.meshPoints, colors: shownPalette.colors)
-                    .overlay {
-                        LinearGradient(colors: [.white.opacity(Self.sheenOpacity), .clear], startPoint: .top, endPoint: .center)
-                    }
-            } else {
-                Color(nsColor: .quaternarySystemFill)
-            }
-        }
+        .background(Color(nsColor: .quaternarySystemFill))
         .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .strokeBorder(isTinted ? AnyShapeStyle(.white.opacity(Self.edgeOpacity)) : AnyShapeStyle(.primary.opacity(Self.edgeOpacity)), lineWidth: Stroke.hairline)
-        }
         .contentShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-        .overlay(alignment: .trailing) {
-            if let play {
-                heroPlayButton(name: title, isTinted: isTinted, action: play)
-            }
-        }
-        .environment(\.colorScheme, isTinted ? .dark : colorScheme)
-        .animation(Motion.standard, value: palette)
-        .task(id: coverID) {
-            palette = nil
-            guard let coverID, let image = try? await covers.image(id: coverID, size: .grid) else { return }
-            let extracted = await ArtworkPalette.extract(from: image)
-            guard !Task.isCancelled else { return }
-            palette = extracted
-        }
         .accessibilityElement(children: .contain)
     }
 
-    @Environment(\.colorScheme) private var colorScheme
+    private func playButton(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            PlayPauseLabel(isPlaying: isPlaying)
+                .labelStyle(.titleAndIcon)
+                .foregroundStyle(Palette.onAccent)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(Palette.accent)
+        .controlSize(.large)
+        .fontWeight(.semibold)
+        .pointerStyle(.link)
+        .accessibilityLabel(isPlaying ? Text("Pause \(title)") : Text("Play \(title)"))
+        .help(isPlaying ? Text("Pause \(title)") : Text("Play \(title)"))
+    }
 
     @ViewBuilder
     private func link(_ text: String, open: (() -> Void)?) -> some View {
@@ -113,52 +89,20 @@ struct CoverHeroCard: View {
             ArtistImage(id: coverID, size: .grid, covers: covers)
         } else if !mosaicIDs.isEmpty {
             PlaylistArtwork(coverIDs: mosaicIDs, covers: covers)
-                .clipShape(.rect(cornerRadius: Self.coverRadius, style: .continuous))
+                .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
         } else {
             CoverView(id: coverID, size: .grid, covers: covers)
-                .clipShape(.rect(cornerRadius: Self.coverRadius, style: .continuous))
+                .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
         }
     }
 
-    private func heroPlayButton(name: String, isTinted: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            PlayPauseIcon(isPlaying: isPlaying)
-                .font(.system(size: Self.playGlyph, weight: .bold))
-                .foregroundStyle(isTinted ? Color.black : Palette.onAccent)
-                .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
-                .contentShape(.circle)
-        }
-        .buttonStyle(.plain)
-        .pointerStyle(.link)
-        .glassEffect(
-            .regular.tint(isTinted ? Color.white.opacity(CoverHeroCard.playTint) : Palette.accent).interactive(),
-            in: .circle
-        )
-        .padding(.trailing, CoverHeroCard.playTrailing)
-        .accessibilityLabel(isPlaying ? Text("Pause \(name)") : Text("Play \(name)"))
-        .help(isPlaying ? Text("Pause \(name)") : Text("Play \(name)"))
-    }
-
-    private static let playGlyph: CGFloat = 20
-    static let inset: CGFloat = Spacing.l
-    static let playTrailing: CGFloat = Spacing.xl
-    static let playTint = 0.85
-    private static let playInset: CGFloat = CoverPlayButton.large + playTrailing * 2
+    private static let inset: CGFloat = Spacing.l
+    private static let cornerRadius: CGFloat = Radius.artwork + inset
     private static let coverSide: CGFloat = 148
-    private static let coverRadius: CGFloat = Radius.artwork
-    private static let cornerRadius: CGFloat = coverRadius + inset
-    private static let meshPoints: [SIMD2<Float>] = [
-        [0, 0], [0.5, 0], [1, 0],
-        [0, 0.5], [0.6, 0.45], [1, 0.5],
-        [0, 1], [0.5, 1], [1, 1],
-    ]
-    private static let sheenOpacity = 0.1
-    private static let eyebrowOpacity = 0.65
-    private static let subtitleOpacity = 0.75
-    private static let edgeOpacity = 0.12
-    private static let titleTracking: CGFloat = -0.3
-    private static let coverShadowOpacity = 0.35
-    private static let coverShadowRadius: CGFloat = 12
-    private static let coverShadowOffset: CGFloat = 6
+    private static let titleTracking: CGFloat = -0.4
+    private static let coverShadowOpacity = 0.22
+    private static let coverShadowRadius: CGFloat = 15
+    private static let coverShadowX: CGFloat = 3
+    private static let coverShadowY: CGFloat = 5
 }
 #endif
