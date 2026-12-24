@@ -9,16 +9,25 @@ struct SuggestedArtistButton: View {
     let session: AppModel.Session
 
     @State private var isOpen = false
+    @State private var portrait: CGImage?
 
     var body: some View {
         Button { isOpen = true } label: {
             SuggestedArtistTile(
-                name: artist.name, basis: String(localized: "Based on “\(artist.basedOn)”"), covers: session.covers
+                name: artist.name, basis: String(localized: "Based on “\(artist.basedOn)”"), portrait: portrait,
+                covers: session.covers
             )
         }
         .buttonStyle(PressStyle())
         .sheet(isPresented: $isOpen) {
             SuggestedArtistSheet(artist: artist)
+        }
+        .task(id: artist.id) {
+            portrait = MusicBrainz.cachedPortrait(artistID: artist.id)
+            guard portrait == nil else { return }
+            let loaded = await MusicBrainz.portrait(artistID: artist.id)
+            guard !Task.isCancelled else { return }
+            portrait = loaded
         }
     }
 }

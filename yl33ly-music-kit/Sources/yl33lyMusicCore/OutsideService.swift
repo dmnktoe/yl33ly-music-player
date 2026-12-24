@@ -42,7 +42,7 @@ public nonisolated enum OutsideService: String, CaseIterable, Identifiable, Send
     public var privacyNote: String {
         switch self {
         case .musicBrainz:
-            String(localized: "Details about artists and the full track lists of albums. Sends the MusicBrainz IDs of the artists and albums you open to musicbrainz.org.")
+            String(localized: "Details about artists, pictures of suggested artists and the full track lists of albums. Sends the MusicBrainz IDs of the artists and albums you open, and of the artists suggested on Home, to musicbrainz.org. The pictures load from Wikimedia Commons.")
         case .listenBrainz:
             String(localized: "Similar artists that aren’t in your library. Sends the MusicBrainz IDs of the artists you open to listenbrainz.org, and for the suggestions on Home those of 5 favorite artists once a day.")
         case .stationWebsites:

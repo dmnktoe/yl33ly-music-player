@@ -62,7 +62,7 @@ struct DisplaySettingsScreen: View {
         } header: {
             Text("Appearance")
         } footer: {
-            Text("Stops the moving covers behind Favorites and the drifting colours behind Now Playing.")
+            Text("Stops the drifting colours behind Now Playing.")
         }
     }
 
@@ -295,13 +295,28 @@ private struct AppearanceThumbnail: View {
 
 struct HomeSectionsScreen: View {
     @AppStorage(SettingsKey.mobileHomeSections) private var layout = HomeLayout.standard
+    @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
+    @AppStorage(SettingsKey.showsArtistSuggestions, store: AppProfile.defaults) private var showsArtistSuggestions = true
+    @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
+    @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
 
     var body: some View {
         List {
             Section {
                 ForEach($layout.entries) { $entry in
                     Toggle(isOn: $entry.isShown) {
-                        Label(entry.section.title, systemImage: entry.section.systemImage)
+                        Label {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(verbatim: entry.section.title)
+                                if needsSetup(entry.section) {
+                                    Text("Off in Settings › Integrations")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        } icon: {
+                            Image(systemName: entry.section.systemImage)
+                        }
                     }
                 }
                 .onMove { source, destination in
@@ -318,6 +333,14 @@ struct HomeSectionsScreen: View {
         .environment(\.editMode, .constant(.active))
         .navigationTitle("Edit Sections")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func needsSetup(_ section: HomeSection) -> Bool {
+        switch section {
+        case .newReleases: !(showsNewReleases && usesMusicBrainz)
+        case .artistSuggestions: !(usesListenBrainz && showsArtistSuggestions)
+        default: false
+        }
     }
 }
 

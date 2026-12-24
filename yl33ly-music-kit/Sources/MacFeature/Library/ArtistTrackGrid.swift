@@ -6,7 +6,7 @@ import Tokens
 import yl33lyMusicCore
 
 struct ArtistTrackGrid: View {
-    let title: Text
+    let title: Text?
     let tracks: [TrackRow]
     let columns: [GridItem]
     let session: AppModel.Session
@@ -15,8 +15,10 @@ struct ArtistTrackGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            title
-                .font(.title3.weight(.semibold))
+            if let title {
+                title
+                    .font(.title3.weight(.semibold))
+            }
             if showsPlayCount {
                 let split = (tracks.count + 1) / 2
                 HStack(alignment: .top, spacing: Spacing.xl) {
