@@ -14,6 +14,7 @@ final class HomeArrangement {
     private(set) var mix = DailyMix()
     private(set) var decades: [Decade] = []
     private(set) var spotlight: [SpotlightArtist] = []
+    private(set) var randomTrackIDs: [String] = []
     private var arrangedRevision: Int?
     private var arrangedDay: Date?
 
@@ -48,9 +49,21 @@ final class HomeArrangement {
         decades = byDecade
         spotlight = artists
         artistCount = content.browser.artists(genre: nil).count
+        randomTrackIDs = Self.randomSongs(keeping: randomTrackIDs, in: content)
         arrangedRevision = revision
         arrangedDay = today
     }
+
+    private static func randomSongs(keeping current: [String], in content: LibraryContent) -> [String] {
+        var ids = content.rows(for: current).map(\.id)
+        let remaining = min(randomLimit, content.tracks.count) - ids.count
+        guard remaining > 0 else { return ids }
+        let existing = Set(ids)
+        ids += content.tracks.lazy.map(\.id).filter { !existing.contains($0) }.shuffled().prefix(remaining)
+        return ids
+    }
+
+    private static let randomLimit = 18
 }
 
 struct HomeView: View {
@@ -65,6 +78,8 @@ struct HomeView: View {
     @AppStorage(SettingsKey.showsArtistSuggestions, store: AppProfile.defaults) private var showsArtistSuggestions = true
     @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
     @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
+    @AppStorage(SettingsKey.homeSections, store: AppProfile.defaults) private var homeLayout = HomeLayout.standard
+    @State private var isEditingSections = false
     let home: HomeArrangement
     let layout: MainWindowLayout
 
@@ -114,29 +129,77 @@ struct HomeView: View {
                     .unredacted()
                 Spacer(minLength: Spacing.m)
                 summary
+                Button("Edit Sections", systemImage: "slider.horizontal.3") { isEditingSections = true }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .help("Edit Sections")
+                    .popover(isPresented: $isEditingSections, arrowEdge: .bottom) {
+                        HomeSectionsEditor()
+                    }
+                    .unredacted()
             }
             .padding(.bottom, PageHeadline.contentGap - Self.sectionSpacing)
-            continueListening
-            albumShelf("Recently Played", albums: Array(home.played.dropFirst()), rows: 1)
-            FavoritesBand(session: session, favorites: home.favorites, isPlaceholder: isPlaceholder) {
-                playlists.selection = .smart(.favorites)
+            ForEach(homeLayout.shown) { section in
+                homeSection(section)
             }
-            albumShelf("Recently Added", albums: home.recent, rows: 2)
-            newReleases
-            mixOfTheDay
-            if playlists.showsMixShelf {
-                MadeForYouShelf(session: session, columnCount: layout.homeColumns.decades)
-            }
-            playlistShelf
-            smartShelf
-            artistSpotlight
-            artistSuggestions
-            decadeShelf
         }
         .padding(PageHeadline.pageInset)
         .redacted(reason: isPlaceholder ? .placeholder : [])
         .disabled(isPlaceholder)
         .skeletonShimmer(isActive: isPlaceholder)
+    }
+
+    @ViewBuilder
+    private func homeSection(_ section: HomeSection) -> some View {
+        switch section {
+        case .continueListening: continueListening
+        case .recentlyPlayed: albumShelf("Recently Played", albums: Array(home.played.dropFirst()), rows: 1)
+        case .favorites:
+            FavoritesBand(session: session, favorites: home.favorites, isPlaceholder: isPlaceholder) {
+                playlists.selection = .smart(.favorites)
+            }
+        case .recentlyAdded: albumShelf("Recently Added", albums: home.recent, rows: 2)
+        case .newReleases: newReleases
+        case .randomSongs: randomSongs
+        case .dailyMix: mixOfTheDay
+        case .madeForYou:
+            if playlists.showsMixShelf {
+                MadeForYouShelf(session: session, columnCount: layout.homeColumns.decades)
+            }
+        case .playlists: playlistShelf
+        case .smartPlaylists: smartShelf
+        case .artists: artistSpotlight
+        case .artistSuggestions: artistSuggestions
+        case .decades: decadeShelf
+        }
+    }
+
+    // MARK: - Random songs
+
+    @ViewBuilder
+    private var randomSongs: some View {
+        let tracks = Array(content.rows(for: home.randomTrackIDs).prefix(trackColumns.count * Self.randomRows))
+        if !isPlaceholder, !tracks.isEmpty {
+            let ids = tracks.map(\.id)
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                header("Random Songs") {
+                    Group {
+                        Button("Play", systemImage: "play.fill") { PagePlayback.play(ids, with: playback) }
+                        Button("Shuffle", systemImage: "shuffle") { PagePlayback.shuffle(ids, with: playback) }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                }
+                ArtistTrackGrid(title: nil, tracks: tracks, columns: trackColumns, session: session, pages: pages)
+            }
+        }
+    }
+
+    private var trackColumns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: Spacing.xl, alignment: .top),
+            count: max(Self.minimumColumns, layout.homeColumns.library / 2)
+        )
     }
 
     // MARK: - Continue listening
@@ -486,6 +549,7 @@ struct HomeView: View {
     private static let placeholderSentence = "000 artists, 000 albums and 000 songs on server"
     private static let minimumColumns = 2
     private static let minimumDecades = 2
+    private static let randomRows = 3
     private static let mixHeight: CGFloat = 320
     private static let decadeMinimum: CGFloat = 240
     private static let mixRadius = Radius.artwork + Spacing.l

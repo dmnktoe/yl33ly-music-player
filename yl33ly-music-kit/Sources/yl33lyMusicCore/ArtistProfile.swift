@@ -1,4 +1,6 @@
+import CoreGraphics
 import Foundation
+import ImageIO
 import os
 
 public nonisolated struct ArtistProfile: Sendable, Hashable {
@@ -19,13 +21,18 @@ public nonisolated struct ArtistProfile: Sendable, Hashable {
     public var begin: Int?
     public var end: Int?
     public var links: [ArtistLink]
+    public var portraitURL: URL?
 
-    public init(kind: Kind? = nil, area: String? = nil, begin: Int? = nil, end: Int? = nil, links: [ArtistLink] = []) {
+    public init(
+        kind: Kind? = nil, area: String? = nil, begin: Int? = nil, end: Int? = nil, links: [ArtistLink] = [],
+        portraitURL: URL? = nil
+    ) {
         self.kind = kind
         self.area = area
         self.begin = begin
         self.end = end
         self.links = links
+        self.portraitURL = portraitURL
     }
 
     public var activeYears: String? {
@@ -52,7 +59,26 @@ public nonisolated struct ArtistProfile: Sendable, Hashable {
             }
             .filter { seen.insert($0.service).inserted }
             .sorted { $0.service.order < $1.service.order }
+        portraitURL = (artist.relations ?? []).lazy
+            .filter { $0.type == "image" }
+            .compactMap { $0.url.flatMap { Self.portrait(from: $0.resource) } }
+            .first
     }
+
+    static func portrait(from resource: String) -> URL? {
+        guard let page = URL(string: resource), page.scheme == "https", page.host() == portraitHost else { return nil }
+        let name = page.lastPathComponent
+        guard
+            name.hasPrefix(portraitPrefix),
+            let file = String(name.dropFirst(portraitPrefix.count)).addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+            !file.isEmpty
+        else { return nil }
+        return URL(string: "https://\(portraitHost)/wiki/Special:FilePath/\(file)?width=\(portraitWidth)")
+    }
+
+    private static let portraitHost = "commons.wikimedia.org"
+    private static let portraitPrefix = "File:"
+    private static let portraitWidth = 480
 
     private static func year(_ text: String?) -> Int? {
         text.flatMap { Int($0.prefix(4)) }
@@ -103,6 +129,13 @@ public nonisolated struct ArtistLink: Sendable, Hashable, Identifiable {
 
         var order: Int { Self.allCases.firstIndex(of: self) ?? Self.allCases.count }
 
+        public var playsMusic: Bool {
+            switch self {
+            case .appleMusic, .spotify, .youtube, .bandcamp, .soundcloud: true
+            default: false
+            }
+        }
+
         static func matching(host: String) -> Service? {
             let host = host.lowercased()
             func on(_ domain: String) -> Bool { host == domain || host.hasSuffix("." + domain) }
@@ -146,6 +179,8 @@ public nonisolated struct ArtistLink: Sendable, Hashable, Identifiable {
 
 public enum MusicBrainz {
     private static var profiles: [String: ArtistProfile?] = [:]
+    private static var portraits: [String: CGImage] = [:]
+    private static var portraitLoads: [String: Task<CGImage?, Never>] = [:]
     private static let log = Logger(subsystem: AppProfile.bundleID, category: "MusicBrainz")
 
     public static func artistURL(_ id: String) -> URL? {
@@ -159,7 +194,7 @@ public enum MusicBrainz {
             let url = URL(string: "https://musicbrainz.org/ws/2/artist/\(encoded)?inc=url-rels&fmt=json")
         else { return nil }
         var request = URLRequest(url: url)
-        request.setValue("yl33lyMusic/\(AppProfile.version) ( \(AppProfile.repositoryURL.absoluteString) )", forHTTPHeaderField: "User-Agent")
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
             let profile = try await fetch(request)
@@ -172,6 +207,51 @@ public enum MusicBrainz {
             }
             return nil
         }
+    }
+
+    public static func cachedPortrait(artistID id: String) -> CGImage? {
+        portraits[id]
+    }
+
+    public static func portrait(artistID id: String) async -> CGImage? {
+        if let known = portraits[id] { return known }
+        if let load = portraitLoads[id] { return await load.value }
+        let load = Task { () -> CGImage? in
+            guard let url = await profile(artistID: id)?.portraitURL else { return nil }
+            var request = URLRequest(url: url)
+            request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+            return await image(for: request)
+        }
+        portraitLoads[id] = load
+        let image = await load.value
+        portraitLoads[id] = nil
+        if let image {
+            if portraits.count >= portraitLimit, let evicted = portraits.keys.first { portraits.removeValue(forKey: evicted) }
+            portraits[id] = image
+        }
+        return image
+    }
+
+    private static var userAgent: String {
+        "yl33lyMusic/\(AppProfile.version) ( \(AppProfile.repositoryURL.absoluteString) )"
+    }
+
+    private static let portraitLimit = 64
+    private nonisolated static let portraitPixels = 480
+
+    @concurrent
+    private nonisolated static func image(for request: URLRequest) async -> CGImage? {
+        guard
+            let (data, response) = try? await OutsideService.musicBrainz.data(for: request),
+            (response as? HTTPURLResponse)?.statusCode == 200,
+            let source = CGImageSourceCreateWithData(data as CFData, nil)
+        else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: portraitPixels,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
     @concurrent
