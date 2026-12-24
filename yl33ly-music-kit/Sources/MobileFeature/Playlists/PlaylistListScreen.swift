@@ -229,8 +229,9 @@ struct PlaylistListScreen: View {
                     playback.playInOrder(ids)
                 }
             }
-        )
-        .contextMenu { actions(for: playlist) }
+        ) {
+            actions(for: playlist)
+        }
     }
 
     private var rows: some View {
@@ -355,20 +356,21 @@ struct PlaylistListScreen: View {
     }
 
     private func smartPlaylistTile(_ playlist: SmartPlaylistDefinition) -> some View {
-        Button {
-            navigator?.show(.smartPlaylist(playlist.id))
+        Menu {
+            Button("Edit", systemImage: "slider.horizontal.3") { session.smartPlaylists.edit(playlist.id) }
+            Button("Duplicate", systemImage: "plus.square.on.square") { _ = session.smartPlaylists.duplicate(playlist.id) }
+            Button("Delete", systemImage: "trash", role: .destructive) { session.smartPlaylists.confirmingDeletion = playlist }
         } label: {
             SmartPlaylistCard(
                 title: playlist.name, detail: songCount(session.smartPlaylists.count(playlist.id)),
                 systemImage: SmartPlaylists.systemImage
             )
+        } primaryAction: {
+            navigator?.show(.smartPlaylist(playlist.id))
         }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
         .buttonStyle(PressStyle())
-        .contextMenu {
-            Button("Edit", systemImage: "slider.horizontal.3") { session.smartPlaylists.edit(playlist.id) }
-            Button("Duplicate", systemImage: "plus.square.on.square") { _ = session.smartPlaylists.duplicate(playlist.id) }
-            Button("Delete", systemImage: "trash", role: .destructive) { session.smartPlaylists.confirmingDeletion = playlist }
-        }
     }
 
     private func coverIDs(of trackIDs: [String]) -> [String] {
@@ -390,7 +392,7 @@ struct PlaylistListScreen: View {
 
 // MARK: - Rows and Cards
 
-private struct PlaylistGridCard: View {
+private struct PlaylistGridCard<Actions: View>: View {
     let name: String
     let detail: String
     let coverIDs: [String]
@@ -400,11 +402,14 @@ private struct PlaylistGridCard: View {
     let open: () -> Void
     let isPlaying: Bool
     let play: (() -> Void)?
+    @ViewBuilder let actions: Actions
 
     @Environment(\.showsTileTitles) private var showsTitles
 
     var body: some View {
-        Button(action: open) {
+        Menu {
+            actions
+        } label: {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 PlaylistArtwork(coverIDs: coverIDs, covers: covers)
                     .clipShape(.rect(cornerRadius: PlaylistMetric.cardRadius, style: .continuous))
@@ -415,7 +420,11 @@ private struct PlaylistGridCard: View {
                 }
             }
             .contentShape(.rect)
+        } primaryAction: {
+            open()
         }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
         .accessibilityLabel(Text(verbatim: "\(name), \(detail)"), isEnabled: !showsTitles)
         .buttonStyle(PressStyle())
         .overlay(alignment: .top) {

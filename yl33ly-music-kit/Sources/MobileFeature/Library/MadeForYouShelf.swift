@@ -73,9 +73,20 @@ struct MixShelfCard: View {
         let playback = session.playback
         let ids = playlists.tracks(of: entry.id)
         let isCurrent = playback.isPlaying(from: ids)
-        Button { navigator?.show(.playlist(entry.id)) } label: {
+        Menu {
+            Button("Play", systemImage: "play") { playback.playInOrder(ids) }
+            Button("Shuffle", systemImage: "shuffle") { playback.playShuffled(ids) }
+            if entry.playlist.mix == nil {
+                Divider()
+                ShelfChoiceButton(playlistID: entry.id, playlists: playlists)
+            }
+        } label: {
             MixTile(title: entry.title, detail: detail(count: ids.count), look: look, covers: session.covers)
+        } primaryAction: {
+            navigator?.show(.playlist(entry.id))
         }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
         .buttonStyle(PressStyle())
         .overlay(alignment: .topTrailing) {
             if !ids.isEmpty {
@@ -86,14 +97,6 @@ struct MixShelfCard: View {
                     if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) }
                 }
                 .padding(Spacing.m)
-            }
-        }
-        .contextMenu {
-            Button("Play", systemImage: "play") { playback.playInOrder(ids) }
-            Button("Shuffle", systemImage: "shuffle") { playback.playShuffled(ids) }
-            if entry.playlist.mix == nil {
-                Divider()
-                ShelfChoiceButton(playlistID: entry.id, playlists: playlists)
             }
         }
     }
