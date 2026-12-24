@@ -14,8 +14,7 @@ public final class ArtistSuggestions {
     private static let log = Logger(subsystem: AppProfile.bundleID, category: "ArtistSuggestions")
     private static let seedCount = 5
     private static let shelfLimit = 20
-    private static let pageLimit = 12
-    private static let knownLimit = 20
+    private static let pageLimit = 3
 
     public private(set) var shelf: [SuggestedArtist] = []
 
@@ -48,12 +47,12 @@ public final class ArtistSuggestions {
     public func related(from info: ArtistInfo) -> RelatedArtists {
         let library = LibraryArtists(knownArtists)
         var result = RelatedArtists()
-        result.known = info.similarArtists.compactMap { library.artist(key: $0.id) }
+        result.known = Array(info.similarArtists.lazy.compactMap { library.artist(key: $0.id) }.prefix(Self.pageLimit))
         return result
     }
 
     public func extend(_ related: RelatedArtists, artistID: String, name: String) async -> RelatedArtists {
-        guard OutsideService.listenBrainz.isEnabled, AppProfile.demoTrackCount == nil,
+        guard related.known.count < Self.pageLimit, OutsideService.listenBrainz.isEnabled, AppProfile.demoTrackCount == nil,
               let id = UUID(uuidString: artistID)?.uuidString.lowercased() else { return related }
         let similar: [SimilarArtistEntry]
         if let cached = entries[id] {
@@ -73,9 +72,10 @@ public final class ArtistSuggestions {
         let matches = similar
             .compactMap { library.artist(musicBrainzID: $0.id, name: $0.name) }
             .filter { seen.insert($0.id).inserted }
-        result.known += matches.prefix(max(0, Self.knownLimit - result.known.count))
+        result.known += matches.prefix(Self.pageLimit - result.known.count)
         result.suggested = Array(
-            SimilarArtistEntry.suggestions(from: similar, seeds: [id: name], library: library).prefix(Self.pageLimit)
+            SimilarArtistEntry.suggestions(from: similar, seeds: [id: name], library: library)
+                .prefix(Self.pageLimit - result.known.count)
         )
         return result
     }
