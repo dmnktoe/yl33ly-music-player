@@ -31,6 +31,8 @@ public final class Playback {
     public private(set) var equalizer: Equalizer
     public private(set) var endlessMix: EndlessMix?
     public private(set) var isFindingSimilarSongs = false
+    public private(set) var resumeAlbumID: String?
+    @ObservationIgnored public private(set) var resumePoint: ResumePoint?
 
     typealias EndlessSource = @MainActor (_ played: [TrackRow]) async -> [TrackRow]
     @ObservationIgnored private var endlessSource: EndlessSource?
@@ -139,6 +141,8 @@ public final class Playback {
         self.defaults = defaults
         scrobbles = ScrobbleBacklog(location: library.location)
         queueFile = QueueSnapshotFile(location: library.location)
+        resumePoint = ResumePoint.load(serverID: library.location.serverID, from: defaults)
+        resumeAlbumID = resumePoint?.albumID
         let (stream, continuation) = AsyncStream<@Sendable (AudioPlayer) async -> Void>.makeStream()
         commands = continuation
         defaults.register(defaults: [
@@ -219,12 +223,12 @@ public final class Playback {
 
     // MARK: - Controls
 
-    public func play(trackIDs: [String], startAt index: Int? = nil) {
+    public func play(trackIDs: [String], startAt index: Int? = nil, position: TimeInterval = 0) {
         guard !trackIDs.isEmpty else { return }
         endEndlessMix()
         queue.replace(with: trackIDs, startAt: index)
         consecutiveFailures = 0
-        start(queue.current, playing: true)
+        start(queue.current, playing: true, at: position)
     }
 
     public func albumTrackIDs(_ albumID: String) -> [String] {
@@ -252,6 +256,7 @@ public final class Playback {
         status = .paused
         send { await $0.pause() }
         reanchor(at: current, date: now)
+        moveResumePoint(to: current)
         saveQueueNow(toServer: true)
     }
 
@@ -309,6 +314,7 @@ public final class Playback {
     public func seek(to seconds: TimeInterval) {
         guard track != nil else { return }
         let target = min(max(seconds, 0), max(duration, 0))
+        moveResumePoint(to: target)
         defer { scheduleSave() }
         if needsReload {
             reanchor(at: target)
@@ -375,6 +381,47 @@ public final class Playback {
         case .all: setRepeatMode(.one)
         case .one: setRepeatMode(.off)
         }
+    }
+
+    // MARK: - Continue Listening
+
+    public func isPlaying(albumID: String) -> Bool {
+        isPlaying && track?.albumID == albumID
+    }
+
+    public func continueListening(to albumID: String) {
+        if track?.albumID == albumID {
+            togglePlayPause()
+            return
+        }
+        let trackIDs = albumTrackIDs(albumID)
+        guard !trackIDs.isEmpty else { return }
+        let point = resumePoint.flatMap { $0.albumID == albumID ? $0 : nil }
+        let (index, position) = point?.start(in: trackIDs) ?? (0, 0)
+        setShuffled(false)
+        play(trackIDs: trackIDs, startAt: index, position: position)
+    }
+
+    private func updateResumePoint(_ track: TrackRow, position: TimeInterval) {
+        guard startedAt > content.historyStart ?? .distantPast else { return }
+        setResumePoint(ResumePoint.updated(
+            resumePoint, track: track, position: position, listened: listened / .seconds(1), at: Date()
+        ))
+    }
+
+    private func moveResumePoint(to position: TimeInterval) {
+        guard let track else { return }
+        setResumePoint(resumePoint?.moved(to: position, in: track))
+    }
+
+    private func finishResumePoint(_ track: TrackRow) {
+        guard let resumePoint, resumePoint.trackID == track.id else { return }
+        setResumePoint(resumePoint.finished(track, albumTrackIDs: albumTrackIDs(resumePoint.albumID), at: Date()))
+    }
+
+    private func setResumePoint(_ point: ResumePoint?) {
+        resumePoint = point
+        if resumeAlbumID != point?.albumID { resumeAlbumID = point?.albumID }
     }
 
     // MARK: - Queue
@@ -510,7 +557,7 @@ public final class Playback {
         commands.yield(command)
     }
 
-    private func start(_ entry: Queue.Entry?, playing: Bool) {
+    private func start(_ entry: Queue.Entry?, playing: Bool, at requested: TimeInterval = 0) {
         guard let entry else {
             stop()
             return
@@ -536,8 +583,9 @@ public final class Playback {
         listened = .zero
         lastTick = nil
         didSubmit = false
-        load(row, at: 0, playing: playing)
-        reanchor(at: 0)
+        let position = row.duration > 0 ? min(max(requested, 0), Double(row.duration)) : max(requested, 0)
+        load(row, at: position, playing: playing)
+        reanchor(at: position)
         if playing { announce(row) }
         queueDidChangeTrack()
     }
@@ -627,6 +675,7 @@ public final class Playback {
             guard finished == token, let track else { return }
             listened += .seconds(0.5)
             submitIfListened(track)
+            finishResumePoint(track)
             consecutiveFailures = 0
             let wasPaused = status == .paused
             start(queue.advance(manually: false), playing: !wasPaused)
@@ -704,6 +753,7 @@ public final class Playback {
         if preloaded?.token == advanced { preloaded = nil }
         listened += .seconds(0.5)
         submitIfListened(previous)
+        finishResumePoint(previous)
         consecutiveFailures = 0
 
         var peek = queue
@@ -780,6 +830,7 @@ public final class Playback {
             reanchor(at: snapshot.position, date: date)
         }
         submitIfListened(track)
+        if status == .playing { updateResumePoint(track, position: snapshot.position) }
         planNext()
         if status == .playing { scheduleSave() }
 
@@ -944,11 +995,13 @@ public final class Playback {
         saveTask?.cancel()
         saveTask = nil
         guard restoreState == .done else { return }
+        resumePoint?.save(serverID: library.location.serverID, to: defaults)
         if !queueFile.save(queueSnapshot()) { Self.log.error("Play queue not saved") }
         scheduleServerSave(immediately: true)
     }
 
     private func writeQueue() {
+        resumePoint?.save(serverID: library.location.serverID, to: defaults)
         let snapshot = queueSnapshot()
         let file = queueFile
         let previous = writeTask

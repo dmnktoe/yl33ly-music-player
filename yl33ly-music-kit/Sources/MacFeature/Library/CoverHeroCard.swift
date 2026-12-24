@@ -15,6 +15,7 @@ struct CoverHeroCard: View {
     var openTitle: (() -> Void)?
     var openSubtitle: (() -> Void)?
 
+    var isPlaying = false
     var play: (() -> Void)?
 
     @State private var palette: ArtworkPalette?
@@ -121,7 +122,7 @@ struct CoverHeroCard: View {
 
     private func heroPlayButton(name: String, isTinted: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: "play.fill")
+            PlayPauseIcon(isPlaying: isPlaying)
                 .font(.system(size: Self.playGlyph, weight: .bold))
                 .foregroundStyle(isTinted ? Color.black : Palette.onAccent)
                 .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
@@ -134,8 +135,8 @@ struct CoverHeroCard: View {
             in: .circle
         )
         .padding(.trailing, CoverHeroCard.playTrailing)
-        .accessibilityLabel(Text("Play \(name)"))
-        .help(Text("Play \(name)"))
+        .accessibilityLabel(isPlaying ? Text("Pause \(name)") : Text("Play \(name)"))
+        .help(isPlaying ? Text("Pause \(name)") : Text("Play \(name)"))
     }
 
     private static let playGlyph: CGFloat = 20
