@@ -125,7 +125,7 @@ struct FavoritesScreen: View {
                 guard let start = ids.firstIndex(of: cards[index].id) else { return }
                 playback.play(trackIDs: ids, startAt: start)
             }
-            FavoritesHeadline(summary: summary, count: rows.count, alignment: .center)
+            FavoritesHeadline(summary: summary, count: rows.count, alignment: .center, showsEyebrow: false)
                 .padding(.horizontal, Self.margin)
             PlayShuffleButtons(
                 emphasis: .tinted(Palette.favorite),
@@ -139,11 +139,18 @@ struct FavoritesScreen: View {
         .frame(maxWidth: .infinity)
         .padding(.top, Spacing.xxl)
         .padding(.bottom, Spacing.xl)
-        .background { FavoritesBackdrop(glowCenter: .bottom, glowRadius: Self.glowRadius) }
+        .background {
+            VStack(spacing: 0) {
+                FavoritesBackdrop.night.frame(height: Self.backdropReach)
+                FavoritesBackdrop(glowCenter: .bottom, glowRadius: Self.glowRadius)
+            }
+            .padding(.top, -Self.backdropReach)
+        }
         .environment(\.colorScheme, .dark)
     }
 
     private static let glowRadius: CGFloat = 420
+    private static let backdropReach: CGFloat = 600
     private static let margin: CGFloat = Spacing.l + Spacing.xs
     private static let buttonsMaxWidth: CGFloat = 520
     private static let minimumArtists = TopArtistsShelf.minimum
