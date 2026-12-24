@@ -7,6 +7,7 @@ import Tokens
 
 final class TrackTableView: NSTableView {
     private var isTrimming = false
+    var shownByDefault: Set<TrackSortField> = []
     var coverMenu: ((NSPoint) -> NSMenu?)?
     var artworkHitView: ((NSPoint) -> NSView?)?
     var isPlaceholderRow: ((Int) -> Bool)?
@@ -106,6 +107,17 @@ final class TrackTableView: NSTableView {
     private func trackHover(_ event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         hoveredRow = visibleRect.contains(point) ? row(at: point) : -1
+    }
+
+    func showColumns(_ fields: Set<TrackSortField>, after neighbor: TrackSortField) {
+        for field in fields {
+            let identifier = NSUserInterfaceItemIdentifier(field.rawValue)
+            guard let column = tableColumn(withIdentifier: identifier), column.isHidden else { continue }
+            column.isHidden = false
+            let index = self.column(withIdentifier: identifier)
+            let target = self.column(withIdentifier: NSUserInterfaceItemIdentifier(neighbor.rawValue))
+            if target >= 0 { moveColumn(index, toColumn: index > target ? target + 1 : target) }
+        }
     }
 
     func fitColumns() {

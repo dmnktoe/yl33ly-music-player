@@ -299,9 +299,10 @@ struct ViewOptionsView: View {
         settings.textSize = .standard
         settings.stripes = true
         settings.lines = false
+        let shown = (presenter.table as? TrackTableView)?.shownByDefault ?? []
         for spec in TrackColumn.all {
             guard let column = presenter.column(spec.field) else { continue }
-            column.isHidden = spec.isHiddenByDefault
+            column.isHidden = spec.isHiddenByDefault && !shown.contains(spec.field)
             column.width = spec.width
         }
         presenter.table?.tableColumn(withIdentifier: TrackTable.positionColumn)?.width = TrackColumn.numberingWidth
