@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.14.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.13.0...v1.14.0) (2026-12-24)
+
+
+### What’s New
+
+* bring the new queue to the Mac and close the lyrics window from its button ([#363](https://github.com/dmnktoe/yl33ly-music-player/issues/363)) ([2c73156](https://github.com/dmnktoe/yl33ly-music-player/commit/2c731568a3b780036686031018dc3fbbf3459ebf))
+* continue albums where you stopped and show Pause while they play ([#361](https://github.com/dmnktoe/yl33ly-music-player/issues/361)) ([39e8d1f](https://github.com/dmnktoe/yl33ly-music-player/commit/39e8d1f187990d2d16c579fb0f99abc6de2e61f5))
+* **ios:** tidier playlist page and pull to refresh for playlists ([#364](https://github.com/dmnktoe/yl33ly-music-player/issues/364)) ([249837c](https://github.com/dmnktoe/yl33ly-music-player/commit/249837cf6a8dfdc1e676f05bf2c1f8f8e207a54b))
+* **macos:** show when songs were added in Recently Added and center the empty Home page ([#366](https://github.com/dmnktoe/yl33ly-music-player/issues/366)) ([8044028](https://github.com/dmnktoe/yl33ly-music-player/commit/8044028965cd09431b94fb96328caac60dd7ad5e))
+* show Made for You with your playlists and redesign Favorites and Most Played ([#365](https://github.com/dmnktoe/yl33ly-music-player/issues/365)) ([00fe445](https://github.com/dmnktoe/yl33ly-music-player/commit/00fe44598c4f5dbd31381fcb5caab3f4f55de435))
+
 ## [1.13.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.12.0...v1.13.0) (2026-12-23)
 
 
