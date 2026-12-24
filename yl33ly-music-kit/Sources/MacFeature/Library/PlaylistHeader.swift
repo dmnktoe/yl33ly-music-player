@@ -42,39 +42,10 @@ struct PlaylistHeader: View {
                 .frame(width: Self.artworkSide, height: Self.artworkSide)
                 .clipShape(.rect(cornerRadius: Radius.artwork))
                 .elevation(.artwork)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(kicker)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text(title)
-                    .font(.largeTitle.weight(.bold))
-                    .tracking(Self.titleTracking)
-                    .lineLimit(2)
-                    .textSelection(.enabled)
-                    .accessibilityAddTraits(.isHeader)
-                if !rows.isEmpty {
-                    Text(details)
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .frame(minHeight: DetailHeaderInsets.metadataHeight)
-                        .padding(.top, Spacing.xxs)
-                }
-                HStack(spacing: Spacing.m) {
-                    let ids = rows.map(\.id)
-                    let isSource = playback.isPlaying(fromAnyOrderOf: ids)
-                    PlayShuffleButtons(
-                        emphasis: .tinted(accentColor),
-                        isPlaying: isSource && playback.isPlaying,
-                        play: { isSource ? playback.togglePlayPause() : PagePlayback.play(ids, with: playback) },
-                        shuffle: { PagePlayback.shuffle(ids, with: playback) }
-                    )
-                    .animation(Motion.quick, value: accent)
-                    .frame(width: Self.buttonsWidth)
-                    .disabled(rows.isEmpty)
-                }
-                .padding(.top, Spacing.m)
-            }
+            PlaylistHeaderText(
+                kicker: kicker, title: title, details: details, accent: accentColor,
+                trackIDs: rows.map(\.id), playback: playback
+            )
             Spacer(minLength: 0)
         }
         .modifier(DetailHeaderInsets())
@@ -90,6 +61,48 @@ struct PlaylistHeader: View {
             let resolved = await HeaderAccents.accent(of: covers.first, covers: session.covers)
             guard !Task.isCancelled else { return }
             artworkAccent.update(resolved, for: covers.first)
+        }
+    }
+}
+
+struct PlaylistHeaderText: View {
+    let kicker: String
+    let title: String
+    let details: String
+    let accent: Color
+    let trackIDs: [String]
+    let playback: Playback
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(kicker)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(title)
+                .font(.largeTitle.weight(.bold))
+                .tracking(PlaylistHeader.titleTracking)
+                .lineLimit(2)
+                .textSelection(.enabled)
+                .accessibilityAddTraits(.isHeader)
+            if !trackIDs.isEmpty {
+                Text(details)
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(minHeight: DetailHeaderInsets.metadataHeight)
+                    .padding(.top, Spacing.xxs)
+            }
+            let isSource = playback.isPlaying(fromAnyOrderOf: trackIDs)
+            PlayShuffleButtons(
+                emphasis: .tinted(accent),
+                isPlaying: isSource && playback.isPlaying,
+                play: { isSource ? playback.togglePlayPause() : PagePlayback.play(trackIDs, with: playback) },
+                shuffle: { PagePlayback.shuffle(trackIDs, with: playback) }
+            )
+            .animation(Motion.quick, value: accent)
+            .frame(width: PlaylistHeader.buttonsWidth)
+            .disabled(trackIDs.isEmpty)
+            .padding(.top, Spacing.m)
         }
     }
 }

@@ -57,24 +57,14 @@ struct FavoritesView: View {
                 play(from: arrangement.leaders[index])
             }
             .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide, alignment: .bottom)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                FavoritesHeadline(
-                    summary: [
-                        Formats.songCount(arrangement.rows.count),
-                        Formats.totalDuration(seconds: arrangement.duration)
-                    ].joined(separator: " · "),
-                    count: arrangement.rows.count
-                )
-                let isSource = playback.isPlaying(fromAnyOrderOf: ids)
-                PlayShuffleButtons(
-                    emphasis: .tinted(Palette.favorite),
-                    isPlaying: isSource && playback.isPlaying,
-                    play: { isSource ? playback.togglePlayPause() : PagePlayback.play(ids, with: playback) },
-                    shuffle: { PagePlayback.shuffle(ids, with: playback) }
-                )
-                .frame(width: PlaylistHeader.buttonsWidth)
-                .padding(.top, Spacing.m)
-            }
+            PlaylistHeaderText(
+                kicker: String(localized: "Favorites"), title: String(localized: "Songs You Love"),
+                details: [
+                    Formats.songCount(arrangement.rows.count),
+                    Formats.totalDuration(seconds: arrangement.duration)
+                ].joined(separator: " · "),
+                accent: Palette.favorite, trackIDs: ids, playback: playback
+            )
             .layoutPriority(1)
             Spacer(minLength: Spacing.l)
             TopArtistsPanel(

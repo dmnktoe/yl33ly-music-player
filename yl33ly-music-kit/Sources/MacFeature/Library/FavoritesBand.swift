@@ -193,8 +193,6 @@ struct FavoritesHeadline: View {
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .lineLimit(1)
-                .frame(minHeight: DetailHeaderInsets.metadataHeight)
-                .padding(.top, Spacing.xxs)
         }
     }
 

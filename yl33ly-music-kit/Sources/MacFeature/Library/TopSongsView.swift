@@ -119,33 +119,10 @@ private struct TopSongsHeader: View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
             fan
                 .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide, alignment: .bottom)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Smart Playlist")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text(SmartList.mostPlayed.title)
-                    .font(.largeTitle.weight(.bold))
-                    .tracking(PlaylistHeader.titleTracking)
-                    .lineLimit(2)
-                    .textSelection(.enabled)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: details)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .frame(minHeight: DetailHeaderInsets.metadataHeight)
-                    .padding(.top, Spacing.xxs)
-                let isSource = playback.isPlaying(fromAnyOrderOf: ids)
-                PlayShuffleButtons(
-                    emphasis: .tinted(accentColor),
-                    isPlaying: isSource && playback.isPlaying,
-                    play: { isSource ? playback.togglePlayPause() : PagePlayback.play(ids, with: playback) },
-                    shuffle: { PagePlayback.shuffle(ids, with: playback) }
-                )
-                .frame(width: PlaylistHeader.buttonsWidth)
-                .padding(.top, Spacing.m)
-            }
+            PlaylistHeaderText(
+                kicker: String(localized: "Smart Playlist"), title: SmartList.mostPlayed.title, details: details,
+                accent: accentColor, trackIDs: ids, playback: playback
+            )
             Spacer(minLength: 0)
         }
         .modifier(DetailHeaderInsets())
