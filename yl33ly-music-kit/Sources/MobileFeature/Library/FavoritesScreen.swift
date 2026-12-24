@@ -15,8 +15,6 @@ struct FavoritesScreen: View {
     @AppStorage("mobileFavoritesShowsArtists") private var showsArtists = true
     @State private var arrangement = FavoritesArrangement()
     @State private var isReady = false
-    @State private var heroHeight: CGFloat = 0
-    @State private var barFade = BarFade()
 
     private struct Inputs: Equatable {
         var revision: Int
@@ -25,6 +23,7 @@ struct FavoritesScreen: View {
 
     private var playback: Playback { session.playback }
     private var rows: [TrackRow] { arrangement.rows }
+    private var order: Order { Order(rawValue: storedOrder) ?? .dateStarred }
 
     var body: some View {
         List {
@@ -54,53 +53,32 @@ struct FavoritesScreen: View {
         .listStyle(.plain)
         .animation(Motion.standard, value: showsArtists)
         .scrollContentBackground(.hidden)
-        .ignoresSafeArea(.container, edges: rows.isEmpty ? [] : .top)
-        .scrollEdgeEffectHidden(!rows.isEmpty, for: .top)
-        .onScrollGeometryChange(for: CGFloat.self) { geometry in
-            let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
-            let end = heroHeight * Self.heroTitleThreshold
-            return min(max((scrolled - end + FavoritesHeaderMetric.fade) / FavoritesHeaderMetric.fade, 0), 1)
-        } action: { _, progress in
-            barFade.progress = progress
-        }
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .navigationTitle("Favorites")
+        .navigationSubtitle(rows.isEmpty ? "" : summary)
         .navigationBarTitleDisplayMode(.inline)
-        .overlay(alignment: .top) {
-            if !rows.isEmpty {
-                FavoritesBarBackdrop(fade: barFade)
-            }
-        }
-        .toolbarColorScheme(rows.isEmpty ? nil : .dark, for: .navigationBar)
         .toolbar {
             if !rows.isEmpty {
-                ToolbarItem(placement: .topBarLeading) {
-                    FavoritesBarTitle(summary: summary, fade: barFade)
-                }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .principal) {
-                    Color.clear.frame(width: 0, height: 0)
-                }
-            }
-            if !rows.isEmpty {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Toggle(isOn: $showsArtists) {
-                        Label("Top Artists", systemImage: showsArtists ? "person.2.fill" : "person.2")
-                    }
-                    .disabled(arrangement.artists.count < Self.minimumArtists)
-                    .tint(.white)
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu("Sort", systemImage: "line.3.horizontal.decrease") {
                         Picker("Sort By", selection: $storedOrder) {
                             ForEach(Order.allCases) { order in
                                 Text(order.title).tag(order.rawValue)
                             }
                         }
+                        if arrangement.artists.count >= Self.minimumArtists {
+                            Toggle("Top Artists", systemImage: "person.2", isOn: $showsArtists)
+                        }
                     }
-                    .tint(.white)
                 }
             }
         }
+        .onAppear {
+            guard !isReady, session.content.isLoaded else { return }
+            arrangement = FavoritesArrangement.make(session.content.tracks, order: order)
+            isReady = true
+        }
         .task(id: Inputs(revision: session.content.revision, order: storedOrder)) {
-            let order = Order(rawValue: storedOrder) ?? .dateStarred
             let arranged = await FavoritesArrangement.arrange(session.content.tracks, order: order)
             guard !Task.isCancelled else { return }
             arrangement = arranged
@@ -128,40 +106,33 @@ struct FavoritesScreen: View {
     }
 
     private var hero: some View {
-        FavoritesHeader(coverIDs: arrangement.coverIDs, covers: session.covers) {
-            VStack(alignment: .leading, spacing: Spacing.l) {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("Favorites")
-                        .font(.largeTitle.weight(.bold))
-                        .tracking(-0.6)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(verbatim: summary)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(Emphasis.secondaryOnArtwork))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-                PlayShuffleButtons(
-                    emphasis: .onArtwork,
-                    isPlaying: playback.isPlaying(fromAnyOrderOf: rows.map(\.id)) && playback.isPlaying,
-                    play: {
-                        if playback.isPlaying(fromAnyOrderOf: rows.map(\.id)) {
-                            playback.togglePlayPause()
-                        } else {
-                            playback.playInOrder(rows.map(\.id))
-                        }
-                    },
-                    shuffle: { playback.playShuffled(rows.map(\.id)) }
-                )
-                .frame(maxWidth: Self.buttonsMaxWidth)
-            }
-            .foregroundStyle(.white)
+        let ids = rows.map(\.id)
+        let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
+        return VStack(spacing: Spacing.xl) {
+            FavoritesFan(coverIDs: arrangement.coverIDs, covers: session.covers)
+            PlayShuffleButtons(
+                emphasis: .tinted(Palette.favorite),
+                isPlaying: isCurrent && playback.isPlaying,
+                play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) } },
+                shuffle: { playback.playShuffled(ids) }
+            )
+            .frame(maxWidth: Self.buttonsMaxWidth)
             .padding(.horizontal, Self.margin)
-            .padding(.bottom, Spacing.xl)
-            .modifier(HeroContentFade(fade: barFade))
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heroHeight = $0 }
-        .padding(.bottom, Spacing.l)
+        .frame(maxWidth: .infinity)
+        .padding(.top, Spacing.l)
+        .padding(.bottom, Spacing.xl)
+        .background(alignment: .bottom) {
+            LinearGradient(
+                stops: [
+                    .init(color: Palette.favorite.opacity(Self.glow), location: Self.glowFadeStart),
+                    .init(color: Palette.favorite.opacity(0), location: 1)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: Self.glowHeight)
+            .accessibilityHidden(true)
+        }
     }
 
     // MARK: Artists
@@ -198,7 +169,9 @@ struct FavoritesScreen: View {
         .padding(.bottom, Spacing.l)
     }
 
-    private static let heroTitleThreshold: CGFloat = 0.7
+    private static let glow = 0.35
+    private static let glowHeight: CGFloat = 1200
+    private static let glowFadeStart = 0.5
     private static let margin: CGFloat = Spacing.l + Spacing.xs
     private static let buttonsMaxWidth: CGFloat = 520
     private static let minimumArtists = 3
@@ -233,77 +206,39 @@ private struct ArtistChip: View {
     private static let imageSize: CGFloat = 84
 }
 
-@Observable
-private final class BarFade {
-    var progress: CGFloat = 0
-}
-
-private struct FavoritesBarTitle: View {
-    let summary: String
-    let fade: BarFade
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Favorites")
-                .font(.headline)
-                .foregroundStyle(.white)
-            Text(verbatim: summary)
-                .font(.caption)
-                .foregroundStyle(.white.opacity(Emphasis.secondaryOnArtwork))
-        }
-        .lineLimit(1)
-        .fixedSize()
-        .accessibilityElement(children: .combine)
-        .opacity(fade.progress)
-        .offset(y: (1 - fade.progress) * Spacing.m)
-        .accessibilityHidden(fade.progress < 1)
-    }
-}
-
-private struct HeroContentFade: ViewModifier {
-    let fade: BarFade
-
-    func body(content: Content) -> some View {
-        content.opacity(1 - fade.progress)
-    }
-}
-
-private struct FavoritesBarBackdrop: View {
-    let fade: BarFade
-
-    var body: some View {
-        GeometryReader { proxy in
-            FavoritesBackdrop.plum
-                .frame(height: proxy.safeAreaInsets.top)
-                .ignoresSafeArea(edges: .top)
-                .opacity(fade.progress)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct FavoritesHeader<Content: View>: View {
+private struct FavoritesFan: View {
     let coverIDs: [String]
     let covers: CoverArtCache
-    @ViewBuilder let content: Content
 
     var body: some View {
-        content
-            .frame(maxWidth: .infinity)
-            .frame(height: FavoritesHeaderMetric.height, alignment: .bottom)
-            .background(alignment: .bottom) {
-                FavoritesBackdrop(coverIDs: coverIDs, covers: covers, stretch: FavoritesHeaderMetric.stretch)
-                    .frame(height: FavoritesHeaderMetric.height + FavoritesHeaderMetric.stretch)
+        ZStack {
+            ForEach(Array(coverIDs.prefix(Self.limit).enumerated()), id: \.element) { index, id in
+                let depth = CGFloat((index + 1) / 2)
+                let direction: CGFloat = index.isMultiple(of: 2) ? 1 : -1
+                CoverView(id: id, size: .large, covers: covers)
+                    .frame(width: Self.side, height: Self.side)
+                    .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+                            .strokeBorder(.white.opacity(Self.edgeOpacity), lineWidth: Stroke.hairline)
+                    }
+                    .elevation(index == 0 ? .artwork : .tile)
+                    .scaleEffect(1 - depth * Self.scaleStep)
+                    .rotationEffect(.degrees(depth * direction * Self.tilt), anchor: .bottom)
+                    .offset(x: depth * direction * Self.spread)
+                    .zIndex(-depth)
             }
-            .environment(\.colorScheme, .dark)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.side)
+        .accessibilityHidden(true)
     }
-}
 
-private enum FavoritesHeaderMetric {
-    static let height: CGFloat = 400
-    static let stretch: CGFloat = 800
-    static let fade: CGFloat = 40
+    private static let limit = 5
+    private static let side: CGFloat = 196
+    private static let spread: CGFloat = 62
+    private static let scaleStep: CGFloat = 0.14
+    private static let tilt: Double = 5
+    private static let edgeOpacity = 0.14
 }
-
 #endif

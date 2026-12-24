@@ -5,47 +5,35 @@ import Tokens
 public struct FavoritesBackdrop: View {
     let coverIDs: [String]
     let covers: CoverArtCache
-    let stretch: CGFloat
     let marqueeSpeed: CGFloat
     let marqueeOpacity: Double
 
-    public init(coverIDs: [String], covers: CoverArtCache, stretch: CGFloat = 0, marqueeSpeed: CGFloat = 18, marqueeOpacity: Double = 0.6) {
+    public init(coverIDs: [String], covers: CoverArtCache, marqueeSpeed: CGFloat = 18, marqueeOpacity: Double = 0.6) {
         self.coverIDs = coverIDs
         self.covers = covers
-        self.stretch = stretch
         self.marqueeSpeed = marqueeSpeed
         self.marqueeOpacity = marqueeOpacity
     }
 
     public var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                Self.night.frame(height: stretch)
-                LinearGradient(colors: [Self.night, Self.plum], startPoint: .top, endPoint: .bottom)
-            }
+            LinearGradient(colors: [Self.night, Self.plum], startPoint: .top, endPoint: .bottom)
             Color.clear
                 .overlay { marquee }
-                .visualEffect { [stretch] content, proxy in
-                    let pull = min(max(proxy.frame(in: .global).minY + stretch, 0), stretch)
-                    return content.offset(y: -pull / 2)
-                }
                 .opacity(marqueeOpacity)
             RadialGradient(
                 colors: [Palette.favorite.opacity(Self.glow), .clear],
                 center: .bottom, startRadius: 0, endRadius: Self.glowRadius
             )
-            VStack(spacing: 0) {
-                Self.night.opacity(Self.topShade).frame(height: stretch)
-                LinearGradient(
-                    stops: [
-                        .init(color: Self.night.opacity(Self.topShade), location: 0),
-                        .init(color: .clear, location: 0.3),
-                        .init(color: Self.plum.opacity(Self.bottomShade), location: 0.62),
-                        .init(color: Self.plum, location: 1)
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-            }
+            LinearGradient(
+                stops: [
+                    .init(color: Self.night.opacity(Self.topShade), location: 0),
+                    .init(color: .clear, location: 0.3),
+                    .init(color: Self.plum.opacity(Self.bottomShade), location: 0.62),
+                    .init(color: Self.plum, location: 1)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
         }
         .clipped()
         .accessibilityHidden(true)
@@ -62,7 +50,6 @@ public struct FavoritesBackdrop: View {
         }
         .rotationEffect(.degrees(Self.tilt))
         .scaleEffect(Self.marqueeScale)
-        .offset(y: stretch / 2)
     }
 
     public static let night = Color(red: 0.06, green: 0.02, blue: 0.06)

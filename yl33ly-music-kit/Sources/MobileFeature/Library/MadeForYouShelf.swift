@@ -23,7 +23,7 @@ struct MadeForYouShelf: View {
                     header(offersMore: entries.count > limit)
                     LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.m) {
                         ForEach(showsAll ? entries : Array(entries.prefix(limit))) { entry in
-                            card(entry, now: context.date)
+                            MixShelfCard(entry: entry, covers: covers[entry.id] ?? [], session: session, now: context.date)
                         }
                     }
                 }
@@ -49,13 +49,44 @@ struct MadeForYouShelf: View {
         }
     }
 
-    private func card(_ entry: MixShelfEntry, now: Date) -> some View {
+    private var limit: Int { isCompact ? Self.compactLimit : Self.regularLimit }
+
+    private var columns: [GridItem] {
+        GridColumns.items(isCompact ? 2 : 4, spacing: Spacing.m)
+    }
+
+    private static let compactLimit = 6
+    private static let regularLimit = 8
+}
+
+struct MixShelfCard: View {
+    let entry: MixShelfEntry
+    var covers: [String] = []
+    let session: AppModel.Session
+    let now: Date
+
+    @Environment(Navigator.self) private var navigator: Navigator?
+
+    private var playlists: PlaylistsModel { session.playlists }
+
+    var body: some View {
         let playback = session.playback
         let ids = playlists.tracks(of: entry.id)
         let isCurrent = playback.isPlaying(from: ids)
-        return NavigationLink(value: MobileRoute.playlist(entry.id)) {
-            MixTile(title: entry.title, detail: detail(entry, count: ids.count, now: now), look: look(entry), covers: session.covers)
+        Menu {
+            Button("Play", systemImage: "play") { playback.playInOrder(ids) }
+            Button("Shuffle", systemImage: "shuffle") { playback.playShuffled(ids) }
+            if entry.playlist.mix == nil {
+                Divider()
+                ShelfChoiceButton(playlistID: entry.id, playlists: playlists)
+            }
+        } label: {
+            MixTile(title: entry.title, detail: detail(count: ids.count), look: look, covers: session.covers)
+        } primaryAction: {
+            navigator?.show(.playlist(entry.id))
         }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
         .buttonStyle(PressStyle())
         .overlay(alignment: .topTrailing) {
             if !ids.isEmpty {
@@ -68,34 +99,17 @@ struct MadeForYouShelf: View {
                 .padding(Spacing.m)
             }
         }
-        .contextMenu {
-            Button("Play", systemImage: "play") { playback.playInOrder(ids) }
-            Button("Shuffle", systemImage: "shuffle") { playback.playShuffled(ids) }
-            if entry.playlist.mix == nil {
-                Divider()
-                ShelfChoiceButton(playlistID: entry.id, playlists: playlists)
-            }
-        }
     }
 
-    private func detail(_ entry: MixShelfEntry, count: Int, now: Date) -> String {
+    private func detail(count: Int) -> String {
         entry.playlist.mix?.freshness(on: now)
             ?? Formats.count(count, one: String(localized: "song"), many: String(localized: "songs"))
     }
 
-    private func look(_ entry: MixShelfEntry) -> MixTile.Look {
+    private var look: MixTile.Look {
         if let mix = entry.playlist.mix { return .symbol(mix.systemImage, tint: mix.tint.color) }
-        return .artwork(covers[entry.id] ?? [])
+        return .artwork(covers)
     }
-
-    private var limit: Int { isCompact ? Self.compactLimit : Self.regularLimit }
-
-    private var columns: [GridItem] {
-        GridColumns.items(isCompact ? 2 : 4, spacing: Spacing.m)
-    }
-
-    private static let compactLimit = 6
-    private static let regularLimit = 8
 }
 
 struct ShelfChoiceButton: View {

@@ -21,6 +21,7 @@ struct Sidebar: View {
     @AppStorage("sidebarArtworkExpanded") private var isArtworkExpanded = true
     @AppStorage("sidebarShowsSmartPlaylists") private var showsSmartPlaylists = true
     @AppStorage("sidebarShowsPlaylists") private var showsPlaylists = true
+    @AppStorage("sidebarShowsMixes") private var showsMixes = true
     @AppStorage(SettingsKey.showMadeForYou, store: AppProfile.defaults) private var showsMadeForYou = true
     @Environment(\.undoManager) private var undoManager
 
@@ -128,6 +129,19 @@ struct Sidebar: View {
                     model.create()
                 }
             }
+
+            if !model.ownSectionMixes.isEmpty {
+                Section {
+                    if showsMixes {
+                        ForEach(MixShelf.arrange(model.ownSectionMixes)) { entry in
+                            MixSidebarRow(entry: entry, session: session)
+                                .sidebarItem(SidebarItem.playlist(entry.id), selected: model.selection)
+                        }
+                    }
+                } header: {
+                    SectionHeader(title: "Made for You", isExpanded: $showsMixes)
+                }
+            }
         }
         .listStyle(.sidebar)
         .symbolContextMenu(forSelectionType: SidebarItem.self) { items in
@@ -176,9 +190,9 @@ struct Sidebar: View {
 
 private struct SectionHeader: View {
     let title: LocalizedStringKey
-    let addTitle: String
+    var addTitle = ""
     @Binding var isExpanded: Bool
-    let action: () -> Void
+    var action: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 2) {
@@ -190,9 +204,11 @@ private struct SectionHeader: View {
             .rotationEffect(.degrees(isExpanded ? 90 : 0))
             .accessibilityLabel(isExpanded ? String(localized: "Collapse Section") : String(localized: "Expand Section"))
             .help(isExpanded ? String(localized: "Collapse Section") : String(localized: "Expand Section"))
-            HeaderButton(systemImage: "plus", action: action)
-                .accessibilityLabel(addTitle)
-                .help(addTitle)
+            if let action {
+                HeaderButton(systemImage: "plus", action: action)
+                    .accessibilityLabel(addTitle)
+                    .help(addTitle)
+            }
         }
         .padding(.trailing, Spacing.l - Spacing.xxs)
     }
@@ -215,6 +231,26 @@ private struct HeaderButton: View {
         .buttonStyle(.plain)
         .onHover { hovering in
             withAnimation(.easeOut(duration: 0.12)) { isHovered = hovering }
+        }
+    }
+}
+
+private struct MixSidebarRow: View {
+    let entry: MixShelfEntry
+    let session: AppModel.Session
+
+    var body: some View {
+        let playback = session.playback
+        let ids = session.playlists.tracks(of: entry.id)
+        SidebarRow(
+            Text(verbatim: entry.title), systemImage: entry.playlist.mix?.systemImage ?? "music.note.list", count: ids.count,
+            source: playback.isPlaying(fromAnyOrderOf: ids) ? playback : nil
+        )
+        .symbolContextMenu {
+            Button("Play", systemImage: TrackMenuIcon.play) { PagePlayback.play(ids, with: playback) }
+            Button("Shuffle", systemImage: "shuffle") { PagePlayback.shuffle(ids, with: playback) }
+            Button("Play Next", systemImage: TrackMenuIcon.playNext) { playback.playNext(ids) }
+            Button("Add to Up Next", systemImage: TrackMenuIcon.enqueue) { playback.enqueue(ids) }
         }
     }
 }

@@ -4,7 +4,7 @@ import SwiftUI
 
 struct MarqueeText: UIViewRepresentable {
     let text: String
-    let style: UIFont.TextStyle
+    var style: UIFont.TextStyle?
     var weight: UIFont.Weight = .regular
     var color: UIColor = .label
 
@@ -19,14 +19,21 @@ struct MarqueeText: UIViewRepresentable {
     }
 
     func updateUIView(_ label: MarqueeLabel, context: Context) {
-        let base = UIFont.preferredFont(forTextStyle: style, compatibleWith: Self.defaultSize)
-        let font = UIFont.systemFont(ofSize: base.pointSize, weight: weight)
-        label.font = UIFontMetrics(forTextStyle: style).scaledFont(for: font)
+        label.font = font(in: context.environment)
         label.textColor = color
         if label.text != text {
             label.text = text
             label.restartLabel()
         }
+    }
+
+    private func font(in environment: EnvironmentValues) -> UIFont {
+        guard let style else {
+            return (environment.font ?? .body).resolve(in: environment.fontResolutionContext).ctFont
+        }
+        let base = UIFont.preferredFont(forTextStyle: style, compatibleWith: Self.defaultSize)
+        let font = UIFont.systemFont(ofSize: base.pointSize, weight: weight)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: font)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView label: MarqueeLabel, context: Context) -> CGSize? {

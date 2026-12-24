@@ -120,6 +120,8 @@ public final class PlaylistsModel {
 
     public var hasShelfEntries: Bool { all.contains { $0.mix != nil || shelfChoices.contains($0.id) } }
 
+    public var ownSectionMixes: [Summary] { showsMixShelf ? all.filter { $0.mix != nil } : [] }
+
     public func isOnShelf(_ id: String) -> Bool { shelfChoices.contains(id) }
 
     public func setOnShelf(_ isOnShelf: Bool, for id: String) {
