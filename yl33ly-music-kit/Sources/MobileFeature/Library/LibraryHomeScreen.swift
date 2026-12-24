@@ -67,7 +67,7 @@ struct LibraryHomeScreen: View {
 
     var body: some View {
         home
-        .navigationTitle("yl33ly Music")
+        .navigationTitle("Home")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             if syncStatus == .failed {
