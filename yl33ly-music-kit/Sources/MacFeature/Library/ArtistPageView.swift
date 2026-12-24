@@ -608,37 +608,33 @@ struct ArtistPageView: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text("Similar Artists")
                 .font(.title3.weight(.semibold))
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: Spacing.xl) {
-                    ForEach(related.known) { artist in
-                        Button {
-                            pages.open(.artist(artist.id))
-                        } label: {
-                            VStack(spacing: Spacing.s) {
-                                ArtistImage(
-                                    id: session.content.artistCovers.coverArt(artistKey: artist.id),
-                                    size: .grid, covers: session.covers
-                                )
-                                .frame(width: Self.similarSide, height: Self.similarSide)
-                                .elevation(.tile)
-                                Text(verbatim: artist.name)
-                                    .font(.callout.weight(.medium))
-                                    .lineLimit(1)
-                                    .frame(width: Self.similarSide)
-                            }
-                            .contentShape(.rect)
+            HStack(alignment: .top, spacing: Spacing.xl) {
+                ForEach(related.known) { artist in
+                    Button {
+                        pages.open(.artist(artist.id))
+                    } label: {
+                        VStack(spacing: Spacing.s) {
+                            ArtistImage(
+                                id: session.content.artistCovers.coverArt(artistKey: artist.id),
+                                size: .grid, covers: session.covers
+                            )
+                            .frame(width: Self.similarSide, height: Self.similarSide)
+                            .elevation(.tile)
+                            Text(verbatim: artist.name)
+                                .font(.callout.weight(.medium))
+                                .lineLimit(1)
+                                .frame(width: Self.similarSide)
                         }
-                        .buttonStyle(.plain)
-                        .pointerStyle(.link)
+                        .contentShape(.rect)
                     }
-                    ForEach(related.suggested) { artist in
-                        SuggestedArtistButton(artist: artist, session: session)
-                            .frame(width: Self.similarSide)
-                    }
+                    .buttonStyle(.plain)
+                    .pointerStyle(.link)
                 }
-                .padding(.vertical, Spacing.xs)
+                ForEach(related.suggested) { artist in
+                    SuggestedArtistButton(artist: artist, session: session)
+                        .frame(width: Self.similarSide)
+                }
             }
-            .scrollIndicators(.hidden)
         }
     }
 

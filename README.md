@@ -84,7 +84,7 @@ on the mac a full library manager: home page, track table, column browser, album
 | ◆ **mac** | track table, column browser, album grid, cover flow, mini player, menu bar player, get info, duplicate and gap checks, a shortcut for everything, updates through [sparkle](https://sparkle-project.org) |
 | ♥ **iphone and ipad** | tabs and home sections you arrange yourself, full player, a queue you can reorder, background audio, airplay, home screen quick actions, now playing and most played widgets. not part of a release yet |
 | ◎ **apple watch** | now playing with artwork, the queue, shuffle and repeat, favourites, iphone volume on the digital crown, albums, mixes, playlists and radio from your library, complications and a smart stack widget. the music plays on the iphone. not part of a release yet |
-| ◇ **outside services** | missing album tracks and artist details from [musicbrainz](https://musicbrainz.org), similar artists from [listenbrainz](https://listenbrainz.org), station icons. each one has its own switch, listenbrainz is off until you turn it on |
+| ◇ **outside services** | missing album tracks, artist details and pictures of suggested artists from [musicbrainz](https://musicbrainz.org) and wikimedia commons, similar artists from [listenbrainz](https://listenbrainz.org), station icons. each one has its own switch, listenbrainz is off until you turn it on |
 
 ▰▱▰▱▰▱ english, with a german translation
 

@@ -113,6 +113,7 @@ public enum SettingsKey {
     public static let mobileAlbumColumnsRegular = "mobileAlbumColumnsRegular"
     public static let mobileTileTitles = "mobileTileTitles"
     public static let mobileHomeSections = "mobileHomeSections"
+    public static let homeSections = "homeSections"
     public static let mobileHomeBrowse = "mobileHomeBrowse"
     public static let mobilePlayerBackground = "mobilePlayerBackground"
     public static let mobilePlayerProgress = "mobilePlayerProgress"

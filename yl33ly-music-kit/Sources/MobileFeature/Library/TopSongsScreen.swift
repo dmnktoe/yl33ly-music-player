@@ -22,6 +22,16 @@ struct TopSongsScreen: View {
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
+                    let artists = PlayLeader.artists(of: rows)
+                    if artists.count >= TopArtistsShelf.minimum {
+                        TopArtistsShelf(
+                            entries: artists.map { TopArtistsShelf.Entry(id: $0.id, name: $0.name, detail: playCount($0.plays)) },
+                            session: session, margin: Self.margin
+                        )
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
                 }
                 .listSectionSeparator(.hidden)
                 Section {
@@ -95,7 +105,7 @@ struct TopSongsScreen: View {
         .padding(.top, Spacing.l)
         .padding(.bottom, Spacing.xl)
         .background(alignment: .top) {
-            LeadersGlow(coverIDs: rows.prefix(Self.leaderCount).map(\.coverArt), covers: session.covers)
+            CoverGlow(coverIDs: rows.prefix(Self.leaderCount).map(\.coverArt), covers: session.covers, side: Self.glowSide)
         }
     }
 
@@ -105,20 +115,16 @@ struct TopSongsScreen: View {
         return Menu {
             TrackMenu(track: track, session: session)
         } label: {
-            LeaderTile(
-                rank: rank, track: track, detail: playCount(track.playCount), covers: session.covers,
-                side: side, medalOverhang: medal / 2
+            PodiumTile(
+                rank: rank, title: track.title, detail: playCount(track.playCount), coverID: track.coverArt,
+                covers: session.covers, side: side, medal: medal
             )
         } primaryAction: {
             playback.play(trackIDs: ids, startAt: rank - 1)
         }
         .menuStyle(.button)
         .buttonStyle(PressStyle())
-        .overlay(alignment: .top) {
-            GlassMedal(rank: rank, side: medal)
-                .offset(y: side - medal / 2)
-                .allowsHitTesting(false)
-        }
+        .podiumMedal(rank: rank, tile: side, medal: medal)
     }
 
     private static let margin: CGFloat = Spacing.l + Spacing.xs
@@ -128,132 +134,7 @@ struct TopSongsScreen: View {
     private static let otherSide: CGFloat = 96
     private static let firstMedal: CGFloat = 44
     private static let otherMedal: CGFloat = 34
-}
-
-// MARK: - Leaders
-
-private struct LeaderTile: View {
-    let rank: Int
-    let track: TrackRow
-    let detail: String
-    let covers: CoverArtCache
-    let side: CGFloat
-    let medalOverhang: CGFloat
-
-    var body: some View {
-        VStack(spacing: Spacing.s) {
-            CoverView(id: track.coverArt, size: rank == 1 ? .large : .grid, covers: covers)
-                .frame(width: side, height: side)
-                .clipShape(shape)
-                .overlay { shape.strokeBorder(.white.opacity(Self.edgeOpacity), lineWidth: Stroke.hairline) }
-                .elevation(rank == 1 ? .artwork : .tile)
-                .padding(.bottom, medalOverhang)
-            VStack(spacing: Spacing.xxs) {
-                Text(verbatim: track.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text(verbatim: detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-            .frame(width: side)
-        }
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: "\(rank), \(track.title), \(detail)"))
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: rank == 1 ? Radius.artwork : Radius.tile, style: .continuous)
-    }
-
-    private static let edgeOpacity = 0.14
-}
-
-private struct GlassMedal: View {
-    let rank: Int
-    let side: CGFloat
-
-    var body: some View {
-        Text(verbatim: rank.formatted())
-            .font(.system(size: side * Self.numeralScale, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(Self.numeralShade), radius: 1, y: 1)
-            .frame(width: side, height: side)
-            .background {
-                Circle()
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(Self.sheen), .clear, .black.opacity(Self.shade)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    ))
-            }
-            .overlay {
-                Circle().strokeBorder(
-                    AngularGradient(
-                        colors: [.white.opacity(Self.rimLight), metal, .white.opacity(Self.rimFaint), metal, .white.opacity(Self.rimLight)],
-                        center: .center, angle: .degrees(Self.rimAngle)
-                    ),
-                    lineWidth: Self.rimWidth
-                )
-            }
-            .glassEffect(.regular.tint(metal.opacity(Self.tint)), in: .circle)
-            .elevation(.control)
-            .accessibilityHidden(true)
-    }
-
-    private var metal: Color {
-        switch rank {
-        case 1: Color(red: 0.95, green: 0.7, blue: 0.16)
-        case 2: Color(red: 0.6, green: 0.65, blue: 0.73)
-        default: Color(red: 0.78, green: 0.47, blue: 0.27)
-        }
-    }
-
-    private static let numeralScale = 0.5
-    private static let numeralShade = 0.25
-    private static let sheen = 0.45
-    private static let shade = 0.14
-    private static let rimLight = 0.95
-    private static let rimFaint = 0.35
-    private static let rimAngle = 225.0
-    private static let rimWidth: CGFloat = 1.5
-    private static let tint = 0.85
-}
-
-private struct LeadersGlow: View {
-    let coverIDs: [String?]
-    let covers: CoverArtCache
-
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        ZStack {
-            ForEach(Array(coverIDs.enumerated()), id: \.offset) { index, id in
-                CoverView(id: id, size: .thumbnail, covers: covers)
-                    .frame(width: Self.side, height: Self.side)
-                    .clipShape(.circle)
-                    .blur(radius: Self.blur)
-                    .offset(x: Self.offsets[index])
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.side)
-        .saturation(colorScheme == .dark ? Self.darkSaturation : Self.lightSaturation)
-        .brightness(colorScheme == .dark ? 0 : Self.lightLift)
-        .opacity(colorScheme == .dark ? Self.darkOpacity : Self.lightOpacity)
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
-    }
-
-    private static let offsets: [CGFloat] = [0, -150, 150]
-    private static let side: CGFloat = 300
-    private static let blur: CGFloat = 60
-    private static let darkSaturation = 1.6
-    private static let lightSaturation = 2.2
-    private static let lightLift = 0.3
-    private static let lightOpacity = 0.45
-    private static let darkOpacity = 0.6
+    private static let glowSide: CGFloat = 300
 }
 
 // MARK: - Rows

@@ -53,32 +53,20 @@ struct FavoritesView: View {
 
     private var banner: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
-            PlaylistArtwork(coverIDs: CompilationMosaic.tiles(Array(arrangement.coverIDs.prefix(4))), covers: session.covers)
-                .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide)
-                .clipShape(.rect(cornerRadius: Radius.artwork))
-                .elevation(.artwork)
+            FavoritesFan(cards: fanCards, covers: session.covers, side: Self.fanSide) { index in
+                play(from: arrangement.leaders[index])
+            }
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Smart Playlist")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text("Favorites")
-                    .font(.largeTitle.weight(.bold))
-                    .tracking(PlaylistHeader.titleTracking)
-                    .lineLimit(2)
-                    .textSelection(.enabled)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: [
-                    Formats.songCount(arrangement.rows.count),
-                    Formats.totalDuration(seconds: arrangement.duration)
-                ].joined(separator: " · "))
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .frame(minHeight: DetailHeaderInsets.metadataHeight)
-                    .padding(.top, Spacing.xxs)
+                FavoritesHeadline(
+                    summary: [
+                        Formats.songCount(arrangement.rows.count),
+                        Formats.totalDuration(seconds: arrangement.duration)
+                    ].joined(separator: " · "),
+                    count: arrangement.rows.count
+                )
                 let isSource = playback.isPlaying(fromAnyOrderOf: ids)
                 PlayShuffleButtons(
-                    emphasis: .neutral,
+                    emphasis: .tinted(Palette.favorite),
                     isPlaying: isSource && playback.isPlaying,
                     play: { isSource ? playback.togglePlayPause() : PagePlayback.play(ids, with: playback) },
                     shuffle: { PagePlayback.shuffle(ids, with: playback) }
@@ -86,82 +74,40 @@ struct FavoritesView: View {
                 .frame(width: PlaylistHeader.buttonsWidth)
                 .padding(.top, Spacing.m)
             }
+            .layoutPriority(1)
             Spacer(minLength: Spacing.l)
-            if arrangement.artists.count >= Self.minimumArtists {
-                artists.frame(maxHeight: .infinity, alignment: .center)
-            }
+            TopArtistsPanel(
+                entries: arrangement.artists.map { artist in
+                    TopArtistsPanel.Entry(
+                        id: artist.id, name: artist.name,
+                        detail: Formats.count(artist.count, one: String(localized: "song"), many: String(localized: "songs"))
+                    )
+                },
+                session: session
+            ) { pages.open(.artist($0)) }
+            .frame(maxHeight: .infinity, alignment: .center)
         }
-        .foregroundStyle(.white)
         .modifier(DetailHeaderInsets())
         .frame(height: Self.height)
-        .frame(maxWidth: .infinity)
-        .background { FavoritesBackdrop(coverIDs: arrangement.coverIDs, covers: session.covers, marqueeSpeed: 9, marqueeOpacity: 0.4) }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { FavoritesBackdrop(glowCenter: .bottomLeading) }
         .environment(\.colorScheme, .dark)
     }
 
-    private var artists: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("Top Artists")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
-            ViewThatFits(in: .horizontal) {
-                ForEach([Self.artistLimit, 4, 3], id: \.self) { limit in
-                    artistRow(limit: limit)
-                }
-            }
+    private var fanCards: [FavoritesFan.Card] {
+        arrangement.leaders.prefix(Self.fanCount).map { row in
+            FavoritesFan.Card(id: row.id, coverID: row.coverArt, label: "\(row.title) – \(row.artist)")
         }
     }
 
-    private func artistRow(limit: Int) -> some View {
-        HStack(alignment: .top, spacing: Spacing.m) {
-            ForEach(arrangement.artists.prefix(limit)) { artist in
-                Button {
-                    pages.open(.artist(artist.id))
-                } label: {
-                    FavoriteArtistChip(
-                        name: artist.name.isEmpty ? String(localized: "Unknown Artist") : artist.name,
-                        detail: Formats.count(artist.count, one: String(localized: "song"), many: String(localized: "songs")),
-                        coverID: session.content.artistCovers.coverArt(artistKey: artist.id),
-                        covers: session.covers
-                    )
-                }
-                .buttonStyle(.plain)
-                .help("Show Artist")
-            }
-        }
-        .fixedSize()
+    private func play(from row: TrackRow) {
+        guard let index = ids.firstIndex(of: row.id) else { return }
+        playback.setShuffled(false)
+        playback.play(trackIDs: ids, startAt: index)
     }
 
     private static let height = PlaylistHeader.height
-    private static let minimumArtists = 3
-    private static let artistLimit = 5
-}
-
-private struct FavoriteArtistChip: View {
-    let name: String
-    let detail: String
-    let coverID: String?
-    let covers: CoverArtCache
-
-    var body: some View {
-        VStack(spacing: Spacing.xs) {
-            ArtistImage(id: coverID, size: .grid, covers: covers)
-                .frame(width: Self.side, height: Self.side)
-                .elevation(.tile)
-            VStack(spacing: 0) {
-                Text(name)
-                    .font(.caption.weight(.medium))
-                Text(detail)
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(Emphasis.secondaryOnArtwork))
-            }
-            .lineLimit(1)
-        }
-        .frame(width: Self.side + Spacing.m)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-    }
-
-    private static let side: CGFloat = 72
+    private static let fanSide: CGFloat = 164
+    private static let fanCount = 3
 }
 #endif
