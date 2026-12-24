@@ -56,6 +56,7 @@ struct FavoritesView: View {
             FavoritesFan(cards: fanCards, covers: session.covers, side: Self.fanSide) { index in
                 play(from: arrangement.leaders[index])
             }
+            .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide, alignment: .bottom)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 FavoritesHeadline(
                     summary: [
@@ -107,7 +108,7 @@ struct FavoritesView: View {
     }
 
     private static let height = PlaylistHeader.height
-    private static let fanSide: CGFloat = 164
     private static let fanCount = 3
+    private static let fanSide = PlaylistHeader.artworkSide / CoverFanMetric.width(count: fanCount, side: 1)
 }
 #endif

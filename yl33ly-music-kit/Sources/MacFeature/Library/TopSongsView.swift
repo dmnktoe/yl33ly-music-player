@@ -24,7 +24,7 @@ struct TopSongsView: View {
         let rows = session.content.rows(for: keepOrder ? (visibleOrder ?? ranked) : ranked)
         VStack(spacing: 0) {
             if !rows.isEmpty {
-                TopSongsHeader(rows: rows, session: session) { pages.open(.artist($0)) }
+                TopSongsHeader(rows: rows, session: session)
                     .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             }
             list(rows)
@@ -97,7 +97,6 @@ struct TopSongsView: View {
 private struct TopSongsHeader: View {
     let rows: [TrackRow]
     let session: AppModel.Session
-    let openArtist: (String) -> Void
 
     @State private var artworkAccent = HeaderAccentState()
 
@@ -118,7 +117,8 @@ private struct TopSongsHeader: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
-            podium
+            fan
+                .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide, alignment: .bottom)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Smart Playlist")
                     .font(.subheadline.weight(.semibold))
@@ -146,15 +146,7 @@ private struct TopSongsHeader: View {
                 .frame(width: PlaylistHeader.buttonsWidth)
                 .padding(.top, Spacing.m)
             }
-            .layoutPriority(1)
-            Spacer(minLength: Spacing.l)
-            TopArtistsPanel(
-                entries: PlayLeader.artists(of: rows).map { artist in
-                    TopArtistsPanel.Entry(id: artist.id, name: artist.name, detail: playCount(artist.plays))
-                },
-                session: session, open: openArtist
-            )
-            .frame(maxHeight: .infinity, alignment: .center)
+            Spacer(minLength: 0)
         }
         .modifier(DetailHeaderInsets())
         .frame(height: PlaylistHeader.height)
@@ -175,32 +167,25 @@ private struct TopSongsHeader: View {
         }
     }
 
-    private var podium: some View {
-        HStack(alignment: .bottom, spacing: Spacing.m) {
-            if rows.count > 1 { place(2) }
-            place(1)
-            if rows.count > 2 { place(3) }
+    private var fan: some View {
+        let leaders = Array(rows.prefix(Self.places))
+        return CoverFan(ids: leaders.map(\.id), side: Self.fanSide) { index in
+            let track = leaders[index]
+            Button {
+                playback.play(trackIDs: ids, startAt: index)
+            } label: {
+                FanCover(
+                    coverID: track.coverArt, covers: session.covers, index: index, side: Self.fanSide,
+                    medal: .rank(index + 1)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: "\(index + 1), \(track.title), \(playCount(track.playCount))"))
+            .help(Text(verbatim: "\(track.title) – \(track.artist), \(playCount(track.playCount))"))
         }
-        .background(alignment: .top) {
-            CoverGlow(coverIDs: rows.prefix(Self.places).map(\.coverArt), covers: session.covers, side: Self.glowSide)
+        .background {
+            CoverGlow(coverIDs: leaders.map(\.coverArt), covers: session.covers, side: Self.fanSide * Self.glowScale)
         }
-    }
-
-    private func place(_ rank: Int) -> some View {
-        let track = rows[rank - 1]
-        let side = rank == 1 ? Self.firstSide : Self.otherSide
-        let medal = rank == 1 ? Self.firstMedal : Self.otherMedal
-        return Button {
-            playback.play(trackIDs: ids, startAt: rank - 1)
-        } label: {
-            PodiumTile(
-                rank: rank, title: track.title, detail: playCount(track.playCount), coverID: track.coverArt,
-                covers: session.covers, side: side, medal: medal
-            )
-        }
-        .buttonStyle(.plain)
-        .podiumMedal(rank: rank, tile: side, medal: medal)
-        .help(Text(verbatim: "\(track.title) – \(track.artist)"))
     }
 
     private func playCount(_ count: Int) -> String {
@@ -208,10 +193,7 @@ private struct TopSongsHeader: View {
     }
 
     private static let places = 3
-    private static let firstSide: CGFloat = 120
-    private static let otherSide: CGFloat = 84
-    private static let firstMedal: CGFloat = 38
-    private static let otherMedal: CGFloat = 30
-    private static let glowSide: CGFloat = 220
+    private static let fanSide = PlaylistHeader.artworkSide / CoverFanMetric.width(count: places, side: 1)
+    private static let glowScale: CGFloat = 1.5
 }
 #endif
