@@ -8071,6 +8071,16 @@
         }
       }
     },
+    "Your Playlists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Playlists"
+          }
+        }
+      }
+    },
     "Your Server" : {
       "localizations" : {
         "de" : {

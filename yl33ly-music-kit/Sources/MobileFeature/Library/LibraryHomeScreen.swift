@@ -284,15 +284,7 @@ struct LibraryHomeScreen: View {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 HStack(spacing: Spacing.l) {
                     NavigationLink(value: MobileRoute.randomSongs(ids)) {
-                        HStack(spacing: Spacing.xs) {
-                            Text("Random Songs")
-                                .font(.title2.weight(.semibold))
-                                .accessibilityAddTraits(.isHeader)
-                            Image(systemName: "chevron.forward")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                                .accessibilityHidden(true)
-                        }
+                        SectionTitle(title: "Random Songs")
                     }
                     .buttonStyle(.plain)
                     Spacer(minLength: Spacing.xs)
@@ -1053,10 +1045,6 @@ struct LibraryBrowseScreen: View {
             }
             NavigationLink(value: MobileRoute.playlists) {
                 ListRow(title: "Playlists", systemImage: "music.note.list", count: session.playlists.regular.count)
-            }
-            NavigationLink(value: MobileRoute.smartList(.favorites)) {
-                ListRow(title: "Favorites", systemImage: "heart.fill")
-                    .tint(Palette.favorite)
             }
             NavigationLink(value: MobileRoute.radio) {
                 ListRow(title: "Radio", systemImage: "dot.radiowaves.left.and.right", count: session.radio.stations.count)

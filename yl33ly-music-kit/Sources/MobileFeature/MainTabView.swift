@@ -25,6 +25,7 @@ struct MainTabView: View {
     @State private var searchNavigator = Navigator()
     @State private var searchActivation = 0
     @State private var barMenu = PopupBarMenu()
+    @State private var barLink = PopupBarLink()
     @State private var songInfo = SongInfoPresenter()
     @AppStorage(SettingsKey.mobilePlayerProgress) private var showsBarProgress = false
     @AppStorage(SettingsKey.mobileTabs) private var tabChoice = TabChoice.standard
@@ -70,7 +71,7 @@ struct MainTabView: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .scrollEdgeEffectStyle(.soft, for: .bottom)
         .popup(isBarPresented: isPlayerBarPresented, isPopupOpen: $isPlayerOpen) {
-            PlayerPopup(session: session) { isPlayerOpen = false }
+            PlayerPopup(session: session, bar: barLink) { isPlayerOpen = false }
                 .environment(Navigator { route in showInLibrary(route) })
                 .environment(songInfo)
         }
@@ -78,6 +79,7 @@ struct MainTabView: View {
         .popupBarProgressViewStyle(showsBarProgress ? .bottom : .none)
         .popupBarCustomizer { bar in
             bar.tintColor = .label
+            barLink.bar = bar
             barMenu.install(on: bar) { session.endPlayback() }
         }
         .smartPlaylistSheets(session: session)

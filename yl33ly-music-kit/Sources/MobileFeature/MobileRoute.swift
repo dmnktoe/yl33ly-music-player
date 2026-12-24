@@ -14,6 +14,7 @@ enum MobileRoute: Hashable {
     case genre(String)
     case smartList(SmartList)
     case playlists
+    case madeForYou
     case playlist(String)
     case radio
     case smartPlaylist(String)
@@ -58,6 +59,8 @@ extension View {
                 TrackListScreen(session: session, title: list.title, source: .smartList(list, smartLists))
             case .playlists:
                 PlaylistListScreen(session: session, smartLists: smartLists)
+            case .madeForYou:
+                MadeForYouScreen(session: session)
             case .playlist(let id):
                 PlaylistDetailScreen(session: session, playlistID: id)
             case .radio:

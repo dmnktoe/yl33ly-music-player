@@ -9,6 +9,7 @@ import Tokens
 
 struct PlayerPopup: View {
     let session: AppModel.Session
+    let bar: PopupBarLink
     let close: () -> Void
 
     @State private var thumbnails: [String: Image] = [:]
@@ -42,6 +43,8 @@ struct PlayerPopup: View {
                 item
             }
         }
+        .onChange(of: barLabel, initial: true) { _, label in bar.describe(label) }
+        .onChange(of: radio.station?.id ?? playback.track?.coverArt) { bar.fadeCover() }
         .task(id: coverIDs) {
             await loadThumbnails(coverIDs)
         }
@@ -70,6 +73,15 @@ struct PlayerPopup: View {
         }
     }
 
+    private var barLabel: String {
+        let lines = if let station = radio.station {
+            [station.name, radio.streamTitle ?? radio.statusText]
+        } else {
+            [playback.track?.title ?? String(localized: "Not Playing"), playback.track?.artist]
+        }
+        return lines.compactMap(\.self).joined(separator: ", ")
+    }
+
     private var trackEntries: [Playback.Queue.Entry] {
         var entries: [Playback.Queue.Entry] = []
         for entry in [playback.previousEntry, playback.queue.current, playback.nextEntry].compactMap(\.self)
@@ -89,7 +101,7 @@ struct PlayerPopup: View {
         }
         let entries = trackEntries
         guard !entries.isEmpty else {
-            return [PopupItem(id: .idle, title: String(localized: "Not Playing"))]
+            return [PopupItem(id: .idle, title: { PopupBarText(text: String(localized: "Not Playing")) })]
         }
         return entries.map(trackItem)
     }
@@ -98,11 +110,15 @@ struct PlayerPopup: View {
         let row = entry.id == playback.queue.current?.id ? playback.track : session.content.row(for: entry.trackID)
         return PopupItem(
             id: .track(entry.id),
-            title: row?.title ?? String(localized: "Not Playing"),
-            subtitle: row?.artist,
             image: barImage(for: row?.coverArt),
             progress: showsBarProgress && entry.id == playback.queue.current?.id ? barProgress : nil
         ) {
+            PopupBarText(text: row?.title ?? String(localized: "Not Playing"))
+        } subtitle: {
+            if let artist = row?.artist {
+                PopupBarText(text: artist, color: .secondaryLabel)
+            }
+        } buttons: {
             ToolbarItemGroup(placement: .popupBar) {
                 let isLoading = playback.status == .loading && entry.id == playback.queue.current?.id
                 Button { playback.togglePlayPause() } label: {
@@ -144,10 +160,12 @@ struct PlayerPopup: View {
     private func stationItem(_ station: InternetRadioStation) -> PopupItem<ItemID> {
         PopupItem(
             id: .station(station.id),
-            title: station.name,
-            subtitle: radio.streamTitle ?? radio.statusText,
             image: stationBarImage(station)
         ) {
+            PopupBarText(text: station.name)
+        } subtitle: {
+            PopupBarText(text: radio.streamTitle ?? radio.statusText, color: .secondaryLabel)
+        } buttons: {
             ToolbarItemGroup(placement: .popupBar) {
                 let isLoading = radio.status == .loading
                 Button { radio.togglePlayPause() } label: {
