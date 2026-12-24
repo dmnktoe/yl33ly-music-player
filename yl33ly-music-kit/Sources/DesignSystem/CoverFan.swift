@@ -190,21 +190,14 @@ public struct CoverMedal: View {
             .frame(width: side, height: side)
             .background {
                 Circle()
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(Self.sheen), .clear, .black.opacity(Self.shade)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    ))
+                    .fill(metal)
+                    .overlay {
+                        Circle().fill(LinearGradient(
+                            colors: [.white.opacity(Self.sheen), .clear, .black.opacity(Self.shade)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        ))
+                    }
             }
-            .overlay {
-                Circle().strokeBorder(
-                    AngularGradient(
-                        colors: [.white.opacity(Self.rimLight), metal, .white.opacity(Self.rimFaint), metal, .white.opacity(Self.rimLight)],
-                        center: .center, angle: .degrees(Self.rimAngle)
-                    ),
-                    lineWidth: Self.rimWidth
-                )
-            }
-            .glassEffect(.regular.tint(metal.opacity(Self.tint)), in: .circle)
             .elevation(.control)
             .accessibilityHidden(true)
     }
@@ -233,13 +226,8 @@ public struct CoverMedal: View {
     private static let numeralScale = 0.5
     private static let symbolScale = 0.42
     private static let glyphShade = 0.25
-    private static let sheen = 0.45
+    private static let sheen = 0.3
     private static let shade = 0.14
-    private static let rimLight = 0.95
-    private static let rimFaint = 0.35
-    private static let rimAngle = 225.0
-    private static let rimWidth: CGFloat = 1.5
-    private static let tint = 0.85
 }
 
 public struct CoverGlow: View {
