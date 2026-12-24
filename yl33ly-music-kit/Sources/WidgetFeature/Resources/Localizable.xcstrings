@@ -191,6 +191,16 @@
         }
       }
     },
+    "The song yl33ly Music is playing on your iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Titel, den yl33ly Music gerade auf deinem iPhone spielt."
+          }
+        }
+      }
+    },
     "The song yl33ly Music is playing, with the albums you played last." : {
       "localizations" : {
         "de" : {
