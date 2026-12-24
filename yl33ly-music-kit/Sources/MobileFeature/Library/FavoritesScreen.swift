@@ -128,7 +128,7 @@ struct FavoritesScreen: View {
             FavoritesHeadline(summary: summary, count: rows.count, alignment: .center, showsEyebrow: false)
                 .padding(.horizontal, Self.margin)
             PlayShuffleButtons(
-                emphasis: .tinted(Palette.favorite),
+                emphasis: .tintedBackdrop(Palette.favorite),
                 isPlaying: isCurrent && playback.isPlaying,
                 play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) } },
                 shuffle: { playback.playShuffled(ids) }
