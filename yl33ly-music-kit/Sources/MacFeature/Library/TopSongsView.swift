@@ -24,7 +24,7 @@ struct TopSongsView: View {
         let rows = session.content.rows(for: keepOrder ? (visibleOrder ?? ranked) : ranked)
         VStack(spacing: 0) {
             if !rows.isEmpty {
-                TopSongsHeader(rows: rows, session: session)
+                TopSongsHeader(rows: rows, session: session) { pages.open(.artist($0)) }
                     .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             }
             list(rows)
@@ -97,12 +97,13 @@ struct TopSongsView: View {
 private struct TopSongsHeader: View {
     let rows: [TrackRow]
     let session: AppModel.Session
+    let openArtist: (String) -> Void
 
     @State private var artworkAccent = HeaderAccentState()
 
     private var playback: Playback { session.playback }
     private var leader: TrackRow { rows[0] }
-    private var runnersUp: [Int] { Array(rows.indices.dropFirst().prefix(Self.runnerUpCount)) }
+    private var ids: [String] { rows.map(\.id) }
 
     private var coverAccent: CoverAccent? { artworkAccent.value(for: leader.coverArt, covers: session.covers) }
 
@@ -111,13 +112,13 @@ private struct TopSongsHeader: View {
     private var details: String {
         [
             Formats.count(rows.count, one: String(localized: "song"), many: String(localized: "songs")),
-            Formats.count(rows.reduce(0) { $0 + $1.playCount }, one: String(localized: "play"), many: String(localized: "plays")),
+            playCount(rows.reduce(0) { $0 + $1.playCount }),
         ].joined(separator: " · ")
     }
 
     var body: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
-            leaderArtwork
+            podium
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Smart Playlist")
                     .font(.subheadline.weight(.semibold))
@@ -131,23 +132,29 @@ private struct TopSongsHeader: View {
                 Text(verbatim: details)
                     .font(.title3)
                     .foregroundStyle(.secondary)
+                    .monospacedDigit()
                     .lineLimit(1)
                     .frame(minHeight: DetailHeaderInsets.metadataHeight)
                     .padding(.top, Spacing.xxs)
+                let isSource = playback.isPlaying(fromAnyOrderOf: ids)
                 PlayShuffleButtons(
                     emphasis: .tinted(accentColor),
-                    play: { PagePlayback.play(rows.map(\.id), with: playback) },
-                    shuffle: { PagePlayback.shuffle(rows.map(\.id), with: playback) }
+                    isPlaying: isSource && playback.isPlaying,
+                    play: { isSource ? playback.togglePlayPause() : PagePlayback.play(ids, with: playback) },
+                    shuffle: { PagePlayback.shuffle(ids, with: playback) }
                 )
                 .frame(width: PlaylistHeader.buttonsWidth)
                 .padding(.top, Spacing.m)
             }
             .layoutPriority(1)
-            Spacer(minLength: Spacing.xl)
-            ViewThatFits(in: .horizontal) {
-                ranking.frame(height: PlaylistHeader.artworkSide, alignment: .center)
-                Color.clear.frame(width: 0, height: 0)
-            }
+            Spacer(minLength: Spacing.l)
+            TopArtistsPanel(
+                entries: PlayLeader.artists(of: rows).map { artist in
+                    TopArtistsPanel.Entry(id: artist.id, name: artist.name, detail: playCount(artist.plays))
+                },
+                session: session, open: openArtist
+            )
+            .frame(maxHeight: .infinity, alignment: .center)
         }
         .modifier(DetailHeaderInsets())
         .frame(height: PlaylistHeader.height)
@@ -168,91 +175,43 @@ private struct TopSongsHeader: View {
         }
     }
 
-    private var leaderArtwork: some View {
-        Button {
-            playback.play(trackIDs: rows.map(\.id), startAt: 0)
-        } label: {
-            CoverView(id: leader.coverArt, size: .large, covers: session.covers)
-                .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide)
-                .overlay(alignment: .bottomLeading) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: leader.title)
-                            .font(.callout.weight(.semibold))
-                        Text(Formats.count(leader.playCount, one: String(localized: "play"), many: String(localized: "plays")))
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(Emphasis.secondaryOnArtwork))
-                    }
-                    .lineLimit(1)
-                    .foregroundStyle(.white)
-                    .padding(Spacing.m)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background {
-                        LinearGradient(colors: [.clear, .black.opacity(Self.captionShade)], startPoint: .top, endPoint: .bottom)
-                    }
-                }
-                .overlay(alignment: .topLeading) {
-                    Text(verbatim: 1.formatted())
-                        .font(.system(size: Self.leaderRankSize, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.white)
-                        .frame(width: Self.leaderBadge, height: Self.leaderBadge)
-                        .glassEffect(.regular.tint(accentColor), in: .circle)
-                        .padding(Spacing.s)
-                }
-                .clipShape(.rect(cornerRadius: Radius.artwork))
-                .elevation(.artwork)
-                .contentShape(.rect)
+    private var podium: some View {
+        HStack(alignment: .bottom, spacing: Spacing.m) {
+            if rows.count > 1 { place(2) }
+            place(1)
+            if rows.count > 2 { place(3) }
         }
-        .buttonStyle(.plain)
-        .help(Text(verbatim: "\(leader.title) – \(leader.artist)"))
+        .background(alignment: .top) {
+            CoverGlow(coverIDs: rows.prefix(Self.places).map(\.coverArt), covers: session.covers, side: Self.glowSide)
+        }
     }
 
-    private var ranking: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            ForEach(runnersUp, id: \.self) { index in
-                runnerUp(at: index)
-            }
-        }
-        .fixedSize()
-    }
-
-    private func runnerUp(at index: Int) -> some View {
-        let track = rows[index]
+    private func place(_ rank: Int) -> some View {
+        let track = rows[rank - 1]
+        let side = rank == 1 ? Self.firstSide : Self.otherSide
+        let medal = rank == 1 ? Self.firstMedal : Self.otherMedal
         return Button {
-            playback.play(trackIDs: rows.map(\.id), startAt: index)
+            playback.play(trackIDs: ids, startAt: rank - 1)
         } label: {
-            HStack(spacing: Spacing.m) {
-                Text(verbatim: (index + 1).formatted())
-                    .font(.system(size: Self.rankSize, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.tint)
-                    .frame(width: Self.rankWidth, alignment: .trailing)
-                CoverView(id: track.coverArt, size: .thumbnail, covers: session.covers)
-                    .frame(width: Self.runnerUpCover, height: Self.runnerUpCover)
-                    .clipShape(.rect(cornerRadius: Radius.thumbnail))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: track.title)
-                        .font(.callout.weight(.semibold))
-                    Text(verbatim: track.artist)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-                .frame(width: Self.runnerUpTextWidth, alignment: .leading)
-                PlayCountBadge(count: track.playCount)
-            }
-            .contentShape(.rect)
+            PodiumTile(
+                rank: rank, title: track.title, detail: playCount(track.playCount), coverID: track.coverArt,
+                covers: session.covers, side: side, medal: medal
+            )
         }
         .buttonStyle(.plain)
+        .podiumMedal(rank: rank, tile: side, medal: medal)
         .help(Text(verbatim: "\(track.title) – \(track.artist)"))
     }
 
-    private static let runnerUpCount = 4
-    private static let runnerUpCover: CGFloat = 40
-    private static let runnerUpTextWidth: CGFloat = 180
-    private static let rankSize: CGFloat = 26
-    private static let rankWidth: CGFloat = 28
-    private static let leaderRankSize: CGFloat = 20
-    private static let leaderBadge: CGFloat = 38
-    private static let captionShade = 0.6
+    private func playCount(_ count: Int) -> String {
+        Formats.count(count, one: String(localized: "play"), many: String(localized: "plays"))
+    }
+
+    private static let places = 3
+    private static let firstSide: CGFloat = 120
+    private static let otherSide: CGFloat = 84
+    private static let firstMedal: CGFloat = 38
+    private static let otherMedal: CGFloat = 30
+    private static let glowSide: CGFloat = 220
 }
 #endif

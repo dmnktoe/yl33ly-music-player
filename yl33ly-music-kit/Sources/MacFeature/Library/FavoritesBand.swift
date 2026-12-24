@@ -47,7 +47,7 @@ struct FavoritesBand: View {
             HStack(alignment: .center, spacing: Spacing.xxl) {
                 header
                     .frame(maxWidth: .infinity, alignment: .leading)
-                CoverDeck(cards: deckCards, covers: session.covers, side: Self.cardSide, showsGlow: !isPlaceholder)
+                FavoritesFan(cards: fanCards, covers: session.covers, side: Self.cardSide, isPlaceholder: isPlaceholder)
             }
             footer
         }
@@ -67,32 +67,7 @@ struct FavoritesBand: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.s) {
-                Image(systemName: "heart.fill")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(width: Self.badgeSide, height: Self.badgeSide)
-                    .background(Palette.favorite, in: .circle)
-                    .symbolEffect(.bounce, value: favorites.rows.count)
-                Text("Favorites")
-                    .font(.callout.weight(.bold))
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.bottom, Spacing.xxs)
-            Text("Songs You Love")
-                .font(.largeTitle.weight(.bold))
-                .tracking(Self.titleTracking)
-                .lineLimit(2)
-                .minimumScaleFactor(Self.titleMinimumScale)
-                .accessibilityAddTraits(.isHeader)
-            Text(verbatim: summary)
-                .font(.title3.weight(.medium))
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .lineLimit(1)
-        }
+        FavoritesHeadline(summary: summary, count: favorites.rows.count)
     }
 
     private var footer: some View {
@@ -139,17 +114,7 @@ struct FavoritesBand: View {
         if isPlaceholder {
             Color(nsColor: .quaternarySystemFill)
         } else {
-            ZStack {
-                LinearGradient(
-                    colors: [FavoritesBackdrop.night, FavoritesBackdrop.plum],
-                    startPoint: .top, endPoint: .bottom
-                )
-                RadialGradient(
-                    colors: [Palette.favorite.opacity(Self.glow), .clear],
-                    center: .bottomTrailing, startRadius: 0, endRadius: Self.glowRadius
-                )
-            }
-            .accessibilityHidden(true)
+            FavoritesBackdrop(glowRadius: Self.glowRadius)
         }
     }
 
@@ -157,11 +122,11 @@ struct FavoritesBand: View {
 
     private var trackIDs: [String] { favorites.rows.map(\.id) }
 
-    private var deckCards: [CoverDeck.Card] {
+    private var fanCards: [FavoritesFan.Card] {
         if isPlaceholder {
-            return (0..<Self.placeholderCards).map { CoverDeck.Card(id: "placeholder-\($0)", coverID: nil) }
+            return (0..<Self.placeholderCards).map { FavoritesFan.Card(id: "placeholder-\($0)", coverID: nil) }
         }
-        return favorites.coverIDs.prefix(Self.deckLimit).map { CoverDeck.Card(id: $0, coverID: $0) }
+        return favorites.leaders.map { FavoritesFan.Card(id: $0.id, coverID: $0.coverArt) }
     }
 
     private var summary: String {
@@ -188,20 +153,54 @@ struct FavoritesBand: View {
 
     private static let bottomInset: CGFloat = Spacing.xl
     private static let cornerRadius: CGFloat = Radius.artwork + Spacing.l
-    private static let badgeSide: CGFloat = 22
-    private static let titleTracking: CGFloat = -0.5
-    private static let titleMinimumScale: CGFloat = 0.8
-    private static let cardSide: CGFloat = 176
+    private static let cardSide: CGFloat = 164
     private static let shuffleGlyph: CGFloat = 20
-    private static let deckLimit = 4
     private static let placeholderCards = 3
-    private static let glow = 0.4
     private static let glowRadius: CGFloat = 520
     private static let edgeOpacity = 0.12
     private static let placeholderSummary = "24 songs · 1 hour"
     private static let placeholderTitle = "Song Title"
     private static let placeholderArtist = "Artist Name"
 }
+
+struct FavoritesHeadline: View {
+    let summary: String
+    let count: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(spacing: Spacing.s) {
+                Image(systemName: "heart.fill")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: Self.badgeSide, height: Self.badgeSide)
+                    .background(Palette.favorite, in: .circle)
+                    .symbolEffect(.bounce, value: count)
+                Text("Favorites")
+                    .font(.callout.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.bottom, Spacing.xxs)
+            Text("Songs You Love")
+                .font(.largeTitle.weight(.bold))
+                .tracking(Self.titleTracking)
+                .lineLimit(2)
+                .minimumScaleFactor(Self.titleMinimumScale)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: summary)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .lineLimit(1)
+        }
+    }
+
+    private static let badgeSide: CGFloat = 22
+    private static let titleTracking: CGFloat = -0.5
+    private static let titleMinimumScale: CGFloat = 0.8
+}
+
 private struct FavoritesBandButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

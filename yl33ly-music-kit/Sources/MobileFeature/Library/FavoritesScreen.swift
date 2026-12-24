@@ -10,7 +10,7 @@ struct FavoritesScreen: View {
 
     let session: AppModel.Session
 
-    @Environment(Navigator.self) private var navigator: Navigator?
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage("mobileFavoritesOrder") private var storedOrder = Order.dateStarred.rawValue
     @AppStorage("mobileFavoritesShowsArtists") private var showsArtists = true
     @State private var arrangement = FavoritesArrangement()
@@ -34,10 +34,18 @@ struct FavoritesScreen: View {
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                     if showsArtists, arrangement.artists.count >= Self.minimumArtists {
-                        artistShelf
-                            .listRowInsets(EdgeInsets())
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
+                        TopArtistsShelf(
+                            entries: arrangement.artists.map { artist in
+                                TopArtistsShelf.Entry(
+                                    id: artist.id, name: artist.name,
+                                    detail: Formats.count(artist.count, one: String(localized: "song"), many: String(localized: "songs"))
+                                )
+                            },
+                            session: session, margin: Self.margin
+                        )
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
                 }
                 .listSectionSeparator(.hidden)
@@ -55,7 +63,6 @@ struct FavoritesScreen: View {
         .scrollContentBackground(.hidden)
         .scrollEdgeEffectStyle(.soft, for: .top)
         .navigationTitle("Favorites")
-        .navigationSubtitle(rows.isEmpty ? "" : summary)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !rows.isEmpty {
@@ -108,8 +115,18 @@ struct FavoritesScreen: View {
     private var hero: some View {
         let ids = rows.map(\.id)
         let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
+        let cards = arrangement.leaders.map { row in
+            FavoritesFan.Card(id: row.id, coverID: row.coverArt, label: "\(row.title), \(row.artist)")
+        }
         return VStack(spacing: Spacing.xl) {
-            FavoritesFan(coverIDs: arrangement.coverIDs, covers: session.covers)
+            FavoritesFan(
+                cards: cards, covers: session.covers, side: sizeClass == .compact ? Self.fanSide : Self.fanSideRegular
+            ) { index in
+                guard let start = ids.firstIndex(of: cards[index].id) else { return }
+                playback.play(trackIDs: ids, startAt: start)
+            }
+            FavoritesHeadline(summary: summary, count: rows.count, alignment: .center)
+                .padding(.horizontal, Self.margin)
             PlayShuffleButtons(
                 emphasis: .tinted(Palette.favorite),
                 isPlaying: isCurrent && playback.isPlaying,
@@ -120,125 +137,17 @@ struct FavoritesScreen: View {
             .padding(.horizontal, Self.margin)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, Spacing.l)
+        .padding(.top, Spacing.xxl)
         .padding(.bottom, Spacing.xl)
-        .background(alignment: .bottom) {
-            LinearGradient(
-                stops: [
-                    .init(color: Palette.favorite.opacity(Self.glow), location: Self.glowFadeStart),
-                    .init(color: Palette.favorite.opacity(0), location: 1)
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-            .frame(height: Self.glowHeight)
-            .accessibilityHidden(true)
-        }
+        .background { FavoritesBackdrop(glowCenter: .bottom, glowRadius: Self.glowRadius) }
+        .environment(\.colorScheme, .dark)
     }
 
-    // MARK: Artists
-
-    private var artistShelf: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Top Artists")
-                .font(.title3.weight(.semibold))
-                .tracking(-0.3)
-                .padding(.horizontal, Self.margin)
-                .accessibilityAddTraits(.isHeader)
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: Spacing.m) {
-                    ForEach(arrangement.artists) { artist in
-                        Button {
-                            navigator?.show(.artist(key: artist.id, name: artist.name))
-                        } label: {
-                            ArtistChip(
-                                name: artist.name.isEmpty ? String(localized: "Unknown Artist") : artist.name,
-                                detail: Formats.count(artist.count, one: String(localized: "song"), many: String(localized: "songs")),
-                                coverID: session.content.artistCovers.coverArt(artistKey: artist.id),
-                                covers: session.covers
-                            )
-                        }
-                        .buttonStyle(PressStyle())
-                    }
-                }
-            }
-            .scrollIndicators(.hidden)
-            .contentMargins(.horizontal, Self.margin, for: .scrollContent)
-            .scrollClipDisabled()
-        }
-        .padding(.top, Spacing.s)
-        .padding(.bottom, Spacing.l)
-    }
-
-    private static let glow = 0.35
-    private static let glowHeight: CGFloat = 1200
-    private static let glowFadeStart = 0.5
+    private static let glowRadius: CGFloat = 420
     private static let margin: CGFloat = Spacing.l + Spacing.xs
     private static let buttonsMaxWidth: CGFloat = 520
-    private static let minimumArtists = 3
-}
-
-private struct ArtistChip: View {
-    let name: String
-    let detail: String
-    let coverID: String?
-    let covers: CoverArtCache
-
-    var body: some View {
-        VStack(spacing: Spacing.s) {
-            ArtistImage(id: coverID, size: .grid, covers: covers)
-                .frame(width: Self.imageSize, height: Self.imageSize)
-                .elevation(.tile)
-            VStack(spacing: 1) {
-                Text(name)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.primary)
-                Text(detail)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-        }
-        .frame(width: Self.imageSize + Spacing.m)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-    }
-
-    private static let imageSize: CGFloat = 84
-}
-
-private struct FavoritesFan: View {
-    let coverIDs: [String]
-    let covers: CoverArtCache
-
-    var body: some View {
-        ZStack {
-            ForEach(Array(coverIDs.prefix(Self.limit).enumerated()), id: \.element) { index, id in
-                let depth = CGFloat((index + 1) / 2)
-                let direction: CGFloat = index.isMultiple(of: 2) ? 1 : -1
-                CoverView(id: id, size: .large, covers: covers)
-                    .frame(width: Self.side, height: Self.side)
-                    .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
-                            .strokeBorder(.white.opacity(Self.edgeOpacity), lineWidth: Stroke.hairline)
-                    }
-                    .elevation(index == 0 ? .artwork : .tile)
-                    .scaleEffect(1 - depth * Self.scaleStep)
-                    .rotationEffect(.degrees(depth * direction * Self.tilt), anchor: .bottom)
-                    .offset(x: depth * direction * Self.spread)
-                    .zIndex(-depth)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.side)
-        .accessibilityHidden(true)
-    }
-
-    private static let limit = 5
-    private static let side: CGFloat = 196
-    private static let spread: CGFloat = 62
-    private static let scaleStep: CGFloat = 0.14
-    private static let tilt: Double = 5
-    private static let edgeOpacity = 0.14
+    private static let minimumArtists = TopArtistsShelf.minimum
+    private static let fanSide: CGFloat = 172
+    private static let fanSideRegular: CGFloat = 196
 }
 #endif
