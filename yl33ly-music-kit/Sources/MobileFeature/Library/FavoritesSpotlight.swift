@@ -180,21 +180,24 @@ struct FavoritesHeadline: View {
     let summary: String
     let count: Int
     var alignment = HorizontalAlignment.leading
+    var showsEyebrow = true
 
     var body: some View {
         VStack(alignment: alignment, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.s) {
-                Image(systemName: "heart.fill")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(width: Self.badgeSide, height: Self.badgeSide)
-                    .background(Palette.favorite, in: .circle)
-                    .symbolEffect(.bounce, value: count)
-                Text("Favorites")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
+            if showsEyebrow {
+                HStack(spacing: Spacing.s) {
+                    Image(systemName: "heart.fill")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: Self.badgeSide, height: Self.badgeSide)
+                        .background(Palette.favorite, in: .circle)
+                        .symbolEffect(.bounce, value: count)
+                    Text("Favorites")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.bottom, Spacing.xxs)
             }
-            .padding(.bottom, Spacing.xxs)
             Text("Songs You Love")
                 .font(.title.weight(.bold))
                 .tracking(Self.titleTracking)
