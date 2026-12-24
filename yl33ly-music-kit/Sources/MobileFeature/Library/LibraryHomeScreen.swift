@@ -1105,23 +1105,14 @@ private struct ContinueListeningButton: View {
     private var isPlaying: Bool { playback.isPlaying(albumID: album.id) }
 
     var body: some View {
-        Button {
+        CardPlayButton(
+            isPlaying: isPlaying,
+            label: isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)")
+        ) {
             playback.continueListening(to: album.id)
-        } label: {
-            PlayPauseLabel(isPlaying: isPlaying)
-                .labelStyle(.titleAndIcon)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Palette.onAccent)
-                .padding(.horizontal, ContinueListeningCard.actionPadding)
-                .frame(height: ContinueListeningCard.actionHeight)
-                .background(Palette.accent, in: .capsule)
-                .padding(.vertical, ContinueListeningCard.actionTouchInset)
-                .contentShape(.rect)
         }
-        .buttonStyle(PressStyle())
         .padding(.leading, ContinueListeningCard.actionLeading)
-        .padding(.bottom, ContinueListeningCard.inset - ContinueListeningCard.actionTouchInset)
-        .accessibilityLabel(isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)"))
+        .padding(.bottom, ContinueListeningCard.inset - CardPlayButton.touchInset)
     }
 }
 
@@ -1155,7 +1146,7 @@ struct ContinueListeningCard: View {
                     .lineLimit(1)
                 Spacer(minLength: Spacing.m)
                 Color.clear
-                    .frame(height: Self.actionHeight)
+                    .frame(height: CardPlayButton.height)
             }
             .frame(minHeight: Self.coverSide)
             Spacer(minLength: 0)
@@ -1170,9 +1161,6 @@ struct ContinueListeningCard: View {
     }
 
     static let inset: CGFloat = Spacing.l
-    static let actionHeight: CGFloat = 30
-    static let actionPadding: CGFloat = Spacing.m + Spacing.xxs
-    static let actionTouchInset: CGFloat = Spacing.s - 1
     static let actionLeading: CGFloat = inset + coverSide + gap
     private static let gap: CGFloat = Spacing.l
     private static let cornerRadius: CGFloat = Radius.artwork + inset

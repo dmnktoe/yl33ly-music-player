@@ -58,13 +58,16 @@ struct CoverHeroCard: View {
     private func playButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             PlayPauseLabel(isPlaying: isPlaying)
-                .labelStyle(.titleAndIcon)
+                .labelStyle(HeroPlayLabelStyle())
+                .font(.body.weight(.semibold))
                 .foregroundStyle(Palette.onAccent)
+                .padding(.leading, Self.playLeading)
+                .padding(.trailing, Self.playTrailing)
+                .frame(height: Self.playHeight)
+                .background(Palette.accent, in: .capsule)
+                .contentShape(.capsule)
         }
-        .buttonStyle(.glassProminent)
-        .tint(Palette.accent)
-        .controlSize(.large)
-        .fontWeight(.semibold)
+        .buttonStyle(HeroPlayButtonStyle())
         .pointerStyle(.link)
         .accessibilityLabel(isPlaying ? Text("Pause \(title)") : Text("Play \(title)"))
         .help(isPlaying ? Text("Pause \(title)") : Text("Play \(title)"))
@@ -99,10 +102,31 @@ struct CoverHeroCard: View {
     private static let inset: CGFloat = Spacing.l
     private static let cornerRadius: CGFloat = Radius.artwork + inset
     private static let coverSide: CGFloat = 148
+    private static let playHeight: CGFloat = 32
+    private static let playLeading: CGFloat = Spacing.m
+    private static let playTrailing: CGFloat = Spacing.l
     private static let titleTracking: CGFloat = -0.4
     private static let coverShadowOpacity = 0.22
     private static let coverShadowRadius: CGFloat = 15
     private static let coverShadowX: CGFloat = 3
     private static let coverShadowY: CGFloat = 5
+}
+
+private struct HeroPlayLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Spacing.xs) {
+            configuration.icon
+            configuration.title
+        }
+    }
+}
+
+private struct HeroPlayButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? Self.pressedOpacity : 1)
+    }
+
+    private static let pressedOpacity = 0.7
 }
 #endif

@@ -26,21 +26,13 @@ struct SearchTopResult<Menu: View>: View {
         }
         .buttonStyle(PressStyle())
         .overlay(alignment: .bottomLeading) {
-            Button(action: hit.play) {
-                PlayPauseLabel(isPlaying: hit.isPlaying)
-                    .labelStyle(.titleAndIcon)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.onAccent)
-                    .padding(.horizontal, SearchTopResultCard.actionPadding)
-                    .frame(height: SearchTopResultCard.actionHeight)
-                    .background(Palette.accent, in: .capsule)
-                    .padding(.vertical, SearchTopResultCard.actionTouchInset)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(PressStyle())
-            .accessibilityLabel(hit.isPlaying ? Text("Pause") : Text("Play \(hit.title)"))
+            CardPlayButton(
+                isPlaying: hit.isPlaying,
+                label: hit.isPlaying ? Text("Pause") : Text("Play \(hit.title)"),
+                action: hit.play
+            )
             .padding(.leading, SearchTopResultCard.actionLeading)
-            .padding(.bottom, SearchTopResultCard.inset - SearchTopResultCard.actionTouchInset)
+            .padding(.bottom, SearchTopResultCard.inset - CardPlayButton.touchInset)
         }
         .contextMenu { menu() }
         .accessibilityElement(children: .ignore)
@@ -80,7 +72,7 @@ private struct SearchTopResultCard: View {
                 }
                 Spacer(minLength: Spacing.m)
                 Color.clear
-                    .frame(height: Self.actionHeight)
+                    .frame(height: CardPlayButton.height)
             }
             .frame(minHeight: Self.coverSide)
             Spacer(minLength: 0)
@@ -104,9 +96,6 @@ private struct SearchTopResultCard: View {
     }
 
     static let inset: CGFloat = Spacing.l
-    static let actionHeight: CGFloat = 30
-    static let actionPadding: CGFloat = Spacing.m + Spacing.xxs
-    static let actionTouchInset: CGFloat = Spacing.s - 1
     static let actionLeading: CGFloat = inset + coverSide + gap
     private static let gap: CGFloat = Spacing.l
     private static let cornerRadius: CGFloat = Radius.artwork + inset
