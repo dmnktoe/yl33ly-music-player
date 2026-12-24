@@ -157,12 +157,14 @@ final class StubServer: URLProtocol, @unchecked Sendable {
         var failure: URLError.Code?
         var brokenRequests = Int.max
         var offline: Range<Int> = 0..<0
+        var holdsFailure = false
     }
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var routes: [String: Route] = [:]
     nonisolated(unsafe) private static var rangeLog: [String: [String?]] = [:]
     nonisolated(unsafe) private static var deliveredLog: [String: Int] = [:]
+    nonisolated(unsafe) private static var releasedFailures: Set<String> = []
 
     static var configuration: URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
@@ -183,6 +185,12 @@ final class StubServer: URLProtocol, @unchecked Sendable {
     static func delivered(for url: URL) -> Int {
         lock.withLock { deliveredLog[url.path] ?? 0 }
     }
+
+    static func releaseFailure(for url: URL) {
+        lock.withLock { _ = releasedFailures.insert(url.path) }
+    }
+
+    private static let releasePoll: TimeInterval = 0.001
 
     private let stopLock = NSLock()
     private var isStopped = false
@@ -234,6 +242,10 @@ final class StubServer: URLProtocol, @unchecked Sendable {
             }
             if stopLock.withLock({ isStopped }) { return }
             if isBroken, let failure = route.failure {
+                while route.holdsFailure, !Self.lock.withLock({ Self.releasedFailures.contains(url.path) }) {
+                    if stopLock.withLock({ isStopped }) { return }
+                    Thread.sleep(forTimeInterval: Self.releasePoll)
+                }
                 client?.urlProtocol(self, didFailWithError: URLError(failure))
             } else {
                 client?.urlProtocolDidFinishLoading(self)

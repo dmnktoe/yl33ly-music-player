@@ -146,14 +146,19 @@ struct DownloadTests {
     @Test("Resumes after a network error from the first missing byte; readers keep waiting meanwhile")
     func resumesAfterError() async throws {
         let data = bytes(100_000)
+        let cut = 30_000
         let url = StubServer.serve(.init(
-            data: data, delay: 0.002, truncatedAt: 30_000, failure: .networkConnectionLost, brokenRequests: 1
+            data: data, delay: 0.002, truncatedAt: cut, failure: .networkConnectionLost, brokenRequests: 1, holdsFailure: true
         ))
         let source = try ProgressiveDownload(request: URLRequest(url: url), session: session, retryDelays: [0.3])
-        #expect(try await read(source, at: 60_000, count: 1_000) == data[60_000..<61_000])
+        async let waiting = read(source, at: 60_000, count: 1_000)
+        #expect(await eventually { source.availableFraction == Double(cut) / Double(data.count) })
+        StubServer.releaseFailure(for: url)
+        let middle = try await waiting
+        #expect(middle == data[60_000..<61_000])
         #expect(await eventually { source.availableFraction == 1 })
         #expect(try await read(source, at: 0, count: 100_000) == data)
-        #expect(StubServer.ranges(for: url) == [nil, "bytes=30000-"])
+        #expect(StubServer.ranges(for: url) == [nil, "bytes=\(cut)-"])
         #expect(StubServer.delivered(for: url) == 100_000)
     }
 
