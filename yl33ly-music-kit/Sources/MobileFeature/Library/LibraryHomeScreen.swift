@@ -348,7 +348,7 @@ struct LibraryHomeScreen: View {
                 shelf {
                     if isPlaceholder {
                         ForEach(0..<Self.placeholderCount, id: \.self) { _ in
-                            PinnedTile(title: Self.placeholderAlbum, coverID: nil, covers: session.covers)
+                            PinnedTile(title: Self.placeholderAlbum, artist: Self.placeholderArtist, coverID: nil, covers: session.covers)
                                 .containerRelativeFrame(.horizontal, count: isCompact ? 7 : 6, span: isCompact ? 2 : 1, spacing: Spacing.m)
                         }
                     } else {
@@ -356,6 +356,7 @@ struct LibraryHomeScreen: View {
                             NavigationLink(value: MobileRoute.album(album.id)) {
                                 PinnedTile(
                                     title: album.name.isEmpty ? String(localized: "Unknown Album") : album.name,
+                                    artist: album.artist,
                                     coverID: album.coverArt,
                                     covers: session.covers
                                 )
@@ -970,6 +971,7 @@ struct PressStyle: ButtonStyle {
 
 private struct PinnedTile: View {
     let title: String
+    let artist: String
     let coverID: String?
     let covers: CoverArtCache
 
@@ -978,11 +980,16 @@ private struct PinnedTile: View {
             CoverView(id: coverID, size: .grid, covers: covers)
                 .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
                 .elevation(.tile)
-            Text(title)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.primary)
+                Text(artist)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
