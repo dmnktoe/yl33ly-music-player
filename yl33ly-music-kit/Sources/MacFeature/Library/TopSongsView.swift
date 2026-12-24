@@ -38,7 +38,21 @@ struct TopSongsView: View {
     }
 
     private func list(_ rows: [TrackRow]) -> some View {
-        List(selection: $selection) {
+        let artists = PlayLeader.artists(of: rows)
+        return List(selection: $selection) {
+            if artists.count >= TopArtistsPanel.minimum {
+                TopArtistsShelf(
+                    entries: artists.map { artist in
+                        TopArtistsPanel.Entry(
+                            id: artist.id, name: artist.name,
+                            detail: Formats.count(artist.plays, one: String(localized: "play"), many: String(localized: "plays"))
+                        )
+                    },
+                    session: session
+                ) { pages.open(.artist($0)) }
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+            }
             ForEach(rows.indices, id: \.self) { index in
                 CompactTrackRow(
                     track: rows[index], covers: session.covers, layout: .ranking(index + 1),
