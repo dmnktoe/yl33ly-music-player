@@ -93,7 +93,7 @@ struct TopSongsScreen: View {
                 if rows.count > 2 { leader(rows[2], rank: 3, ids: ids) }
             }
             PlayShuffleButtons(
-                emphasis: .tinted(Palette.accent),
+                emphasis: .tintedBackdrop(Palette.accent),
                 isPlaying: isCurrent && playback.isPlaying,
                 play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) } },
                 shuffle: { playback.playShuffled(ids) }

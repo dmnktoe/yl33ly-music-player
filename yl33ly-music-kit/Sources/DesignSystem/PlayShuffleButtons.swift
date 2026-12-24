@@ -61,7 +61,7 @@ public struct PlayShuffleButtons: View {
                 .buttonStyle(.glass)
                 .tint(nil)
         case .tintedBackdrop:
-            Button(action: shuffle) { label.foregroundStyle(Color.white) }
+            Button(action: shuffle) { label.foregroundStyle(Color.primary) }
                 .buttonStyle(.glass)
                 .tint(nil)
         case .accent, .neutral:
