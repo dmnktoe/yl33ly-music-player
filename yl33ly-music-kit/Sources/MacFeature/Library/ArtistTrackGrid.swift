@@ -124,6 +124,7 @@ private struct ArtistTrackTile: View {
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .fixedSize()
+            .pointerStyle(.link)
             .help(Text("More"))
             .accessibilityLabel(Text("More"))
             .opacity(showsActions ? 1 : 0)
@@ -166,6 +167,7 @@ private struct ArtistTrackTile: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .pointerStyle(.link)
         .help(isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
         .accessibilityLabel(isStarred ? Text("Remove from Favorites") : Text("Add to Favorites"))
         .opacity(isStarred || showsActions ? 1 : 0)

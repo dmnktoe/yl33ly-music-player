@@ -719,10 +719,15 @@ struct TrackTable: NSViewRepresentable {
 
         func hoverChanged(from old: Int, to new: Int) {
             guard let table else { return }
-            let column = table.column(withIdentifier: TrackTable.heartColumn)
-            guard column >= 0 else { return }
+            let heart = table.column(withIdentifier: TrackTable.heartColumn)
+            let playing = table.column(withIdentifier: TrackTable.playingColumn)
             for row in [old, new] where row >= 0 && row < table.numberOfRows {
-                (table.view(atColumn: column, row: row, makeIfNecessary: false) as? FavoriteCell)?.control.isRowHovered = row == new
+                if heart >= 0 {
+                    (table.view(atColumn: heart, row: row, makeIfNecessary: false) as? FavoriteCell)?.control.isRowHovered = row == new
+                }
+                if playing >= 0 {
+                    (table.view(atColumn: playing, row: row, makeIfNecessary: false) as? PlayCell)?.control.isRowHovered = row == new
+                }
             }
         }
 
@@ -841,7 +846,16 @@ struct TrackTable: NSViewRepresentable {
                 return cell
             }
             if tableColumn.identifier == TrackTable.playingColumn {
-                guard let mark, mark.id == rows[index].id else { return nil }
+                guard let mark, mark.id == rows[index].id else {
+                    let cell = tableView.makeView(withIdentifier: PlayCell.identifier, owner: nil) as? PlayCell ?? PlayCell()
+                    cell.control.isRowHovered = row == (tableView as? TrackTableView)?.hoveredRow
+                    cell.control.onPlay = { [weak self, weak tableView, weak cell] in
+                        guard let self, let tableView, let cell else { return }
+                        let row = tableView.row(for: cell)
+                        if row >= 0 { self.play(row: row) }
+                    }
+                    return cell
+                }
                 let cell = tableView.makeView(withIdentifier: PlaybackStatusCell.identifier, owner: nil) as? PlaybackStatusCell ?? PlaybackStatusCell()
                 cell.configure(isPlaying: mark.isPlaying)
                 return cell
