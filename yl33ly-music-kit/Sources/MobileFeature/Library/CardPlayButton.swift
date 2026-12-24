@@ -8,6 +8,8 @@ struct CardPlayButton: View {
     let label: Text
     let action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Button(action: action) {
             PlayPauseLabel(isPlaying: isPlaying)
@@ -18,6 +20,7 @@ struct CardPlayButton: View {
                 .padding(.trailing, Self.trailingPadding)
                 .frame(height: Self.height)
                 .background(Palette.accent, in: .capsule)
+                .animation(reduceMotion ? nil : Motion.standard, value: isPlaying)
                 .padding(.vertical, Self.touchInset)
                 .contentShape(.rect)
         }

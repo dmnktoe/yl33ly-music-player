@@ -18,6 +18,8 @@ struct CoverHeroCard: View {
     var isPlaying = false
     var play: (() -> Void)?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         HStack(spacing: Spacing.xl) {
             artwork
@@ -65,6 +67,7 @@ struct CoverHeroCard: View {
                 .padding(.trailing, Self.playTrailing)
                 .frame(height: Self.playHeight)
                 .background(Palette.accent, in: .capsule)
+                .animation(reduceMotion ? nil : Motion.standard, value: isPlaying)
                 .contentShape(.capsule)
         }
         .buttonStyle(HeroPlayButtonStyle())
