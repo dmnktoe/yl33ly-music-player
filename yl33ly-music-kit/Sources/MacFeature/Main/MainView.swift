@@ -38,6 +38,7 @@ struct RootView: View {
             }
         }
         .background(WindowVisibility { isOpen, _ in WindowState.shared.mainIsOpen = isOpen })
+        .modifier(PureBlackBackdrop())
         .onChange(of: app.session?.account) { undoManager?.removeAllActions() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             if syncOnActivate { app.refreshIfStale() }

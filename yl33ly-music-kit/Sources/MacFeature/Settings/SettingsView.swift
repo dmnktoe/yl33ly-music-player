@@ -10,13 +10,14 @@ struct SettingsView: View {
     @State private var selection = Category.general
 
     private enum Category: String, CaseIterable, Identifiable {
-        case general, library, playback, notifications, server, integrations, storage
+        case general, appearance, library, playback, notifications, server, integrations, storage
 
         var id: Self { self }
 
         var title: LocalizedStringKey {
             switch self {
             case .general: "General"
+            case .appearance: "Appearance"
             case .library: "Library"
             case .playback: "Playback"
             case .notifications: "Notifications"
@@ -29,6 +30,7 @@ struct SettingsView: View {
         var icon: String {
             switch self {
             case .general: "gearshape"
+            case .appearance: "paintbrush"
             case .library: "square.stack"
             case .playback: "play.circle"
             case .notifications: "bell"
@@ -41,6 +43,7 @@ struct SettingsView: View {
         @ViewBuilder var pane: some View {
             switch self {
             case .general: GeneralSettings()
+            case .appearance: AppearanceSettings()
             case .library: LibrarySettings()
             case .playback: PlaybackSettings()
             case .notifications: NotificationSettings()
@@ -108,10 +111,30 @@ private struct GeneralSettings: View {
     }
 }
 
-private struct LibrarySettings: View {
-    @AppStorage(SettingsKey.syncOnActivate) private var syncOnActivate = true
+private struct AppearanceSettings: View {
     @AppStorage(SettingsKey.showFeaturedOnlyArtists, store: AppProfile.defaults) private var showFeaturedOnlyArtists = true
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsPlaylistHeader = true
+    @AppStorage(SettingsKey.pureBlack, store: AppProfile.defaults) private var pureBlack = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Use pure black in Dark Mode", isOn: $pureBlack)
+            }
+            Section {
+                Toggle("Show artists with only guest appearances", isOn: $showFeaturedOnlyArtists)
+                Toggle("Show a header above playlists", isOn: $showsPlaylistHeader)
+            } footer: {
+                Text("Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites, Most Played and the Mix of the Day.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct LibrarySettings: View {
+    @AppStorage(SettingsKey.syncOnActivate) private var syncOnActivate = true
     @AppStorage(SettingsKey.showMissingAlbumTracks, store: AppProfile.defaults) private var showMissingAlbumTracks = false
     @AppStorage(SettingsKey.showMadeForYou, store: AppProfile.defaults) private var showsMadeForYou = true
 
@@ -123,15 +146,6 @@ private struct LibrarySettings: View {
                 Text("Synchronization")
             } footer: {
                 Text("At most every five minutes. yl33ly Music always syncs at launch.")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Section {
-                Toggle("Show artists with only guest appearances", isOn: $showFeaturedOnlyArtists)
-                Toggle("Show a header above playlists", isOn: $showsPlaylistHeader)
-            } header: {
-                Text("Appearance")
-            } footer: {
-                Text("Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites, Most Played and the Mix of the Day.")
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {

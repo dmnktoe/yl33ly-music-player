@@ -156,6 +156,7 @@ struct TrackTable: NSViewRepresentable {
     var displaySettings = TrackDisplaySettings()
 
     @AppStorage(SettingsKey.albumListCoverSize) private var coverSize = CoverSizes.listStandard
+    @AppStorage(SettingsKey.pureBlack) private var pureBlack = false
 
     fileprivate var appearance: TrackListAppearance {
         var appearance = TrackListAppearance(
@@ -394,6 +395,7 @@ struct TrackTable: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         context.coordinator.openPage = context.environment.openLibraryPage
         context.coordinator.table?.isCovered = !context.environment.isEnabled
+        context.coordinator.table?.backgroundColor = pureBlack && context.environment.colorScheme == .dark ? .black : .controlBackgroundColor
         context.coordinator.update(self)
     }
 
