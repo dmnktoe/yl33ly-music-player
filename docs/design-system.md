@@ -1,0 +1,133 @@
+# Design system
+
+The values and shared views that give yl33ly Music one look on the Mac, iPhone and iPad.
+
+| Layer | Where | Contents |
+| --- | --- | --- |
+| Tokens | `yl33ly-music-kit/Sources/Tokens/` | values only: `Palette.swift` holds the colours, `Tokens.swift` everything else |
+| Colour sets | `yl33ly-music/Assets.xcassets/` | colours that differ between light and dark |
+| Components | `yl33ly-music-kit/Sources/DesignSystem/` | views both apps share |
+
+Views use a token instead of a raw number unless the value is genuinely one-off.
+
+## Colour
+
+### Roles
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `Palette.accent` | `#111112` | `#FFFFFF` | primary buttons, links, the playing track, sidebar icons |
+| `Palette.onAccent` | window background | window background | text and symbols on an accent fill |
+| `Palette.favorite` | `#1DB954` | `#1DB954` | hearts, the Favorites page and its badges |
+| `Palette.control` | `#0066CC` | `#2997FF` | switches, buttons and links in Settings and in popovers |
+| `MacSelectionColor` | `#0066CC` | `#0A84FF` | the Mac's system accent: selected rows, the active Settings tab |
+
+`AccentColor`, `FavoriteColor`, `ControlColor` and `MacSelectionColor` are colour sets. `Config/Shared.xcconfig` makes `AccentColor` the global accent; `Config/Mac.xcconfig` replaces it with `MacSelectionColor` on the Mac.
+
+The accent is neutral on purpose. Colour belongs to the content, to favourites and to controls, so the three never compete.
+
+### Status
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `Palette.success` | system green | connected, done |
+| `Palette.warning` | system orange | needs attention |
+| `Palette.error` | system red | failed |
+| `Palette.idle` | system gray | not connected, nothing to report |
+
+### Surfaces
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `Palette.hoverFill` | primary at 8 % | a row or tile under the pointer |
+| `Palette.selectedFill` | primary at 14 % | a selected tile |
+| `Palette.favoritesNight` | `#050D0A` | top of the Favorites backdrop |
+| `Palette.favoritesDepth` | `#08331C` | bottom of the Favorites backdrop |
+
+### Accents with a meaning
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `Palette.rankGold` | `#F2B329` | first place in a cover fan |
+| `Palette.rankSilver` | `#99A6BA` | second place |
+| `Palette.rankBronze` | `#C77845` | third place |
+| `Palette.weekdayTints` | orange, indigo, teal, pink, purple, blue, red | the Mix of the Day poster, Sunday to Saturday |
+
+The widgets cannot read the app's colour sets, so their brand gradient lives in `NowPlayingShare/WidgetTint.swift` as `brandTop` `#525257`, `brand` `#2C2C2E` and `brandBottom` `#141416`.
+
+## Spacing
+
+| Token | Points |
+| --- | --- |
+| `Spacing.xxs` | 2 |
+| `Spacing.xs` | 4 |
+| `Spacing.s` | 8 |
+| `Spacing.m` | 12 |
+| `Spacing.l` | 16 |
+| `Spacing.xl` | 24 |
+| `Spacing.xxl` | 32 |
+
+## Radius
+
+| Token | Points | Used for |
+| --- | --- | --- |
+| `Radius.thumbnail` | 6 | covers in rows |
+| `Radius.tile` | 10 | album and playlist tiles |
+| `Radius.artwork` | 16 | large artwork |
+
+## Cover sizes
+
+| Token | Points |
+| --- | --- |
+| `CoverMetric.accessory` | 30 |
+| `CoverMetric.row` | 44 |
+| `CoverMetric.listItem` | 52 |
+| `CoverMetric.shelf` | 140 |
+| `CoverMetric.tileMinimum` | 150 |
+| `CoverMetric.portrait` | 180 |
+| `CoverMetric.tileMaximum` | 220 |
+| `CoverMetric.heroMaximum` | 340 |
+
+## Elevation
+
+Applied with `.elevation(_:)`.
+
+| Token | Shadow | Used for |
+| --- | --- | --- |
+| `Elevation.tile` | black 18 %, radius 6, y 3 | tiles |
+| `Elevation.control` | black 30 %, radius 6, y 2 | controls on artwork |
+| `Elevation.artwork` | black 35 %, radius 24, y 12 | hero artwork |
+
+## Stroke and emphasis
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `Stroke.hairline` | 0.5 | outlines of covers and tiles |
+| `Emphasis.secondaryOnArtwork` | 75 % | secondary text on artwork |
+
+## Motion
+
+Every animation steps aside for Reduce Motion.
+
+| Token | Curve | Used for |
+| --- | --- | --- |
+| `Motion.quick` | snappy, 0.2 s | hover and press feedback |
+| `Motion.standard` | smooth, 0.35 s | content that changes in place |
+| `Motion.notice` | spring, response 0.48, damping 0.78 | notices that enter or leave |
+
+## Components
+
+`DesignSystem` holds the views both apps share. The ones most screens are built from:
+
+| View | Purpose |
+| --- | --- |
+| `CoverView` | a cover from the cache, with placeholder |
+| `AlbumTile`, `ReleaseTile`, `MixTile`, `GenreTile`, `DecadeTile` | tiles for grids and shelves |
+| `TrackLabel` | title, artists and album of a track in a row |
+| `ArtistLinks` | a row of artist names that open their pages |
+| `PlayShuffleButtons`, `CoverPlayButton`, `PlayPauseLabel` | playback controls |
+| `FavoritesBackdrop`, `DailyMixPoster`, `CoverFan` | backdrops and posters for the smart lists |
+| `SkeletonShimmer`, `TextShimmer` | loading states |
+| `NoticeLabel`, `StorageBar` | status and storage |
+
+A view that only one platform needs stays in that platform's feature.

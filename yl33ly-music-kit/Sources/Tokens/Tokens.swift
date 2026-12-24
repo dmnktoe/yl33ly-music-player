@@ -1,7 +1,4 @@
 import SwiftUI
-#if os(macOS)
-import AppKit
-#endif
 
 public enum Spacing {
     public static let xxs: CGFloat = 2
@@ -38,25 +35,6 @@ public struct Elevation: Sendable {
     public static let tile = Elevation(color: .black.opacity(0.18), radius: 6, y: 3)
     public static let artwork = Elevation(color: .black.opacity(0.35), radius: 24, y: 12)
     public static let control = Elevation(color: .black.opacity(0.3), radius: 6, y: 2)
-}
-
-public enum Palette {
-    public static let accent = Color("AccentColor")
-    public static let favorite = Color("FavoriteColor")
-    public static let success = Color.green
-    public static let warning = Color.orange
-    public static let error = Color.red
-    public static let idle = Color.gray
-    public static let hoverFill = Color.primary.opacity(0.08)
-    public static let selectedFill = Color.primary.opacity(0.14)
-
-    #if os(macOS)
-    public static let accentNSColor = NSColor(named: "AccentColor") ?? .labelColor
-    public static let favoriteNSColor = NSColor(favorite)
-    public static let onAccent = Color(nsColor: .textBackgroundColor)
-    #elseif os(iOS)
-    public static let onAccent = Color(uiColor: .systemBackground)
-    #endif
 }
 
 public enum Emphasis {

@@ -120,6 +120,7 @@ public struct MacScenes: Scene {
         Settings {
             SettingsView()
                 .environment(app)
+                .tint(Palette.control)
         }
         .defaultAppStorage(AppProfile.defaults)
         .defaultSize(width: 660, height: 490)
