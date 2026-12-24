@@ -5,4 +5,4 @@ PRODUCT_BUNDLE_IDENTIFIER = dev.yl33ly.Music.Widgets
 
 TARGETED_DEVICE_FAMILY = 1,2
 
-CODE_SIGN_ENTITLEMENTS = yl33ly-music-widgets/yl33lyMusicWidgets.entitlements
+CODE_SIGN_ENTITLEMENTS = yl33ly-music-widgets/yl33ly-music-widgets.entitlements

@@ -55,11 +55,11 @@ jobs:
       matrix:
         include:
           - name: Mac App
-            scheme: yl33lyMusic-mac
+            scheme: yl33ly-music-mac
             destination: platform=macOS
             options: ""
           - name: iOS App
-            scheme: yl33lyMusic
+            scheme: yl33ly-music
             destination: generic/platform=iOS Simulator
             options: CODE_SIGNING_ALLOWED=NO
     steps:
@@ -72,5 +72,5 @@ jobs:
 
       - name: Build app
         run: |
-          xcodebuild -project yl33lyMusic.xcodeproj -scheme "${{ matrix.scheme }}" -configuration Debug \
+          xcodebuild -project yl33ly-music.xcodeproj -scheme "${{ matrix.scheme }}" -configuration Debug \
             -derivedDataPath build -destination "${{ matrix.destination }}" ${{ matrix.options }} build
