@@ -29,6 +29,7 @@ struct PlaylistListScreen: View {
     let session: AppModel.Session
     let smartLists: SmartLists
 
+    @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator: Navigator?
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -74,6 +75,7 @@ struct PlaylistListScreen: View {
             .listSectionSeparator(.hidden)
         }
         .listStyle(.plain)
+        .refreshable { await app.refreshAndWait() }
         .environment(\.defaultMinListRowHeight, 0)
         .navigationTitle("Playlists")
         .toolbar {
