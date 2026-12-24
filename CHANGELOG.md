@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.15.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.14.0...v1.15.0) (2026-12-24)
+
+
+### What’s New
+
+* new glass CD app icon with a blue-violet accent color, and Home as the title of the iPhone home page ([#371](https://github.com/dmnktoe/yl33ly-music-player/issues/371)) ([14e1163](https://github.com/dmnktoe/yl33ly-music-player/commit/14e11637a93139252f6335d1ccd1149120929fa7))
+* restyle the Continue Listening card and the top search result as a plain tile with a labelled Play button ([#373](https://github.com/dmnktoe/yl33ly-music-player/issues/373)) ([73db029](https://github.com/dmnktoe/yl33ly-music-player/commit/73db0291193295987bb45603a872e7e3ee918d02))
+* show the apps as NaviTunes on the Home Screen and in the Mac menu bar ([#379](https://github.com/dmnktoe/yl33ly-music-player/issues/379)) ([127787e](https://github.com/dmnktoe/yl33ly-music-player/commit/127787e00ba5fdd14e1617c21be74c232a263723))
+
+
+### Fixes
+
+* draw the medals on covers as a plain disc without an inner ring ([#376](https://github.com/dmnktoe/yl33ly-music-player/issues/376)) ([2fc1455](https://github.com/dmnktoe/yl33ly-music-player/commit/2fc1455bebb4a808f727d87889ac8fbbb5733743))
+* give the app icon a clean dark edge in light appearance ([#380](https://github.com/dmnktoe/yl33ly-music-player/issues/380)) ([219ef15](https://github.com/dmnktoe/yl33ly-music-player/commit/219ef1576751cfd25499395401fb29af871264d3))
+* **ios:** let the Favorites header run up behind the navigation bar, and label Shuffle in white on Favorites and Most Played ([#378](https://github.com/dmnktoe/yl33ly-music-player/issues/378)) ([d9ec22d](https://github.com/dmnktoe/yl33ly-music-player/commit/d9ec22da271c167f781b5a8d05cd10fd7d9deec2))
+* keep Play and Pause next to their icon and blend between the two ([#377](https://github.com/dmnktoe/yl33ly-music-player/issues/377)) ([beebeb3](https://github.com/dmnktoe/yl33ly-music-player/commit/beebeb3cba8ab6d4e36dd5abef0e085c92ddc1bd))
+* **macos:** keep the title of Favorites and Most Played where other playlists have it, with the Most Played podium on the right ([#375](https://github.com/dmnktoe/yl33ly-music-player/issues/375)) ([a873dcc](https://github.com/dmnktoe/yl33ly-music-player/commit/a873dcc5f933e14e5d1da2c2dcd81c7732e8bc19))
+* redesign the Favorites and Most Played headers and make Home on the Mac customizable ([#368](https://github.com/dmnktoe/yl33ly-music-player/issues/368)) ([16ea52e](https://github.com/dmnktoe/yl33ly-music-player/commit/16ea52ea901f0d4ff3154143483676d7ab814482))
+
 ## [1.14.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.13.0...v1.14.0) (2026-12-24)
 
 
