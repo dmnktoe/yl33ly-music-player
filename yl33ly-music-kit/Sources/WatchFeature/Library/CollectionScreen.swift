@@ -1,4 +1,5 @@
 #if os(watchOS)
+import NowPlayingShare
 import SwiftUI
 import Tokens
 import WatchLink
@@ -12,6 +13,7 @@ struct CollectionScreen: View {
 
     @State private var list: WatchTrackList?
     @State private var didFail = false
+    @State private var tint: WidgetTint?
 
     var body: some View {
         List {
@@ -47,6 +49,12 @@ struct CollectionScreen: View {
             }
         }
         .navigationTitle(title)
+        .containerBackground(for: .navigation) {
+            LinearGradient(
+                colors: [(tint ?? .brand).shade.opacity(Self.backdropOpacity), .black], startPoint: .top, endPoint: .center
+            )
+            .animation(Motion.standard, value: tint)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NowPlayingButton()
@@ -54,6 +62,10 @@ struct CollectionScreen: View {
         }
         .task(id: model.isReachable) {
             await load()
+        }
+        .task(id: list?.cover) {
+            guard let id = list?.cover else { return }
+            tint = await model.covers.cover(id: id, pixels: WatchWire.artworkPixels)?.tint
         }
     }
 
@@ -78,23 +90,15 @@ struct CollectionScreen: View {
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: Spacing.s) {
-                Button {
+                HeaderButton(
+                    systemImage: isPlayingAlbum ? "pause.fill" : "play.fill",
+                    title: isPlayingAlbum ? WatchCopy.pause : WatchCopy.play, tint: tint ?? .brand
+                ) {
                     play(startAt: nil, shuffled: false)
-                } label: {
-                    Image(systemName: isPlayingAlbum ? "pause.fill" : "play.fill")
-                        .contentTransition(.symbolEffect(.replace))
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .accessibilityLabel(Text(isPlayingAlbum ? WatchCopy.pause : WatchCopy.play))
-                Button {
+                HeaderButton(systemImage: "shuffle", title: WatchCopy.shuffle) {
                     play(startAt: nil, shuffled: true)
-                } label: {
-                    Image(systemName: "shuffle")
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .accessibilityLabel(Text(WatchCopy.shuffle))
             }
             .disabled(list.tracks.isEmpty)
         }
@@ -121,5 +125,41 @@ struct CollectionScreen: View {
     }
 
     private static let cover: CGFloat = 84
+    private static let backdropOpacity = 0.6
+}
+
+private struct HeaderButton: View {
+    let systemImage: String
+    let title: String
+    var tint: WidgetTint?
+    let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: Self.glyph, weight: .semibold))
+                .foregroundStyle(.white)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.height)
+                .background(fill, in: .rect(cornerRadius: Self.radius, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+        .opacity(isEnabled ? 1 : Self.disabledOpacity)
+        .accessibilityLabel(Text(title))
+    }
+
+    private var fill: AnyShapeStyle {
+        guard let tint else { return AnyShapeStyle(.white.opacity(Self.fill)) }
+        return AnyShapeStyle(LinearGradient(colors: [tint.glow, tint.shade], startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    private static let height: CGFloat = 40
+    private static let glyph: CGFloat = 16
+    private static let radius: CGFloat = 14
+    private static let fill = 0.14
+    private static let disabledOpacity = 0.35
 }
 #endif
