@@ -44,8 +44,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_yl33ly-remote._tcp</string>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>yl33ly Music connects to your Navidrome server on your local network.</string>
+	<string>yl33ly Music connects to your Navidrome server and to your other devices on your local network.</string>
 	<key>UIApplicationShortcutItems</key>
 	<array>
 		<dict>

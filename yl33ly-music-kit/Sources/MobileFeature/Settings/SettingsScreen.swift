@@ -13,6 +13,7 @@ struct SettingsScreen: View {
 
     @AppStorage(SettingsKey.syncOnActivate) private var syncOnActivate = true
     @AppStorage(SettingsKey.crossfade) private var crossfade = false
+    @AppStorage(SettingsKey.remoteControl, store: AppProfile.defaults) private var allowsRemoteControl = true
     @AppStorage(SettingsKey.crossfadeSeconds)
     private var crossfadeSeconds = SettingsKey.defaultCrossfadeSeconds
     @AppStorage(SettingsKey.volumeAdjustment)
@@ -23,6 +24,8 @@ struct SettingsScreen: View {
     @State private var isConfirmingSignOut = false
     @State private var isConfirmingClearHistory = false
     @State private var query = ""
+    @State private var remote = RemoteControl.shared
+    @State private var showsRemoteDevices = false
     @State private var servers = ServerManagement()
     @State private var serverName = ""
 
@@ -205,6 +208,7 @@ struct SettingsScreen: View {
             page("Playback") {
                 playbackSection
                 StreamingQualitySection()
+                remoteSection
                 historySection
             }
         case .equalizer:
@@ -359,6 +363,23 @@ struct SettingsScreen: View {
         }
     }
 
+    private var remoteSection: some View {
+        Section {
+            Toggle("Show Macs in the Same Network", isOn: $allowsRemoteControl)
+                .onChange(of: allowsRemoteControl) { remote.settingsChanged() }
+            if allowsRemoteControl, !remote.devices.isEmpty {
+                Button("Devices") { showsRemoteDevices = true }
+                    .sheet(isPresented: $showsRemoteDevices) {
+                        RemoteDevicesSheet(session: session)
+                    }
+            }
+        } header: {
+            Text("Remote Control")
+        } footer: {
+            Text("When a Mac signed in with the same account plays music, the player shows it and controls it. Playback can move between the Mac and this device.")
+        }
+    }
+
     private var historySection: some View {
         Section {
             Button("Close Player") { session.endPlayback() }
@@ -440,7 +461,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         ]
         case .playback: [
             String(localized: "Crossfade Songs"), String(localized: "Volume Adjustment"), String(localized: "Streaming Quality"),
-            String(localized: "History"),
+            String(localized: "History"), String(localized: "Remote Control"),
         ]
         case .equalizer: [String(localized: "Preamp")]
         case .downloads: [String(localized: "Cellular")]

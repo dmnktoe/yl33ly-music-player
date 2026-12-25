@@ -32,7 +32,8 @@ struct MobileRootView: View {
         .onOpenURL { url in
             widgetLink = WidgetLink(url: url)
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            RemoteControl.shared.setForeground(phase != .background)
             if phase == .active, syncOnActivate { app.refreshIfStale() }
             if phase == .background { BackgroundRefresh.schedule() }
         }

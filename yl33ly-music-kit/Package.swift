@@ -49,6 +49,8 @@ let package = Package(
 
         .target(name: "WatchLink", dependencies: ["NowPlayingShare"]),
 
+        .target(name: "RemoteLink"),
+
         // MARK: - App layers
 
         .target(
@@ -60,7 +62,7 @@ let package = Package(
         .target(
             name: "MacFeature",
             dependencies: [
-                "yl33lyMusicCore", "DesignSystem", "Tokens", "LibraryStore", "NavidromeKit", "AudioEngine",
+                "yl33lyMusicCore", "DesignSystem", "Tokens", "LibraryStore", "NavidromeKit", "AudioEngine", "RemoteLink",
                 .product(name: "Sparkle", package: "Sparkle", condition: .when(platforms: [.macOS])),
             ],
             swiftSettings: appLayer
@@ -70,7 +72,7 @@ let package = Package(
             name: "MobileFeature",
             dependencies: [
                 "yl33lyMusicCore", "DesignSystem", "Tokens", "LibraryStore", "NavidromeKit", "AudioEngine", "NowPlayingShare",
-                "WatchLink",
+                "WatchLink", "RemoteLink",
                 .product(name: "MarqueeLabel", package: "MarqueeLabel", condition: .when(platforms: [.iOS])),
                 .product(name: "LNPopupUI-Static", package: "LNPopupUI", condition: .when(platforms: [.iOS])),
             ],
@@ -108,6 +110,7 @@ let package = Package(
         .testTarget(name: "yl33lyMusicCoreTests", dependencies: ["yl33lyMusicCore"]),
         .testTarget(name: "NowPlayingShareTests", dependencies: ["NowPlayingShare"]),
         .testTarget(name: "WatchLinkTests", dependencies: ["WatchLink", "NowPlayingShare"]),
+        .testTarget(name: "RemoteLinkTests", dependencies: ["RemoteLink"]),
     ],
     swiftLanguageModes: [.v6]
 )

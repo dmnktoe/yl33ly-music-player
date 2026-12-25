@@ -53,7 +53,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.music
-        NSLocalNetworkUsageDescription: yl33ly Music connects to your Navidrome server on your local network.
+        NSLocalNetworkUsageDescription: yl33ly Music connects to your Navidrome server and to your other devices on your local network.
+        NSBonjourServices: [_yl33ly-remote._tcp]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UIBackgroundModes: [audio, fetch]
@@ -200,7 +201,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.music
-        NSLocalNetworkUsageDescription: yl33ly Music connects to your Navidrome server on your local network.
+        NSLocalNetworkUsageDescription: yl33ly Music connects to your Navidrome server and to your other devices on your local network.
+        NSBonjourServices: [_yl33ly-remote._tcp]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: dev.yl33ly.Music.track
             UTTypeDescription: yl33ly Music Song

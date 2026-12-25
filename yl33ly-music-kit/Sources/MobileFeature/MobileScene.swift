@@ -16,6 +16,7 @@ public struct MobileScene: Scene {
         }
         WidgetCommands.install(app: app)
         WatchBridge.shared.start(app: app)
+        RemoteControl.shared.start(app: app)
         do {
             try PlaybackSession.configure()
         } catch {

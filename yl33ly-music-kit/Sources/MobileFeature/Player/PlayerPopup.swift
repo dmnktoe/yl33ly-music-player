@@ -3,6 +3,7 @@ import DesignSystem
 import LibraryStore
 import LNPopupUI
 import NavidromeKit
+import RemoteLink
 import yl33lyMusicCore
 import SwiftUI
 import Tokens
@@ -14,6 +15,7 @@ struct PlayerPopup: View {
 
     @State private var thumbnails: [String: Image] = [:]
     @State private var barProgress: Float = 0
+    @State private var remote = RemoteControl.shared
     @AppStorage(SettingsKey.mobilePlayerProgress, store: AppProfile.defaults) private var showsBarProgress = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.popupBarPlacement) private var popupBarPlacement
@@ -24,19 +26,22 @@ struct PlayerPopup: View {
     enum ItemID: Hashable {
         case track(Int)
         case station(String)
+        case remote(String)
         case idle
     }
 
     var body: some View {
         Group {
-            if radio.station != nil {
+            if let device = remote.active {
+                RemoteNowPlayingScreen(session: session, device: device)
+            } else if radio.station != nil {
                 RadioNowPlayingScreen(session: session)
             } else {
                 NowPlayingScreen(session: session)
             }
         }
         .overlay(alignment: .top) {
-            PlayerGrabber(isAdaptive: radio.station != nil, close: close)
+            PlayerGrabber(isAdaptive: remote.active == nil && radio.station != nil, close: close)
         }
         .popupItems(selection: selection) {
             for item in items {
@@ -44,22 +49,45 @@ struct PlayerPopup: View {
             }
         }
         .onChange(of: barLabel, initial: true) { _, label in bar.describe(label) }
-        .onChange(of: radio.station?.id ?? playback.track?.coverArt) { bar.fadeCover() }
+        .onChange(of: coverKey) { bar.fadeCover() }
         .task(id: coverIDs) {
             await loadThumbnails(coverIDs)
         }
-        .task(id: ProgressTicker(isShown: showsBarProgress, trackID: playback.queue.current?.id, isRunning: playback.isPositionRunning)) {
+        .task(id: ticker) {
             guard showsBarProgress else { return }
             repeat {
-                let duration = playback.duration
-                barProgress = duration > 0 ? Float(min(playback.position(at: .now) / duration, 1)) : 0
+                barProgress = currentProgress
                 try? await Task.sleep(for: Self.progressInterval)
-            } while !Task.isCancelled && playback.isPositionRunning
+            } while !Task.isCancelled && ticker.isRunning
         }
+    }
+
+    private var ticker: ProgressTicker {
+        if let device = remote.active {
+            let player = device.player
+            return ProgressTicker(isShown: showsBarProgress, source: device.id, trackID: player.entryID, isRunning: player.rate != 0)
+        }
+        return ProgressTicker(
+            isShown: showsBarProgress, source: nil, trackID: playback.queue.current?.id, isRunning: playback.isPositionRunning
+        )
+    }
+
+    private var currentProgress: Float {
+        if let device = remote.active {
+            return Float(device.shown.progress(at: .now) ?? 0)
+        }
+        let duration = playback.duration
+        return duration > 0 ? Float(min(playback.position(at: .now) / duration, 1)) : 0
+    }
+
+    private var coverKey: String? {
+        if let device = remote.active { return device.player.track?.cover ?? device.id }
+        return radio.station?.id ?? playback.track?.coverArt
     }
 
     private var selection: Binding<ItemID> {
         Binding {
+            if let device = remote.active { return .remote(device.id) }
             if let station = radio.station { return .station(station.id) }
             return playback.queue.current.map { .track($0.id) } ?? .idle
         } set: { newValue in
@@ -74,7 +102,9 @@ struct PlayerPopup: View {
     }
 
     private var barLabel: String {
-        let lines = if let station = radio.station {
+        let lines: [String?] = if let device = remote.active {
+            [device.player.track?.title ?? String(localized: "Not Playing"), remoteSubtitle(device)]
+        } else if let station = radio.station {
             [station.name, radio.streamTitle ?? radio.statusText]
         } else {
             [playback.track?.title ?? String(localized: "Not Playing"), playback.track?.artist]
@@ -92,10 +122,14 @@ struct PlayerPopup: View {
     }
 
     private var coverIDs: [String] {
-        trackEntries.compactMap { session.content.row(for: $0.trackID)?.coverArt }
+        if let device = remote.active { return [device.player.track?.cover].compactMap(\.self) }
+        return trackEntries.compactMap { session.content.row(for: $0.trackID)?.coverArt }
     }
 
     private var items: [PopupItem<ItemID>] {
+        if let device = remote.active {
+            return [remoteItem(device)]
+        }
         if let station = radio.station {
             return [stationItem(station)]
         }
@@ -132,6 +166,38 @@ struct PlayerPopup: View {
                 }
             }
         }
+    }
+
+    private func remoteItem(_ device: RemoteDevice) -> PopupItem<ItemID> {
+        let player = device.player
+        return PopupItem(
+            id: .remote(device.id),
+            image: barImage(for: player.track?.cover),
+            progress: showsBarProgress && !player.isLive ? barProgress : nil
+        ) {
+            PopupBarText(text: player.track?.title ?? String(localized: "Not Playing"))
+        } subtitle: {
+            PopupBarText(text: remoteSubtitle(device), color: UIColor(named: "ControlColor") ?? .secondaryLabel)
+        } buttons: {
+            ToolbarItemGroup(placement: .popupBar) {
+                let isLoading = player.status == .loading
+                Button { device.send(.setPlaying(!player.isPlaying)) } label: {
+                    LoadingRing(systemImage: player.isPlaying ? "pause.fill" : "play.fill", isLoading: isLoading)
+                }
+                .accessibilityLabel(player.isPlaying ? Text("Pause") : Text("Play"))
+                .accessibilityValue(isLoading ? Text("Loading…") : Text(verbatim: ""))
+                .disabled(player.track == nil)
+                if popupBarPlacement != .inline {
+                    PopupBarButton(title: "Next", systemImage: "forward.fill") { device.send(.next) }
+                        .disabled(!player.canSkip)
+                }
+            }
+        }
+    }
+
+    private func remoteSubtitle(_ device: RemoteDevice) -> String {
+        guard let artist = device.player.track?.artist, !artist.isEmpty else { return device.name }
+        return "\(device.name) · \(artist)"
     }
 
     private func barImage(for coverID: String?) -> Image {
@@ -199,6 +265,7 @@ struct PlayerPopup: View {
 
 private struct ProgressTicker: Equatable {
     let isShown: Bool
+    let source: String?
     let trackID: Int?
     let isRunning: Bool
 }
