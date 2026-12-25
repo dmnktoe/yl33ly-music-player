@@ -281,6 +281,7 @@
         }
       }
     },
+    "%lld plays" : {},
     "1 album" : {
       "localizations" : {
         "de" : {
@@ -751,6 +752,7 @@
         }
       }
     },
+    "Album Track Number" : {},
     "Albums" : {
       "localizations" : {
         "de" : {
@@ -1192,6 +1194,7 @@
         }
       }
     },
+    "Compact List" : {},
     "Compare this edition with the tracks in your library." : {
       "localizations" : {
         "de" : {
@@ -1404,6 +1407,7 @@
         }
       }
     },
+    "Edit…" : {},
     "Endless Mix" : {
       "localizations" : {
         "de" : {
@@ -1615,6 +1619,7 @@
         }
       }
     },
+    "Latest Release" : {},
     "Library Home" : {
       "localizations" : {
         "de" : {
@@ -1996,6 +2001,9 @@
         }
       }
     },
+    "Playlist Position — ascending restores playlist order" : {},
+    "Pos." : {},
+    "Position" : {},
     "Progress in Player Bar" : {
       "localizations" : {
         "de" : {
@@ -2016,6 +2024,7 @@
         }
       }
     },
+    "Rank %lld" : {},
     "Ready" : {
       "localizations" : {
         "de" : {
@@ -6526,6 +6535,7 @@
         }
       }
     },
+    "Shuffle Favorites" : {},
     "Sign In" : {
       "localizations" : {
         "de" : {
