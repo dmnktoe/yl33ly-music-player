@@ -1123,7 +1123,7 @@ struct ContinueListeningCard: View {
             .padding(.trailing, Self.playSide)
             Spacer(minLength: 0)
         }
-        .padding(Self.inset - CoverGlassCard.rim)
+        .padding(Self.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .modifier(CoverGlassCard(coverID: coverID, covers: covers, cornerRadius: Self.cornerRadius))
         .accessibilityElement(children: .combine)

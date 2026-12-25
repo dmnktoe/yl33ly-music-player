@@ -71,7 +71,7 @@ struct CoverHeroCard: View {
                 .padding(.trailing, Spacing.l)
             }
         }
-        .padding(isGlass ? Self.glassInset : Self.inset)
+        .padding(Self.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -121,7 +121,6 @@ struct CoverHeroCard: View {
     }
 
     private static let inset: CGFloat = Spacing.l
-    private static let glassInset: CGFloat = inset - CoverGlassCard.rim
     private static let cornerRadius: CGFloat = Radius.artwork + inset
     private static let coverSide: CGFloat = 148
     private static let playHeight: CGFloat = 32

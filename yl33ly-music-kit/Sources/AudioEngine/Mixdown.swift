@@ -178,6 +178,7 @@ final class Mixdown {
         var marks: [Mark] = []
         var state: State = .more
         var failures: [(token: Int, failure: AudioPlayer.Failure, wasInStream: Bool)] = []
+        var interruption: (token: Int, failure: AudioPlayer.Failure)?
         var retired: [Int] = []
     }
 
@@ -257,7 +258,7 @@ final class Mixdown {
         }
 
         let status = voice.deck.status()
-        if let failure = status.failure {
+        if voice.strand == nil, let failure = status.failure, status.bufferedFrames == 0 {
             output.failures.append((voice.deck.token, failure, true))
             main = nil
             fading = nil
@@ -317,6 +318,7 @@ final class Mixdown {
         let before = strand.outputFrames
         let own = strand.produce(into: buffer, at: 0, frames: wanted) { self.input(for: voice, isMain: true) }
         var got = own
+        let latest = voice.deck.status()
 
         pendingMarks.removeAll { pending in
             guard pending.frame <= strand.outputFrames else { return false }
@@ -342,7 +344,12 @@ final class Mixdown {
         buffer.frameLength = AVAudioFrameCount(got)
         if got > 0 { output.buffer = buffer }
 
-        if strand.isFinished, fading != nil {
+        if own == 0, let failure = latest.failure, latest.bufferedFrames == 0 {
+            output.interruption = (voice.deck.token, failure)
+            main = nil
+            fading = nil
+            output.state = .starved
+        } else if strand.isFinished, fading != nil {
             output.state = .more
         } else if strand.isFinished {
             retired.append(voice.deck.token)
