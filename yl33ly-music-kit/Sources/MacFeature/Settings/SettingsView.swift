@@ -10,7 +10,7 @@ struct SettingsView: View {
     @State private var selection = Category.general
 
     private enum Category: String, CaseIterable, Identifiable {
-        case general, appearance, library, playback, notifications, server, integrations, storage
+        case general, server, appearance, library, playback, notifications, integrations, storage
 
         var id: Self { self }
 
@@ -76,7 +76,7 @@ private struct GeneralSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Show in menu bar", isOn: $showsMenuBarPlayer)
+                Toggle("Show in Menu Bar", isOn: $showsMenuBarPlayer)
                 Picker("Menu Bar Icon", selection: $menuBarIcon) {
                     ForEach(MenuBarPlayerIcon.allCases, id: \.self) { icon in
                         Text(icon.title).tag(icon)
@@ -93,7 +93,7 @@ private struct GeneralSettings: View {
             }
             Section("Updates") {
                 if updater.isAvailable {
-                    Toggle("Automatically check for updates", isOn: $updater.checksAutomatically)
+                    Toggle("Automatically Check for Updates", isOn: $updater.checksAutomatically)
                     LabeledContent("Version \(AppProfile.version)") {
                         Button("Check Now…") { updater.checkForUpdates() }
                             .disabled(!updater.canCheck)
@@ -126,12 +126,12 @@ private struct AppearanceSettings: View {
             Section {
                 AppearancePicker(selection: $appearance, usesPureBlack: pureBlack)
                     .padding(.vertical, Spacing.s)
-                Toggle("Use pure black in Dark Mode", isOn: $pureBlack)
+                Toggle("Use Pure Black in Dark Mode", isOn: $pureBlack)
                     .disabled(appearance == .light)
             }
             Section {
-                Toggle("Colour the player in the toolbar", isOn: $toolbarCoverColors)
-                Toggle("Colour album and playlist headers", isOn: $headerCoverColors)
+                Toggle("Colour the Player in the Toolbar", isOn: $toolbarCoverColors)
+                Toggle("Colour Album and Playlist Headers", isOn: $headerCoverColors)
             } header: {
                 Text("Cover Colours")
             } footer: {
@@ -139,14 +139,14 @@ private struct AppearanceSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {
-                Toggle("Always show the track time in the toolbar", isOn: $toolbarShowsTimes)
+                Toggle("Always Show the Track Time in the Toolbar", isOn: $toolbarShowsTimes)
             } footer: {
                 Text("Otherwise the elapsed and the remaining time appear while the pointer is over the player.")
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {
-                Toggle("Show artists with only guest appearances", isOn: $showFeaturedOnlyArtists)
-                Toggle("Show a header above playlists", isOn: $showsPlaylistHeader)
+                Toggle("Show Artists with Only Guest Appearances", isOn: $showFeaturedOnlyArtists)
+                Toggle("Show a Header Above Playlists", isOn: $showsPlaylistHeader)
             } footer: {
                 Text("Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites, Most Played and the Mix of the Day.")
                     .fixedSize(horizontal: false, vertical: true)
@@ -165,7 +165,7 @@ private struct LibrarySettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Check for changes when switching to yl33ly Music", isOn: $syncOnActivate)
+                Toggle("Check for Changes When Switching to yl33ly Music", isOn: $syncOnActivate)
             } header: {
                 Text("Synchronization")
             } footer: {
@@ -198,8 +198,8 @@ private struct NotificationSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Notify me about problems in the background", isOn: $backgroundNotifications)
-                Toggle("Show a notification when the song changes", isOn: $songNotifications)
+                Toggle("Notify Me About Problems in the Background", isOn: $backgroundNotifications)
+                Toggle("Show a Notification When the Song Changes", isOn: $songNotifications)
             } footer: {
                 Text("Only while yl33ly Music isn’t the active app. A failed sync or download shows a notification, and so does each new song, with a button for the next one.")
                     .fixedSize(horizontal: false, vertical: true)
@@ -222,7 +222,7 @@ private struct PlaybackSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Crossfade songs", isOn: $crossfade)
+                Toggle("Crossfade Songs", isOn: $crossfade)
                 LabeledContent("Duration") {
                     HStack {
                         Slider(value: $crossfadeSeconds, in: 1...12, step: 1)
@@ -240,7 +240,7 @@ private struct PlaybackSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {
-                Picker("Adjust volume", selection: $volumeAdjustment) {
+                Picker("Volume Adjustment", selection: $volumeAdjustment) {
                     Text("Off").tag(VolumeAdjustment.Mode.off.rawValue)
                     Text("Per Song").tag(VolumeAdjustment.Mode.track.rawValue)
                     Text("Per Album").tag(VolumeAdjustment.Mode.album.rawValue)
@@ -298,7 +298,7 @@ private struct ServerSettings: View {
     var body: some View {
         Form {
             if let account = app.session?.account {
-                Section("Current server") {
+                Section("Server") {
                     LabeledContent("Address") {
                         Text(verbatim: account.baseURL.absoluteString)
                             .multilineTextAlignment(.trailing)
@@ -306,17 +306,17 @@ private struct ServerSettings: View {
                     }
                     LabeledContent("Username", value: account.username)
                     LabeledContent("Status", value: status)
-                    LabeledContent("Account") {
-                        Button("Sign Out…") { isConfirmingSignOut = true }
-                            .disabled(app.isSynchronizing)
-                    }
                 }
-                Section("Synchronization") {
+                Section {
                     LabeledContent("Library") {
+                        Button("Reload Entire Library") { app.refresh(mode: .full) }
                         Button("Sync Now") { app.refresh() }
                     }
-                    LabeledContent("Local library") {
-                        Button("Reload Entire Library") { app.refresh(mode: .full) }
+                } header: {
+                    Text("Synchronization")
+                } footer: {
+                    if let last = app.lastRefresh {
+                        Text("Last synced: \(last.formatted(date: .abbreviated, time: .shortened))")
                     }
                 }
                 .disabled(app.isSynchronizing)
@@ -327,6 +327,12 @@ private struct ServerSettings: View {
                 }
             }
             ServerListSection(management: servers)
+            if app.session != nil {
+                Section {
+                    Button("Sign Out…", role: .destructive) { isConfirmingSignOut = true }
+                        .disabled(app.isSynchronizing)
+                }
+            }
         }
         .formStyle(.grouped)
         .serverManagement(servers)
@@ -367,8 +373,8 @@ private struct StorageSettings: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Library database", value: databaseBytes.map(Formats.size) ?? "–")
-                LabeledContent("Artwork", value: coverBytes.map(Formats.size) ?? "–")
+                LabeledContent("Library Database", value: databaseBytes.map(Formats.size) ?? "–")
+                LabeledContent("Covers", value: coverBytes.map(Formats.size) ?? "–")
             } header: {
                 Text("Disk Usage")
             } footer: {
@@ -376,34 +382,32 @@ private struct StorageSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {
-                Toggle("Download album artwork in advance", isOn: $prefetchCovers)
-                LabeledContent {
-                    Button("Download Now") { app.prefetchCovers(manual: true) }
-                        .disabled(app.session == nil || app.coverPrefetch != nil)
-                } label: {
+                Toggle("Preload Album Covers", isOn: $prefetchCovers)
+                Group {
                     if let progress = app.coverPrefetch {
                         ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1))) {
-                            Text("Artwork for \(progress.done.formatted()) of \(progress.total.formatted()) albums")
+                            Text("\(progress.done.formatted()) of \(progress.total.formatted()) album covers")
                         }
                     } else {
-                        Text("All album artwork")
+                        Button("Load All Album Covers Now") { app.prefetchCovers(manual: true) }
+                            .disabled(app.session == nil)
                     }
                 }
             } header: {
-                Text("Artwork")
+                Text("Covers")
             } footer: {
                 Text(app.coverPrefetchNote ?? String(localized: "After every sync, yl33ly Music downloads the artwork of all albums instead of waiting until you browse. The album grid and Cover Flow are complete right away, even without a connection."))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Section("Artwork Cache") {
-                Picker("Artwork cache limit", selection: $coverCacheLimit) {
+            Section {
+                Picker("Cover Cache Limit", selection: $coverCacheLimit) {
                     Text("250 MB").tag(250)
                     Text("500 MB").tag(500)
                     Text("1 GB").tag(1000)
                     Text("2 GB").tag(2000)
                     Text("Unlimited").tag(0)
                 }
-                Button("Clear Artwork Cache") {
+                Button("Clear Cover Cache") {
                     Task {
                         await app.session?.covers.removeAll()
                         await measure()
