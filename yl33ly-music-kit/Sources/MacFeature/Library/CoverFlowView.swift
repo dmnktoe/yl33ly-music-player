@@ -10,6 +10,7 @@ struct CoverFlowView: View {
     @Binding var target: String?
     let filter: TrackFilter
     let section: BrowseSection
+    let scrollMemory: BrowseScrollMemory
     let onReveal: (BrowserSelection) -> Void
 
     @AppStorage private var stageHeight: Double
@@ -27,12 +28,13 @@ struct CoverFlowView: View {
 
     init(
         session: AppModel.Session, target: Binding<String?>, filter: TrackFilter,
-        section: BrowseSection, onReveal: @escaping (BrowserSelection) -> Void
+        section: BrowseSection, scrollMemory: BrowseScrollMemory, onReveal: @escaping (BrowserSelection) -> Void
     ) {
         self.session = session
         _target = target
         self.filter = filter
         self.section = section
+        self.scrollMemory = scrollMemory
         self.onReveal = onReveal
         let heightKey = section == .albums ? SettingsKey.coverFlowHeight : section.displayKey(SettingsKey.coverFlowHeight)
         let albumKey = section == .albums ? SettingsKey.coverFlowAlbum : section.displayKey(SettingsKey.coverFlowAlbum)
@@ -64,7 +66,7 @@ struct CoverFlowView: View {
                         )
                     }
                 }
-                .onChange(of: index, initial: true) { centered(albums[index]) }
+                .onChange(of: index, initial: true) { centered(albums[index], isFirst: index == 0) }
             }
         }
         .onChange(of: albums.map(\.id), initial: true) { _, ids in arrange(ids) }
@@ -244,9 +246,10 @@ struct CoverFlowView: View {
 
     // MARK: - State
 
-    private func centered(_ album: AlbumRow) {
+    private func centered(_ album: AlbumRow, isFirst: Bool) {
         guard didSetUp else { return }
         storedAlbum = album.id
+        scrollMemory.anchor = isFirst ? nil : album.id
         listUpdate?.cancel()
         guard listAlbum != nil else {
             listAlbum = album.id
@@ -264,7 +267,7 @@ struct CoverFlowView: View {
         settle?.cancel()
         if !didSetUp {
             didSetUp = true
-            let wanted = [target, playback.track?.albumID, storedAlbum].compactMap(\.self)
+            let wanted = [target, scrollMemory.anchor, playback.track?.albumID, storedAlbum].compactMap(\.self)
             target = nil
             position = Double(wanted.lazy.compactMap { ids.firstIndex(of: $0) }.first ?? 0)
         } else if let index = ids.firstIndex(of: storedAlbum) {
@@ -274,6 +277,7 @@ struct CoverFlowView: View {
         }
         let index = Self.index(for: position, count: ids.count)
         storedAlbum = ids[index]
+        scrollMemory.anchor = index == 0 ? nil : ids[index]
         listUpdate?.cancel()
         listAlbum = ids[index]
     }

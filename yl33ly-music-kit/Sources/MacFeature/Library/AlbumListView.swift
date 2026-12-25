@@ -11,6 +11,7 @@ struct AlbumsView: View {
 
     @AppStorage private var mode: BrowseViewMode
     @State private var flowTarget: String?
+    @State private var scrollMemory = BrowseScrollMemory()
 
     init(session: AppModel.Session, section: BrowseSection = .albums) {
         self.session = session
@@ -25,12 +26,18 @@ struct AlbumsView: View {
             case .grid:
                 AlbumGridView(
                     content: session.content, covers: session.covers, playback: session.playback, filter: filter, section: section,
-                    onReveal: reveal
+                    scrollMemory: scrollMemory, onReveal: reveal
                 )
             case .list, .compactList:
-                AlbumListView(session: session, filter: filter, section: section, showsArtwork: true, onReveal: reveal)
+                AlbumListView(
+                    session: session, filter: filter, section: section, showsArtwork: true, scrollMemory: scrollMemory,
+                    onReveal: reveal
+                )
             case .coverFlow:
-                CoverFlowView(session: session, target: $flowTarget, filter: filter, section: section, onReveal: reveal)
+                CoverFlowView(
+                    session: session, target: $flowTarget, filter: filter, section: section, scrollMemory: scrollMemory,
+                    onReveal: reveal
+                )
             }
         }
         .stableDisplayMode(mode)
@@ -49,6 +56,7 @@ struct AlbumListView: View {
     let session: AppModel.Session
     let filter: TrackFilter
     let showsArtwork: Bool
+    let scrollMemory: BrowseScrollMemory
     let onReveal: (BrowserSelection) -> Void
 
     @Environment(\.openLibraryPage) private var openPage
@@ -91,10 +99,14 @@ struct AlbumListView: View {
         }
     }
 
-    init(session: AppModel.Session, filter: TrackFilter, section: BrowseSection, showsArtwork: Bool, onReveal: @escaping (BrowserSelection) -> Void) {
+    init(
+        session: AppModel.Session, filter: TrackFilter, section: BrowseSection, showsArtwork: Bool,
+        scrollMemory: BrowseScrollMemory, onReveal: @escaping (BrowserSelection) -> Void
+    ) {
         self.session = session
         self.filter = filter
         self.showsArtwork = showsArtwork
+        self.scrollMemory = scrollMemory
         self.onReveal = onReveal
         _savedSort = AppStorage(wrappedValue: "", section.displayKey("albumListSort"))
         _stripes = AppStorage(wrappedValue: true, section.displayKey(SettingsKey.trackRowStripes))
@@ -174,6 +186,7 @@ struct AlbumListView: View {
         }
         .tableStyle(.inset(alternatesRowBackgrounds: stripes))
         .scrollIndicators(.hidden, axes: .horizontal)
+        .remembersFirstItem(in: scrollMemory, layout: .table(leadingRows: 0), ids: rows.map(\.id))
         .symbolContextMenu(forSelectionType: AlbumRow.ID.self) { ids in
             menu(for: ids)
         } primaryAction: { ids in

@@ -7,11 +7,13 @@ import Tokens
 
 struct GenreTilesView: View {
     let session: AppModel.Session
+    let scrollMemory: BrowseScrollMemory
     let onReveal: (BrowserSelection) -> Void
 
     @Environment(\.openLibraryPage) private var openPage
     @State private var tiles: [GenreTile] = []
     @State private var isReady = false
+    @State private var rowMeasure = GridRowMeasure()
 
     private static let tileMinimum: CGFloat = 200
     private static let columns = [GridItem(.adaptive(minimum: tileMinimum), spacing: Spacing.xl, alignment: .top)]
@@ -36,8 +38,14 @@ struct GenreTilesView: View {
                                     play: { PagePlayback.play(GenrePageView.trackIDs(of: tile.name, in: content.tracks), with: session.playback) }
                                 )
                                 .symbolContextMenu { menu(tile.name) }
+                                .measuresGridRow(rowMeasure, id: tile.id)
                             }
                         }
+                        .remembersFirstItem(
+                            in: scrollMemory,
+                            layout: .adaptiveGrid(minimum: Self.tileMinimum, spacing: Spacing.xl, row: rowMeasure),
+                            ids: tiles.map(\.id)
+                        )
                     }
                     .padding(PageHeadline.pageInset)
                 }

@@ -13,6 +13,7 @@ struct AlbumGridView: View {
     let playback: Playback
     let filter: TrackFilter
     let section: BrowseSection
+    let scrollMemory: BrowseScrollMemory
     let onReveal: (BrowserSelection) -> Void
 
     @Environment(\.openLibraryPage) private var openPage
@@ -20,16 +21,18 @@ struct AlbumGridView: View {
     @AppStorage private var coverSize: Double
 
     @State private var size: CGSize = .zero
+    @State private var rowMeasure = GridRowMeasure()
 
     init(
         content: LibraryContent, covers: CoverArtCache, playback: Playback, filter: TrackFilter,
-        section: BrowseSection, onReveal: @escaping (BrowserSelection) -> Void
+        section: BrowseSection, scrollMemory: BrowseScrollMemory, onReveal: @escaping (BrowserSelection) -> Void
     ) {
         self.content = content
         self.covers = covers
         self.playback = playback
         self.filter = filter
         self.section = section
+        self.scrollMemory = scrollMemory
         self.onReveal = onReveal
         _coverSize = AppStorage(wrappedValue: CoverSizes.gridStandard, section.albumGridSizeKey)
     }
@@ -87,6 +90,7 @@ struct AlbumGridView: View {
                                     onOpenArtist: { showArtist(of: album) }
                                 )
                                     .onTapGesture { show(.album(album.id), orReveal: album.selection) }
+                                    .measuresGridRow(rowMeasure, id: album.id)
                                     .overlay {
                                         AlbumCoverMenu(
                                             album: album, playback: playback, radius: AlbumCellMetric.coverRadius,
@@ -96,6 +100,11 @@ struct AlbumGridView: View {
                                     }
                             }
                         }
+                        .remembersFirstItem(
+                            in: scrollMemory,
+                            layout: .grid(columns: size.width > 0 ? columnCount : 0, spacing: Self.rowSpacing, row: rowMeasure),
+                            ids: albums.map(\.id)
+                        )
                     }
                     .padding(PageHeadline.pageInset)
                     .animation(.snappy(duration: 0.34), value: coverSize)
