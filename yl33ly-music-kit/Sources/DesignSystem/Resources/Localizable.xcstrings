@@ -323,6 +323,7 @@
         }
       }
     },
+    "Show Album" : {},
     "Shuffle" : {
       "localizations" : {
         "de" : {
