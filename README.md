@@ -78,10 +78,10 @@ on the mac a full library manager: home page, track table, column browser, album
 
 | | |
 |---|---|
-| ✦ **library** | local mirror with background sync, search that ignores case and accents, ratings, favourites, playlists, smart playlists with rules, several servers, offline downloads, undo |
+| ✦ **library** | local mirror with background sync, search that ignores case and accents, ratings, favourites, playlists, smart playlists with rules, several servers, offline downloads, listening statistics from the server's play history, undo |
 | ☆ **home** | mix of the day, mixes from your server, decades, new and upcoming releases, artists you don't have yet |
 | ♪ **playback** | gapless, crossfade, replaygain, ten-band equalizer, queue shared with the server, lyrics, internet radio, endless mix with similar songs, scrobbling to navidrome |
-| ◆ **mac** | track table, column browser, album grid, cover flow, mini player, menu bar player, get info, duplicate and gap checks, listening statistics from the server's play history, a shortcut for everything, updates through [sparkle](https://sparkle-project.org) |
+| ◆ **mac** | track table, column browser, album grid, cover flow, mini player, menu bar player, get info, duplicate and gap checks, a shortcut for everything, updates through [sparkle](https://sparkle-project.org) |
 | ♥ **iphone and ipad** | tabs and home sections you arrange yourself, full player, a queue you can reorder, background audio, airplay, home screen quick actions, now playing and most played widgets, a remote for the mac in the same network that also moves playback between the two. not part of a release yet |
 | ◎ **apple watch** | now playing with artwork, the queue, shuffle and repeat, favourites, iphone volume on the digital crown, albums, mixes, playlists and radio from your library, complications and a smart stack widget. the music plays on the iphone. not part of a release yet |
 | ◇ **outside services** | missing album tracks, artist details and pictures of suggested artists from [musicbrainz](https://musicbrainz.org) and wikimedia commons, similar artists from [listenbrainz](https://listenbrainz.org), station icons. each one has its own switch, listenbrainz is off until you turn it on |

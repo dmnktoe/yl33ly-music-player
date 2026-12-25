@@ -46,3 +46,30 @@ public enum Formats {
     }
 }
 
+
+public struct DurationPart: Hashable, Sendable {
+    public var value: String
+    public var unit: String
+
+    public init(value: String, unit: String) {
+        self.value = value
+        self.unit = unit
+    }
+}
+
+extension Formats {
+    public static func durationParts(seconds: Int) -> [DurationPart] {
+        let minutes = (max(seconds, 0) + 30) / 60
+        let minute = DurationPart(value: (minutes % 60).formatted(), unit: String(localized: "min", bundle: .module))
+        guard minutes >= 60 else { return [minute] }
+        return [DurationPart(value: (minutes / 60).formatted(), unit: String(localized: "h", bundle: .module)), minute]
+    }
+
+    public static func playCount(_ value: Int) -> String {
+        if value == 1 {
+            return String(localized: "1 play", bundle: .module)
+        }
+        let number = value.formatted()
+        return String(localized: "\(number) plays", bundle: .module)
+    }
+}

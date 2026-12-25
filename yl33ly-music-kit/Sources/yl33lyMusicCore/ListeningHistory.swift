@@ -41,9 +41,9 @@ public final class ListeningHistory {
         await summarize()
     }
 
-    public func refresh() async {
+    public func refresh(force: Bool = false) async {
         guard status != .unsupported else { return }
-        if status == .ready, let lastRefresh, Date().timeIntervalSince(lastRefresh) < Self.refreshInterval { return }
+        if !force, status == .ready, let lastRefresh, Date().timeIntervalSince(lastRefresh) < Self.refreshInterval { return }
         generation += 1
         let run = generation
         if records.isEmpty { status = .loading }
