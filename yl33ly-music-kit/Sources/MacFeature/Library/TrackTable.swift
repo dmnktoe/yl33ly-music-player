@@ -13,6 +13,7 @@ final class TrackScrollMemory {
     }
 
     var anchor: Anchor?
+    var selection = Set<TrackRow.ID>()
 }
 
 struct TrackColumn {
@@ -446,10 +447,12 @@ struct TrackTable: NSViewRepresentable {
         private static let kinds = Dictionary(uniqueKeysWithValues: TrackColumn.all.map { ($0.field, $0.kind) })
 
         private var pendingAnchor: TrackScrollMemory.Anchor?
+        private var opensOnSelection: Bool
 
         init(_ parent: TrackTable) {
             self.parent = parent
             pendingAnchor = parent.scrollMemory?.anchor
+            opensOnSelection = parent.scrollMemory?.selection.isEmpty == false
         }
 
         // MARK: - Syncing with SwiftUI
@@ -558,15 +561,17 @@ struct TrackTable: NSViewRepresentable {
         }
 
         private func scrollAnchor(in table: NSTableView) -> (track: Int, offset: CGFloat)? {
-            let visible = table.visibleRect
-            let range = table.rows(in: visible)
+            guard let clip = table.enclosingScrollView?.contentView else { return nil }
+            let range = table.rows(in: table.visibleRect)
             guard range.length > 0 else { return nil }
+            var covered: (track: Int, offset: CGFloat)?
             for row in range.location..<(range.location + range.length) {
-                if let index = track(at: row) {
-                    return (index, table.rect(ofRow: row).minY - visible.minY)
-                }
+                guard let index = track(at: row) else { continue }
+                let offset = table.rect(ofRow: row).minY - clip.bounds.minY
+                if offset >= clip.contentInsets.top { return (index, offset) }
+                covered = (index, offset)
             }
-            return nil
+            return covered
         }
 
         private func restore(_ anchor: (track: Int, offset: CGFloat), in table: NSTableView) {
@@ -575,8 +580,28 @@ struct TrackTable: NSViewRepresentable {
             table.scroll(NSPoint(x: table.visibleRect.minX, y: rect.minY - anchor.offset))
         }
 
+        private func selectionStart() -> Int? {
+            guard let selection = parent.scrollMemory?.selection,
+                  let row = rows.indices.lazy.filter({ selection.contains(self.key($0)) }).map({ self.tableRow(ofTrack: $0) }).min()
+            else { return nil }
+            return groupStarts.lazy.filter { $0 <= row }.max() ?? row
+        }
+
         private func restorePendingAnchor(in table: NSTableView) {
-            guard let pending = pendingAnchor, !rows.isEmpty else { return }
+            guard !rows.isEmpty else { return }
+            if opensOnSelection {
+                if let row = selectionStart(), let clip = table.enclosingScrollView?.contentView {
+                    table.scroll(NSPoint(x: table.visibleRect.minX, y: table.rect(ofRow: row).minY - clip.contentInsets.top))
+                    if table.window?.firstResponder === table.window { table.window?.makeFirstResponder(table) }
+                    if hasFittedColumns {
+                        opensOnSelection = false
+                        pendingAnchor = nil
+                    }
+                    return
+                }
+                opensOnSelection = false
+            }
+            guard let pending = pendingAnchor else { return }
             guard let index = rows.firstIndex(where: { $0.id == pending.trackID }) else {
                 pendingAnchor = nil
                 return
@@ -586,7 +611,7 @@ struct TrackTable: NSViewRepresentable {
         }
 
         @objc private func rememberScroll() {
-            guard pendingAnchor == nil, let memory = parent.scrollMemory, let table, table.window != nil,
+            guard pendingAnchor == nil, !opensOnSelection, let memory = parent.scrollMemory, let table, table.window != nil,
                   let anchor = scrollAnchor(in: table), anchor.track < rows.count else { return }
             memory.anchor = TrackScrollMemory.Anchor(trackID: rows[anchor.track].id, offset: anchor.offset)
         }
@@ -830,7 +855,7 @@ struct TrackTable: NSViewRepresentable {
                 rect.size.width = 1
                 table.scrollToVisible(rect)
             }
-            if indexes.count != ids.count {
+            if indexes.count != ids.count, !rows.isEmpty {
                 let visible = Set(tracks(in: indexes).map { key($0) })
                 DispatchQueue.main.async { [weak self] in
                     guard let self, self.parent.selection == ids else { return }

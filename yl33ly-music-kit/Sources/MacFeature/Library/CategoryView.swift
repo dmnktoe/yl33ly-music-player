@@ -82,6 +82,7 @@ struct CategoryView: View {
             }
         }
         .stableDisplayMode(mode)
+        .onChange(of: picked) { scrollMemory.selection = picked.map { [$0] } ?? [] }
         .onChange(of: showFeaturedOnlyArtists) {
             if kind == .artists, let picked, !artists.contains(where: { $0.id == picked }) {
                 self.picked = nil
@@ -134,7 +135,7 @@ struct CategoryView: View {
                 }
             TrackListView(
                 content: content, playback: session.playback, playlists: session.playlists, filter: filter,
-                section: kind.section, onReveal: reveal
+                section: kind.section, onReveal: reveal, scrollMemory: scrollMemory.tracks
             )
         }
     }
