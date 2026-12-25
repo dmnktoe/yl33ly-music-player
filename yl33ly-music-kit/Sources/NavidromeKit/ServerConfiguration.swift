@@ -29,7 +29,8 @@ public struct ServerConfiguration: Sendable {
         guard !text.isEmpty else { return nil }
 
         if !text.contains("://") {
-            let host = text.split(separator: "/").first.map(String.init) ?? text
+            let authority = text.split(separator: "/").first.map(String.init) ?? text
+            let host = authority.split(separator: "@").last.map(String.init) ?? authority
             text = (isLocalHost(host) ? "http://" : "https://") + text
         }
 
@@ -40,6 +41,8 @@ public struct ServerConfiguration: Sendable {
         else { return nil }
 
         components.scheme = scheme
+        components.user = nil
+        components.password = nil
         components.query = nil
         components.fragment = nil
 
