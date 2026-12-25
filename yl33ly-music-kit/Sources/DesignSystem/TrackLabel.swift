@@ -149,7 +149,7 @@ public struct TrackLabel<Accessory: View>: View {
     }
 
     private var subtitleView: some View {
-        HStack(spacing: 0) {
+        TailTruncatedRow {
             if style.subtitle != .album {
                 if let openArtist, !track.linkedArtists.isEmpty, track.linkedArtists.allSatisfy({ !$0.name.isEmpty }) {
                     ArtistLinks(track.linkedArtists, open: openArtist)
