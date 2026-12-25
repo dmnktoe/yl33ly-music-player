@@ -25,13 +25,39 @@ extension View {
     func remembersFirstItem(
         in memory: BrowseScrollMemory, layout: BrowseScrollAnchor.Layout, ids: [String]
     ) -> some View {
-        coordinateSpace(.named(GridRowMeasure.space))
+        modifier(FirstItemMemory(memory: memory, layout: layout, ids: ids))
+    }
+}
+
+private struct FirstItemMemory: ViewModifier {
+    let memory: BrowseScrollMemory
+    let layout: BrowseScrollAnchor.Layout
+    let ids: [String]
+
+    @State private var isRestoring: Bool
+
+    init(memory: BrowseScrollMemory, layout: BrowseScrollAnchor.Layout, ids: [String]) {
+        self.memory = memory
+        self.layout = layout
+        self.ids = ids
+        _isRestoring = State(initialValue: memory.anchor != nil)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .coordinateSpace(.named(GridRowMeasure.space))
             .background {
                 BrowseScrollAnchor(
                     memory: memory, layout: layout, count: ids.count,
                     id: { ids.indices.contains($0) ? ids[$0] : nil },
-                    index: { ids.firstIndex(of: $0) }
+                    index: { ids.firstIndex(of: $0) },
+                    onRestored: { isRestoring = false }
                 )
+            }
+            .opacity(isRestoring ? 0 : 1)
+            .task {
+                try? await Task.sleep(for: BrowseScrollAnchor.restoreLimit)
+                isRestoring = false
             }
     }
 }
@@ -53,6 +79,9 @@ struct BrowseScrollAnchor: NSViewRepresentable {
     let count: Int
     let id: (Int) -> String?
     let index: (String) -> Int?
+    let onRestored: () -> Void
+
+    static let restoreLimit: Duration = .milliseconds(1500)
 
     func makeNSView(context: Context) -> Probe { Probe(memory: memory) }
 
@@ -64,11 +93,12 @@ struct BrowseScrollAnchor: NSViewRepresentable {
         private var source: BrowseScrollAnchor?
         private let memory: BrowseScrollMemory
         private var pending: String?
-        private var lastTarget: CGFloat?
-        private var steadyCount = 0
+        private var heldTarget: CGFloat?
+        private var heldRounds = 0
         private var restoredOrigin: CGFloat?
-        private var attempts = 0
+        private var rounds = 0
         private var isWaiting = false
+        private var isRevealed = false
         private weak var table: NSTableView?
         private weak var clip: NSClipView?
 
@@ -93,28 +123,43 @@ struct BrowseScrollAnchor: NSViewRepresentable {
             source = anchor
             if hasReflowed, pending == nil, let kept = memory.anchor {
                 pending = kept
-                lastTarget = nil
-                steadyCount = 0
-                attempts = 0
+                heldTarget = nil
+                heldRounds = 0
+                rounds = 0
             }
             attach()
         }
 
         private func attach() {
+            guard window != nil, source != nil, !isWaiting, clip == nil || pending != nil else { return }
+            guard rounds < Self.roundLimit else {
+                finish()
+                return
+            }
+            rounds += 1
+            isWaiting = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.roundDelay) { [weak self] in
+                self?.isWaiting = false
+                self?.round()
+            }
+        }
+
+        private func round() {
             guard window != nil, let source else { return }
             if clip == nil { find(for: source.layout) }
             settle()
-            guard clip == nil || pending != nil, !isWaiting else { return }
-            guard attempts < Self.attemptLimit else {
-                pending = nil
-                return
-            }
-            attempts += 1
-            isWaiting = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.retryDelay) { [weak self] in
-                self?.isWaiting = false
-                self?.attach()
-            }
+            attach()
+        }
+
+        private func finish() {
+            pending = nil
+            reveal()
+        }
+
+        private func reveal() {
+            guard !isRevealed else { return }
+            isRevealed = true
+            source?.onRestored()
         }
 
         private func find(for layout: Layout) {
@@ -189,13 +234,19 @@ struct BrowseScrollAnchor: NSViewRepresentable {
             )
         }
 
-        private func position(of index: Int, in clip: NSClipView, source: BrowseScrollAnchor) -> CGFloat? {
+        private struct Place {
+            let top: CGFloat
+            let isMeasured: Bool
+        }
+
+        private func place(of index: Int, in clip: NSClipView, source: BrowseScrollAnchor) -> Place? {
             if case .table(let leadingRows) = source.layout {
                 guard let table, table.numberOfRows >= source.count + leadingRows else { return nil }
-                return clip.convert(table.rect(ofRow: index + leadingRows), from: table).minY
+                return Place(top: clip.convert(table.rect(ofRow: index + leadingRows), from: table).minY, isMeasured: true)
             }
             guard let rows = rows(in: clip, source: source) else { return nil }
-            return rows.knownTop + CGFloat(index / rows.columns - rows.knownRow) * rows.pitch
+            let top = rows.knownTop + CGFloat(index / rows.columns - rows.knownRow) * rows.pitch
+            return Place(top: top, isMeasured: abs(top - rows.knownTop) <= max(clip.bounds.height, rows.pitch))
         }
 
         private func index(at top: CGFloat, in clip: NSClipView, source: BrowseScrollAnchor) -> Int? {
@@ -211,23 +262,34 @@ struct BrowseScrollAnchor: NSViewRepresentable {
         }
 
         private func settle() {
-            guard let wanted = pending, let source, let clip, source.count > 0, clip.bounds.height > 0 else { return }
-            guard let index = source.index(wanted) else {
-                pending = nil
+            guard let wanted = pending, let source, let clip else { return }
+            guard source.count > 0 else {
+                reveal()
                 return
             }
-            guard let position = position(of: index, in: clip, source: source) else { return }
-            let wantedOrigin = NSPoint(x: clip.bounds.minX, y: position - clip.contentInsets.top)
+            guard clip.bounds.height > 0 else { return }
+            guard let index = source.index(wanted) else {
+                finish()
+                return
+            }
+            guard let place = place(of: index, in: clip, source: source) else { return }
+            let wantedOrigin = NSPoint(x: clip.bounds.minX, y: place.top - clip.contentInsets.top)
             let origin = clip.constrainBoundsRect(NSRect(origin: wantedOrigin, size: clip.bounds.size)).origin
-            let isSteady = lastTarget.map { abs($0 - origin.y) < Self.topSlack } ?? false
+            let isHeld = heldTarget.map { abs($0 - origin.y) < Self.topSlack } ?? false
+            heldRounds = isHeld ? heldRounds + 1 : 0
+            heldTarget = origin.y
+            let isThere = abs(clip.bounds.minY - origin.y) < Self.topSlack
+            guard isThere || (place.isMeasured && heldRounds >= Self.offsetPatience) else {
+                clip.scroll(to: origin)
+                clip.enclosingScrollView?.reflectScrolledClipView(clip)
+                return
+            }
+            guard place.isMeasured else { return }
+            reveal()
             let isReached = abs(origin.y - wantedOrigin.y) < Self.topSlack
-            steadyCount = isSteady ? steadyCount + 1 : 0
-            lastTarget = origin.y
-            clip.scroll(to: origin)
-            clip.enclosingScrollView?.reflectScrolledClipView(clip)
-            if steadyCount >= (isReached ? 1 : Self.shortContentPatience) {
+            if isReached || heldRounds >= Self.shortContentPatience {
                 pending = nil
-                restoredOrigin = origin.y
+                restoredOrigin = clip.bounds.minY
             }
         }
 
@@ -246,9 +308,10 @@ struct BrowseScrollAnchor: NSViewRepresentable {
 
         private static let topSlack: CGFloat = 1
         private static let coverShare: CGFloat = 0.5
-        private static let attemptLimit = 20
-        private static let shortContentPatience = 6
-        private static let retryDelay = 0.05
+        private static let roundLimit = 120
+        private static let offsetPatience = 3
+        private static let shortContentPatience = 30
+        private static let roundDelay = 0.008
     }
 }
 #endif
