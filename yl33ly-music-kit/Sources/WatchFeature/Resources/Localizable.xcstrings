@@ -102,7 +102,14 @@
       }
     },
     "Live" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live"
+          }
+        }
+      }
     },
     "Made for You" : {
       "localizations" : {
@@ -205,7 +212,14 @@
       }
     },
     "Pause" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
     },
     "Play" : {
       "localizations" : {
@@ -218,7 +232,14 @@
       }
     },
     "Playlists" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlists"
+          }
+        }
+      }
     },
     "Previous" : {
       "localizations" : {
@@ -241,7 +262,14 @@
       }
     },
     "Radio" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radio"
+          }
+        }
+      }
     },
     "Recently Added" : {
       "localizations" : {
