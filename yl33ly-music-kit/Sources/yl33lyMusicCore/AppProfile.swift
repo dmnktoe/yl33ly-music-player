@@ -153,6 +153,7 @@ public enum SettingsKey {
     public static let menuBarShowsTitle = "menuBarShowsTitle"
     public static let backgroundNotifications = "backgroundNotifications"
     public static let songNotifications = "songNotifications"
+    public static let remoteControl = "remoteControl"
 
     public static let downloadOverCellular = "downloadOverCellular"
     public static let keptOffline = "keptOffline"

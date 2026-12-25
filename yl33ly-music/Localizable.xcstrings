@@ -951,6 +951,16 @@
         }
       }
     },
+    "Allow Control from iPhone and iPad" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steuerung durch iPhone und iPad erlauben"
+          }
+        }
+      }
+    },
     "Alternate row colors" : {
       "localizations" : {
         "de" : {
@@ -1171,6 +1181,36 @@
         }
       }
     },
+    "Continue on %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ weiterhören"
+          }
+        }
+      }
+    },
+    "Continue on This iPad" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem iPad weiterhören"
+          }
+        }
+      }
+    },
+    "Continue on This iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem iPhone weiterhören"
+          }
+        }
+      }
+    },
     "Couldn’t load the album’s release information." : {
       "localizations" : {
         "de" : {
@@ -1227,6 +1267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wird bei jedem Abgleich erkannt. Der Server bestimmt, welche Funktionen er anbietet."
+          }
+        }
+      }
+    },
+    "Devices" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte"
           }
         }
       }
@@ -1541,6 +1591,16 @@
         }
       }
     },
+    "Macs in the same network that are signed in with the same account appear here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier erscheinen Macs im selben Netzwerk, die mit demselben Konto angemeldet sind."
+          }
+        }
+      }
+    },
     "Made for You" : {
       "localizations" : {
         "de" : {
@@ -1791,6 +1851,26 @@
         }
       }
     },
+    "Playback couldn’t be moved. The song may be missing from the other library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wiedergabe ließ sich nicht verschieben. Möglicherweise fehlt der Titel in der anderen Mediathek."
+          }
+        }
+      }
+    },
+    "Playing on %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft auf %@"
+          }
+        }
+      }
+    },
     "Playing Time" : {
       "localizations" : {
         "de" : {
@@ -1821,12 +1901,32 @@
         }
       }
     },
+    "Ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit"
+          }
+        }
+      }
+    },
     "Remaining Time" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restzeit"
+          }
+        }
+      }
+    },
+    "Remote Control" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernbedienung"
           }
         }
       }
@@ -1947,6 +2047,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weniger anzeigen"
+          }
+        }
+      }
+    },
+    "Show Macs in the Same Network" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macs im selben Netzwerk anzeigen"
           }
         }
       }
@@ -7351,6 +7461,26 @@
         }
       }
     },
+    "The queue and the position move along, and the Mac pauses." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warteschlange und Position wandern mit, der Mac pausiert."
+          }
+        }
+      }
+    },
+    "The queue and the position move along, and this device pauses." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warteschlange und Position wandern mit, dieses Gerät pausiert."
+          }
+        }
+      }
+    },
     "The rating couldn’t be saved." : {
       "localizations" : {
         "de" : {
@@ -7477,6 +7607,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieser Build sucht nicht nach Updates."
+          }
+        }
+      }
+    },
+    "This iPad" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses iPad"
+          }
+        }
+      }
+    },
+    "This iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses iPhone"
           }
         }
       }
@@ -8011,6 +8161,16 @@
         }
       }
     },
+    "When a Mac signed in with the same account plays music, the player shows it and controls it. Playback can move between the Mac and this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spielt ein Mac, der mit demselben Konto angemeldet ist, Musik, zeigt der Player sie an und steuert sie. Die Wiedergabe kann zwischen dem Mac und diesem Gerät wechseln."
+          }
+        }
+      }
+    },
     "Wi-Fi" : {
       "localizations" : {
         "de" : {
@@ -8067,6 +8227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yl33ly Music ist ein unabhängiger Client für Navidrome und andere Subsonic-Server. Die App gehört nicht zum Navidrome-Projekt."
+          }
+        }
+      }
+    },
+    "yl33ly Music on an iPhone or iPad in the same network shows what this Mac is playing and controls it. Only devices signed in with the same account can connect." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yl33ly Music auf einem iPhone oder iPad im selben Netzwerk zeigt, was dieser Mac spielt, und steuert ihn. Verbinden können sich nur Geräte, die mit demselben Konto angemeldet sind."
           }
         }
       }

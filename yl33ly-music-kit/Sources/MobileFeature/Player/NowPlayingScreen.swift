@@ -12,6 +12,8 @@ struct NowPlayingScreen: View {
     @Environment(Navigator.self) private var navigator: Navigator?
     @State private var showsQueue = false
     @State private var showsLyrics = false
+    @State private var showsDevices = false
+    @State private var remote = RemoteControl.shared
 
     private var playback: Playback { session.playback }
 
@@ -28,6 +30,10 @@ struct NowPlayingScreen: View {
         }
         .sheet(isPresented: $showsLyrics) {
             LyricsScreen(session: session)
+                .preferredColorScheme(.dark)
+        }
+        .sheet(isPresented: $showsDevices) {
+            RemoteDevicesSheet(session: session)
                 .preferredColorScheme(.dark)
         }
         .task(id: playback.track?.id) {
@@ -169,6 +175,11 @@ struct NowPlayingScreen: View {
             RoutePickerButton()
                 .frame(width: Self.routeSide, height: Self.routeSide)
                 .accessibilityLabel("Output Device")
+            if !remote.devices.isEmpty {
+                Spacer()
+                Button("Devices", systemImage: "macbook.and.iphone") { showsDevices = true }
+                    .buttonStyle(PlayerToggleStyle(isOn: false))
+            }
             Spacer()
             Button("Lyrics", systemImage: "quote.bubble") { showsLyrics = true }
                 .buttonStyle(PlayerToggleStyle(isOn: false))

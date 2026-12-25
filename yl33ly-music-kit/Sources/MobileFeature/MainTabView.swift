@@ -27,6 +27,7 @@ struct MainTabView: View {
     @State private var barMenu = PopupBarMenu()
     @State private var barLink = PopupBarLink()
     @State private var songInfo = SongInfoPresenter()
+    @State private var remote = RemoteControl.shared
     @AppStorage(SettingsKey.mobilePlayerProgress) private var showsBarProgress = false
     @AppStorage(SettingsKey.mobileTabs) private var tabChoice = TabChoice.standard
     @AppStorage(SettingsKey.mobileHomeSections) private var homeLayout = HomeLayout.standard
@@ -62,7 +63,8 @@ struct MainTabView: View {
     }
 
     private var isPlayerBarPresented: Binding<Bool> {
-        Binding(get: { session.hasPlayer }, set: { _ in })
+        let isPresented = session.hasPlayer || remote.active != nil
+        return Binding(get: { isPresented }, set: { _ in })
     }
 
     var body: some View {
@@ -80,7 +82,13 @@ struct MainTabView: View {
         .popupBarCustomizer { bar in
             bar.tintColor = .label
             barLink.bar = bar
-            barMenu.install(on: bar) { session.endPlayback() }
+            barMenu.install(on: bar) {
+                if remote.active != nil {
+                    remote.showLocal()
+                } else {
+                    session.endPlayback()
+                }
+            }
         }
         .smartPlaylistSheets(session: session)
         .songInfoSheet(session: session, presenter: songInfo)

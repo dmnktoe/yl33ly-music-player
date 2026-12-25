@@ -193,6 +193,7 @@ private struct PlaybackSettings: View {
     private var crossfadeSeconds = SettingsKey.defaultCrossfadeSeconds
     @AppStorage(SettingsKey.volumeAdjustment)
     private var volumeAdjustment = VolumeAdjustment.Mode.off.rawValue
+    @AppStorage(SettingsKey.remoteControl, store: AppProfile.defaults) private var allowsRemoteControl = true
 
     var body: some View {
         Form {
@@ -228,6 +229,14 @@ private struct PlaybackSettings: View {
             }
             StreamingQualitySection()
             Section {
+                Toggle("Allow Control from iPhone and iPad", isOn: $allowsRemoteControl)
+            } header: {
+                Text("Remote Control")
+            } footer: {
+                Text("yl33ly Music on an iPhone or iPad in the same network shows what this Mac is playing and controls it. Only devices signed in with the same account can connect.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section {
                 LabeledContent("Player") {
                     Button("Stop Playback") { app.session?.endPlayback() }
                         .disabled(app.session?.hasPlayer != true)
@@ -253,6 +262,7 @@ private struct PlaybackSettings: View {
         .onChange(of: crossfade) { app.session?.playback.playbackSettingsChanged() }
         .onChange(of: crossfadeSeconds) { app.session?.playback.playbackSettingsChanged() }
         .onChange(of: volumeAdjustment) { app.session?.playback.playbackSettingsChanged() }
+        .onChange(of: allowsRemoteControl) { RemoteHost.shared.settingsChanged() }
     }
 }
 

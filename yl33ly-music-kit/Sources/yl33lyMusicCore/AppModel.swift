@@ -143,6 +143,7 @@ public final class AppModel {
             SettingsKey.prefetchCovers: true,
             SettingsKey.backgroundNotifications: true,
             SettingsKey.songNotifications: true,
+            SettingsKey.remoteControl: true,
         ])
         notices.handler = { [weak self] action in self?.handle(action) ?? false }
     }
