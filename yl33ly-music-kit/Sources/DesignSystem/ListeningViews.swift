@@ -553,6 +553,8 @@ public struct ListeningArtists: View {
                 .padding(.bottom, Spacing.xs)
             }
             .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, Spacing.l, for: .scrollContent)
+            .padding(.horizontal, -Spacing.l)
         }
     }
 }
