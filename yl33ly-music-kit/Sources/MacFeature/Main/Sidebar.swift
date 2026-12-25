@@ -10,6 +10,7 @@ import Tokens
 struct Sidebar: View {
     let session: AppModel.Session
     let smartLists: SmartLists
+    let artwork: CoverTint
 
     @Environment(AppModel.self) private var app
     @Query(sort: [SortDescriptor(\LibraryPlaylist.sortName), SortDescriptor(\LibraryPlaylist.id)])
@@ -40,7 +41,7 @@ struct Sidebar: View {
             libraryList
                 .frame(maxHeight: .infinity)
             VStack(spacing: 0) {
-                SidebarArtwork(session: session, smartLists: smartLists, isExpanded: $isArtworkExpanded)
+                SidebarArtwork(session: session, smartLists: smartLists, artwork: artwork, isExpanded: $isArtworkExpanded)
                 SidebarAccountBar(session: session, servers: servers)
             }
             .layoutPriority(1)
@@ -366,6 +367,7 @@ private struct PlaylistRow: View {
 private struct SidebarArtwork: View {
     let session: AppModel.Session
     let smartLists: SmartLists
+    let artwork: CoverTint
     @Binding var isExpanded: Bool
     @State private var width: CGFloat = 266
     @Environment(\.openWindow) private var openWindow
@@ -383,6 +385,8 @@ private struct SidebarArtwork: View {
                 drawer(track)
             }
         }
+        .onAppear { artwork.wantsCover = true }
+        .onDisappear { artwork.wantsCover = false }
     }
 
     private func drawer(_ track: TrackRow) -> some View {
@@ -424,7 +428,7 @@ private struct SidebarArtwork: View {
             Button {
                 PlayingContext.open(in: session, smartLists: smartLists)
             } label: {
-                NowPlayingCover(id: track.coverArt, covers: session.covers)
+                NowPlayingCover(id: track.coverArt, covers: session.covers, tint: session.radio.station == nil ? artwork : nil)
                     .frame(maxWidth: .infinity)
                     .frame(height: width)
                     .clipped()
@@ -451,17 +455,20 @@ private struct SidebarArtwork: View {
 struct NowPlayingCover: View {
     let id: String?
     let covers: CoverArtCache
+    var tint: CoverTint?
 
-    private struct Shown: Equatable {
-        let id: String
-        let image: CGImage
-        let order: Int
+    private struct Request: Equatable {
+        let id: String?
+        let isMirrored: Bool
     }
 
-    @State private var shown: Shown?
+    @State private var loaded: CoverTint.Cover?
     @State private var order = 0
 
     private static let blend = 0.55
+
+    private var shown: CoverTint.Cover? { tint.map(\.cover) ?? loaded }
+    private var blend: Double { tint == nil ? Self.blend : NowPlayingDisplay.fadeDuration }
 
     var body: some View {
         ZStack {
@@ -480,17 +487,19 @@ struct NowPlayingCover: View {
                     .zIndex(Double(shown.order))
                     .transition(.asymmetric(
                         insertion: CoverArrival.transition,
-                        removal: .opacity.animation(.linear(duration: 0.01).delay(Self.blend))
+                        removal: .opacity.animation(.linear(duration: 0.01).delay(blend))
                     ))
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .task(id: id) {
+        .animation(tint == nil ? nil : NowPlayingDisplay.coverFade, value: tint?.cover?.order)
+        .task(id: Request(id: id, isMirrored: tint != nil)) {
+            guard tint == nil else { return }
             guard let id else {
-                withAnimation(.smooth(duration: 0.4)) { shown = nil }
+                withAnimation(.smooth(duration: 0.4)) { loaded = nil }
                 return
             }
-            guard shown?.id != id else { return }
+            guard loaded?.id != id else { return }
             let image: CGImage?
             if let cached = covers.cachedImage(id: id, size: .large) {
                 image = cached
@@ -500,7 +509,7 @@ struct NowPlayingCover: View {
             guard !Task.isCancelled else { return }
             order += 1
             withAnimation(.smooth(duration: Self.blend)) {
-                shown = image.map { Shown(id: id, image: $0, order: order) }
+                loaded = image.map { CoverTint.Cover(id: id, image: $0, order: order) }
             }
         }
     }
