@@ -43,6 +43,8 @@ public nonisolated struct Changelog: Sendable, Hashable {
             }
         }
 
+        public var isHighlight: Bool { self == .new }
+
         init?(heading: String) {
             switch heading.lowercased() {
             case "what’s new", "what's new", "features": self = .new
@@ -61,7 +63,6 @@ public nonisolated struct Changelog: Sendable, Hashable {
         public var styled: AttributedString { Changelog.styled(text) }
 
         public var systemImage: String {
-            guard kind == .new else { return kind.systemImage }
             let words = text.lowercased()
             return Self.symbols.first { $0.keywords.contains { words.contains($0) } }?.symbol ?? kind.systemImage
         }
@@ -69,12 +70,16 @@ public nonisolated struct Changelog: Sendable, Hashable {
         private static let symbols: [(keywords: [String], symbol: String)] = [
             (["watch"], "applewatch"),
             (["widget"], "square.grid.2x2.fill"),
+            (["iphone", "ipad"], "iphone"),
+            (["release notes", "what’s new", "what's new"], "newspaper.fill"),
             (["miniplayer"], "pip.fill"),
             (["menu bar"], "menubar.rectangle"),
             (["app icon"], "app.fill"),
             (["lyrics"], "quote.bubble.fill"),
             (["radio", "station"], "dot.radiowaves.left.and.right"),
             (["equalizer"], "slider.vertical.3"),
+            (["volume"], "speaker.wave.2.fill"),
+            (["statistic"], "chart.bar.fill"),
             (["endless mix", "mix"], "infinity"),
             (["queue"], "list.bullet"),
             (["playlist"], "music.note.list"),
@@ -88,6 +93,7 @@ public nonisolated struct Changelog: Sendable, Hashable {
             (["home"], "house.fill"),
             (["artist"], "music.mic"),
             (["genre"], "music.quarternote.3"),
+            (["disc"], "opticaldisc.fill"),
             (["album", "cover"], "square.stack.fill"),
             (["server", "sync"], "arrow.triangle.2.circlepath"),
             (["play", "pause"], "play.fill"),

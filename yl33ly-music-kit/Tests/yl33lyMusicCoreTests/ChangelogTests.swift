@@ -109,10 +109,11 @@ struct ChangelogTests {
         #expect(mac.release("1.3.0")?.summary == nil)
     }
 
-    @Test("New entries pick a symbol from their words, the others show their kind")
+    @Test("Entries pick a symbol from their words, and the symbol of their kind without a known word")
     func symbols() throws {
         let entries = try #require(mac.release("1.3.0")).entries
-        #expect(entries.map(\.systemImage) == ["pip.fill", "infinity", Changelog.Kind.fix.systemImage])
+        #expect(entries.map(\.systemImage) == ["pip.fill", "infinity", "list.bullet"])
+        #expect(entries.map(\.kind.isHighlight) == [true, true, false])
         #expect(mac.release("1.1.0")?.entries.first?.systemImage == "arrow.triangle.2.circlepath")
         #expect(mac.release("1.2.0")?.entries.first?.systemImage == Changelog.Kind.faster.systemImage)
     }
