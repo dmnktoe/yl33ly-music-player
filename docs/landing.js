@@ -264,6 +264,25 @@ function wirePairs(pairs) {
       frames.forEach((frame, index) => frame.classList.toggle("is-current", index === position));
     });
   });
+
+  const list = pairs.querySelector(".pairs__list");
+  let measuredWidth = 0;
+  const reserveHeight = () => {
+    const opened = items.find((item) => item.open);
+    list.style.minHeight = "";
+    const heights = items.map((item) => {
+      item.open = true;
+      return list.offsetHeight;
+    });
+    for (const item of items) item.open = item === opened;
+    list.style.minHeight = `${Math.max(...heights)}px`;
+  };
+  new ResizeObserver(() => {
+    if (list.offsetWidth === measuredWidth) return;
+    measuredWidth = list.offsetWidth;
+    reserveHeight();
+  }).observe(list);
+  document.fonts.ready.then(reserveHeight);
 }
 
 function runMarquee(marquee) {
