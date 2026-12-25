@@ -1491,6 +1491,7 @@
         }
       }
     },
+    "Glass Disc" : {},
     "Grids" : {
       "localizations" : {
         "de" : {
@@ -1961,6 +1962,7 @@
         }
       }
     },
+    "Pink Play" : {},
     "Playback couldn’t be moved. The song may be missing from the other library." : {
       "localizations" : {
         "de" : {
@@ -2021,6 +2023,7 @@
         }
       }
     },
+    "Record Drive" : {},
     "Remaining Time" : {
       "localizations" : {
         "de" : {

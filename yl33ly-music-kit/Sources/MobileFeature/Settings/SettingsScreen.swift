@@ -28,6 +28,7 @@ struct SettingsScreen: View {
     @State private var showsRemoteDevices = false
     @State private var servers = ServerManagement()
     @State private var serverName = ""
+    @State private var appIcon = AppIcon.current
 
     private var playback: Playback { session.playback }
 
@@ -39,6 +40,9 @@ struct SettingsScreen: View {
                 if app.connection == .unauthorized { passwordSection }
                 Section("Listening") {
                     pageRow(.display)
+                    if SettingsPage.available.contains(.appIcon) {
+                        pageRow(.appIcon, value: appIcon.title)
+                    }
                     pageRow(.playback)
                     pageRow(.equalizer, value: equalizerValue)
                 }
@@ -161,7 +165,7 @@ struct SettingsScreen: View {
 
     @ViewBuilder
     private var searchResults: some View {
-        let matches = SettingsPage.allCases.filter { $0.matches(query) }
+        let matches = SettingsPage.available.filter { $0.matches(query) }
         if matches.isEmpty {
             ContentUnavailableView.search(text: query)
                 .listRowBackground(Color.clear)
@@ -204,6 +208,8 @@ struct SettingsScreen: View {
             .serverManagement(servers)
         case .display:
             DisplaySettingsScreen(session: session)
+        case .appIcon:
+            AppIconScreen(selection: $appIcon)
         case .playback:
             page("Playback") {
                 playbackSection
@@ -401,14 +407,19 @@ struct SettingsScreen: View {
 }
 
 private enum SettingsPage: CaseIterable, Identifiable {
-    case server, display, playback, equalizer, downloads, sync, integrations, storage, about
+    case server, display, appIcon, playback, equalizer, downloads, sync, integrations, storage, about
 
     var id: Self { self }
+
+    static var available: [SettingsPage] {
+        UIApplication.shared.supportsAlternateIcons ? allCases : allCases.filter { $0 != .appIcon }
+    }
 
     var title: String {
         switch self {
         case .server: String(localized: "Server")
         case .display: String(localized: "Display")
+        case .appIcon: String(localized: "App Icon")
         case .playback: String(localized: "Playback")
         case .equalizer: String(localized: "Equalizer")
         case .downloads: String(localized: "Downloads")
@@ -423,6 +434,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         switch self {
         case .server: "server.rack"
         case .display: "sun.max.fill"
+        case .appIcon: "app.fill"
         case .playback: "play.fill"
         case .equalizer: "slider.vertical.3"
         case .downloads: "arrow.down.to.line"
@@ -437,6 +449,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         switch self {
         case .server: .indigo
         case .display: .blue
+        case .appIcon: .cyan
         case .playback: .pink
         case .equalizer: .orange
         case .downloads: .teal
@@ -463,6 +476,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
             String(localized: "Crossfade Songs"), String(localized: "Volume Adjustment"), String(localized: "Streaming Quality"),
             String(localized: "History"), String(localized: "Remote Control"),
         ]
+        case .appIcon: AppIcon.allCases.map(\.title)
         case .equalizer: [String(localized: "Preamp")]
         case .downloads: [String(localized: "Cellular")]
         case .sync: [String(localized: "Reload Entire Library"), String(localized: "Check for Changes When Opened")]
