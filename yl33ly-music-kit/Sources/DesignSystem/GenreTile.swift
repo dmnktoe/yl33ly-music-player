@@ -36,6 +36,8 @@ public struct GenreTileView: View {
 
     private static let aspect: CGFloat = 1.3
     private static let shape = RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+    private static let plateInset = Spacing.s
+    private static let plateShape = RoundedRectangle(cornerRadius: Radius.artwork - plateInset, style: .continuous)
     private static let titleMinimumScale: CGFloat = 0.8
     private static let titleShade = 0.45
     private static let titleShadeRadius: CGFloat = 6
@@ -48,8 +50,8 @@ public struct GenreTileView: View {
     public var body: some View {
         GenreArtwork(style: GenreStyle(genre: genre.name))
             .aspectRatio(Self.aspect, contentMode: .fit)
+            .overlay(alignment: .bottom) { plate.padding(Self.plateInset) }
             .clipShape(Self.shape)
-            .overlay { surface }
             .contentShape(Self.shape)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(genre.name))
@@ -57,11 +59,11 @@ public struct GenreTileView: View {
     }
 
     @ViewBuilder
-    private var surface: some View {
+    private var plate: some View {
         if reduceTransparency {
             title
         } else {
-            title.glassEffect(.clear, in: Self.shape)
+            title.glassEffect(.clear, in: Self.plateShape)
         }
     }
 
@@ -72,8 +74,9 @@ public struct GenreTileView: View {
             .shadow(color: .black.opacity(Self.titleShade), radius: Self.titleShadeRadius)
             .lineLimit(2)
             .minimumScaleFactor(Self.titleMinimumScale)
-            .padding(Spacing.m)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .padding(.horizontal, Spacing.m)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -88,8 +91,8 @@ private struct GenreArtwork: View {
         let strength: Double
     }
 
-    private static let lead = Glyph(share: 1.02, anchor: UnitPoint(x: 0.7, y: 0.46), tilt: .degrees(-10), softness: 0.008, strength: 1)
-    private static let accent = Glyph(share: 0.58, anchor: UnitPoint(x: 0.36, y: 0.3), tilt: .degrees(14), softness: 0.03, strength: 0.8)
+    private static let lead = Glyph(share: 1.02, anchor: UnitPoint(x: 0.7, y: 0.46), tilt: .degrees(-10), softness: 0, strength: 1)
+    private static let accent = Glyph(share: 0.58, anchor: UnitPoint(x: 0.36, y: 0.3), tilt: .degrees(14), softness: 0.01, strength: 0.8)
     private static let haloShare: CGFloat = 0.14
     private static let haloStrength = 0.6
     private static let sheenShare: CGFloat = 0.035
