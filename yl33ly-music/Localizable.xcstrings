@@ -78,7 +78,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (copia)"
+            "value" : "Copia de %@"
           }
         },
         "fr" : {
@@ -182,7 +182,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ von %2$@ Alben ausgewählt"
+            "value" : "%@ von %@ Alben ausgewählt"
           }
         },
         "es" : {
@@ -204,7 +204,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ von %2$@ Titeln ausgewählt"
+            "value" : "%@ von %@ Titeln ausgewählt"
           }
         },
         "es" : {
@@ -402,7 +402,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ und %3$@ auf %4$@"
+            "value" : "%@, %@ und %@ auf %@"
           }
         },
         "es" : {
@@ -424,7 +424,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ und %3$@\nauf %4$@"
+            "value" : "%@, %@ und %@\nauf %@"
           }
         },
         "es" : {
@@ -446,7 +446,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@, Album %3$lld von %4$lld"
+            "value" : "%@, %@, Album %lld von %lld"
           }
         },
         "es" : {
@@ -534,7 +534,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld"
+            "value" : "%lld von %lld"
           }
         },
         "es" : {
@@ -616,6 +616,9 @@
           }
         }
       }
+    },
+    "%lld plays" : {
+
     },
     "1 album" : {
       "localizations" : {
@@ -732,13 +735,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein fehlender Titel ist in der Liste ausgegraut."
+            "value" : "1 fehlender Titel ist in der Liste ausgegraut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La canción que falta aparece atenuada en la lista."
+            "value" : "1 canción que falta aparece atenuada en la lista."
           }
         },
         "fr" : {
@@ -1436,7 +1439,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Albuminterpret"
+            "value" : "Albumkünstler"
           }
         },
         "es" : {
@@ -1458,7 +1461,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Albuminterpret-ID"
+            "value" : "Albumkünstler-ID"
           }
         },
         "es" : {
@@ -1650,6 +1653,9 @@
           }
         }
       }
+    },
+    "Album Track Number" : {
+
     },
     "Albums" : {
       "localizations" : {
@@ -1854,7 +1860,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle (%@ Interpreten)"
+            "value" : "Alle (%@ Künstler)"
           }
         },
         "es" : {
@@ -1920,7 +1926,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle (1 Interpret)"
+            "value" : "Alle (1 Künstler)"
           }
         },
         "es" : {
@@ -1986,7 +1992,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Interpreten"
+            "value" : "Alle Künstler"
           }
         },
         "es" : {
@@ -2181,6 +2187,12 @@
     },
     "Always Show the Track Time in the Toolbar" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titelzeit in der Symbolleiste immer anzeigen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2635,6 +2647,9 @@
         }
       }
     },
+    "Compact List" : {
+
+    },
     "Compare this edition with the tracks in your library." : {
       "localizations" : {
         "de" : {
@@ -2791,6 +2806,12 @@
     },
     "Colour Album and Playlist Headers" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfbereiche von Alben und Playlists einfärben"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2829,6 +2850,12 @@
     },
     "Colour the Player in the Toolbar" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Player in der Symbolleiste einfärben"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3129,6 +3156,9 @@
         }
       }
     },
+    "Edit…" : {
+
+    },
     "Endless Mix" : {
       "localizations" : {
         "de" : {
@@ -3329,6 +3359,12 @@
     },
     "Glass Disc" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gläserne Disc"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3606,6 +3642,9 @@
           }
         }
       }
+    },
+    "Latest Release" : {
+
     },
     "Library Home" : {
       "localizations" : {
@@ -4379,6 +4418,12 @@
     },
     "Pink Play" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinkes Play"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4459,6 +4504,15 @@
         }
       }
     },
+    "Playlist Position — ascending restores playlist order" : {
+
+    },
+    "Pos." : {
+
+    },
+    "Position" : {
+
+    },
     "Progress in Player Bar" : {
       "localizations" : {
         "de" : {
@@ -4503,6 +4557,9 @@
         }
       }
     },
+    "Rank %lld" : {
+
+    },
     "Ready" : {
       "localizations" : {
         "de" : {
@@ -4527,6 +4584,12 @@
     },
     "Record Drive" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plattenlaufwerk"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4656,7 +4719,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpreten suchen"
+            "value" : "Künstler suchen"
           }
         },
         "es" : {
@@ -4983,6 +5046,12 @@
     },
     "Show a Header Above Playlists" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfbereich über Playlists zeigen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5021,6 +5090,12 @@
     },
     "Show Artists with Only Guest Appearances" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reine Gastkünstler anzeigen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5040,7 +5115,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpreten mit ausschließlich Gastauftritten anzeigen"
+            "value" : "Reine Gastkünstler anzeigen"
           }
         },
         "es" : {
@@ -5062,7 +5137,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gastinterpreten einblenden"
+            "value" : "Gastkünstler einblenden"
           }
         },
         "es" : {
@@ -5084,7 +5159,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gastinterpreten ausblenden"
+            "value" : "Gastkünstler ausblenden"
           }
         },
         "es" : {
@@ -5172,7 +5247,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpret"
+            "value" : "Künstler"
           }
         },
         "es" : {
@@ -5238,7 +5313,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpret nicht gefunden"
+            "value" : "Künstler nicht gefunden"
           }
         },
         "es" : {
@@ -5260,7 +5335,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpreten im Fokus"
+            "value" : "Künstler im Fokus"
           }
         },
         "es" : {
@@ -5282,7 +5357,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpreten"
+            "value" : "Künstler"
           }
         },
         "es" : {
@@ -5304,7 +5379,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpreten, Alben, Titel"
+            "value" : "Künstler, Alben, Titel"
           }
         },
         "es" : {
@@ -5470,7 +5545,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En grille d’albums"
+            "value" : "en grille d’albums"
           }
         }
       }
@@ -5492,7 +5567,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En liste d’albums"
+            "value" : "en liste d’albums"
           }
         }
       }
@@ -5514,7 +5589,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En Cover Flow"
+            "value" : "en Cover Flow"
           }
         }
       }
@@ -5536,7 +5611,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En liste de morceaux"
+            "value" : "en liste de morceaux"
           }
         }
       }
@@ -5587,6 +5662,12 @@
     },
     "Automatically Check for Updates" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch nach Updates suchen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5999,6 +6080,12 @@
     },
     "Check for Changes When Switching to yl33ly Music" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Wechsel zu yl33ly Music nach Änderungen sehen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7294,7 +7381,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CD %1$lld: Es fehlen %2$@ von %3$lld"
+            "value" : "CD %lld: Es fehlen %@ von %lld"
           }
         },
         "es" : {
@@ -8262,7 +8349,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finde Interpreten, Alben und Titel – auch ohne Verbindung zum Server."
+            "value" : "Finde Künstler, Alben und Titel – auch ohne Verbindung zum Server."
           }
         },
         "es" : {
@@ -8614,7 +8701,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpret anzeigen"
+            "value" : "Künstler anzeigen"
           }
         },
         "es" : {
@@ -9579,6 +9666,12 @@
     },
     "Lists and Grids" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen und Raster"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9686,7 +9779,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lade Interpreten …"
+            "value" : "Lade Künstler …"
           }
         },
         "es" : {
@@ -9994,7 +10087,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es fehlen %1$@ von %2$lld"
+            "value" : "Es fehlen %@ von %lld"
           }
         },
         "es" : {
@@ -10431,6 +10524,12 @@
     },
     "New version available (%@)" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Version verfügbar (%@)"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10582,7 +10681,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Interpreten"
+            "value" : "Keine Künstler"
           }
         },
         "es" : {
@@ -11022,7 +11121,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine zwei Titel haben denselben Titel, Interpreten und dieselbe Länge."
+            "value" : "Keine zwei Titel haben denselben Titel, Künstler und dieselbe Länge."
           }
         },
         "es" : {
@@ -11132,7 +11231,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht in der Mediathek gefunden: %1$lld von %2$lld Einträgen."
+            "value" : "Nicht in der Mediathek gefunden: %lld von %lld Einträgen."
           }
         },
         "es" : {
@@ -11239,6 +11338,12 @@
     },
     "Notify Me About Problems in the Background" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Hintergrund über Probleme informieren"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13983,6 +14088,12 @@
     },
     "Show a Notification When the Song Changes" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilung bei Titelwechsel"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14068,7 +14179,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpret anzeigen"
+            "value" : "Künstler anzeigen"
           }
         },
         "es" : {
@@ -14175,6 +14286,12 @@
     },
     "Show in Menu Bar" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Menüleiste anzeigen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14436,7 +14553,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Darstellungsoptionen …"
+            "value" : "Darstellungsoptionen einblenden"
           }
         },
         "es" : {
@@ -14562,6 +14679,9 @@
           }
         }
       }
+    },
+    "Shuffle Favorites" : {
+
     },
     "Sign In" : {
       "localizations" : {
@@ -14876,7 +14996,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ähnliche Interpreten"
+            "value" : "Ähnliche Künstler"
           }
         },
         "es" : {
@@ -15206,7 +15326,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo-Interpret"
+            "value" : "Solo-Künstler"
           }
         },
         "es" : {
@@ -17516,7 +17636,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reihenfolge: Spaltenkopf ziehen"
+            "value" : "Zum Umordnen einen Spaltenkopf ziehen."
           }
         },
         "es" : {
@@ -17560,7 +17680,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Top-Interpreten"
+            "value" : "Top-Künstler"
           }
         },
         "es" : {
@@ -17956,7 +18076,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unbekannter Interpret"
+            "value" : "Unbekannter Künstler"
           }
         },
         "es" : {
@@ -18151,6 +18271,12 @@
     },
     "Update Available" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update verfügbar"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18255,6 +18381,12 @@
     },
     "Use Pure Black in Dark Mode" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reines Schwarz im Dunkelmodus verwenden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18384,7 +18516,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version %1$@ (%2$@)"
+            "value" : "Version %@ (%@)"
           }
         },
         "es" : {
