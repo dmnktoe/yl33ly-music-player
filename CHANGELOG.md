@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.21.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.20.2...v1.21.0) (2026-12-25)
+
+
+### What’s New
+
+* **macos:** add a setting that always shows the track time in the toolbar ([#474](https://github.com/dmnktoe/yl33ly-music-player/issues/474)) ([cdf5712](https://github.com/dmnktoe/yl33ly-music-player/commit/cdf5712e86faeab20d697f54b9fc5e781680b1a6))
+* show a symbol for the topic of every release note, with what is new in blue and fixes in grey ([#475](https://github.com/dmnktoe/yl33ly-music-player/issues/475)) ([8fa7bb5](https://github.com/dmnktoe/yl33ly-music-player/commit/8fa7bb513b2b55ac1e1ab1a165de9378aee32af3))
+* show each genre as a drawn tile with its own symbols and colour, and on the Mac at the top of its page ([#427](https://github.com/dmnktoe/yl33ly-music-player/issues/427)) ([4703a5e](https://github.com/dmnktoe/yl33ly-music-player/commit/4703a5e0dbcf2d94f98705590f04e483214a3125))
+* show the listening time as a headline that cycles through your top album covers ([#428](https://github.com/dmnktoe/yl33ly-music-player/issues/428)) ([30154bc](https://github.com/dmnktoe/yl33ly-music-player/commit/30154bc3342350a8c10470d3bac6f89e778cfb67))
+
+
+### Fixes
+
+* **macos:** change the cover in the toolbar and in the sidebar at the same moment ([#473](https://github.com/dmnktoe/yl33ly-music-player/issues/473)) ([7b7eacc](https://github.com/dmnktoe/yl33ly-music-player/commit/7b7eacc60af92898a740ab9d137a7feeb7afc74a))
+
 ## [1.20.2](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.20.1...v1.20.2) (2026-12-25)
 
 
