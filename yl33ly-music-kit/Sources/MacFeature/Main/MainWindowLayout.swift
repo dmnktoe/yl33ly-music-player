@@ -16,7 +16,6 @@ struct PlayerToolbarMetrics: Equatable {
     let pageTitleOpacity: Double
 
     init(width: CGFloat) {
-        // Spend extra space on the track first. Fade the page title before only initials fit.
         volumeWidth = min(90, max(32, 32 + (width - 620) / 5))
         pageTitleWidth = min(160, max(0, (width - 810) / 2))
         pageTitleOpacity = min(1, max(0, (pageTitleWidth - 68) / 28))

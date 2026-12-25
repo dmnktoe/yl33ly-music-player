@@ -125,6 +125,10 @@ public enum SettingsKey {
     public static let mobileAppearance = "mobileAppearance"
     public static let mobileStillArtwork = "mobileStillArtwork"
     public static let mobileTabs = "mobileTabs"
+    public static let mobileAlbumOrder = "mobileAlbumOrder"
+    public static let mobileTrackOrder = "mobileTrackOrder"
+    public static let mobileFavoritesOrder = "mobileFavoritesOrder"
+    public static let mobileFavoritesShowsArtists = "mobileFavoritesShowsArtists"
 
     public static let volume = "volume"
     #if os(iOS)
@@ -148,6 +152,11 @@ public enum SettingsKey {
     public static let coverFlowAlbum = "coverFlowAlbum"
 
     public static let sidebarSelection = "sidebarSelection"
+    public static let sidebarArtworkExpanded = "sidebarArtworkExpanded"
+    public static let sidebarShowsSmartPlaylists = "sidebarShowsSmartPlaylists"
+    public static let sidebarShowsPlaylists = "sidebarShowsPlaylists"
+    public static let sidebarShowsMixes = "sidebarShowsMixes"
+    public static let categoryBrowserWidth = "categoryBrowserWidth"
     public static let miniPlayerOpen = "miniPlayerOpen"
     public static let miniPlayerFloats = "miniPlayerFloats"
     public static let showsMenuBarPlayer = "showsMenuBarPlayer"

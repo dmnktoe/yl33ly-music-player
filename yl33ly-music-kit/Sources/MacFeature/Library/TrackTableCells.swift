@@ -24,8 +24,6 @@ final class TrackTableView: NSTableView {
         let point = convert(event.locationInWindow, from: nil)
         let column = column(withIdentifier: TrackTable.Artwork.column)
         if column >= 0, !tableColumns[column].isHidden, rect(ofColumn: column).contains(point) {
-            // NSTableView can handle clicks itself even when artwork is layered over its rows.
-            // Never forward clicks in the artwork column to native row selection.
             guard let target = artworkHitView?(point) else { return }
             target.mouseDown(with: event)
             if let up = window?.nextEvent(matching: .leftMouseUp) {
@@ -47,7 +45,6 @@ final class TrackTableView: NSTableView {
         let index = row(at: point)
         guard index >= 0, let row = rowView(atRow: index, makeIfNecessary: false) as? AlbumRowView,
               row.artworkEdge > 0 else { return super.menu(for: event) }
-        // NSTableView.menu(for:) installs a full-width ring behind the artwork.
         albumMenuRow = index
         menuRow = row
         return menu

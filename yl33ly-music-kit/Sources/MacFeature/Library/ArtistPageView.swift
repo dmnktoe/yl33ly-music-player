@@ -137,7 +137,6 @@ struct ArtistPageView: View {
 
     var body: some View {
         GeometryReader { viewport in
-            // Reserve the scrollbar gutter before asynchronous sections make the page scrollable.
             let gutter = NSScroller.scrollerWidth(for: .regular, scrollerStyle: NSScroller.preferredScrollerStyle)
             let contentWidth = max(0, viewport.size.width - gutter)
             ScrollView {

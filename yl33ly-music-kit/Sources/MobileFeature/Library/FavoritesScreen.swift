@@ -12,8 +12,8 @@ struct FavoritesScreen: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.colorScheme) private var colorScheme
-    @AppStorage("mobileFavoritesOrder") private var storedOrder = Order.dateStarred.rawValue
-    @AppStorage("mobileFavoritesShowsArtists") private var showsArtists = true
+    @AppStorage(SettingsKey.mobileFavoritesOrder) private var storedOrder = Order.dateStarred.rawValue
+    @AppStorage(SettingsKey.mobileFavoritesShowsArtists) private var showsArtists = true
     @State private var arrangement = FavoritesArrangement()
     @State private var isReady = false
     @State private var heroHeight = CGFloat.infinity

@@ -37,7 +37,7 @@ struct CategoryView: View {
     @AppStorage private var mode: BrowseViewMode
     @State private var picked: String?
     @State private var scrollMemory = BrowseScrollMemory()
-    @AppStorage("categoryBrowserWidth") private var browserWidth = Self.browserIdeal
+    @AppStorage(SettingsKey.categoryBrowserWidth) private var browserWidth = Self.browserIdeal
     @State private var dragStart: Double?
     @Environment(\.openLibraryPage) private var openPage
 

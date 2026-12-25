@@ -5,7 +5,6 @@ import SwiftUI
 import UIKit
 import yl33lyMusicCore
 
-// SwiftUI owns the window; UIKit supplies the shortcut lifecycle callbacks.
 @MainActor
 public final class HomeScreenAppDelegate: NSObject, UIApplicationDelegate {
     public func application(
@@ -93,14 +92,11 @@ final class HomeScreenActions {
 
     func publish(session: AppModel.Session?) {
         guard let session, session.content.isLoaded else {
-            // Preserve persisted shortcuts while the current account is loading.
             if session == nil { UIApplication.shared.shortcutItems = [] }
             return
         }
         let serverID = session.library.location.serverID
         var items: [UIApplicationShortcutItem] = []
-        // The local album index exposes release year, not a full release date.
-        // Date added is only a deterministic tie-breaker within that year.
         if let album = session.content.albums.filter({ $0.year > 0 && $0.songCount > 0 }).max(by: {
             ($0.year, $0.dateAdded ?? .distantPast, $0.id) < ($1.year, $1.dateAdded ?? .distantPast, $1.id)
         }) {
