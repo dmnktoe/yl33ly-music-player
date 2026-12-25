@@ -94,7 +94,11 @@ public struct PlayShuffleButtons: View {
     private static let artworkFill = 0.22
 
     private func ink(_ color: Color) -> AnyShapeStyle {
-        environment.isEnabled ? AnyShapeStyle(color) : AnyShapeStyle(.tertiary)
+        guard environment.isEnabled else { return AnyShapeStyle(.tertiary) }
+        #if os(macOS)
+        guard environment.appearsActive else { return AnyShapeStyle(.primary) }
+        #endif
+        return AnyShapeStyle(color)
     }
 
     private func labelColor(on tint: Color) -> Color {
