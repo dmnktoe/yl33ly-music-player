@@ -4,109 +4,307 @@ import Tokens
 
 public struct GenreTile: Sendable, Identifiable, Equatable {
     public let name: String
-    public let coverArt: String?
 
     public var id: String { name }
 
-    public init(name: String, coverArt: String?) {
+    public init(name: String) {
         self.name = name
-        self.coverArt = coverArt
     }
 
     @concurrent
-    public static func tiles(genres: [String], albums: [AlbumRow], seed: Int = dayOfEra()) async -> [GenreTile] {
+    public static func tiles(genres: [String], albums: [AlbumRow]) async -> [GenreTile] {
         var songs: [String: Int] = [:]
-        var candidates: [String: [String]] = [:]
         for album in albums {
             for genre in album.genres {
                 songs[genre, default: 0] += album.songCount
-                if let cover = album.coverArt { candidates[genre, default: []].append(cover) }
             }
         }
-        let ordered = genres.sorted { (songs[$0] ?? 0, $1) > (songs[$1] ?? 0, $0) }
-        let covers = assignCovers(genres: ordered, candidates: candidates, seed: seed)
-        return ordered.map { GenreTile(name: $0, coverArt: covers[$0]) }
+        return genres
+            .sorted { (songs[$0] ?? 0, $1) > (songs[$1] ?? 0, $0) }
+            .map { GenreTile(name: $0) }
+    }
+}
+
+public struct GenreArtworkView: View {
+    let genre: String
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    public init(genre: String) {
+        self.genre = genre
     }
 
-    public nonisolated static func assignCovers(genres: [String], candidates: [String: [String]], seed: Int) -> [String: String] {
-        var used: Set<String> = []
-        var assigned: [String: String] = [:]
-        for genre in genres {
-            let shuffled = Set(candidates[genre] ?? []).sorted { (mix($0, seed), $0) < (mix($1, seed), $1) }
-            guard let cover = shuffled.first(where: { !used.contains($0) }) ?? shuffled.first else { continue }
-            used.insert(cover)
-            assigned[genre] = cover
-        }
-        return assigned
-    }
+    public static let aspect: CGFloat = 1.3
 
-    public nonisolated static func dayOfEra(_ date: Date = .now) -> Int {
-        Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
-    }
-
-    private nonisolated static func mix(_ text: String, _ seed: Int) -> UInt64 {
-        var hash: UInt64 = 0xcbf29ce484222325 ^ UInt64(bitPattern: Int64(seed))
-        for byte in text.utf8 {
-            hash ^= UInt64(byte)
-            hash = hash &* 0x100000001b3
-        }
-        return hash
+    public var body: some View {
+        let style = GenreStyle(genre: genre)
+        GenreArtwork(style: style, paint: GenrePaint(style: style, scheme: colorScheme))
+            .aspectRatio(Self.aspect, contentMode: .fit)
+            .accessibilityHidden(true)
     }
 }
 
 public struct GenreTileView: View {
     let genre: GenreTile
-    let color: Color
-    let covers: CoverArtCache
 
-    public init(genre: GenreTile, color: Color, covers: CoverArtCache) {
+    @Environment(\.colorScheme) private var colorScheme
+
+    public init(genre: GenreTile) {
         self.genre = genre
-        self.color = color
-        self.covers = covers
     }
 
-    public static let palette: [Color] = [.pink, .orange, .indigo, .green, .red, .teal, .purple, .yellow, .blue, .mint, .brown, .cyan]
-
-    public static func color(at index: Int) -> Color {
-        palette[index % palette.count]
-    }
-
-    private static let aspect: CGFloat = 1.5
-    private static let shade = 0.35
-    private static let imageStrength = 0.28
+    private static let shape = RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+    private static let titleMinimumScale: CGFloat = 0.8
+    private static let titleShadeRadius: CGFloat = 8
     #if os(macOS)
-    private static let titleFont = Font.title3.bold()
+    private static let titleFont = Font.title2.weight(.semibold)
     #else
-    private static let titleFont = Font.headline
+    private static let titleFont = Font.title3.weight(.semibold)
     #endif
 
     public var body: some View {
-        color
-            .overlay {
-                GeometryReader { proxy in
-                    CoverView(id: genre.coverArt, size: .grid, covers: covers)
-                        .frame(width: proxy.size.width, height: proxy.size.width)
-                        .frame(width: proxy.size.width, height: proxy.size.height)
-                        .opacity(Self.imageStrength)
-                        .blendMode(.luminosity)
-                }
-            }
-            .compositingGroup()
-            .overlay {
-                LinearGradient(colors: [.clear, .black.opacity(Self.shade)], startPoint: .center, endPoint: .bottom)
-            }
-            .overlay(alignment: .bottomLeading) {
-                Text(genre.name)
-                    .font(Self.titleFont)
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .padding(Spacing.m)
-            }
-            .aspectRatio(Self.aspect, contentMode: .fit)
-            .clipShape(.rect(cornerRadius: Radius.tile))
-            .contentShape(.rect(cornerRadius: Radius.tile))
+        GenreArtworkView(genre: genre.name)
+            .overlay(alignment: .bottomLeading) { title }
+            .clipShape(Self.shape)
+            .contentShape(Self.shape)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(genre.name))
             .accessibilityAddTraits(.isButton)
+    }
+
+    private var title: some View {
+        let paint = GenrePaint(style: GenreStyle(genre: genre.name), scheme: colorScheme)
+        return Text(genre.name)
+            .font(Self.titleFont)
+            .foregroundStyle(paint.title)
+            .shadow(color: paint.titleShade, radius: Self.titleShadeRadius)
+            .lineLimit(2)
+            .minimumScaleFactor(Self.titleMinimumScale)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.m)
+    }
+}
+
+struct GenrePaint {
+    let ground: Color
+    let haze: Color
+    let glow: Color
+    let front: [Gradient.Stop]
+    let frontBloom: [Color]
+    let back: [Gradient.Stop]
+    let backBloom: [Color]
+    let shadow: Color
+    let sheen: Color
+    let floor: Color
+    let rim: [Color]
+    let title: Color
+    let titleShade: Color
+
+    init(style: GenreStyle, scheme: ColorScheme) {
+        if scheme == .dark {
+            ground = style.color(shift: 0, saturation: 0.75, brightness: 0.045)
+            haze = style.color(shift: 0.02, saturation: 0.9, brightness: 0.5)
+            glow = style.color(shift: 0.04, saturation: 0.72, brightness: 0.78)
+            front = [
+                .init(color: style.color(shift: 0.06, saturation: 0.2, brightness: 1), location: 0),
+                .init(color: style.color(shift: 0.03, saturation: 0.68, brightness: 1), location: 0.14),
+                .init(color: style.color(shift: 0, saturation: 0.88, brightness: 0.9), location: 0.48),
+                .init(color: style.color(shift: -0.03, saturation: 0.95, brightness: 0.58), location: 1)
+            ]
+            frontBloom = [
+                style.color(shift: 0.07, saturation: 0.6, brightness: 1),
+                style.color(shift: 0.05, saturation: 0.85, brightness: 0.95)
+            ]
+            back = [
+                .init(color: style.color(shift: 0.1, saturation: 0.18, brightness: 1), location: 0),
+                .init(color: style.color(shift: 0.09, saturation: 0.6, brightness: 1), location: 0.22),
+                .init(color: style.color(shift: 0.07, saturation: 0.86, brightness: 0.9), location: 1)
+            ]
+            backBloom = [
+                style.color(shift: 0.1, saturation: 0.5, brightness: 1),
+                style.color(shift: 0.08, saturation: 0.8, brightness: 0.9)
+            ]
+            shadow = ground.opacity(0.85)
+            sheen = .white.opacity(0.36)
+            floor = ground.opacity(0.4)
+            rim = [
+                style.color(shift: 0.05, saturation: 0.4, brightness: 1).opacity(0.9),
+                style.color(shift: 0, saturation: 0.88, brightness: 0.9).opacity(0.3),
+                style.color(shift: 0.04, saturation: 0.72, brightness: 0.9).opacity(0.7)
+            ]
+            title = .white
+            titleShade = .black.opacity(0.45)
+        } else {
+            ground = style.color(shift: 0, saturation: 0.07, brightness: 0.985)
+            haze = style.color(shift: 0.02, saturation: 0.42, brightness: 1)
+            glow = style.color(shift: 0.04, saturation: 0.32, brightness: 1)
+            front = [
+                .init(color: style.color(shift: 0.06, saturation: 0.22, brightness: 1), location: 0),
+                .init(color: style.color(shift: 0.03, saturation: 0.58, brightness: 1), location: 0.14),
+                .init(color: style.color(shift: 0, saturation: 0.8, brightness: 0.96), location: 0.48),
+                .init(color: style.color(shift: -0.03, saturation: 0.88, brightness: 0.74), location: 1)
+            ]
+            frontBloom = [
+                style.color(shift: 0.07, saturation: 0.42, brightness: 1),
+                style.color(shift: 0.05, saturation: 0.6, brightness: 1)
+            ]
+            back = [
+                .init(color: style.color(shift: 0.1, saturation: 0.16, brightness: 1), location: 0),
+                .init(color: style.color(shift: 0.09, saturation: 0.42, brightness: 1), location: 0.22),
+                .init(color: style.color(shift: 0.07, saturation: 0.64, brightness: 0.98), location: 1)
+            ]
+            backBloom = [
+                style.color(shift: 0.1, saturation: 0.32, brightness: 1),
+                style.color(shift: 0.08, saturation: 0.5, brightness: 1)
+            ]
+            shadow = style.color(shift: -0.03, saturation: 0.7, brightness: 0.45).opacity(0.32)
+            sheen = .white.opacity(0.7)
+            floor = ground.opacity(0.5)
+            rim = [
+                Color.white.opacity(0.95),
+                style.color(shift: 0, saturation: 0.6, brightness: 0.9).opacity(0.3),
+                style.color(shift: 0.04, saturation: 0.6, brightness: 0.92).opacity(0.6)
+            ]
+            title = style.color(shift: -0.02, saturation: 0.85, brightness: 0.26)
+            titleShade = .white.opacity(0.7)
+        }
+    }
+}
+
+private enum Grain {
+    static let side = 128
+    static let strength = 0.14
+
+    static let image: CGImage? = {
+        var state: UInt64 = 0x9e3779b97f4a7c15
+        var bytes = [UInt8](repeating: 0, count: side * side)
+        for index in bytes.indices {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            bytes[index] = UInt8(truncatingIfNeeded: state >> 56)
+        }
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
+        return CGImage(
+            width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: side,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
+            provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent
+        )
+    }()
+}
+
+private struct GenreArtwork: View {
+    let style: GenreStyle
+    let paint: GenrePaint
+
+    @Environment(\.displayScale) private var displayScale
+
+    private struct Glyph {
+        let share: CGFloat
+        let anchor: UnitPoint
+        let tilt: Angle
+        let focus: UnitPoint
+        let fade: UnitPoint
+        let reach: CGFloat
+        let bloom: CGFloat
+        let shadow: CGFloat
+    }
+
+    private static let lead = Glyph(
+        share: 1.04, anchor: UnitPoint(x: 0.64, y: 0.48), tilt: .degrees(-12), focus: .topTrailing, fade: .bottomLeading,
+        reach: 0.5, bloom: 0.07, shadow: 0.075
+    )
+    private static let accent = Glyph(
+        share: 0.62, anchor: UnitPoint(x: 0.3, y: 0.33), tilt: .degrees(12), focus: .bottomTrailing, fade: .topLeading,
+        reach: 0.34, bloom: 0.09, shadow: 0
+    )
+    private static let focusFalloff: CGFloat = 0.36
+    private static let bloomStart: CGFloat = 0.5
+    private static let bloomStrength = 0.9
+    private static let sheenShare: CGFloat = 0.018
+    private static let floorStart = 0.55
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                LinearGradient(
+                    stops: [
+                        .init(color: paint.haze, location: 0),
+                        .init(color: paint.ground, location: 0.34),
+                        .init(color: paint.ground, location: 0.62),
+                        .init(color: paint.glow, location: 1)
+                    ],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+                glyph(style.accent, Self.accent, stops: paint.back, bloom: paint.backBloom, in: proxy.size)
+                glyph(style.symbol, Self.lead, stops: paint.front, bloom: paint.frontBloom, in: proxy.size)
+                LinearGradient(
+                    stops: [.init(color: paint.floor.opacity(0), location: Self.floorStart), .init(color: paint.floor, location: 1)],
+                    startPoint: .topTrailing, endPoint: .bottomLeading
+                )
+                if let grain = Grain.image {
+                    Image(decorative: grain, scale: displayScale)
+                        .resizable(resizingMode: .tile)
+                        .blendMode(.overlay)
+                        .opacity(Grain.strength)
+                }
+                RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(colors: paint.rim, startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: Stroke.hairline * 3
+                    )
+            }
+        }
+        .drawingGroup()
+    }
+
+    private func glyph(_ name: String, _ layout: Glyph, stops: [Gradient.Stop], bloom: [Color], in size: CGSize) -> some View {
+        let side = size.height * layout.share
+        let sheen = side * Self.sheenShare
+        let symbol = Image(systemName: name)
+            .resizable()
+            .scaledToFit()
+            .frame(width: side, height: side)
+        let fill = LinearGradient(stops: stops, startPoint: layout.focus, endPoint: layout.fade)
+        return ZStack {
+            if layout.shadow > 0 {
+                symbol
+                    .foregroundStyle(paint.shadow)
+                    .blur(radius: side * layout.shadow)
+            }
+            symbol
+                .foregroundStyle(LinearGradient(colors: bloom, startPoint: layout.focus, endPoint: layout.fade))
+                .blur(radius: side * layout.bloom)
+                .mask {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .clear, location: 0),
+                            .init(color: .clear, location: layout.reach * Self.bloomStart),
+                            .init(color: .black, location: layout.reach + Self.focusFalloff)
+                        ],
+                        startPoint: layout.focus, endPoint: layout.fade
+                    )
+                    .padding(-side * layout.bloom * 3)
+                }
+                .opacity(Self.bloomStrength)
+            symbol
+                .foregroundStyle(fill.shadow(.inner(color: paint.sheen, radius: sheen, x: sheen, y: sheen)))
+                .mask {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black, location: 0),
+                            .init(color: .black, location: layout.reach),
+                            .init(color: .clear, location: layout.reach + Self.focusFalloff)
+                        ],
+                        startPoint: layout.focus, endPoint: layout.fade
+                    )
+                }
+        }
+        .rotationEffect(layout.tilt)
+        .position(x: size.width * layout.anchor.x, y: size.height * layout.anchor.y)
+    }
+}
+
+extension GenreStyle {
+    func color(shift: Double, saturation: Double, brightness: Double) -> Color {
+        Color(hue: Self.wrapped(hue + shift), saturation: saturation, brightness: brightness)
     }
 }
