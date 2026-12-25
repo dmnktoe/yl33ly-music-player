@@ -14,6 +14,7 @@ public enum Palette {
     public static let hoverFill = Color.primary.opacity(0.08)
     public static let selectedFill = Color.primary.opacity(0.14)
 
+    public static let neutralWash = Color.gray
     public static let rankGold = Color(red: 0.95, green: 0.7, blue: 0.16)
     public static let rankSilver = Color(red: 0.6, green: 0.65, blue: 0.73)
     public static let rankBronze = Color(red: 0.78, green: 0.47, blue: 0.27)

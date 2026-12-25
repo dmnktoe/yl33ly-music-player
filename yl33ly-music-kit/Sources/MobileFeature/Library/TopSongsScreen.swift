@@ -86,7 +86,7 @@ struct TopSongsScreen: View {
 
     private func hero(_ rows: [TrackRow]) -> some View {
         let ids = rows.map(\.id)
-        return SmartListHero(tint: Palette.rankGold, buttonTint: Palette.accent, ids: ids, playback: playback) {
+        return SmartListHero(tint: Palette.neutralWash, buttonTint: Palette.accent, ids: ids, playback: playback) {
             HStack(alignment: .bottom, spacing: Spacing.m) {
                 if rows.count > 1 { leader(rows[1], rank: 2, ids: ids) }
                 leader(rows[0], rank: 1, ids: ids)

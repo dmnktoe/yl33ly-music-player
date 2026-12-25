@@ -10,6 +10,7 @@ struct PlaylistHeader: View {
     let title: String
     let trackIDs: [String]
     let session: AppModel.Session
+    var tint: Color?
 
     @State private var artworkAccent = HeaderAccentState()
     @State private var washes: [Color] = []
@@ -36,8 +37,9 @@ struct PlaylistHeader: View {
 
     var body: some View {
         let covers = coverIDs
-        let accent = usesCoverColors ? artworkAccent.value(for: covers.first, covers: session.covers) : nil
-        let accentColor = HeaderAccents.color(accent)
+        let takesCoverColors = usesCoverColors && tint == nil
+        let accent = takesCoverColors ? artworkAccent.value(for: covers.first, covers: session.covers) : nil
+        let accentColor = tint == nil ? HeaderAccents.color(accent) : Palette.accent
         let washes = HeaderAccents.cachedWashes(of: covers, covers: session.covers) ?? washes
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
             PlaylistArtwork(coverIDs: covers, covers: session.covers)
@@ -54,7 +56,9 @@ struct PlaylistHeader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
-                if usesCoverColors, let wash = washes.first {
+                if let tint {
+                    TintMesh(tint)
+                } else if usesCoverColors, let wash = washes.first {
                     TintMesh(wash, second: washes.dropFirst().first)
                         .transition(.opacity)
                 }
@@ -62,11 +66,13 @@ struct PlaylistHeader: View {
             .animation(Motion.quick, value: washes)
         }
         .task(id: covers.first) {
+            guard tint == nil else { return }
             let resolved = await HeaderAccents.accent(of: covers.first, covers: session.covers)
             guard !Task.isCancelled else { return }
             artworkAccent.update(resolved, for: covers.first)
         }
         .task(id: covers) {
+            guard tint == nil else { return }
             let resolved = await HeaderAccents.washes(of: covers, covers: session.covers)
             guard !Task.isCancelled else { return }
             self.washes = resolved

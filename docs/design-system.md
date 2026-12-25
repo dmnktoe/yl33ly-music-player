@@ -46,6 +46,7 @@ The accent is neutral on purpose. Colour belongs to the content, to favourites a
 
 | Token | Value | Used for |
 | --- | --- | --- |
+| `Palette.neutralWash` | system gray | the headers of Recently Added, Recently Played, Most Played and Top Rated on the Mac, and of Most Played on the iPhone |
 | `Palette.rankGold` | `#F2B329` | first place in Top Songs |
 | `Palette.rankSilver` | `#99A6BA` | second place |
 | `Palette.rankBronze` | `#C77845` | third place |

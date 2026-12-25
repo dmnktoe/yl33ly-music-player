@@ -133,7 +133,7 @@ private struct TopSongsHeader: View {
                 .elevation(.artwork)
             PlaylistHeaderText(
                 kicker: String(localized: "Smart Playlist"), title: SmartList.mostPlayed.title, details: details,
-                accent: Palette.rankGold, trackIDs: ids, playback: playback
+                accent: Palette.accent, trackIDs: ids, playback: playback
             )
             .layoutPriority(1)
             Spacer(minLength: Spacing.l)
@@ -143,7 +143,7 @@ private struct TopSongsHeader: View {
             }
             .frame(maxHeight: .infinity, alignment: .center)
         }
-        .tintedHeader(Palette.rankGold)
+        .tintedHeader(Palette.neutralWash)
     }
 
     private var podium: some View {
