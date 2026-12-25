@@ -75,6 +75,24 @@ extension NavidromeError {
     }
 }
 
+extension NavidromeError {
+    public var logDescription: String {
+        switch self {
+        case .api(let error): "api(\(error.code))"
+        case .http(let statusCode): "http(\(statusCode))"
+        case .transport(let code): "transport(\(code.rawValue))"
+        case .decoding(let endpoint, _): "decoding(\(endpoint))"
+        case .missingPayload(let endpoint): "missingPayload(\(endpoint))"
+        }
+    }
+
+    public static func logDescription(of error: any Error) -> String {
+        if let error = error as? NavidromeError { return error.logDescription }
+        let bridged = error as NSError
+        return "\(bridged.domain)(\(bridged.code))"
+    }
+}
+
 extension NavidromeError: LocalizedError {
     public var errorDescription: String? {
         switch self {

@@ -704,7 +704,7 @@ public final class Playback {
                 if failure.isUnsupportedFormat, !next.isTranscoded {
                     preload(next.entry, next.row, transition: next.transition, transcoded: true)
                 } else {
-                    Self.log.error("Preloading “\(next.row.title)” failed: \(failure.message, privacy: .public)")
+                    Self.log.error("Preloading “\(next.row.title)” failed: \(failure.message)")
                     unpreloadable = next.entry
                 }
                 return
@@ -716,7 +716,7 @@ public final class Playback {
                 load(track, at: position(at: Date()), playing: status != .paused)
                 return
             }
-            Self.log.error("“\(track.title)” not playable: \(failure.message, privacy: .public)")
+            Self.log.error("“\(track.title)” not playable: \(failure.message)")
             notices.post(.playback(failure, title: track.title))
             skipAfterFailure(playing: status != .paused)
         }
@@ -875,7 +875,7 @@ public final class Playback {
             do {
                 try await client.scrobble(songID: row.id, submission: false)
             } catch {
-                Self.log.error("“Now playing” not reported: \(String(describing: error), privacy: .public)")
+                Self.log.error("“Now playing” not reported: \(NavidromeError.logDescription(of: error), privacy: .public)")
             }
         }
     }
@@ -891,7 +891,7 @@ public final class Playback {
             do {
                 try await library.recordPlay(trackID: row.id, at: startedAt)
             } catch {
-                Self.log.error("Play not counted: \(String(describing: error), privacy: .public)")
+                Self.log.error("Play not counted: \(NavidromeError.logDescription(of: error), privacy: .public)")
             }
             guard AppProfile.demoTrackCount == nil else { return }
             let sent = await scrobbles.submit(trackID: row.id, playedAt: startedAt, using: client)
@@ -965,7 +965,7 @@ public final class Playback {
             writeQueue()
         } catch is CancellationError {
         } catch {
-            Self.log.error("Play queue not read from the server: \(String(describing: error), privacy: .public)")
+            Self.log.error("Play queue not read from the server: \(NavidromeError.logDescription(of: error), privacy: .public)")
         }
     }
 
@@ -1098,7 +1098,7 @@ public final class Playback {
                 self?.didSaveToServer(snapshot)
             } catch is CancellationError {
             } catch {
-                Self.log.error("Play queue not saved on the server: \(String(describing: error), privacy: .public)")
+                Self.log.error("Play queue not saved on the server: \(NavidromeError.logDescription(of: error), privacy: .public)")
             }
         }
     }
