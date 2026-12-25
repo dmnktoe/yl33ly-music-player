@@ -179,6 +179,9 @@ struct RequestTests {
         ("nas:4533", "http://nas:4533"),
         ("100.101.102.103:4533", "http://100.101.102.103:4533"),
         ("HTTP://Example.com", "http://Example.com"),
+        ("https://anna:secret@music.example.com/app", "https://music.example.com"),
+        ("https://anna@music.example.com:8443", "https://music.example.com:8443"),
+        ("anna:secret@music.example.com", "https://music.example.com"),
     ])
     func normalizedBaseURL(input: String, expected: String) {
         #expect(ServerConfiguration.normalizedBaseURL(from: input)?.absoluteString == expected)
