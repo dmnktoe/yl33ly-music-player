@@ -16,6 +16,7 @@ final class WindowState {
     @ObservationIgnored var isTerminating = false
     @ObservationIgnored weak var miniWindow: NSWindow?
     @ObservationIgnored var openMainWindow: (() -> Void)?
+    @ObservationIgnored var openMiniPlayer: (() -> Void)?
     var requestedPage: LibraryPage?
     var rootRequests = 0
 
@@ -408,6 +409,7 @@ struct MiniPlayerCommands: Commands {
         CommandGroup(before: .windowList) {
             let state = WindowState.shared
             let _ = (state.openMainWindow = { openWindow(id: "main") })
+            let _ = (state.openMiniPlayer = { openWindow(id: "mini") })
             Button("yl33ly Music") { openWindow(id: "main") }
                 .keyboardShortcut("0")
 

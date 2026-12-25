@@ -15,6 +15,13 @@ public nonisolated enum HomeShelves {
     public static func recentlyPlayed(
         tracks: [TrackRow], albums: [AlbumRow], since start: Date?, resuming point: ResumePoint? = nil
     ) async -> [AlbumRow] {
+        latestAlbums(tracks: tracks, albums: albums, since: start, resuming: point, limit: recentlyPlayedLimit)
+    }
+
+    public static func latestAlbums(
+        tracks: [TrackRow], albums: [AlbumRow], since start: Date?, resuming point: ResumePoint? = nil, limit: Int
+    ) -> [AlbumRow] {
+        guard limit > 0 else { return [] }
         let albumsByID = Dictionary(albums.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let recentTracks = tracks
             .filter { ($0.lastPlayed ?? .distantPast) > start ?? .distantPast }
@@ -29,9 +36,9 @@ public nonisolated enum HomeShelves {
         for track in recentTracks {
             guard let id = track.albumID, seen.insert(id).inserted, let album = albumsByID[id] else { continue }
             result.append(album)
-            if result.count == recentlyPlayedLimit { break }
+            if result.count >= limit { break }
         }
-        return result
+        return Array(result.prefix(limit))
     }
 
     private static let recentlyAddedLimit = 20

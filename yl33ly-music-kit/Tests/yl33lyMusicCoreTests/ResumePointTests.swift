@@ -97,6 +97,19 @@ struct ResumePointTests {
         #expect(unplayed.map(\.id) == ["c", "b", "a"])
     }
 
+    @Test("A shorter list keeps the album to continue and stops at its limit")
+    func shortList() {
+        let tracks = [
+            track("b1", album: "b", lastPlayed: now.addingTimeInterval(-60)), track("a1", album: "a", lastPlayed: now.addingTimeInterval(-90)),
+        ]
+        let albums = [album("a"), album("b"), album("c")]
+        let two = HomeShelves.latestAlbums(tracks: tracks, albums: albums, since: nil, resuming: point("c"), limit: 2)
+        #expect(two.map(\.id) == ["c", "b"])
+        let one = HomeShelves.latestAlbums(tracks: tracks, albums: albums, since: nil, resuming: point("c"), limit: 1)
+        #expect(one.map(\.id) == ["c"])
+        #expect(HomeShelves.latestAlbums(tracks: tracks, albums: albums, since: nil, limit: 0).isEmpty)
+    }
+
     @Test("A later play on another device and a cleared history win")
     func shelfWithoutPoint() async {
         let tracks = [track("b1", album: "b", lastPlayed: now.addingTimeInterval(60))]
