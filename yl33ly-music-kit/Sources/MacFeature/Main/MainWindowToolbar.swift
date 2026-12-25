@@ -12,6 +12,7 @@ struct MainWindowToolbar: View {
     let layout: MainWindowLayout
     let isSearching: Bool
     let sidebarHidden: Bool
+    let artwork: CoverTint
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
@@ -25,7 +26,7 @@ struct MainWindowToolbar: View {
                 GeometryReader { display in
                     NowPlayingDisplay(
                         session: session, smartLists: smartLists, pages: pages, displayWidth: display.size.width,
-                        isResizing: layout.isLiveResizing
+                        isResizing: layout.isLiveResizing, tint: artwork
                     )
                 }
                 .frame(maxWidth: 540)

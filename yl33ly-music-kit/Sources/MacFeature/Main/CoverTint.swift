@@ -119,13 +119,22 @@ nonisolated final class CoverTreatment: Sendable {
 
 @Observable
 final class CoverTint {
+    struct Cover: Equatable {
+        let id: String
+        let image: CGImage
+        let order: Int
+    }
+
     private(set) var treatment: CoverTreatment?
+    private(set) var cover: Cover?
+    var wantsCover = false
     var palette: CoverPalette { treatment?.palette ?? .neutral }
 
     private let includesAmbience: Bool
     private let cache = NSCache<NSString, CoverTreatment>()
     @ObservationIgnored private weak var source: CoverArtCache?
     @ObservationIgnored private var request = 0
+    @ObservationIgnored private var order = 0
 
     init(includesAmbience: Bool = false) {
         self.includesAmbience = includesAmbience
@@ -141,36 +150,53 @@ final class CoverTint {
             source = covers
             cache.removeAllObjects()
             treatment = nil
+            cover = nil
         }
         guard let coverID else {
             treatment = nil
+            cover = nil
             return
         }
-        guard treatment?.id != coverID else { return }
-        if let known = cache.object(forKey: coverID as NSString) {
-            treatment = known
-            return
-        }
+        let needsCover = wantsCover && cover?.id != coverID
+        guard treatment?.id != coverID || needsCover else { return }
 
         let fallback = Task {
             try await Task.sleep(for: .milliseconds(250))
-            if !Task.isCancelled, current == request { treatment = nil }
+            if !Task.isCancelled, current == request, treatment?.id != coverID {
+                treatment = nil
+                cover = nil
+            }
         }
         defer { fallback.cancel() }
-        let thumbnail = await withTaskCancellationHandler {
-            try? await covers.image(id: coverID, size: .thumbnail)
+        let loaded = await withTaskCancellationHandler {
+            async let large = needsCover ? await Self.large(id: coverID, covers: covers) : nil
+            let resolved = await resolve(id: coverID, covers: covers)
+            return (treatment: resolved, cover: await large)
         } onCancel: {
             fallback.cancel()
         }
         guard !Task.isCancelled, current == request else { return }
-        guard let thumbnail else {
-            treatment = nil
-            return
+        treatment = loaded.treatment
+        if needsCover {
+            order += 1
+            cover = loaded.cover.map { Cover(id: coverID, image: $0, order: order) }
+        } else if cover?.id != coverID {
+            cover = nil
         }
-        let result = await Self.extract(id: coverID, image: thumbnail, includesAmbience: includesAmbience)
-        guard !Task.isCancelled, current == request else { return }
-        cache.setObject(result, forKey: coverID as NSString, cost: thumbnail.bytesPerRow * thumbnail.height)
-        treatment = result
+    }
+
+    private func resolve(id: String, covers: CoverArtCache) async -> CoverTreatment? {
+        if let known = cache.object(forKey: id as NSString) { return known }
+        guard let thumbnail = try? await covers.image(id: id, size: .thumbnail) else { return nil }
+        let result = await Self.extract(id: id, image: thumbnail, includesAmbience: includesAmbience)
+        cache.setObject(result, forKey: id as NSString, cost: thumbnail.bytesPerRow * thumbnail.height)
+        return result
+    }
+
+    @concurrent
+    private nonisolated static func large(id: String, covers: CoverArtCache) async -> CGImage? {
+        if let cached = covers.cachedImage(id: id, size: .large) { return cached }
+        return try? await covers.image(id: id, size: .large)
     }
 
     @concurrent

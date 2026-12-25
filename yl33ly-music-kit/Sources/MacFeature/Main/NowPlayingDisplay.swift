@@ -14,11 +14,11 @@ struct NowPlayingDisplay: View {
     let pages: LibraryPageStack
     let displayWidth: CGFloat
     let isResizing: Bool
+    let tint: CoverTint
 
     @Environment(AppModel.self) private var app
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var tint = CoverTint(includesAmbience: true)
     @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
     @State private var showsLoading = false
     @State private var isHovered = false
@@ -45,6 +45,7 @@ struct NowPlayingDisplay: View {
     private struct ArtworkRequest: Equatable {
         let source: ObjectIdentifier
         let id: String?
+        let wantsCover: Bool
     }
 
     private var coverID: String? {
@@ -67,7 +68,7 @@ struct NowPlayingDisplay: View {
             }
             .glassEffect(.regular, in: .capsule)
             .onHover { isHovered = $0 }
-            .task(id: ArtworkRequest(source: ObjectIdentifier(session.covers), id: artworkID)) {
+            .task(id: ArtworkRequest(source: ObjectIdentifier(session.covers), id: artworkID, wantsCover: tint.wantsCover)) {
                 await tint.update(coverID: artworkID, covers: session.covers)
             }
             .task(id: isLoading) {

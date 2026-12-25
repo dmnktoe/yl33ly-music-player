@@ -77,11 +77,12 @@ struct MainView: View {
     @State private var columns = NavigationSplitViewVisibility.all
     @State private var pages = LibraryPageStack()
     @State private var layout = MainWindowLayout()
+    @State private var artwork = CoverTint(includesAmbience: true)
     @FocusState private var searchFocused: Bool
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            Sidebar(session: session, smartLists: smartLists)
+            Sidebar(session: session, smartLists: smartLists, artwork: artwork)
                 .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 320)
         } detail: {
             LibraryPageHost(pages: pages, session: session, search: search) { detail }
@@ -95,7 +96,7 @@ struct MainView: View {
                 .safeAreaInset(edge: .top, spacing: 0) {
                     MainWindowToolbar(
                         session: session, smartLists: smartLists, pages: pages, layout: layout,
-                        isSearching: isSearchShown, sidebarHidden: columns == .detailOnly
+                        isSearching: isSearchShown, sidebarHidden: columns == .detailOnly, artwork: artwork
                     )
                 }
                 .ignoresSafeArea(.container, edges: .top)
