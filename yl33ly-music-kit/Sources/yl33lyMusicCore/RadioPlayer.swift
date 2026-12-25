@@ -66,10 +66,10 @@ public final class RadioPlayer {
         } catch is CancellationError {
             return
         } catch let error as NavidromeError where error.isConnectivityProblem {
-            Self.log.error("Stations not loaded: \(String(describing: error), privacy: .public)")
+            Self.log.error("Stations not loaded: \(NavidromeError.logDescription(of: error), privacy: .public)")
             stationsError = String(localized: "Server Unreachable")
         } catch {
-            Self.log.error("Stations not loaded: \(String(describing: error), privacy: .public)")
+            Self.log.error("Stations not loaded: \(NavidromeError.logDescription(of: error), privacy: .public)")
             stationsError = error.localizedDescription
         }
         hasLoadedStations = true

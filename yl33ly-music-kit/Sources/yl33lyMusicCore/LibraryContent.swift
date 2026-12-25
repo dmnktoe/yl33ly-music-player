@@ -264,7 +264,7 @@ public final class LibraryContent {
                 overlays[key] = nil
                 onSuccess?()
             } catch {
-                Self.log.error("Edit failed: \(String(describing: error), privacy: .public)")
+                Self.log.error("Edit failed: \(NavidromeError.logDescription(of: error), privacy: .public)")
                 overlays[key] = nil
                 await reload()
                 notices.post(.libraryEdit(failure, error))

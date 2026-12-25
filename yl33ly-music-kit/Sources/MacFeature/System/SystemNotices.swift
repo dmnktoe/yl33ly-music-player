@@ -137,7 +137,7 @@ final class SystemNotices: NSObject, UNUserNotificationCenterDelegate {
             try data.write(to: file)
             return try UNNotificationAttachment(identifier: "cover", url: file)
         } catch {
-            log.error("Cover not attached: \(String(describing: error), privacy: .public)")
+            log.error("Cover not attached: \(String(describing: error))")
             try? FileManager.default.removeItem(at: file)
             return nil
         }
