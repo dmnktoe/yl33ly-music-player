@@ -653,12 +653,7 @@ private struct SidebarAccountBar: View {
                 Button {
                     session.playlists.selection = .server
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "server.rack")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(Color(nsColor: .textBackgroundColor))
-                            .frame(width: 20, height: 20)
-                            .background(Palette.accent, in: .rect(cornerRadius: 5, style: .continuous))
+                    HStack(spacing: 0) {
                         ViewThatFits(in: .horizontal) {
                             serverLabel(showsStatus: true).fixedSize(horizontal: true, vertical: false)
                             serverLabel(showsStatus: false)
@@ -692,10 +687,10 @@ private struct SidebarAccountBar: View {
                     app.refresh()
                 } label: {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                         .symbolEffect(.rotate, options: .repeating, isActive: app.isSynchronizing)
-                        .frame(width: 24, height: 24)
+                        .frame(width: 20, height: 24)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -703,7 +698,7 @@ private struct SidebarAccountBar: View {
                 .accessibilityLabel("Sync Library")
                 .help("Sync Library")
             }
-            .padding(.horizontal, Spacing.xs)
+            .padding(.leading, Spacing.xs)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(.quaternary.opacity(isSelected ? 1 : isHovered ? 0.6 : 0))
@@ -720,7 +715,7 @@ private struct SidebarAccountBar: View {
     private func serverLabel(showsStatus: Bool) -> some View {
         HStack(spacing: Spacing.xs) {
             Text(verbatim: serverName)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 11, weight: .semibold))
             Circle()
                 .fill(app.connection.statusColor)
                 .frame(width: 6, height: 6)
