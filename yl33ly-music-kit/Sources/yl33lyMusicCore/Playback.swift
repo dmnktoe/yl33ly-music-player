@@ -917,6 +917,10 @@ public final class Playback {
         restoreState = .running
         let file = queueFile
         Task {
+            guard await hasWholeLibrary() else {
+                if restoreState == .running { restoreState = .pending }
+                return
+            }
             let local = await Self.read(file)
             guard restoreState == .running else { return }
             if let local, let kept = restorable(local) {
@@ -977,6 +981,11 @@ public final class Playback {
 
     static func syncedQueueKey(_ serverID: String) -> String {
         "\(SettingsKey.syncedQueue).\(serverID)"
+    }
+
+    private func hasWholeLibrary() async -> Bool {
+        if AppProfile.demoTrackCount != nil { return true }
+        return (try? await library.hasFinishedFullSync()) ?? false
     }
 
     private func restorable(_ snapshot: QueueSnapshot) -> QueueSnapshot? {
