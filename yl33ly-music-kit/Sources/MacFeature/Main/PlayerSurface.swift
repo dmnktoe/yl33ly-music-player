@@ -193,6 +193,8 @@ struct PlayerTransport: View {
         static let regular = Metric(skipSide: 40, skipGlyph: 18, playSide: 48, playGlyph: 20, spacing: Spacing.l)
     }
 
+    private static let playNudge: CGFloat = 0.06
+
     private var playback: Playback { session.playback }
     private var radio: RadioPlayer { session.radio }
     private var isRadio: Bool { radio.station != nil }
@@ -216,6 +218,7 @@ struct PlayerTransport: View {
                 Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: metric.playGlyph, weight: .semibold))
                     .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                    .offset(x: isPlaying ? 0 : metric.playGlyph * Self.playNudge)
                     .frame(width: metric.playSide, height: metric.playSide)
             }
             .buttonStyle(PlayerPlayButtonStyle())
@@ -235,10 +238,13 @@ struct PlayerTransport: View {
 }
 
 private struct PlayerPlayButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
+
     func makeBody(configuration: Configuration) -> some View {
+        let isDark = colorScheme == .dark
         configuration.label
-            .foregroundStyle(Palette.onAccent)
-            .background(Color.primary, in: .circle)
+            .foregroundStyle(isDark ? Color.black : Color.white)
+            .background(isDark ? Color.white : Color.black, in: .circle)
             .contentShape(.circle)
             .modifier(PlayerPress(isPressed: configuration.isPressed))
     }

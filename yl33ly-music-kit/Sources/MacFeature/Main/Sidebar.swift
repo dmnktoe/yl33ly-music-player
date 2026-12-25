@@ -366,8 +366,12 @@ private struct SidebarArtwork: View {
     let smartLists: SmartLists
     @Binding var isExpanded: Bool
     @State private var width: CGFloat = 266
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     private static let headerHeight: CGFloat = 24
+    private static let miniPlayerSide: CGFloat = 20
+    private static let miniPlayerGlyph: CGFloat = 11
     static let motion = Animation.smooth(duration: 0.38)
 
     var body: some View {
@@ -382,26 +386,38 @@ private struct SidebarArtwork: View {
     private func drawer(_ track: TrackRow) -> some View {
         VStack(spacing: 0) {
             Divider()
-            HStack(spacing: 6) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 9, weight: .bold))
-                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                    .foregroundStyle(.secondary)
-                Text("Now Playing")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                        .foregroundStyle(.secondary)
+                    Text("Now Playing")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 12)
+                .frame(height: Self.headerHeight)
+                .contentShape(.rect)
+                .onTapGesture { isExpanded.toggle() }
+                .help(artworkToggleTitle)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(artworkToggleTitle)
+                .accessibilityAction { isExpanded.toggle() }
+
+                PlayerSymbolButton(
+                    title: String(localized: "Switch to MiniPlayer"), systemImage: "pip",
+                    side: Self.miniPlayerSide, glyph: Self.miniPlayerGlyph, tint: Color.secondary
+                ) {
+                    openWindow(id: "mini")
+                    dismissWindow(id: "main")
+                }
+                .padding(.trailing, Spacing.s)
             }
-            .padding(.horizontal, 12)
             .frame(height: Self.headerHeight)
-            .contentShape(.rect)
-            .onTapGesture { isExpanded.toggle() }
             .background(.bar, ignoresSafeAreaEdges: .bottom)
-            .help(artworkToggleTitle)
-            .accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(artworkToggleTitle)
-            .accessibilityAction { isExpanded.toggle() }
 
             Button {
                 PlayingContext.open(in: session, smartLists: smartLists)
