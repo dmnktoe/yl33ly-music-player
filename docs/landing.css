@@ -698,8 +698,27 @@ h1 {
   clip-path: inset(0 0 0 calc((1 - var(--p)) * 100%));
 }
 
+.scrub__copy {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.scrub__copy .intro {
+  max-width: 44ch;
+  margin-top: var(--spacing-m);
+}
+
+.scrub__layer--night .intro {
+  color: var(--on-dark-secondary);
+}
+
+.scrub__layer--night .intro strong {
+  color: var(--on-dark);
+}
+
 .scrub__layer img {
-  width: min(78rem, 100%, 138vh);
+  width: min(78rem, 100%, (100vh - 19rem) * 1.68);
   filter: var(--shadow-product);
   transform: scale(calc(0.86 + var(--r) * 0.14));
 }
@@ -1356,6 +1375,12 @@ h1 {
 
   .scrub__layer {
     justify-items: start;
+  }
+
+  .scrub__copy {
+    max-width: calc(100vw - 2 * var(--gutter));
+    justify-items: start;
+    text-align: left;
   }
 
   .scrub__layer img {
