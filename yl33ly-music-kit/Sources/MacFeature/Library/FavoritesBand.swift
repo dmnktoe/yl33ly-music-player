@@ -11,7 +11,7 @@ struct FavoritesBand: View {
     let isPlaceholder: Bool
     let open: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
+    @State private var isHovered = false
 
     private var playback: Playback { session.playback }
 
@@ -31,6 +31,7 @@ struct FavoritesBand: View {
             .overlay(alignment: .bottomLeading) {
                 shuffleButton
             }
+            .onHover { isHovered = $0 }
             .symbolContextMenu {
                 Button("Play", systemImage: TrackMenuIcon.play) { PagePlayback.play(trackIDs, with: playback) }
                 Button("Shuffle", systemImage: "shuffle") { PagePlayback.shuffle(trackIDs, with: playback) }
@@ -44,17 +45,43 @@ struct FavoritesBand: View {
 
     private var band: some View {
         HStack(spacing: Spacing.xl) {
-            FavoritesHeadline(summary: summary)
-                .frame(width: Self.headlineWidth, height: Self.coverSide, alignment: .topLeading)
-            CoverStrip(coverIDs: coverIDs, covers: session.covers, side: Self.coverSide)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Songs You Love")
+                    .font(.system(size: Self.titleSize, weight: .bold))
+                    .tracking(Self.titleTracking)
+                    .lineLimit(2)
+                    .minimumScaleFactor(Self.titleMinimumScale)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                Text(verbatim: summary)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .frame(height: CoverPlayButton.large)
+                    .padding(.leading, CoverPlayButton.large + Spacing.m)
+            }
+            .frame(maxWidth: Self.headlineWidth, alignment: .leading)
+            .padding(.vertical, Self.inset)
+            .layoutPriority(1)
+            ViewThatFits(in: .horizontal) {
+                cascade
+                    .padding(.trailing, Self.inset)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                Color.clear
+                    .overlay(alignment: .leading) { cascade }
+            }
         }
         .padding(.leading, Self.inset)
-        .padding(.vertical, Self.inset)
-        .background { backdrop }
+        .frame(height: Self.height)
         .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-        .environment(\.colorScheme, isPlaceholder ? colorScheme : .dark)
-        .foregroundStyle(.primary)
-        .contentShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
+        .modifier(TintGlassCard(tint: Palette.favorite, cornerRadius: Self.cornerRadius))
+    }
+
+    private var cascade: some View {
+        CoverCascade(coverIDs: coverIDs, covers: session.covers, side: Self.coverSide, isSpread: isHovered)
+        .opacity(isPlaceholder ? Self.placeholderOpacity : 1)
     }
 
     private var shuffleButton: some View {
@@ -63,26 +90,16 @@ struct FavoritesBand: View {
         } label: {
             Image(systemName: "shuffle")
                 .font(.system(size: Self.shuffleGlyph, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
         .pointerStyle(.link)
         .glassEffect(.regular.interactive(), in: .circle)
-        .environment(\.colorScheme, .dark)
         .padding(Self.inset)
         .help(Text("Shuffle"))
         .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var backdrop: some View {
-        if isPlaceholder {
-            Color(nsColor: .quaternarySystemFill)
-        } else {
-            FavoritesBackdrop(glowRadius: Self.glowRadius)
-        }
     }
 
     // MARK: Data
@@ -90,7 +107,7 @@ struct FavoritesBand: View {
     private var trackIDs: [String] { favorites.rows.map(\.id) }
 
     private var coverIDs: [String?] {
-        isPlaceholder ? Array(repeating: nil, count: Self.placeholderCovers) : favorites.coverIDs
+        isPlaceholder ? Array(repeating: nil, count: Self.coverCount) : Array(favorites.coverIDs.prefix(Self.coverCount))
     }
 
     private var summary: String {
@@ -103,37 +120,16 @@ struct FavoritesBand: View {
 
     private static let inset: CGFloat = Spacing.xxl
     private static let cornerRadius: CGFloat = Radius.artwork + Spacing.l
-    private static let headlineWidth: CGFloat = 300
-    private static let coverSide: CGFloat = 168
-    private static let shuffleGlyph: CGFloat = 18
-    private static let placeholderCovers = 12
-    private static let glowRadius: CGFloat = 520
-    private static let placeholderSummary = "24 songs · 1 hour"
-}
-
-private struct FavoritesHeadline: View {
-    let summary: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("Songs You Love")
-                .font(.system(size: Self.titleSize, weight: .bold))
-                .tracking(Self.titleTracking)
-                .lineLimit(2)
-                .minimumScaleFactor(Self.titleMinimumScale)
-                .accessibilityAddTraits(.isHeader)
-            Text(verbatim: summary)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .lineLimit(1)
-        }
-    }
-
+    private static let headlineWidth: CGFloat = 480
     private static let titleSize: CGFloat = 38
-    private static let titleTracking: CGFloat = -0.8
-    private static let titleMinimumScale: CGFloat = 0.7
+    private static let titleTracking: CGFloat = -1.2
+    private static let titleMinimumScale: CGFloat = 0.6
+    private static let height: CGFloat = 288
+    private static let coverSide: CGFloat = 224
+    private static let coverCount = 5
+    private static let shuffleGlyph: CGFloat = 18
+    private static let placeholderOpacity = 0.4
+    private static let placeholderSummary = "24 songs · 1 hour"
 }
 
 private struct FavoritesBandButtonStyle: ButtonStyle {

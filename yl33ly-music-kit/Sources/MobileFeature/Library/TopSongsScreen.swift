@@ -104,9 +104,7 @@ struct TopSongsScreen: View {
         .padding(.horizontal, Self.margin)
         .padding(.top, Spacing.l)
         .padding(.bottom, Spacing.xl)
-        .background(alignment: .top) {
-            CoverGlow(coverIDs: rows.prefix(Self.leaderCount).map(\.coverArt), covers: session.covers, side: Self.glowSide)
-        }
+        .background { HeroWash(Palette.rankGold, reach: Self.washReach) }
     }
 
     private func leader(_ track: TrackRow, rank: Int, ids: [String]) -> some View {
@@ -129,12 +127,11 @@ struct TopSongsScreen: View {
 
     private static let margin: CGFloat = Spacing.l + Spacing.xs
     private static let buttonsMaxWidth: CGFloat = 520
-    private static let leaderCount = 3
     private static let firstSide: CGFloat = 148
     private static let otherSide: CGFloat = 96
     private static let firstMedal: CGFloat = 44
     private static let otherMedal: CGFloat = 34
-    private static let glowSide: CGFloat = 300
+    private static let washReach: CGFloat = 600
 }
 
 // MARK: - Rows

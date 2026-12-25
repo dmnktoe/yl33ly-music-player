@@ -41,8 +41,6 @@ The accent is neutral on purpose. Colour belongs to the content, to favourites a
 | --- | --- | --- |
 | `Palette.hoverFill` | primary at 8 % | a row or tile under the pointer |
 | `Palette.selectedFill` | primary at 14 % | a selected tile |
-| `Palette.favoritesNight` | `#050D0A` | top of the Favorites backdrop |
-| `Palette.favoritesDepth` | `#08331C` | bottom of the Favorites backdrop |
 
 ### Accents with a meaning
 
@@ -126,7 +124,11 @@ Every animation steps aside for Reduce Motion.
 | `TrackLabel` | title, artists and album of a track in a row |
 | `ArtistLinks` | a row of artist names that open their pages |
 | `PlayShuffleButtons`, `CoverPlayButton`, `PlayPauseLabel` | playback controls |
-| `FavoritesBackdrop`, `FavoritesCover`, `DailyMixPoster` | backdrops, covers and posters for the smart lists |
+| `DailyMixPoster` | poster for the daily mix |
+| `CoverCascade` | several covers in steps, each smaller and further back than the one before |
+| `TintGradient` | a colour from dark to bright, in light mode from pale to bright; behind Favorites on the Mac and in `TintGlassCard` |
+| `TintGlassCard` | a glass card like `CoverGlassCard`, in a colour instead of a cover |
+| `HeroWash` | a colour that fades into the page behind a header, in light and dark |
 | `SkeletonShimmer`, `TextShimmer` | loading states |
 | `NoticeLabel`, `StorageBar` | status and storage |
 

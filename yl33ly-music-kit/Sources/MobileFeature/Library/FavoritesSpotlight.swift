@@ -12,8 +12,6 @@ struct FavoritesSpotlight: View {
     let isCompact: Bool
     let margin: CGFloat
 
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
         if isPlaceholder {
             band
@@ -26,7 +24,7 @@ struct FavoritesSpotlight: View {
             .accessibilityValue(Text(verbatim: summary))
             .accessibilityAction(named: Text("Shuffle")) { shuffle() }
             .accessibilityAction(named: Text("Play")) { session.playback.playInOrder(trackIDs) }
-            .overlay(alignment: .topTrailing) {
+            .overlay(alignment: isCompact ? .topTrailing : .bottomLeading) {
                 shuffleButton
             }
             .contextMenu {
@@ -39,56 +37,62 @@ struct FavoritesSpotlight: View {
     // MARK: Band
 
     private var band: some View {
-        VStack(alignment: .leading, spacing: Spacing.xl) {
-            FavoritesHeadline(summary: summary, font: .largeTitle)
-                .padding(.trailing, margin + CoverPlayButton.large + Spacing.m)
-                .frame(minHeight: CoverPlayButton.large)
-            SpotlightStrip(coverIDs: coverIDs, covers: session.covers, side: isCompact ? Self.compactCover : Self.regularCover)
+        Group {
+            if isCompact {
+                VStack(alignment: .leading, spacing: Spacing.xxl) {
+                    FavoritesHeadline(summary: summary, font: .title)
+                        .padding(.trailing, CoverPlayButton.large + Spacing.m)
+                        .frame(minHeight: CoverPlayButton.large)
+                    cascade(side: Self.compactCover)
+                        .frame(maxWidth: .infinity)
+                }
+                .padding(.vertical, Self.inset)
+            } else {
+                HStack(spacing: Spacing.xl) {
+                    FavoritesHeadline(summary: summary, font: .title)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .padding(.vertical, Self.inset)
+                    cascade(side: Self.regularCover)
+                }
+                .frame(height: Self.regularHeight)
+            }
         }
-        .padding(.leading, margin)
-        .padding(.vertical, Self.inset)
+        .padding(.horizontal, Self.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { backdrop }
-        .environment(\.colorScheme, isPlaceholder ? colorScheme : .dark)
-        .foregroundStyle(.primary)
-        .contentShape(.rect)
+        .modifier(TintGlassCard(tint: Palette.favorite, cornerRadius: Self.cornerRadius))
+        .padding(.horizontal, margin)
+    }
+
+    private func cascade(side: CGFloat) -> some View {
+        SpotlightCascade(coverIDs: coverIDs, covers: session.covers, side: side)
+            .opacity(isPlaceholder ? Self.placeholderOpacity : 1)
     }
 
     private var shuffleButton: some View {
         Button { shuffle() } label: {
             Image(systemName: "shuffle")
                 .font(.system(size: Self.shuffleGlyph, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
                 .glassEffect(.regular.interactive(), in: .circle)
-                .environment(\.colorScheme, .dark)
-                .padding(.trailing, margin)
-                .padding(.top, Self.inset)
+                .padding(Self.inset)
+                .padding(.horizontal, margin)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder
-    private var backdrop: some View {
-        if isPlaceholder {
-            Color(.secondarySystemBackground)
-        } else {
-            FavoritesBackdrop(glowRadius: Self.glowRadius)
-        }
-    }
-
     // MARK: Data
 
     private var trackIDs: [String] { favorites.rows.map(\.id) }
 
-    private func shuffle() {
-        session.playback.playShuffled(trackIDs)
+    private var coverIDs: [String?] {
+        isPlaceholder ? Array(repeating: nil, count: Self.coverCount) : Array(favorites.coverIDs.prefix(Self.coverCount))
     }
 
-    private var coverIDs: [String?] {
-        isPlaceholder ? Array(repeating: nil, count: Self.placeholderCovers) : favorites.coverIDs
+    private func shuffle() {
+        session.playback.playShuffled(trackIDs)
     }
 
     private var summary: String {
@@ -99,12 +103,14 @@ struct FavoritesSpotlight: View {
         ].joined(separator: " · ")
     }
 
-    private static let inset: CGFloat = Spacing.xxl
+    private static let inset: CGFloat = Spacing.l + Spacing.xs
+    private static let cornerRadius: CGFloat = 32
+    private static let coverCount = 5
     private static let shuffleGlyph: CGFloat = 18
-    private static let compactCover: CGFloat = 132
-    private static let regularCover: CGFloat = 168
-    private static let placeholderCovers = 12
-    private static let glowRadius: CGFloat = 420
+    private static let compactCover: CGFloat = 176
+    private static let regularCover: CGFloat = 224
+    private static let regularHeight: CGFloat = 288
+    private static let placeholderOpacity = 0.4
     private static let placeholderSummary = "24 songs · 1 hour"
 }
 
@@ -137,9 +143,9 @@ struct FavoritesHeadline: View {
     private static let titleMinimumScale: CGFloat = 0.8
 }
 
-// MARK: - Covers
+// MARK: - Cascade
 
-private struct SpotlightStrip: View {
+private struct SpotlightCascade: View {
     let coverIDs: [String?]
     let covers: CoverArtCache
     let side: CGFloat
@@ -147,12 +153,8 @@ private struct SpotlightStrip: View {
     @Environment(\.isSpotlightPressed) private var isPressed
 
     var body: some View {
-        CoverStrip(coverIDs: coverIDs, covers: covers, side: side)
-            .opacity(isPressed ? Self.pressedOpacity : 1)
-            .animation(Motion.quick, value: isPressed)
+        CoverCascade(coverIDs: coverIDs, covers: covers, side: side, isSpread: isPressed)
     }
-
-    private static let pressedOpacity = 0.8
 }
 
 private struct SpotlightPressStyle: ButtonStyle {

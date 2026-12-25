@@ -54,10 +54,15 @@ struct FavoritesView: View {
     private var banner: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
             if let song = arrangement.cover {
-                FavoritesCover(
-                    coverID: song.coverArt, covers: session.covers, side: PlaylistHeader.artworkSide,
-                    label: "\(song.title) – \(song.artist)"
-                ) { play(from: song) }
+                Button { play(from: song) } label: {
+                    CoverCascade(
+                        coverIDs: Array(arrangement.coverIDs.prefix(Self.coverCount)), covers: session.covers,
+                        side: PlaylistHeader.artworkSide, step: Self.coverStep
+                    )
+                    .frame(width: PlaylistHeader.artworkSide, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: "\(song.title) – \(song.artist)"))
             }
             PlaylistHeaderText(
                 kicker: String(localized: "Favorites"), title: String(localized: "Songs You Love"),
@@ -83,8 +88,7 @@ struct FavoritesView: View {
         .modifier(DetailHeaderInsets())
         .frame(height: Self.height)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { FavoritesBackdrop(glowCenter: .bottomLeading) }
-        .environment(\.colorScheme, .dark)
+        .background { TintGradient(Palette.favorite) }
     }
 
     private func play(from row: TrackRow) {
@@ -94,5 +98,7 @@ struct FavoritesView: View {
     }
 
     private static let height = PlaylistHeader.height
+    private static let coverCount = 3
+    private static let coverStep: CGFloat = 0.05
 }
 #endif
