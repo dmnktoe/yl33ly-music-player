@@ -102,6 +102,6 @@ final class WatchCovers {
     private static let folder = "Covers"
     private static let fileExtension = ".plist"
     private static let memoryLimit = 80
-    private static let byteLimit = 24 * 1024 * 1024
+    private nonisolated static let byteLimit = 24 * 1024 * 1024
 }
 #endif
