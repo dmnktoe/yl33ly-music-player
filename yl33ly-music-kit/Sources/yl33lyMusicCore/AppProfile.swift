@@ -74,6 +74,7 @@ public enum SettingsKey {
     public static let syncOnActivate = "syncOnActivate"
     public static let historyStart = "historyStart"
     public static let resumePoint = "resumePoint"
+    public static let syncedQueue = "syncedQueue"
     public static let coverCacheLimit = "coverCacheLimitMB"
 
     public static let defaultCoverCacheLimit = 1000

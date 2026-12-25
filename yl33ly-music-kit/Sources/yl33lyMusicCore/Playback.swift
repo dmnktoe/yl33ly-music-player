@@ -119,10 +119,15 @@ public final class Playback {
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var writeTask: Task<Void, Never>?
     @ObservationIgnored private var serverSaveTask: Task<Void, Never>?
-    @ObservationIgnored private var lifecycleObserver: (any NSObjectProtocol)?
+    @ObservationIgnored private var serverCheckTask: Task<Void, Never>?
+    @ObservationIgnored private var lifecycleObservers: [any NSObjectProtocol] = []
+    @ObservationIgnored private var changedAt = Date.distantPast
+    @ObservationIgnored private var uploadedChange: Date?
+    @ObservationIgnored private var syncedQueue: QueueFingerprint?
+    @ObservationIgnored private var lastServerSave = ContinuousClock.now
     private static let saveDelay: Duration = .seconds(5)
     private static let serverSaveDelay: Duration = .seconds(2)
-    private static let serverQueueLimit = 1000
+    private static let positionSaveInterval: Duration = .seconds(30)
 
     #if os(iOS)
     @ObservationIgnored private var isOnExpensiveNetwork = false
@@ -141,6 +146,7 @@ public final class Playback {
         self.defaults = defaults
         scrobbles = ScrobbleBacklog(location: library.location)
         queueFile = QueueSnapshotFile(location: library.location)
+        syncedQueue = defaults.string(forKey: Self.syncedQueueKey(library.location.serverID)).map(QueueFingerprint.init(digest:))
         resumePoint = ResumePoint.load(serverID: library.location.serverID, from: defaults)
         resumeAlbumID = resumePoint?.albumID
         let (stream, continuation) = AsyncStream<@Sendable (AudioPlayer) async -> Void>.makeStream()
@@ -196,18 +202,27 @@ public final class Playback {
             self?.content.setStarred(starred, for: [id])
         }
         #endif
-        lifecycleObserver = NotificationCenter.default.addObserver(
-            forName: AppLifecycle.suspendNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.saveQueueNow() }
-        }
+        lifecycleObservers = [
+            NotificationCenter.default.addObserver(
+                forName: AppLifecycle.suspendNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.saveQueueNow() }
+            },
+            NotificationCenter.default.addObserver(
+                forName: AppLifecycle.resumeNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshQueueFromServer() }
+            },
+        ]
     }
 
     public func shutdown() {
         saveQueueNow()
         restoreState = .closed
-        if let lifecycleObserver { NotificationCenter.default.removeObserver(lifecycleObserver) }
-        lifecycleObserver = nil
+        for observer in lifecycleObservers { NotificationCenter.default.removeObserver(observer) }
+        lifecycleObservers = []
+        serverCheckTask?.cancel()
+        serverCheckTask = nil
         #if os(iOS)
         remoteFavorite?.unregister()
         remoteFavorite = nil
@@ -832,7 +847,10 @@ public final class Playback {
         submitIfListened(track)
         if status == .playing { updateResumePoint(track, position: snapshot.position) }
         planNext()
-        if status == .playing { scheduleSave() }
+        if status == .playing {
+            scheduleSave()
+            if now - lastServerSave >= Self.positionSaveInterval { scheduleServerSave(immediately: true) }
+        }
 
         guard AppProfile.logsAudio else { return }
         let peak = snapshot.peak ?? 0
@@ -897,35 +915,68 @@ public final class Playback {
         }
         guard content.isLoaded, !content.tracks.isEmpty else { return }
         restoreState = .running
-        let (file, client) = (queueFile, client)
+        let file = queueFile
         Task {
             let local = await Self.read(file)
             guard restoreState == .running else { return }
-            if let local, let kept = restorable(local) { applyRestored(kept) }
-            guard AppProfile.demoTrackCount == nil else {
-                restoreState = .done
-                return
-            }
-            let (restoredQueue, restoredPosition) = (queue, position)
-            do {
-                let server = try await client.playQueue()
-                guard restoreState == .running else { return }
-                restoreState = .done
-                guard let server, QueueSnapshot.prefersServer(
-                    local: local, serverChanged: server.changed, serverChangedBy: server.changedBy,
-                    serverHasTracks: !server.songs.isEmpty, clientName: client.configuration.clientName
-                ) else { return }
-                guard queue == restoredQueue, position == restoredPosition, !isPlaying else { return }
-                let snapshot = QueueSnapshot(server: server, isShuffled: queue.isShuffled, repeatMode: queue.repeatMode.rawValue)
-                guard let kept = restorable(snapshot) else { return }
-                Self.log.info("Play queue continued from the server (\(kept.trackIDs.count) tracks)")
+            if let local, let kept = restorable(local) {
                 applyRestored(kept)
-                scheduleSave()
-            } catch {
-                if restoreState == .running { restoreState = .done }
-                Self.log.error("Play queue not read from the server: \(String(describing: error), privacy: .public)")
+                changedAt = local.savedAt
+                uploadedChange = changedAt
             }
+            await continueFromServer()
+            if restoreState == .running { restoreState = .done }
         }
+    }
+
+    public func refreshQueueFromServer() {
+        guard restoreState == .done, serverCheckTask == nil else { return }
+        serverCheckTask = Task {
+            await continueFromServer()
+            serverCheckTask = nil
+        }
+    }
+
+    private var isOpenToServerQueue: Bool {
+        (restoreState == .running || restoreState == .done) && !isPlaying && radio?.isActive != true
+    }
+
+    private func continueFromServer() async {
+        guard AppProfile.demoTrackCount == nil, isOpenToServerQueue else { return }
+        let local = queue.isEmpty ? nil : queueSnapshot()
+        let heldChange = changedAt
+        do {
+            guard let server = try await client.playQueue(), !server.songs.isEmpty,
+                  isOpenToServerQueue, changedAt == heldChange else { return }
+            let fingerprint = QueueFingerprint(server)
+            guard QueueSnapshot.prefersServer(
+                local: local, server: fingerprint, serverChanged: server.changed, lastSynced: syncedQueue
+            ) else { return }
+            let snapshot = QueueSnapshot(server: server, isShuffled: queue.isShuffled, repeatMode: queue.repeatMode.rawValue)
+            guard let kept = restorable(snapshot) else { return }
+            Self.log.info("Play queue continued from the server (\(kept.trackIDs.count) tracks)")
+            restoreState = .done
+            endEndlessMix()
+            if track != nil, !needsReload { send { await $0.stop() } }
+            applyRestored(kept)
+            changedAt = Date()
+            uploadedChange = changedAt
+            setSyncedQueue(fingerprint)
+            writeQueue()
+        } catch is CancellationError {
+        } catch {
+            Self.log.error("Play queue not read from the server: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    private func setSyncedQueue(_ fingerprint: QueueFingerprint) {
+        guard fingerprint != syncedQueue else { return }
+        syncedQueue = fingerprint
+        defaults.set(fingerprint.digest, forKey: Self.syncedQueueKey(library.location.serverID))
+    }
+
+    static func syncedQueueKey(_ serverID: String) -> String {
+        "\(SettingsKey.syncedQueue).\(serverID)"
     }
 
     private func restorable(_ snapshot: QueueSnapshot) -> QueueSnapshot? {
@@ -963,11 +1014,12 @@ public final class Playback {
             sourceTrackIDs: queue.isShuffled ? queue.sourceOrder.map(\.trackID) : nil,
             currentIndex: queue.currentIndex,
             position: track == nil ? 0 : position(at: Date()),
-            isShuffled: queue.isShuffled, repeatMode: queue.repeatMode.rawValue, savedAt: Date()
+            isShuffled: queue.isShuffled, repeatMode: queue.repeatMode.rawValue, savedAt: changedAt
         )
     }
 
     private func scheduleSave() {
+        changedAt = Date()
         guard restoreState == .done, saveTask == nil else { return }
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: Self.saveDelay)
@@ -984,6 +1036,7 @@ public final class Playback {
     }
 
     private func saveQueueNow(toServer: Bool) {
+        changedAt = Date()
         saveTask?.cancel()
         saveTask = nil
         guard restoreState == .done else { return }
@@ -997,7 +1050,7 @@ public final class Playback {
         guard restoreState == .done else { return }
         resumePoint?.save(serverID: library.location.serverID, to: defaults)
         if !queueFile.save(queueSnapshot()) { Self.log.error("Play queue not saved") }
-        scheduleServerSave(immediately: true)
+        if uploadedChange != changedAt { scheduleServerSave(immediately: true) }
     }
 
     private func writeQueue() {
@@ -1025,6 +1078,7 @@ public final class Playback {
     private func scheduleServerSave(immediately: Bool) {
         guard restoreState == .done, AppProfile.demoTrackCount == nil else { return }
         serverSaveTask?.cancel()
+        lastServerSave = .now
         let captured = immediately ? queueSnapshot() : nil
         let client = client
         serverSaveTask = Task { [weak self] in
@@ -1035,17 +1089,23 @@ public final class Playback {
                 snapshot = self?.queueSnapshot()
             }
             guard let snapshot, !snapshot.isEmpty else { return }
-            let window = snapshot.serverWindow(limit: Self.serverQueueLimit)
+            let window = snapshot.serverWindow(limit: QueueSnapshot.serverLimit)
             do {
                 try await client.savePlayQueue(
                     songIDs: window.trackIDs, currentSongID: window.currentTrackID,
-                    positionMilliseconds: Int(snapshot.position * 1000)
+                    positionMilliseconds: snapshot.positionMilliseconds
                 )
+                self?.didSaveToServer(snapshot)
             } catch is CancellationError {
             } catch {
                 Self.log.error("Play queue not saved on the server: \(String(describing: error), privacy: .public)")
             }
         }
+    }
+
+    private func didSaveToServer(_ snapshot: QueueSnapshot) {
+        uploadedChange = snapshot.savedAt
+        setSyncedQueue(snapshot.serverFingerprint)
     }
 
     // MARK: - Radio
