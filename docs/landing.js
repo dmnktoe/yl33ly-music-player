@@ -1,30 +1,221 @@
 const repository = "dmnktoe/yl33ly-music-player";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+document.documentElement.classList.add("js");
+
+function clamp(value, low, high) {
+  return Math.min(high, Math.max(low, value));
+}
+
+function revealOnScroll() {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -12% 0px" },
+  );
+  document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+}
+
+function followScroll() {
+  const nav = document.querySelector("[data-nav]");
+  const tiles = [...document.querySelectorAll("main > [data-tone]")];
+  const scrub = document.querySelector("[data-scrub]");
+  let queued = false;
+
+  function update() {
+    queued = false;
+    if (scrub) {
+      const box = scrub.getBoundingClientRect();
+      const travel = box.height - window.innerHeight;
+      const raw = clamp(-box.top / travel, 0, 1);
+      const night = clamp((raw - 0.3) / 0.4, 0, 1);
+      scrub.style.setProperty("--r", clamp(raw / 0.3, 0, 1).toFixed(3));
+      scrub.style.setProperty("--p", night.toFixed(3));
+      scrub.dataset.tone = night > 0.5 ? "dark" : "light";
+    }
+    const line = nav.getBoundingClientRect().bottom - nav.offsetHeight / 2;
+    const under = tiles.find((tile) => {
+      const box = tile.getBoundingClientRect();
+      return box.top <= line && box.bottom > line;
+    });
+    nav.dataset.tone = under ? under.dataset.tone : "light";
+  }
+
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  }
+
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  update();
+}
+
+function nearest(track) {
+  const items = [...track.children];
+  const middle = track.scrollLeft + track.clientWidth / 2;
+  let best = 0;
+  items.forEach((item, index) => {
+    const centre = item.offsetLeft + item.offsetWidth / 2;
+    const bestCentre = items[best].offsetLeft + items[best].offsetWidth / 2;
+    if (Math.abs(centre - middle) < Math.abs(bestCentre - middle)) best = index;
+  });
+  return best;
+}
+
+function wireGallery(gallery) {
+  const track = gallery.querySelector("[data-gallery-track]");
+  const dots = gallery.querySelector("[data-gallery-dots]");
+  const toggle = gallery.querySelector("[data-gallery-toggle]");
+  const items = [...track.children];
+  const interval = 5000;
+  let current = 0;
+  let timer = 0;
+  let visible = false;
+  let wanted = !reducedMotion.matches;
+
+  gallery.style.setProperty("--gallery-interval", `${interval}ms`);
+
+  const buttons = items.map((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", `Highlight ${index + 1} of ${items.length}`);
+    button.addEventListener("click", () => {
+      go(index);
+      schedule();
+    });
+    dots.append(button);
+    return button;
+  });
+
+  function mark(index) {
+    current = index;
+    buttons.forEach((button, at) => {
+      if (at === index) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+  }
+
+  function go(index) {
+    const item = items[index];
+    const left = item.offsetLeft - (track.clientWidth - item.offsetWidth) / 2;
+    track.scrollTo({ left, behavior: reducedMotion.matches ? "auto" : "smooth" });
+    mark(index);
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    const playing = wanted && visible && !document.hidden;
+    gallery.classList.toggle("is-playing", playing);
+    toggle.setAttribute("aria-label", wanted ? "Pause the highlights" : "Play the highlights");
+    if (!playing) return;
+    const active = buttons[current];
+    active.removeAttribute("aria-current");
+    void active.offsetWidth;
+    active.setAttribute("aria-current", "true");
+    timer = setTimeout(() => {
+      go((current + 1) % items.length);
+      schedule();
+    }, interval);
+  }
+
+  let settle = 0;
+  track.addEventListener("scroll", () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      const index = nearest(track);
+      if (index !== current) {
+        mark(index);
+        schedule();
+      }
+    }, 140);
+  }, { passive: true });
+
+  for (const type of ["pointerdown", "wheel", "keydown"]) {
+    track.addEventListener(type, () => {
+      wanted = false;
+      schedule();
+    }, { passive: true });
+  }
+
+  toggle.addEventListener("click", () => {
+    wanted = !wanted;
+    schedule();
+  });
+
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }, { threshold: 0.5 }).observe(track);
+  document.addEventListener("visibilitychange", schedule);
+
+  mark(0);
+}
+
+function wireRail(rail) {
+  const track = rail.querySelector("[data-rail-track]");
+  const previous = rail.querySelector("[data-rail-previous]");
+  const next = rail.querySelector("[data-rail-next]");
+
+  function refresh() {
+    const end = track.scrollWidth - track.clientWidth;
+    previous.disabled = track.scrollLeft < 4;
+    next.disabled = track.scrollLeft > end - 4;
+  }
+
+  function page(direction) {
+    const card = track.firstElementChild;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const step = card.offsetWidth + gap;
+    const count = Math.max(1, Math.floor((track.clientWidth * 0.8) / step));
+    track.scrollBy({ left: direction * step * count, behavior: reducedMotion.matches ? "auto" : "smooth" });
+  }
+
+  previous.addEventListener("click", () => page(-1));
+  next.addEventListener("click", () => page(1));
+  track.addEventListener("scroll", refresh, { passive: true });
+  new ResizeObserver(refresh).observe(track);
+  refresh();
+}
+
+function wireExplorer(explorer) {
+  const items = [...explorer.querySelectorAll(".explorer__item")];
+  const frames = [...explorer.querySelectorAll(".explorer__frames img")];
+  for (const item of items) {
+    item.addEventListener("click", () => {
+      for (const other of items) other.setAttribute("aria-expanded", String(other === item));
+      frames.forEach((frame, index) => frame.classList.toggle("is-current", index === Number(item.dataset.frame)));
+    });
+  }
+}
+
+function runMarquee(marquee) {
+  if (reducedMotion.matches) return;
+  const row = marquee.querySelector(".marquee__row");
+  for (const item of [...row.children]) {
+    const copy = item.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    row.append(copy);
+  }
+  marquee.classList.add("is-running");
+}
+
 function startSpectrum(canvas) {
   const context = canvas.getContext("2d");
-  const step = 22;
-  const bands = 31;
-  const rows = 8;
-  const title = canvas.parentElement.querySelector("h1");
-  const tints = ["blue", "indigo", "purple", "pink", "orange"];
+  const step = 14;
   const style = getComputedStyle(document.documentElement);
-  const hues = tints.map((tint) => style.getPropertyValue(`--tint-${tint}`).trim());
-  const seeds = new Map();
-  const levels = new Array(bands).fill(0);
+  const peakColour = style.getPropertyValue("--palette-control-on-dark").trim();
+  const levels = [];
   let width = 0;
   let height = 0;
-  let visible = true;
+  let visible = false;
   let lastFrame = 0;
-
-  function seed(column, row) {
-    const key = column * 1000 + row;
-    if (!seeds.has(key)) {
-      const value = Math.sin(column * 127.1 + row * 311.7) * 43758.5453;
-      seeds.set(key, value - Math.floor(value));
-    }
-    return seeds.get(key);
-  }
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -36,49 +227,31 @@ function startSpectrum(canvas) {
     draw(performance.now());
   }
 
-  function level(band, time) {
+  function level(band, bands, time) {
     const position = band / (bands - 1);
-    const dome = Math.sin(position * Math.PI) ** 0.8;
+    const dome = Math.sin(position * Math.PI) ** 0.7;
     const wave =
-      Math.sin(time * 0.0011 + band * 0.55) * 0.5 +
-      Math.sin(time * 0.0017 - band * 0.31) * 0.3 +
-      Math.sin(time * 0.0031 + band * 1.7) * 0.2;
-    return dome * (0.66 + 0.34 * wave);
+      Math.sin(time * 0.0013 + band * 0.42) * 0.45 +
+      Math.sin(time * 0.0021 - band * 0.27) * 0.3 +
+      Math.sin(time * 0.0037 + band * 1.3) * 0.25;
+    return dome * (0.62 + 0.38 * wave);
   }
 
   function draw(time) {
     context.clearRect(0, 0, width, height);
-    const columns = Math.floor(width / step);
-    const offset = (width - (columns - 1) * step) / 2;
-    const fieldRows = Math.floor(height / step);
-    const firstBand = Math.round((columns - bands) / 2);
-    const ceiling = title.getBoundingClientRect().top - canvas.getBoundingClientRect().top;
-    const baseline = Math.floor((ceiling - step * 1.4) / step);
-
-    context.fillStyle = "rgba(17, 17, 18, 0.08)";
-    for (let column = 0; column < columns; column += 1) {
-      for (let row = 2; row < fieldRows; row += 1) {
-        const edge = Math.min(column, columns - 1 - column) / 6;
-        if (seed(column, row) > 0.42 + Math.min(edge, 1) * 0.3) continue;
-        context.beginPath();
-        context.arc(offset + column * step, row * step, 1, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
-
+    const bands = Math.floor(width / step);
+    const rows = Math.floor(height / step) - 1;
+    const offset = (width - (bands - 1) * step) / 2;
     for (let band = 0; band < bands; band += 1) {
-      const column = firstBand + band;
-      if (column < 1 || column > columns - 2) continue;
-      levels[band] += (level(band, time) - levels[band]) * 0.35;
+      const target = level(band, bands, time);
+      levels[band] = (levels[band] ?? target) + (target - (levels[band] ?? target)) * 0.4;
       const lit = Math.max(1, Math.round(levels[band] * rows));
-      const hue = hues[Math.min(hues.length - 1, Math.floor((band / bands) * hues.length))];
       for (let dot = 0; dot < lit; dot += 1) {
         const peak = dot === lit - 1;
-        if (!peak && seed(column, dot + 50) > 0.8) continue;
-        context.globalAlpha = peak ? 0.75 : 0.18 + 0.4 * (dot / rows);
-        context.fillStyle = hue;
+        context.globalAlpha = peak ? 1 : 0.16 + 0.5 * (dot / rows);
+        context.fillStyle = peak ? peakColour : "#ffffff";
         context.beginPath();
-        context.arc(offset + column * step, (baseline - dot) * step, peak ? 1.5 : 1.3, 0, Math.PI * 2);
+        context.arc(offset + band * step, height - step / 2 - dot * step, peak ? 2.4 : 1.9, 0, Math.PI * 2);
         context.fill();
       }
     }
@@ -86,7 +259,7 @@ function startSpectrum(canvas) {
   }
 
   function tick(time) {
-    if (visible && !document.hidden && time - lastFrame > 90) {
+    if (visible && !document.hidden && time - lastFrame > 70) {
       lastFrame = time;
       draw(time);
     }
@@ -97,85 +270,8 @@ function startSpectrum(canvas) {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
   }).observe(canvas);
-  reducedMotion.addEventListener("change", () => requestAnimationFrame(tick));
   resize();
   requestAnimationFrame(tick);
-}
-
-function followPointer(button) {
-  button.addEventListener("pointermove", (event) => {
-    const box = button.getBoundingClientRect();
-    const share = ((event.clientX - box.left) / box.width) * 100;
-    button.classList.add("is-tracking");
-    button.style.setProperty("--glow-x", `${Math.min(92, Math.max(8, share)).toFixed(1)}%`);
-  });
-  button.addEventListener("pointerleave", () => {
-    button.classList.remove("is-tracking");
-    button.style.removeProperty("--glow-x");
-  });
-}
-
-function swap(image, source, alt) {
-  if (image.getAttribute("src") === source) return;
-  const next = new Image();
-  image.classList.add("is-swapping");
-  next.onload = next.onerror = () => {
-    image.src = source;
-    if (alt) image.alt = alt;
-    image.classList.remove("is-swapping");
-  };
-  next.src = source;
-}
-
-function wireScreens() {
-  const tabs = [...document.querySelectorAll(".tabs__tab")];
-  const panel = document.getElementById("mac-panel");
-  const shots = [...document.querySelectorAll("[data-shot]")];
-  const radios = [...document.querySelectorAll('input[name="appearance"]')];
-
-  function appearance() {
-    return radios.find((radio) => radio.checked).value;
-  }
-
-  function render() {
-    for (const shot of shots) {
-      swap(shot, `${shot.dataset.shot}-${shot.dataset.view}-${appearance()}.png`, shot.dataset.alt);
-    }
-  }
-
-  function select(tab, focus) {
-    for (const other of tabs) {
-      const chosen = other === tab;
-      other.setAttribute("aria-selected", String(chosen));
-      other.tabIndex = chosen ? 0 : -1;
-    }
-    const shot = panel.querySelector("img");
-    shot.dataset.view = tab.dataset.view;
-    shot.dataset.alt = tab.dataset.alt;
-    panel.setAttribute("aria-labelledby", tab.id);
-    if (focus) tab.focus();
-    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
-    render();
-  }
-
-  tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => select(tab, false));
-    tab.addEventListener("keydown", (event) => {
-      const moves = { ArrowRight: 1, ArrowLeft: -1 };
-      if (event.key in moves) {
-        event.preventDefault();
-        select(tabs[(index + moves[event.key] + tabs.length) % tabs.length], true);
-      } else if (event.key === "Home") {
-        event.preventDefault();
-        select(tabs[0], true);
-      } else if (event.key === "End") {
-        event.preventDefault();
-        select(tabs[tabs.length - 1], true);
-      }
-    });
-  });
-
-  for (const radio of radios) radio.addEventListener("change", render);
 }
 
 function wireCopy(button) {
@@ -209,16 +305,19 @@ async function linkLatestRelease() {
       }
     }
     const version = document.querySelector("[data-version]");
-    version.textContent = release.tag_name;
+    version.textContent = `Version ${release.tag_name.replace(/^v/, "")}.`;
     version.hidden = false;
   } catch {
     return;
   }
 }
 
-const spectrum = document.querySelector(".hero__spectrum");
-if (spectrum) startSpectrum(spectrum);
-document.querySelectorAll(".magic").forEach(followPointer);
+revealOnScroll();
+followScroll();
+document.querySelectorAll("[data-gallery]").forEach(wireGallery);
+document.querySelectorAll("[data-rail]").forEach(wireRail);
+document.querySelectorAll("[data-explorer]").forEach(wireExplorer);
+document.querySelectorAll("[data-marquee]").forEach(runMarquee);
+document.querySelectorAll("[data-spectrum]").forEach(startSpectrum);
 document.querySelectorAll("[data-copy]").forEach(wireCopy);
-wireScreens();
 linkLatestRelease();
