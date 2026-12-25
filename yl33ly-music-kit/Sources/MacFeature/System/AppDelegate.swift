@@ -29,30 +29,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     public func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
-        guard let playback = Self.model?.session?.playback else { return nil }
-        let menu = NSMenu()
-        if let track = playback.track {
-            let title = NSMenuItem(title: track.title, action: nil, keyEquivalent: "")
-            title.isEnabled = false
-            menu.addItem(title)
-            if !track.artist.isEmpty {
-                let artist = NSMenuItem(title: track.artist, action: nil, keyEquivalent: "")
-                artist.isEnabled = false
-                artist.indentationLevel = 1
-                menu.addItem(artist)
-            }
-            menu.addItem(.separator())
-        }
-        let playTitle = playback.isPlaying ? String(localized: "Pause") : String(localized: "Play")
-        menu.addItem(ActionMenuItem(playTitle) { playback.togglePlayPause() })
-        let next = ActionMenuItem(String(localized: "Next")) { playback.next() }
-        let previous = ActionMenuItem(String(localized: "Previous")) { playback.previous() }
-        next.isEnabled = playback.track != nil
-        previous.isEnabled = playback.track != nil
-        menu.addItem(next)
-        menu.addItem(previous)
-        menu.autoenablesItems = false
-        return menu
+        guard let session = Self.model?.session else { return nil }
+        return DockMenu.make(session: session)
     }
 }
 #endif
