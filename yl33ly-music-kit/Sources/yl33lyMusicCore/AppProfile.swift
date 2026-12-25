@@ -86,6 +86,8 @@ public enum SettingsKey {
     public static let showPlaylistHeader = "showPlaylistHeader"
     public static let showMadeForYou = "showMadeForYou"
     public static let pureBlack = "pureBlack"
+    public static let toolbarCoverColors = "toolbarCoverColors"
+    public static let headerCoverColors = "headerCoverColors"
     public static let madeForYouPlaylists = "madeForYouPlaylists"
     public static let columnBrowserHeight = "columnBrowserHeight"
     public static let trackSortField = "trackSortField"

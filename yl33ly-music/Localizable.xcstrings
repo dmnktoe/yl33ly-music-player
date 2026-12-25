@@ -1191,6 +1191,26 @@
         }
       }
     },
+    "Colour album and playlist headers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfbereiche von Alben und Playlists einfärben"
+          }
+        }
+      }
+    },
+    "Colour the player in the toolbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Player in der Symbolleiste einfärben"
+          }
+        }
+      }
+    },
     "Cover Colours" : {
       "localizations" : {
         "de" : {
@@ -7427,6 +7447,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Titel in deiner Mediathek konnten dieser Ausgabe nicht eindeutig zugeordnet werden."
+          }
+        }
+      }
+    },
+    "The toolbar takes its colours from the cover of the current song. Headers take theirs from the cover of the album or playlist, for the background and the Play button." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Symbolleiste nimmt ihre Farben vom Cover des aktuellen Titels. Kopfbereiche nehmen sie vom Cover des Albums oder der Playlist, für den Hintergrund und die Taste „Wiedergeben“."
           }
         }
       }

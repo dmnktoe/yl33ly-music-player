@@ -17,6 +17,7 @@ struct AlbumPageView: View {
     @State private var showsTrackProgress = false
     @State private var selection = Set<TrackRow.ID>()
     @State private var artworkAccent = HeaderAccentState()
+    @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
     @State private var missingTracks = MissingTracksLookup()
     @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     @AppStorage(SettingsKey.showMissingAlbumTracks, store: AppProfile.defaults) private var showMissingAlbumTracks = false
@@ -149,7 +150,9 @@ struct AlbumPageView: View {
         page.album?.coverArt ?? page.tracks.first?.coverArt
     }
 
-    private var coverAccent: CoverAccent? { artworkAccent.value(for: coverID, covers: session.covers) }
+    private var coverAccent: CoverAccent? {
+        usesCoverColors ? artworkAccent.value(for: coverID, covers: session.covers) : nil
+    }
 
     private var accentColor: Color { HeaderAccents.color(coverAccent) }
 

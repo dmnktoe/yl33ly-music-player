@@ -115,11 +115,22 @@ private struct AppearanceSettings: View {
     @AppStorage(SettingsKey.showFeaturedOnlyArtists, store: AppProfile.defaults) private var showFeaturedOnlyArtists = true
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsPlaylistHeader = true
     @AppStorage(SettingsKey.pureBlack, store: AppProfile.defaults) private var pureBlack = false
+    @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var toolbarCoverColors = true
+    @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var headerCoverColors = true
 
     var body: some View {
         Form {
             Section {
                 Toggle("Use pure black in Dark Mode", isOn: $pureBlack)
+            }
+            Section {
+                Toggle("Colour the player in the toolbar", isOn: $toolbarCoverColors)
+                Toggle("Colour album and playlist headers", isOn: $headerCoverColors)
+            } header: {
+                Text("Cover Colours")
+            } footer: {
+                Text("The toolbar takes its colours from the cover of the current song. Headers take theirs from the cover of the album or playlist, for the background and the Play button.")
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Section {
                 Toggle("Show artists with only guest appearances", isOn: $showFeaturedOnlyArtists)
