@@ -40,6 +40,7 @@ struct TrackListView: View {
         self.onReveal = onReveal
         self.covers = covers
         self.scrollMemory = scrollMemory
+        _selection = State(initialValue: scrollMemory?.selection ?? [])
         displaySettings = TrackDisplaySettings(section: section?.albumDisplaySection)
         _sortField = AppStorage(wrappedValue: .albumArtist, section?.sortFieldKey ?? SettingsKey.trackSortField)
         _sortAscending = AppStorage(wrappedValue: true, section?.sortAscendingKey ?? SettingsKey.trackSortAscending)
@@ -140,6 +141,7 @@ struct TrackListView: View {
             reveal: onReveal, playback: playback, play: { playSelection() }, downloads: app.session?.downloads
         ))
         .onChange(of: selection) {
+            scrollMemory?.selection = selection
             updateSelectionTotals()
             registerStartList()
         }

@@ -1,9 +1,20 @@
 #if os(macOS)
 import AppKit
 import SwiftUI
+import Tokens
 
 final class BrowseScrollMemory {
     var anchor: String?
+    var selection = Set<String>() {
+        didSet { opensOnSelection = !selection.isEmpty }
+    }
+    var opensOnSelection = false
+    let tracks = TrackScrollMemory()
+
+    func start(in ids: [String], layout: BrowseScrollAnchor.Layout) -> String? {
+        if case .table = layout { return anchor }
+        return opensOnSelection ? ids.first(where: selection.contains) ?? anchor : anchor
+    }
 }
 
 final class GridRowMeasure {
@@ -40,7 +51,7 @@ private struct FirstItemMemory: ViewModifier {
         self.memory = memory
         self.layout = layout
         self.ids = ids
-        _isRestoring = State(initialValue: memory.anchor != nil)
+        _isRestoring = State(initialValue: memory.start(in: ids, layout: layout) != nil)
     }
 
     func body(content: Content) -> some View {
@@ -48,7 +59,7 @@ private struct FirstItemMemory: ViewModifier {
             .coordinateSpace(.named(GridRowMeasure.space))
             .background {
                 BrowseScrollAnchor(
-                    memory: memory, layout: layout, count: ids.count,
+                    memory: memory, start: memory.start(in: ids, layout: layout), layout: layout, count: ids.count,
                     id: { ids.indices.contains($0) ? ids[$0] : nil },
                     index: { ids.firstIndex(of: $0) },
                     onRestored: { isRestoring = false }
@@ -72,9 +83,15 @@ struct BrowseScrollAnchor: NSViewRepresentable {
             if case .grid(let columns, _, _) = self { return columns }
             return nil
         }
+
+        var topMargin: CGFloat {
+            if case .table = self { return 0 }
+            return Spacing.s
+        }
     }
 
     let memory: BrowseScrollMemory
+    let start: String?
     let layout: Layout
     let count: Int
     let id: (Int) -> String?
@@ -83,7 +100,7 @@ struct BrowseScrollAnchor: NSViewRepresentable {
 
     static let restoreLimit: Duration = .milliseconds(1500)
 
-    func makeNSView(context: Context) -> Probe { Probe(memory: memory) }
+    func makeNSView(context: Context) -> Probe { Probe(memory: memory, start: start) }
 
     func updateNSView(_ probe: Probe, context: Context) {
         probe.adopt(self)
@@ -102,9 +119,9 @@ struct BrowseScrollAnchor: NSViewRepresentable {
         private weak var table: NSTableView?
         private weak var clip: NSClipView?
 
-        init(memory: BrowseScrollMemory) {
+        init(memory: BrowseScrollMemory, start: String?) {
             self.memory = memory
-            pending = memory.anchor
+            pending = start
             super.init(frame: .zero)
         }
 
@@ -146,7 +163,8 @@ struct BrowseScrollAnchor: NSViewRepresentable {
 
         private func round() {
             guard window != nil, let source else { return }
-            if clip == nil { find(for: source.layout) }
+            if let clip, !follows(clip, for: source) { release(clip) }
+            if clip == nil { find(for: source) }
             settle()
             attach()
         }
@@ -162,10 +180,10 @@ struct BrowseScrollAnchor: NSViewRepresentable {
             source?.onRestored()
         }
 
-        private func find(for layout: Layout) {
+        private func find(for source: BrowseScrollAnchor) {
             let found: NSClipView?
-            if case .table = layout {
-                table = coveredTable()
+            if case .table(let leadingRows) = source.layout {
+                table = coveredTable(rowCount: source.count + leadingRows)
                 found = table?.enclosingScrollView?.contentView
             } else {
                 found = enclosingScrollView?.contentView
@@ -178,12 +196,26 @@ struct BrowseScrollAnchor: NSViewRepresentable {
             )
         }
 
-        private func coveredTable() -> NSTableView? {
+        private func release(_ clip: NSClipView) {
+            NotificationCenter.default.removeObserver(self, name: NSView.boundsDidChangeNotification, object: clip)
+            self.clip = nil
+            table = nil
+        }
+
+        private func follows(_ clip: NSClipView, for source: BrowseScrollAnchor) -> Bool {
+            guard case .table(let leadingRows) = source.layout else {
+                return clip.documentView != nil && enclosingScrollView?.contentView === clip
+            }
+            guard let table, clip.documentView === table else { return false }
+            return table.numberOfRows == source.count + leadingRows
+        }
+
+        private func coveredTable(rowCount: Int) -> NSTableView? {
             let own = convert(bounds, to: nil)
             var ancestor = superview
             while let view = ancestor {
-                if let table = Self.tables(in: view).first(where: { table in
-                    guard let scroll = table.enclosingScrollView else { return false }
+                if let table = Self.tables(in: view).last(where: { table in
+                    guard table.numberOfRows == rowCount, let scroll = table.enclosingScrollView else { return false }
                     let overlap = scroll.convert(scroll.bounds, to: nil).intersection(own)
                     return overlap.width * overlap.height > own.width * own.height * Self.coverShare
                 }) { return table }
@@ -193,6 +225,7 @@ struct BrowseScrollAnchor: NSViewRepresentable {
         }
 
         private static func tables(in view: NSView) -> [NSTableView] {
+            if view is TrackTableView { return [] }
             if let table = view as? NSTableView { return [table] }
             return view.subviews.flatMap(tables)
         }
@@ -241,7 +274,7 @@ struct BrowseScrollAnchor: NSViewRepresentable {
 
         private func place(of index: Int, in clip: NSClipView, source: BrowseScrollAnchor) -> Place? {
             if case .table(let leadingRows) = source.layout {
-                guard let table, table.numberOfRows >= source.count + leadingRows else { return nil }
+                guard let table else { return nil }
                 return Place(top: clip.convert(table.rect(ofRow: index + leadingRows), from: table).minY, isMeasured: true)
             }
             guard let rows = rows(in: clip, source: source) else { return nil }
@@ -273,7 +306,7 @@ struct BrowseScrollAnchor: NSViewRepresentable {
                 return
             }
             guard let place = place(of: index, in: clip, source: source) else { return }
-            let wantedOrigin = NSPoint(x: clip.bounds.minX, y: place.top - clip.contentInsets.top)
+            let wantedOrigin = NSPoint(x: clip.bounds.minX, y: place.top - clip.contentInsets.top - source.layout.topMargin)
             let origin = clip.constrainBoundsRect(NSRect(origin: wantedOrigin, size: clip.bounds.size)).origin
             let isHeld = heldTarget.map { abs($0 - origin.y) < Self.topSlack } ?? false
             heldRounds = isHeld ? heldRounds + 1 : 0
@@ -294,9 +327,10 @@ struct BrowseScrollAnchor: NSViewRepresentable {
         }
 
         @objc private func scrolled() {
-            guard pending == nil, window != nil, let source, let clip else { return }
+            guard pending == nil, window != nil, let source, let clip, follows(clip, for: source) else { return }
             if let restoredOrigin, abs(clip.bounds.minY - restoredOrigin) < Self.topSlack { return }
             restoredOrigin = nil
+            if case .table = source.layout {} else { memory.opensOnSelection = false }
             let top = clip.bounds.minY + clip.contentInsets.top
             guard top > Self.topSlack else {
                 memory.anchor = nil

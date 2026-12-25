@@ -22,6 +22,7 @@ struct CoverFlowView: View {
     @State private var listUpdate: Task<Void, Never>?
     @State private var positionAtDragStart: Double?
     @State private var didSetUp = false
+    @State private var entryAlbum: String?
     @FocusState private var isFocused: Bool
     @Environment(\.openLibraryPage) private var openPage
     @Environment(\.isEnabled) private var isEnabled
@@ -62,7 +63,8 @@ struct CoverFlowView: View {
                         SplitHandle(height: $stageHeight, range: StageHeight.minimum...limit)
                         TrackListView(
                             content: content, playback: playback, playlists: session.playlists,
-                            filter: TrackFilter(albumID: listAlbum ?? albums[index].id), section: section, onReveal: onReveal
+                            filter: TrackFilter(albumID: listAlbum ?? albums[index].id), section: section, onReveal: onReveal,
+                            scrollMemory: scrollMemory.tracks
                         )
                     }
                 }
@@ -250,6 +252,10 @@ struct CoverFlowView: View {
         guard didSetUp else { return }
         storedAlbum = album.id
         scrollMemory.anchor = isFirst ? nil : album.id
+        if album.id != entryAlbum {
+            entryAlbum = nil
+            scrollMemory.selection = [album.id]
+        }
         listUpdate?.cancel()
         guard listAlbum != nil else {
             listAlbum = album.id
@@ -267,9 +273,11 @@ struct CoverFlowView: View {
         settle?.cancel()
         if !didSetUp {
             didSetUp = true
-            let wanted = [target, scrollMemory.anchor, playback.track?.albumID, storedAlbum].compactMap(\.self)
+            let selected = ids.first(where: scrollMemory.selection.contains)
+            let wanted = [target, selected, scrollMemory.anchor, playback.track?.albumID, storedAlbum].compactMap(\.self)
             target = nil
             position = Double(wanted.lazy.compactMap { ids.firstIndex(of: $0) }.first ?? 0)
+            entryAlbum = ids[Self.index(for: position, count: ids.count)]
         } else if let index = ids.firstIndex(of: storedAlbum) {
             position = Double(index)
         } else {

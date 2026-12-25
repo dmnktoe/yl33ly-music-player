@@ -111,6 +111,7 @@ struct AlbumListView: View {
         _savedSort = AppStorage(wrappedValue: "", section.displayKey("albumListSort"))
         _stripes = AppStorage(wrappedValue: true, section.displayKey(SettingsKey.trackRowStripes))
         _rows = State(initialValue: filter.apply(to: session.content.albums))
+        _selection = State(initialValue: scrollMemory.selection)
     }
 
     private var content: LibraryContent { session.content }
@@ -130,6 +131,7 @@ struct AlbumListView: View {
         .onChange(of: content.revision, initial: true) { arrange() }
         .onChange(of: savedSort) { arrange() }
         .onChange(of: filter) { arrange() }
+        .onChange(of: selection) { scrollMemory.selection = selection }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBar(text: status)
         }
