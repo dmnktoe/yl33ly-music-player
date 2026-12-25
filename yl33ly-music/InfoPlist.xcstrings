@@ -8,6 +8,18 @@
             "state" : "translated",
             "value" : "yl33ly Music verbindet sich mit deinem Navidrome-Server und deinen anderen Geräten im lokalen Netzwerk."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yl33ly Music se conecta a tu servidor de Navidrome y a tus otros dispositivos de la red local."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yl33ly Music se connecte à ton serveur Navidrome et à tes autres appareils sur le réseau local."
+          }
         }
       }
     },
@@ -18,6 +30,18 @@
             "state" : "translated",
             "value" : "yl33ly-Music-Titel"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canción de yl33ly Music"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morceau yl33ly Music"
+          }
         }
       }
     },
@@ -27,6 +51,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
           }
         }
       }
