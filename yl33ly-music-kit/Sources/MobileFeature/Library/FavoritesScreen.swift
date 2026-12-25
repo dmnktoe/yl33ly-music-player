@@ -78,7 +78,7 @@ struct FavoritesScreen: View {
         .toolbar {
             if !rows.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu("Sort", systemImage: "line.3.horizontal.decrease") {
+                    Menu("Sort", systemImage: "arrow.up.arrow.down") {
                         Picker("Sort By", selection: $storedOrder) {
                             ForEach(Order.allCases) { order in
                                 Text(order.title).tag(order.rawValue)

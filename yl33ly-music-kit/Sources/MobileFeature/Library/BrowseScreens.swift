@@ -9,7 +9,6 @@ struct ArtistListScreen: View {
     let session: AppModel.Session
 
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.showFeaturedOnlyArtists, store: AppProfile.defaults) private var showFeaturedOnlyArtists = true
     @AppStorage(SettingsKey.mobileArtistLayout) private var layout = CollectionLayout.list
     @AppStorage(SettingsKey.mobileAlbumColumns) private var compactColumns = GridColumns.automatic
@@ -44,10 +43,7 @@ struct ArtistListScreen: View {
         .autocorrectionDisabled()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                let other: CollectionLayout = layout == .grid ? .list : .grid
-                Button(other.title, systemImage: other.systemImage) {
-                    withAnimation(reduceMotion ? nil : Motion.standard) { layout = other }
-                }
+                LayoutButton(layout: $layout)
             }
         }
         .task(id: LoadKey(revision: session.content.revision, includeGuests: showFeaturedOnlyArtists)) {

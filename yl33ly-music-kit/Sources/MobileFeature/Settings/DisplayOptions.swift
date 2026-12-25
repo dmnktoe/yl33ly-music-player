@@ -52,6 +52,27 @@ nonisolated enum CollectionLayout: String, CaseIterable, Identifiable, Sendable 
         case .list: "list.bullet"
         }
     }
+
+    var toggled: Self { self == .grid ? .list : .grid }
+
+    var toggleTitle: String {
+        switch self {
+        case .grid: String(localized: "Show as List")
+        case .list: String(localized: "Show as Grid")
+        }
+    }
+}
+
+struct LayoutButton: View {
+    @Binding var layout: CollectionLayout
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(layout.toggleTitle, systemImage: layout.toggled.systemImage) {
+            withAnimation(reduceMotion ? nil : Motion.standard) { layout = layout.toggled }
+        }
+    }
 }
 
 enum GridColumns {

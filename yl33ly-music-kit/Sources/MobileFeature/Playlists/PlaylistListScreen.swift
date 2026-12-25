@@ -6,26 +6,6 @@ import SwiftUI
 import Tokens
 
 struct PlaylistListScreen: View {
-    nonisolated enum Layout: String, CaseIterable, Identifiable, Sendable {
-        case grid, list
-
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .grid: String(localized: "Grid")
-            case .list: String(localized: "List")
-            }
-        }
-
-        var systemImage: String {
-            switch self {
-            case .grid: "square.grid.2x2"
-            case .list: "list.bullet"
-            }
-        }
-    }
-
     let session: AppModel.Session
     let smartLists: SmartLists
 
@@ -33,7 +13,7 @@ struct PlaylistListScreen: View {
     @Environment(Navigator.self) private var navigator: Navigator?
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @AppStorage(SettingsKey.mobilePlaylistLayout) private var storedLayout = Layout.grid.rawValue
+    @AppStorage(SettingsKey.mobilePlaylistLayout) private var layout = CollectionLayout.grid
     @AppStorage(SettingsKey.mobileAlbumColumns) private var compactColumns = GridColumns.automatic
     @AppStorage(SettingsKey.mobileAlbumColumnsRegular) private var regularColumns = GridColumns.automatic
     @State private var newName = ""
@@ -60,7 +40,6 @@ struct PlaylistListScreen: View {
     }
 
     private var playlists: PlaylistsModel { session.playlists }
-    private var layout: Layout { Layout(rawValue: storedLayout) ?? .grid }
     private var columnCount: Int {
         let isWide = sizeClass == .regular || verticalSizeClass == .compact
         let chosen = sizeClass == .regular ? regularColumns : compactColumns
@@ -102,13 +81,7 @@ struct PlaylistListScreen: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if !playlists.regular.isEmpty {
-                    Menu("View", systemImage: layout.systemImage) {
-                        Picker("View", selection: $storedLayout) {
-                            ForEach(Layout.allCases) { layout in
-                                Label(layout.title, systemImage: layout.systemImage).tag(layout.rawValue)
-                            }
-                        }
-                    }
+                    LayoutButton(layout: $layout)
                 }
                 Button("New Playlist", systemImage: "plus") { playlists.create() }
             }
