@@ -78,7 +78,7 @@ on the mac a full library manager: home page, track table, column browser, album
 
 | | |
 |---|---|
-| ✦ **library** | local mirror with background sync, search that ignores case and accents, ratings, favourites, playlists, smart playlists with rules, several servers, offline downloads, undo |
+| ✦ **library** | local mirror with background sync, search that ignores case and accents, ratings, favourites, playlists, smart playlists with rules, several servers, offline downloads, listening statistics from the server's play history, undo |
 | ☆ **home** | mix of the day, mixes from your server, decades, new and upcoming releases, artists you don't have yet |
 | ♪ **playback** | gapless, crossfade, replaygain, ten-band equalizer, queue shared with the server, lyrics, internet radio, endless mix with similar songs, scrobbling to navidrome |
 | ◆ **mac** | track table, column browser, album grid, cover flow, mini player, menu bar player, get info, duplicate and gap checks, a shortcut for everything, updates through [sparkle](https://sparkle-project.org) |

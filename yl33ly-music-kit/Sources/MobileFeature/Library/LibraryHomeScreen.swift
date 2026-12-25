@@ -1031,6 +1031,9 @@ struct LibraryBrowseScreen: View {
             NavigationLink(value: MobileRoute.radio) {
                 ListRow(title: "Radio", systemImage: "dot.radiowaves.left.and.right", count: session.radio.stations.count)
             }
+            NavigationLink(value: MobileRoute.statistics) {
+                ListRow(title: "Statistics", systemImage: StatisticsScreen.systemImage)
+            }
             NavigationLink {
                 DownloadsScreen(session: session)
             } label: {

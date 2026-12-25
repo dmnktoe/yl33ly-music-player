@@ -65,7 +65,7 @@ enum GridColumns {
 }
 
 nonisolated enum LibraryPage: String, CaseIterable, Identifiable, Sendable {
-    case playlists, albums, compilations, artists, songs, genres, radio, settings
+    case playlists, albums, compilations, artists, songs, genres, radio, statistics, settings
 
     var id: Self { self }
 
@@ -78,6 +78,7 @@ nonisolated enum LibraryPage: String, CaseIterable, Identifiable, Sendable {
         case .songs: String(localized: "Songs")
         case .genres: String(localized: "Genres")
         case .radio: String(localized: "Radio")
+        case .statistics: String(localized: "Statistics")
         case .settings: String(localized: "More")
         }
     }
@@ -91,6 +92,7 @@ nonisolated enum LibraryPage: String, CaseIterable, Identifiable, Sendable {
         case .songs: "music.note"
         case .genres: "guitars"
         case .radio: "dot.radiowaves.left.and.right"
+        case .statistics: "chart.bar.xaxis"
         case .settings: "ellipsis.circle"
         }
     }

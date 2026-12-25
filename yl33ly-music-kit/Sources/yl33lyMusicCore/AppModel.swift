@@ -41,6 +41,7 @@ public final class AppModel {
         public let downloads: DownloadsModel
         public let newReleases: NewReleases
         public let artistSuggestions: ArtistSuggestions
+        public let listening: ListeningHistory
 
         public var hasPlayer: Bool {
             playback.track != nil || radio.station != nil
@@ -230,7 +231,8 @@ public final class AppModel {
             smartPlaylists: SmartPlaylists(location: library.location, content: content, notices: notices),
             downloads: downloads,
             newReleases: NewReleases(client: client, content: content, location: library.location),
-            artistSuggestions: ArtistSuggestions(client: client, content: content, location: library.location)
+            artistSuggestions: ArtistSuggestions(client: client, content: content, location: library.location),
+            listening: ListeningHistory(client: client, content: content)
         )
     }
 

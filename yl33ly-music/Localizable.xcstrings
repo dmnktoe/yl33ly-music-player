@@ -1881,6 +1881,16 @@
         }
       }
     },
+    "Nothing Played Yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts gehört"
+          }
+        }
+      }
+    },
     "Notifications" : {
       "localizations" : {
         "de" : {
@@ -1927,6 +1937,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Externe Dienste"
+          }
+        }
+      }
+    },
+    "Period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum"
           }
         }
       }
@@ -7031,6 +7051,36 @@
         }
       }
     },
+    "Statistics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik"
+          }
+        }
+      }
+    },
+    "Statistics need Navidrome 0.64 or later and an account that signs in with a password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Statistik braucht Navidrome 0.64 oder neuer und ein Konto, das sich mit Passwort anmeldet."
+          }
+        }
+      }
+    },
+    "Statistics Unavailable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik nicht verfügbar"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "de" : {
@@ -7791,6 +7841,16 @@
         }
       }
     },
+    "Top Albums" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Alben"
+          }
+        }
+      }
+    },
     "Top Artists" : {
       "localizations" : {
         "de" : {
@@ -7827,6 +7887,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Top-Treffer"
+          }
+        }
+      }
+    },
+    "Top Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Titel"
           }
         }
       }
@@ -8227,6 +8297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Willkommen bei\n**yl33ly Music**"
+          }
+        }
+      }
+    },
+    "What you play in this period shows up here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du in diesem Zeitraum hörst, erscheint hier."
           }
         }
       }

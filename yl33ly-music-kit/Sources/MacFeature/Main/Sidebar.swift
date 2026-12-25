@@ -91,6 +91,8 @@ struct Sidebar: View {
                     .sidebarItem(SidebarItem.playlists, selected: model.selection)
                 SidebarRow(Text("Radio"), systemImage: "dot.radiowaves.left.and.right")
                     .sidebarItem(SidebarItem.radio, selected: model.selection)
+                SidebarRow(Text("Statistics"), systemImage: StatisticsView.systemImage)
+                    .sidebarItem(SidebarItem.statistics, selected: model.selection)
             }
 
             Section {
