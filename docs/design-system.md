@@ -48,7 +48,7 @@ The accent is neutral on purpose. Colour belongs to the content, to favourites a
 
 | Token | Value | Used for |
 | --- | --- | --- |
-| `Palette.rankGold` | `#F2B329` | first place in a cover fan |
+| `Palette.rankGold` | `#F2B329` | first place in Top Songs |
 | `Palette.rankSilver` | `#99A6BA` | second place |
 | `Palette.rankBronze` | `#C77845` | third place |
 | `Palette.weekdayTints` | orange, indigo, teal, pink, purple, blue, red | the Mix of the Day poster, Sunday to Saturday |
@@ -126,7 +126,7 @@ Every animation steps aside for Reduce Motion.
 | `TrackLabel` | title, artists and album of a track in a row |
 | `ArtistLinks` | a row of artist names that open their pages |
 | `PlayShuffleButtons`, `CoverPlayButton`, `PlayPauseLabel` | playback controls |
-| `FavoritesBackdrop`, `DailyMixPoster`, `CoverFan` | backdrops and posters for the smart lists |
+| `FavoritesBackdrop`, `FavoritesCover`, `DailyMixPoster` | backdrops, covers and posters for the smart lists |
 | `SkeletonShimmer`, `TextShimmer` | loading states |
 | `NoticeLabel`, `StorageBar` | status and storage |
 
