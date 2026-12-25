@@ -3,6 +3,9 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 document.documentElement.classList.add("js");
 
+let lastScroll = window.scrollY;
+let scrollEnergy = 0;
+
 function clamp(value, low, high) {
   return Math.min(high, Math.max(low, value));
 }
@@ -25,6 +28,8 @@ function followScroll() {
   const nav = document.querySelector("[data-nav]");
   const tiles = [...document.querySelectorAll("main > [data-tone]")];
   const scrub = document.querySelector("[data-scrub]");
+  const links = [...nav.querySelectorAll(".nav__links a")];
+  const targets = links.map((link) => document.querySelector(link.getAttribute("href")));
   let queued = false;
 
   function update() {
@@ -44,6 +49,15 @@ function followScroll() {
       return box.top <= line && box.bottom > line;
     });
     nav.dataset.tone = under ? under.dataset.tone : "light";
+    const reading = window.innerHeight * 0.4;
+    let current = -1;
+    targets.forEach((target, index) => {
+      if (target.getBoundingClientRect().top <= reading) current = index;
+    });
+    links.forEach((link, index) => {
+      if (index === current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
   }
 
   function queue() {
@@ -55,6 +69,50 @@ function followScroll() {
   window.addEventListener("scroll", queue, { passive: true });
   window.addEventListener("resize", queue);
   update();
+}
+
+function trackScroll() {
+  if (reducedMotion.matches) return;
+  const visible = new Set();
+  let queued = false;
+
+  function update() {
+    queued = false;
+    const height = window.innerHeight;
+    for (const element of visible) {
+      const box = element.getBoundingClientRect();
+      const through = clamp((height - box.top) / (height + box.height), 0, 1);
+      const entry = clamp((height - box.top) / (height * 0.45), 0, 1);
+      element.style.setProperty("--v", through.toFixed(3));
+      element.style.setProperty("--e", entry.toFixed(3));
+    }
+  }
+
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      queue();
+    },
+    { rootMargin: "15% 0px" },
+  );
+  document.querySelectorAll("[data-scroll]").forEach((element) => observer.observe(element));
+
+  window.addEventListener("scroll", () => {
+    const position = window.scrollY;
+    scrollEnergy = Math.min(1, scrollEnergy + Math.abs(position - lastScroll) / 500);
+    lastScroll = position;
+    queue();
+  }, { passive: true });
+  window.addEventListener("resize", queue);
 }
 
 function nearest(track) {
@@ -163,6 +221,8 @@ function wireRail(rail) {
   const previous = rail.querySelector("[data-rail-previous]");
   const next = rail.querySelector("[data-rail-next]");
 
+  [...track.children].forEach((item, index) => item.style.setProperty("--n", Math.min(index, 5)));
+
   function refresh() {
     const end = track.scrollWidth - track.clientWidth;
     previous.disabled = track.scrollLeft < 4;
@@ -206,6 +266,13 @@ function runMarquee(marquee) {
   marquee.classList.add("is-running");
 }
 
+function runWall(wall) {
+  if (reducedMotion.matches) return;
+  new IntersectionObserver(([entry]) => {
+    wall.classList.toggle("is-running", entry.isIntersecting);
+  }).observe(wall);
+}
+
 function startSpectrum(canvas) {
   const context = canvas.getContext("2d");
   const step = 14;
@@ -234,11 +301,12 @@ function startSpectrum(canvas) {
       Math.sin(time * 0.0013 + band * 0.42) * 0.45 +
       Math.sin(time * 0.0021 - band * 0.27) * 0.3 +
       Math.sin(time * 0.0037 + band * 1.3) * 0.25;
-    return dome * (0.62 + 0.38 * wave);
+    return Math.min(1, dome * (0.62 + 0.38 * wave) * (0.78 + 0.6 * scrollEnergy));
   }
 
   function draw(time) {
     context.clearRect(0, 0, width, height);
+    scrollEnergy *= 0.88;
     const bands = Math.floor(width / step);
     const rows = Math.floor(height / step) - 1;
     const offset = (width - (bands - 1) * step) / 2;
@@ -314,10 +382,12 @@ async function linkLatestRelease() {
 
 revealOnScroll();
 followScroll();
+trackScroll();
 document.querySelectorAll("[data-gallery]").forEach(wireGallery);
 document.querySelectorAll("[data-rail]").forEach(wireRail);
 document.querySelectorAll("[data-explorer]").forEach(wireExplorer);
 document.querySelectorAll("[data-marquee]").forEach(runMarquee);
+document.querySelectorAll("[data-wall]").forEach(runWall);
 document.querySelectorAll("[data-spectrum]").forEach(startSpectrum);
 document.querySelectorAll("[data-copy]").forEach(wireCopy);
 linkLatestRelease();
