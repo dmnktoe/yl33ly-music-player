@@ -1008,6 +1008,7 @@ h1 {
   width: auto;
   height: 86%;
   max-width: none;
+  opacity: 0.6;
 }
 
 .pairs__phone--front {
