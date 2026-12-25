@@ -33,6 +33,7 @@ struct StatisticsScreen: View {
             .padding(.horizontal, Spacing.l)
             .padding(.top, Spacing.s)
             .padding(.bottom, Spacing.xl)
+            .animation(Motion.standard, value: history.stats)
         }
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.large)
@@ -54,7 +55,13 @@ struct StatisticsScreen: View {
         ListeningHero(
             stats: stats, covers: session.covers,
             textSize: isWide ? ListeningHero.regularSize : ListeningHero.compactSize
-        )
+        ) {
+            navigator?.show(.artist(key: $0.id, name: $0.name))
+        } playTrack: { track in
+            session.playback.play(
+                trackIDs: stats.tracks.map(\.id), startAt: stats.tracks.firstIndex { $0.id == track.id } ?? 0
+            )
+        }
         ListeningFigures(stats: stats, columns: isWide ? Self.wideFigureColumns : Self.figureColumns)
         ListeningTimelineCard(stats: stats)
         if !stats.artists.isEmpty {

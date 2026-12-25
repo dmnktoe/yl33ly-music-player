@@ -39,6 +39,7 @@ struct SentenceFlow: Layout {
 
     private struct Run {
         var items: [Item] = []
+        var isKeptTogether = false
 
         var width: CGFloat { items.reduce(0) { $0 + $1.size.width } }
         var height: CGFloat { items.reduce(0) { max($0, $1.size.height) } }
@@ -48,15 +49,18 @@ struct SentenceFlow: Layout {
         var runs: [Run] = []
         for subview in subviews {
             if runs.isEmpty || !subview[SentenceAttachment.self] {
-                runs.append(Run())
+                runs.append(Run(isKeptTogether: subview[SentenceGrouping.self]))
             }
             let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
             runs[runs.count - 1].items.append(Item(subview: subview, size: size))
         }
         var rows: [[Run]] = []
         var used: CGFloat = 0
-        for run in runs {
-            if let last = rows.indices.last, used + spacing + run.width <= width + Self.slack {
+        for (index, run) in runs.enumerated() {
+            let startsGroup = run.isKeptTogether && (index == 0 || !runs[index - 1].isKeptTogether)
+            let group = startsGroup ? self.width(of: Array(runs[index...].prefix(while: \.isKeptTogether))) : run.width
+            let needed = max(run.width, min(group, width * Self.groupShare))
+            if let last = rows.indices.last, used + spacing + needed <= width + Self.slack {
                 rows[last].append(run)
                 used += spacing + run.width
             } else {
@@ -68,6 +72,7 @@ struct SentenceFlow: Layout {
     }
 
     private static let slack: CGFloat = 0.5
+    private static let groupShare: CGFloat = 0.5
 
     private func width(of row: [Run]) -> CGFloat {
         row.reduce(0) { $0 + $1.width } + spacing * CGFloat(max(row.count - 1, 0))
@@ -82,7 +87,15 @@ private struct SentenceAttachment: LayoutValueKey {
     static let defaultValue = false
 }
 
+private struct SentenceGrouping: LayoutValueKey {
+    static let defaultValue = false
+}
+
 extension View {
+    func sentenceKeptTogether() -> some View {
+        layoutValue(key: SentenceGrouping.self, value: true)
+    }
+
     func sentenceAttached(_ isAttached: Bool) -> some View {
         layoutValue(key: SentenceAttachment.self, value: isAttached)
     }

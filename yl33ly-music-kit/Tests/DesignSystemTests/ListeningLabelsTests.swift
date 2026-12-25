@@ -14,13 +14,16 @@ struct ListeningLabelsTests {
 
     @Test("Listening time splits into hours and minutes, rounded to the minute")
     func durationParts() {
-        #expect(Formats.durationParts(seconds: 0).map(\.value) == ["0"])
-        #expect(Formats.durationParts(seconds: 29).map(\.value) == ["0"])
-        #expect(Formats.durationParts(seconds: 30).map(\.value) == ["1"])
-        #expect(Formats.durationParts(seconds: 59 * 60).map(\.value) == ["59"])
-        #expect(Formats.durationParts(seconds: 3600).map(\.value) == ["1", "0"])
-        #expect(Formats.durationParts(seconds: 26 * 3600 + 125).map(\.value) == ["26", "2"])
-        #expect(Formats.durationParts(seconds: 3600 - 20).map(\.value) == ["1", "0"])
+        #expect(Formats.durationParts(seconds: 0).map(number) == ["0"])
+        #expect(Formats.durationParts(seconds: 29).map(number) == ["0"])
+        #expect(Formats.durationParts(seconds: 30).map(number) == ["1"])
+        #expect(Formats.durationParts(seconds: 59 * 60).map(number) == ["59"])
+        #expect(Formats.durationParts(seconds: 3600).map(number) == ["1", "0"])
+        #expect(Formats.durationParts(seconds: 26 * 3600 + 125).map(number) == ["26", "2"])
+        #expect(Formats.durationParts(seconds: 3600 - 20).map(number) == ["1", "0"])
+        let compact = Formats.durationParts(seconds: 26 * 3600 + 125, isCompact: true)
+        #expect(compact.map(number) == ["26", "2"])
+        #expect(compact.joined().count < Formats.durationParts(seconds: 26 * 3600 + 125).joined().count)
     }
 
     @Test("The trend compares with the period before")
@@ -62,14 +65,33 @@ struct ListeningLabelsTests {
             ]
         )
         #expect(ListeningLabels.headline(from: "\(time)\(cover)").map(\.isAttached) == [false, true])
-        #expect(ListeningLabels.headline().map(\.content).filter { $0 == .time || $0 == .cover }.count == 2)
+        let marks: [ListeningHeadlinePiece.Content] = [.time, .cover, .artist, .track]
+        #expect(ListeningLabels.headline(namesLeaders: false).map(\.content).filter(marks.contains) == [.time, .cover])
+        #expect(ListeningLabels.headline(namesLeaders: true).map(\.content).filter(marks.contains) == marks)
     }
 
-    @Test("The caption under the headline names the album, its artist and its plays")
-    func albumCaption() {
-        let album = ListeningStats.Leader(id: "1", name: "Blue Train", detail: "John Coltrane", plays: 12)
-        #expect(ListeningLabels.caption(for: album).hasPrefix("Blue Train · John Coltrane · "))
-        #expect(ListeningLabels.caption(for: ListeningStats.Leader(id: "2", name: "Solo", plays: 1)).components(separatedBy: " · ").count == 2)
+    @Test("Shuffling always lands on a different entry when there is one")
+    func another() {
+        #expect(ListeningLabels.another(than: 0, of: 0) == 0)
+        #expect(ListeningLabels.another(than: 0, of: 1) == 0)
+        for current in 0..<5 {
+            for _ in 0..<50 {
+                let next = ListeningLabels.another(than: current, of: 5)
+                #expect(next != current)
+                #expect((0..<5).contains(next))
+            }
+        }
+    }
+
+    @Test("The timeline names the average and how it compares with the time before")
+    func summary() {
+        var stats = ListeningStats()
+        #expect(ListeningLabels.summary(stats) == nil)
+        stats.previousSeconds = 100
+        stats.seconds = 200
+        #expect(ListeningLabels.summary(stats) == ListeningLabels.trend(stats)?.text)
+        stats.timeline = [ListeningStats.Bucket(start: Date(timeIntervalSince1970: 0), plays: 1, seconds: 200)]
+        #expect(ListeningLabels.summary(stats)?.contains(" · ") == true)
     }
 
     @Test("Averages and streaks appear only when there is something to say")
@@ -88,5 +110,17 @@ struct ListeningLabelsTests {
         #expect(ListeningLabels.streak(stats) != nil)
         #expect(ListeningLabels.playsPerDay(stats)?.contains("3") == true)
         #expect(ListeningLabels.busiest(stats) != nil)
+    }
+
+    @Test("The digits of the listening time roll up to their value and stop together")
+    func reel() {
+        let parts = ["18 hours", "7 minutes"]
+        #expect(ListeningLabels.reel(parts, stepsLeft: 0) == parts)
+        #expect(ListeningLabels.reel(parts, stepsLeft: 5) == ["63 hours", "2 minutes"])
+        #expect(ListeningLabels.reel(parts, stepsLeft: 1) == ["07 hours", "6 minutes"])
+    }
+
+    private func number(_ part: String) -> String {
+        part.filter(\.isNumber)
     }
 }

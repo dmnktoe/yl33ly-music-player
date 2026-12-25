@@ -163,6 +163,10 @@ private struct Acknowledgement: Identifiable {
 
     static let all = [
         Acknowledgement(
+            name: "Instrument Serif", author: "Instrument", license: "OFL 1.1",
+            url: URL(string: "https://github.com/Instrument/instrument-serif")!
+        ),
+        Acknowledgement(
             name: "LNPopupUI", author: "Léo Natan", license: "MIT",
             url: URL(string: "https://github.com/LeoNatan/LNPopupUI")!
         ),

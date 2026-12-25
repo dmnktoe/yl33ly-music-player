@@ -45,70 +45,191 @@ public struct ListeningHero: View {
     let stats: ListeningStats
     let covers: CoverArtCache
     let textSize: CGFloat
+    let openArtist: (ListeningStats.Leader) -> Void
+    let playTrack: (ListeningStats.Leader) -> Void
 
     @State private var turn = 0
+    @State private var artistTurn = 0
+    @State private var trackTurn = 0
+    @State private var stepsLeft = 0
+    @State private var hasSpun = false
+    @State private var isArtistHovered = false
+    @State private var isTrackHovered = false
+    @State private var shuffling: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(stats: ListeningStats, covers: CoverArtCache, textSize: CGFloat) {
+    public init(
+        stats: ListeningStats, covers: CoverArtCache, textSize: CGFloat,
+        openArtist: @escaping (ListeningStats.Leader) -> Void, playTrack: @escaping (ListeningStats.Leader) -> Void
+    ) {
         self.stats = stats
         self.covers = covers
         self.textSize = textSize
+        self.openArtist = openArtist
+        self.playTrack = playTrack
     }
 
     private var shown: Int { stats.albums.indices.contains(turn) ? turn : 0 }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            headline
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                if stats.albums.indices.contains(shown) {
-                    Text(verbatim: ListeningLabels.caption(for: stats.albums[shown]))
-                        .contentTransition(.opacity)
-                        .accessibilityHidden(true)
-                }
-                if let trend = ListeningLabels.trend(stats) {
-                    Label(trend.text, systemImage: trend.systemImage)
+        headline
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: textHeight, alignment: .top)
+            .mask { fade.padding(-Spacing.xl) }
+            .padding(Spacing.xl)
+            .overlay(alignment: .bottomTrailing) {
+                if canShuffle {
+                    shuffleButton.padding(Spacing.xl)
                 }
             }
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-        }
-        .padding(Spacing.xl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { backdrop }
-        .clipShape(.rect(cornerRadius: Radius.artwork))
-        .animation(Motion.standard, value: stats.seconds)
-        .task(id: reduceMotion ? [] : stats.albums.map(\.id)) {
-            turn = 0
-            guard !reduceMotion, stats.albums.count > 1 else { return }
-            while true {
-                try? await Task.sleep(for: Self.dwell)
-                guard !Task.isCancelled else { return }
-                withAnimation(Motion.standard) {
-                    turn = (turn + 1) % stats.albums.count
+            .background { backdrop }
+            .clipShape(.rect(cornerRadius: Radius.artwork))
+            .task(id: reduceMotion ? [] : stats.albums.map(\.id)) {
+                shuffling?.cancel()
+                turn = 0
+                artistTurn = 0
+                trackTurn = 0
+                stepsLeft = 0
+                guard !reduceMotion, !hasSpun, stats.albums.count > 1 else { return }
+                let count = stats.albums.count
+                await spin(steps: count * max(Self.spinSteps / count, 1), artist: 0, track: 0)
+                hasSpun = !Task.isCancelled
+            }
+    }
+
+    private var isCompact: Bool { textSize < Self.regularSize }
+
+    private var textHeight: CGFloat {
+        let scale = isCompact ? Self.compactHeightScale : Self.regularHeightScale
+        return textSize * scale - 2 * Spacing.xl
+    }
+
+    private var fade: some View {
+        LinearGradient(
+            stops: [
+                .init(color: .black, location: Self.fadeStart),
+                .init(color: .clear, location: Self.fadeEnd),
+            ],
+            startPoint: .top, endPoint: .bottom
+        )
+    }
+
+    private func spin(steps: Int, artist: Int, track: Int) async {
+        let start = shown
+        let count = max(stats.albums.count, 1)
+        stepsLeft = steps
+        for step in 1...steps {
+            let progress = Double(step - 1) / Double(max(steps - 1, 1))
+            let pause = Self.firstPause * pow(Self.lastPause / Self.firstPause, progress)
+            try? await Task.sleep(for: .seconds(pause))
+            guard !Task.isCancelled else { return }
+            withAnimation(.smooth(duration: pause)) {
+                turn = (start + step) % count
+                stepsLeft = steps - step
+                if step == steps {
+                    artistTurn = artist
+                    trackTurn = track
                 }
             }
         }
     }
 
+    private func shuffle() {
+        guard stepsLeft == 0 else { return }
+        let count = max(stats.albums.count, 1)
+        let album = ListeningLabels.another(than: shown, of: stats.albums.count)
+        let artist = ListeningLabels.another(than: artistTurn, of: artists.count)
+        let track = ListeningLabels.another(than: trackTurn, of: tracks.count)
+        guard !reduceMotion else {
+            turn = album
+            artistTurn = artist
+            trackTurn = track
+            return
+        }
+        let laps = max(Self.shuffleSteps / count, 1)
+        let steps = laps * count + (album + count - shown) % count
+        shuffling = Task { await spin(steps: steps, artist: artist, track: track) }
+    }
+
+    private var canShuffle: Bool {
+        [stats.albums.count, artists.count, tracks.count].contains { $0 > 1 }
+    }
+
+    private var shuffleButton: some View {
+        Button(action: shuffle) {
+            Label(String(localized: "Shuffle", bundle: .module), systemImage: "shuffle")
+                .labelStyle(.iconOnly)
+                .font(.body.weight(.semibold))
+                .frame(width: Self.shuffleSide, height: Self.shuffleSide)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .circle)
+        #if os(macOS)
+        .help(Text("Shuffle", bundle: .module))
+        #endif
+    }
+
+    private var time: [String] {
+        ListeningLabels.reel(Formats.durationParts(seconds: stats.seconds, isCompact: isCompact), stepsLeft: stepsLeft)
+    }
+
+    private var artist: ListeningStats.Leader? {
+        artists.indices.contains(artistTurn) ? artists[artistTurn] : artists.first
+    }
+
+    private var track: ListeningStats.Leader? {
+        tracks.indices.contains(trackTurn) ? tracks[trackTurn] : tracks.first
+    }
+
+    private var artists: [ListeningStats.Leader] { stats.artists.filter { !$0.name.isEmpty } }
+    private var tracks: [ListeningStats.Leader] { stats.tracks.filter { !$0.name.isEmpty } }
+
+    private func titleParts(_ title: String) -> [String] {
+        #if os(iOS)
+        let words = title.split(whereSeparator: \.isWhitespace).map(String.init)
+        return words.isEmpty ? [title] : words
+        #else
+        return [title]
+        #endif
+    }
+
     private var headline: some View {
         SentenceFlow(spacing: textSize * Self.wordGap, lineSpacing: -textSize * Self.lineOverlap) {
-            ForEach(Array(ListeningLabels.headline().enumerated()), id: \.offset) { _, piece in
+            ForEach(Array(ListeningLabels.headline(namesLeaders: artist != nil && track != nil).enumerated()), id: \.offset) { _, piece in
                 switch piece.content {
                 case .word(let word):
                     Text(verbatim: word)
                         .foregroundStyle(.secondary)
                         .sentenceAttached(piece.isAttached)
                 case .time:
-                    ForEach(Array(Formats.durationParts(seconds: stats.seconds).enumerated()), id: \.element.unit) { index, part in
-                        Text(verbatim: "\(part.value) \(part.unit)")
+                    ForEach(Array(time.enumerated()), id: \.offset) { index, part in
+                        (stepsLeft > 0 ? Text(verbatim: part).monospacedDigit() : Text(verbatim: part))
                             .contentTransition(.numericText())
                             .sentenceAttached(index == 0 && piece.isAttached)
                     }
                 case .cover:
                     chip
                         .sentenceAttached(piece.isAttached)
+                case .artist:
+                    if let artist {
+                        HeadlineLink(title: artist.name, isHovered: $isArtistHovered) { openArtist(artist) }
+                            .sentenceAttached(piece.isAttached)
+                    }
+                case .track:
+                    if let track {
+                        let parts = titleParts(track.name)
+                        ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                            HeadlineLink(
+                                title: part, playSize: index == parts.count - 1 ? textSize * Self.playScale : nil,
+                                isHovered: $isTrackHovered
+                            ) { playTrack(track) }
+                            .font(EditorialFont.italic(size: textSize))
+                            .sentenceAttached(index == 0 && piece.isAttached)
+                            .sentenceKeptTogether()
+                        }
+                    }
                 }
             }
         }
@@ -119,6 +240,22 @@ public struct ListeningHero: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Listening Time", bundle: .module))
         .accessibilityValue(Formats.totalDuration(seconds: stats.seconds))
+        .accessibilityActions {
+            if let artist {
+                Button {
+                    openArtist(artist)
+                } label: {
+                    Text("Go to Artist", bundle: .module)
+                }
+            }
+            if let track {
+                Button {
+                    playTrack(track)
+                } label: {
+                    Text("Play", bundle: .module)
+                }
+            }
+        }
     }
 
     private var chip: some View {
@@ -133,6 +270,7 @@ public struct ListeningHero: View {
                     .blur(radius: index == shown ? 0 : side * Self.chipBlur)
                     .scaleEffect(index == shown ? 1 : Self.chipShrink)
                     .opacity(index == shown ? 1 : 0)
+                    .zIndex(index == shown ? 1 : 0)
             }
         }
         .frame(width: side, height: side)
@@ -143,7 +281,7 @@ public struct ListeningHero: View {
     private var backdrop: some View {
         ZStack {
             Rectangle().fill(.quinary)
-            ForEach(Array(stats.albums.enumerated()), id: \.offset) { index, album in
+            ForEach(Array(stats.albums.enumerated()), id: \.element.id) { index, album in
                 if let id = album.coverArt {
                     Color.clear
                         .overlay {
@@ -152,19 +290,31 @@ public struct ListeningHero: View {
                                 .blur(radius: Self.blur)
                         }
                         .clipped()
-                        .opacity(index == shown ? 1 : 0)
+                        .opacity(index == 0 || index == shown ? 1 : 0)
+                        .animation(.smooth(duration: Self.tint), value: shown)
                 }
             }
             if stats.albums.contains(where: { $0.coverArt != nil }) {
                 Rectangle().fill(.thinMaterial)
             }
         }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    public static let regularSize: CGFloat = 56
-    public static let compactSize: CGFloat = 40
-    private static let dwell: Duration = .seconds(2.4)
+    public static let regularSize: CGFloat = 68
+    public static let compactSize: CGFloat = 44
+    private static let regularHeightScale: CGFloat = 5.2
+    private static let compactHeightScale: CGFloat = 7.6
+    private static let fadeStart: CGFloat = 0.78
+    private static let fadeEnd: CGFloat = 0.94
+    private static let tint = 0.8
+    private static let spinSteps = 15
+    private static let playScale: CGFloat = 0.6
+    private static let shuffleSteps = 8
+    private static let shuffleSide: CGFloat = 44
+    private static let firstPause = 0.07
+    private static let lastPause = 0.55
     private static let wordGap: CGFloat = 0.24
     private static let lineOverlap: CGFloat = 0.1
     private static let tightening: CGFloat = 0.03
@@ -175,6 +325,38 @@ public struct ListeningHero: View {
     private static let chipShrink: CGFloat = 0.7
     private static let edgeOpacity = 0.14
     private static let blur: CGFloat = 48
+}
+
+private struct HeadlineLink: View {
+    let title: String
+    var playSize: CGFloat?
+    @Binding var isHovered: Bool
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(alignment: .firstTextBaseline, spacing: (playSize ?? 0) * Self.playGap) {
+                Text(verbatim: title)
+                    .underline(isHovered)
+                    .contentTransition(.opacity)
+                if let playSize {
+                    Image(systemName: "play.circle.fill")
+                        .font(.system(size: playSize))
+                        .symbolRenderingMode(.hierarchical)
+                        .alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline] + playSize * Self.playLift }
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        #if os(macOS)
+        .pointerStyle(.link)
+        #endif
+    }
+
+    private static let playGap: CGFloat = 0.3
+    private static let playLift: CGFloat = 0.12
 }
 
 // MARK: - Figures
@@ -241,7 +423,6 @@ public struct ListeningFigures: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .animation(Motion.standard, value: stats.plays)
     }
 
     private static let numberSize: CGFloat = 34
@@ -276,7 +457,7 @@ public struct ListeningTimelineCard: View {
         let selected = selected
         ListeningCard(
             title: title,
-            detail: selected.map { ListeningLabels.caption(for: $0, granularity: stats.granularity) } ?? ListeningLabels.average(stats)
+            detail: selected.map { ListeningLabels.caption(for: $0, granularity: stats.granularity) } ?? ListeningLabels.summary(stats)
         ) {
             chart(selected: selected)
         }
@@ -372,6 +553,8 @@ public struct ListeningArtists: View {
                 .padding(.bottom, Spacing.xs)
             }
             .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, Spacing.l, for: .scrollContent)
+            .padding(.horizontal, -Spacing.l)
         }
     }
 }
