@@ -8,6 +8,18 @@
             "state" : "translated",
             "value" : "Der Zugriff auf den Schlüsselbund wurde nicht erlaubt."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha permitido el acceso al llavero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès au trousseau n’a pas été autorisé."
+          }
         }
       }
     },
@@ -17,6 +29,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbindungsfehler (%lld)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error de conexión (%lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur de connexion (%lld)."
           }
         }
       }
@@ -28,6 +52,18 @@
             "state" : "translated",
             "value" : "Keine Netzwerkverbindung."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay conexión de red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune connexion réseau."
+          }
         }
       }
     },
@@ -37,6 +73,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht gefunden: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introuvable : %@"
           }
         }
       }
@@ -48,6 +96,18 @@
             "state" : "translated",
             "value" : "Der API-Schlüssel ist ungültig."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave de API no es válida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé API n’est pas valide."
+          }
         }
       }
     },
@@ -57,6 +117,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Eintrag im Schlüsselbund ist nicht lesbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede leer el ítem del llavero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’élément du trousseau est illisible."
           }
         }
       }
@@ -68,6 +140,18 @@
             "state" : "translated",
             "value" : "Der Schlüsselbund meldet einen Fehler (%lld)."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El llavero ha devuelto un error (%lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trousseau a signalé une erreur (%lld)."
+          }
         }
       }
     },
@@ -77,6 +161,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die sichere Verbindung zum Server ist fehlgeschlagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido establecer la conexión segura con el servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion sécurisée au serveur a échoué."
           }
         }
       }
@@ -88,6 +184,18 @@
             "state" : "translated",
             "value" : "Der Server ist nicht erreichbar."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede acceder al servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur est injoignable."
+          }
         }
       }
     },
@@ -98,6 +206,18 @@
             "state" : "translated",
             "value" : "Der Server antwortet nicht (Zeitüberschreitung)."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no responde (tiempo de espera agotado)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur ne répond pas (délai dépassé)."
+          }
         }
       }
     },
@@ -106,7 +226,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Server meldet einen Fehler (%1$lld): %2$@"
+            "value" : "Der Server meldet einen Fehler (%lld): %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor ha devuelto un error (%lld): %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a signalé une erreur (%lld) : %@"
           }
         }
       }
@@ -118,6 +250,18 @@
             "state" : "translated",
             "value" : "Der Server hat mit HTTP-Status %lld geantwortet."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor ha respondido con el estado HTTP %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a répondu avec le statut HTTP %lld."
+          }
         }
       }
     },
@@ -127,6 +271,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Antwort des Servers auf „%@“ war nicht lesbar. Ist das ein Navidrome-Server?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido leer la respuesta del servidor a «%@». ¿Es un servidor de Navidrome?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse du serveur à « %@ » est illisible. S’agit-il d’un serveur Navidrome ?"
           }
         }
       }
@@ -138,6 +294,18 @@
             "state" : "translated",
             "value" : "Die Antwort des Servers auf „%@“ war unvollständig."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta del servidor a «%@» estaba incompleta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse du serveur à « %@ » était incomplète."
+          }
         }
       }
     },
@@ -147,6 +315,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Benutzername oder Passwort ist falsch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de usuario o la contraseña no son correctos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom d’utilisateur ou le mot de passe est incorrect."
           }
         }
       }
@@ -158,6 +338,18 @@
             "state" : "translated",
             "value" : "Unverschlüsselte Verbindungen (http) sind nur im lokalen Netzwerk erlaubt."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las conexiones sin cifrar (http) solo se permiten en la red local."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les connexions non chiffrées (http) ne sont autorisées que sur le réseau local."
+          }
         }
       }
     },
@@ -168,6 +360,18 @@
             "state" : "translated",
             "value" : "Unbekannter Fehler"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error desconocido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur inconnue"
+          }
         }
       }
     },
@@ -177,6 +381,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Benutzer darf das nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu usuario no tiene permiso para hacer esto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton utilisateur n’est pas autorisé à faire cela."
           }
         }
       }
