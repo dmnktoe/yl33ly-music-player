@@ -385,7 +385,7 @@ struct LibraryHomeScreen: View {
                 )
             }
             .buttonStyle(PressStyle())
-            .overlay(alignment: .bottomLeading) {
+            .overlay(alignment: .bottomTrailing) {
                 ContinueListeningButton(playback: session.playback, album: album)
             }
             .albumContextMenu(album, covers: session.covers) { albumActions(album) }
@@ -1115,14 +1115,14 @@ private struct ContinueListeningButton: View {
     private var isPlaying: Bool { playback.isPlaying(albumID: album.id) }
 
     var body: some View {
-        CardPlayButton(
+        GlassPlayButton(
             isPlaying: isPlaying,
-            label: isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)")
+            label: isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)"),
+            diameter: ContinueListeningCard.playSide
         ) {
             playback.continueListening(to: album.id)
         }
-        .padding(.leading, ContinueListeningCard.actionLeading)
-        .padding(.bottom, ContinueListeningCard.inset - CardPlayButton.touchInset)
+        .padding(ContinueListeningCard.inset)
     }
 }
 
@@ -1154,24 +1154,19 @@ struct ContinueListeningCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                Spacer(minLength: Spacing.m)
-                Color.clear
-                    .frame(height: CardPlayButton.height)
             }
-            .frame(minHeight: Self.coverSide)
+            .padding(.trailing, Self.playSide)
             Spacer(minLength: 0)
         }
-        .padding(Self.inset)
+        .padding(Self.inset - CoverGlassCard.rim)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-        .contentShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
+        .modifier(CoverGlassCard(coverID: coverID, covers: covers, cornerRadius: Self.cornerRadius))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 
     static let inset: CGFloat = Spacing.l
-    static let actionLeading: CGFloat = inset + coverSide + gap
+    static let playSide: CGFloat = 44
     private static let gap: CGFloat = Spacing.l
     private static let cornerRadius: CGFloat = Radius.artwork + inset
     private static let coverSide: CGFloat = 112
