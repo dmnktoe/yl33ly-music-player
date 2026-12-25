@@ -30,7 +30,6 @@ struct WhatsNewSheet: View {
             actions
         }
         .frame(width: Self.width, height: height)
-        .background(alignment: .top) { ReleaseNotesGlow() }
         .tint(Palette.accent)
         .onExitCommand { dismiss() }
         .onAppear(perform: reveal)
@@ -76,9 +75,10 @@ struct WhatsNewSheet: View {
             } label: {
                 Text("Continue")
                     .frame(maxWidth: .infinity)
-                    .foregroundStyle(Palette.onAccent)
+                    .foregroundStyle(.white)
             }
             .buttonStyle(.glassProminent)
+            .tint(Palette.control)
             .keyboardShortcut(.defaultAction)
         }
         .controlSize(.extraLarge)
@@ -116,14 +116,19 @@ struct ReleaseNoteRow: View {
     let entry: Changelog.Entry
 
     var body: some View {
+        let isHighlight = entry.kind.isHighlight
         HStack(spacing: Spacing.m) {
             Image(systemName: entry.systemImage)
                 .font(.system(size: Self.glyph, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(isHighlight ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 .frame(width: Self.side, height: Self.side)
-                .background(entry.kind.tint.gradient, in: .rect(cornerRadius: Radius.thumbnail, style: .continuous))
+                .background(
+                    isHighlight ? AnyShapeStyle(Palette.control.gradient) : AnyShapeStyle(.quaternary),
+                    in: .rect(cornerRadius: Radius.thumbnail, style: .continuous)
+                )
                 .accessibilityHidden(true)
             Text(entry.styled)
+                .foregroundStyle(isHighlight ? .primary : .secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
