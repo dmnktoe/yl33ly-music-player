@@ -9,11 +9,13 @@ struct ArtistCardsView: View {
     let session: AppModel.Session
     let artists: [ColumnBrowser.Artist]
     @Binding var showFeaturedOnlyArtists: Bool
+    let scrollMemory: BrowseScrollMemory
     let onReveal: (BrowserSelection) -> Void
 
     @Environment(\.openLibraryPage) private var openPage
     @AppStorage(SettingsKey.albumGridCoverSize) private var coverSize = CoverSizes.gridStandard
     @State private var width: CGFloat = 0
+    @State private var rowMeasure = GridRowMeasure()
 
     private static let spacing = Spacing.xl
     private static let margin = Spacing.xl
@@ -43,8 +45,14 @@ struct ArtistCardsView: View {
                                     play: { PagePlayback.play(trackIDs(artist.id), with: session.playback) }
                                 )
                                 .symbolContextMenu { menu(artist.id) }
+                                .measuresGridRow(rowMeasure, id: artist.id)
                             }
                         }
+                        .remembersFirstItem(
+                            in: scrollMemory,
+                            layout: .grid(columns: width > 0 ? columns.count : 0, spacing: Self.spacing, row: rowMeasure),
+                            ids: artists.map(\.id)
+                        )
                     }
                     .padding(PageHeadline.pageInset)
                     .animation(.snappy(duration: 0.34), value: coverSize)

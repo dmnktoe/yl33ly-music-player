@@ -36,6 +36,7 @@ struct CategoryView: View {
     @AppStorage(SettingsKey.showFeaturedOnlyArtists, store: AppProfile.defaults) private var showFeaturedOnlyArtists = true
     @AppStorage private var mode: BrowseViewMode
     @State private var picked: String?
+    @State private var scrollMemory = BrowseScrollMemory()
     @AppStorage("categoryBrowserWidth") private var browserWidth = Self.browserIdeal
     @State private var dragStart: Double?
     @Environment(\.openLibraryPage) private var openPage
@@ -71,10 +72,11 @@ struct CategoryView: View {
             switch (mode, kind) {
             case (.grid, .artists), (.coverFlow, .artists):
                 ArtistCardsView(
-                    session: session, artists: artists, showFeaturedOnlyArtists: $showFeaturedOnlyArtists, onReveal: reveal
+                    session: session, artists: artists, showFeaturedOnlyArtists: $showFeaturedOnlyArtists,
+                    scrollMemory: scrollMemory, onReveal: reveal
                 )
             case (.grid, .genres), (.coverFlow, .genres):
-                GenreTilesView(session: session, onReveal: reveal)
+                GenreTilesView(session: session, scrollMemory: scrollMemory, onReveal: reveal)
             case (.list, _), (.compactList, _):
                 list
             }
@@ -108,6 +110,7 @@ struct CategoryView: View {
                     }
                 }
                 .listStyle(.inset)
+                .remembersFirstItem(in: scrollMemory, layout: .table(leadingRows: 1), ids: items.map(\.id))
                 .symbolContextMenu(forSelectionType: String.self) { ids in
                     if let key = artistKey(ids) {
                         Button("Show Artist", systemImage: TrackMenuIcon.artist) { openArtist(key) }
