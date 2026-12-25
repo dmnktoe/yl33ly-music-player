@@ -7,7 +7,6 @@ import UIKit
 
 public struct MobileScene: Scene {
     let app: AppModel
-    @State private var interruptions = PlaybackInterruptions()
 
     public init(app: AppModel) {
         self.app = app
@@ -17,6 +16,7 @@ public struct MobileScene: Scene {
         WidgetCommands.install(app: app)
         WatchBridge.shared.start(app: app)
         RemoteControl.shared.start(app: app)
+        PlaybackInterruptions.shared.start { [app] in app.session?.playback }
         do {
             try PlaybackSession.configure()
         } catch {
@@ -32,7 +32,6 @@ public struct MobileScene: Scene {
                 .displayOptions()
                 .noticeWindow(app.notices)
                 .task {
-                    interruptions.start { [app] in app.session?.playback }
                     NowPlayingWidgetPublisher.shared.start(app: app)
                 }
         }
