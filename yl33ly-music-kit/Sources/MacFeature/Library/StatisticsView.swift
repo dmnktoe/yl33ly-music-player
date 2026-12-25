@@ -98,7 +98,7 @@ struct StatisticsView: View {
                 artists: stats.artists, artistCovers: session.content.artistCovers, covers: session.covers, side: Self.artistSide
             ) { pages.open(.artist($0.id)) }
         }
-        LazyVGrid(columns: Self.columns, alignment: .leading, spacing: Spacing.l) {
+        pair {
             ListeningRanking(
                 title: String(localized: "Top Songs"), leaders: stats.tracks, covers: session.covers, clicks: Self.playClicks
             ) { index in
@@ -107,6 +107,8 @@ struct StatisticsView: View {
             ListeningRanking(title: String(localized: "Top Albums"), leaders: stats.albums, covers: session.covers) { index in
                 pages.open(.album(stats.albums[index].id))
             }
+        }
+        pair {
             if !stats.genres.isEmpty {
                 ListeningGenres(genres: stats.genres) { pages.open(.genre($0)) }
             }
@@ -114,10 +116,13 @@ struct StatisticsView: View {
         }
     }
 
-    private static let columns = [
-        GridItem(.flexible(), spacing: Spacing.l, alignment: .top),
-        GridItem(.flexible(), spacing: Spacing.l, alignment: .top),
-    ]
+    private func pair(@ViewBuilder _ cards: () -> some View) -> some View {
+        HStack(alignment: .top, spacing: Spacing.l) {
+            cards()
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     private static let figureColumns = 4
     private static let artistSide: CGFloat = 96
     private static let playClicks = 2

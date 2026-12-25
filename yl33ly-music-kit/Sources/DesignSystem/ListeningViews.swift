@@ -34,7 +34,7 @@ public struct ListeningCard<Content: View>: View {
             content
         }
         .padding(Spacing.l)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.quinary, in: .rect(cornerRadius: Radius.artwork))
     }
 }
@@ -726,11 +726,12 @@ public struct ListeningClock: View {
                         Text(verbatim: ListeningLabels.weekday(day, symbols: calendar.shortWeekdaySymbols, calendar: calendar))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .fixedSize()
                             .gridColumnAlignment(.leading)
                         ForEach(stats.hours[day].indices, id: \.self) { hour in
                             RoundedRectangle(cornerRadius: Self.cellRadius)
                                 .fill(Self.fill(stats.hours[day][hour], peak: peak))
-                                .frame(height: Self.cell)
+                                .frame(minHeight: Self.cell, idealHeight: Self.cell, maxHeight: .infinity)
                         }
                     }
                 }
