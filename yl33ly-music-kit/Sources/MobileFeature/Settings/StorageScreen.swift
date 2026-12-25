@@ -55,7 +55,7 @@ struct StorageScreen: View {
         [
             StorageSegment(
                 id: "downloads", name: String(localized: "Downloads"),
-                trackCount: downloads.downloadedIDs.count, size: downloads.totalBytes, color: .accentColor
+                trackCount: downloads.downloadedIDs.count, size: downloads.totalBytes, color: .teal
             ),
             StorageSegment(id: "covers", name: String(localized: "Covers"), size: coverBytes ?? 0, color: .orange),
             StorageSegment(id: "database", name: String(localized: "Library Database"), size: databaseBytes ?? 0, color: .blue),

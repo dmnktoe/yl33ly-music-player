@@ -11,6 +11,8 @@ struct ArtistSpotlightShelf: View {
     let isCompact: Bool
     let margin: CGFloat
 
+    @State private var coverAccent: CoverAccent?
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
             header
@@ -38,7 +40,27 @@ struct ArtistSpotlightShelf: View {
         }
         .padding(.top, Spacing.xl)
         .padding(.bottom, Spacing.xxl)
-        .background { SpotlightBackdrop() }
+        .background { SpotlightBackdrop(accent: coverAccent) }
+        .animation(Motion.standard, value: coverAccent)
+        .task(id: leadCoverID) {
+            guard let id = leadCoverID,
+                  let image = try? await session.covers.image(id: id, size: .large) else {
+                coverAccent = nil
+                return
+            }
+            let accent = await CoverAccent.extract(from: image)
+            guard !Task.isCancelled else { return }
+            coverAccent = accent
+        }
+    }
+
+    private var leadCoverID: String? {
+        guard !isPlaceholder, let artist = artists.first else { return nil }
+        return coverID(of: artist)
+    }
+
+    private func coverID(of artist: SpotlightArtist) -> String? {
+        session.content.artistCovers.coverArt(artistKey: artist.id) ?? artist.albumCover
     }
 
     private var header: some View {
@@ -75,7 +97,7 @@ struct ArtistSpotlightShelf: View {
             ArtistSpotlightCard(
                 name: artist.name,
                 detail: Formats.count(artist.songCount, one: String(localized: "song"), many: String(localized: "songs")),
-                coverID: session.content.artistCovers.coverArt(artistKey: artist.id) ?? artist.albumCover,
+                coverID: coverID(of: artist),
                 covers: session.covers
             )
         }
@@ -121,12 +143,16 @@ struct ArtistSpotlightShelf: View {
 }
 
 private struct SpotlightBackdrop: View {
+    let accent: CoverAccent?
+
     var body: some View {
-        LinearGradient(
-            colors: [Color.accentColor.opacity(Self.tint), Color.accentColor.opacity(0)],
-            startPoint: .top, endPoint: .bottom
-        )
-        .accessibilityHidden(true)
+        if case .color(let color) = accent {
+            LinearGradient(
+                colors: [color.opacity(Self.tint), color.opacity(0)],
+                startPoint: .top, endPoint: .bottom
+            )
+            .accessibilityHidden(true)
+        }
     }
 
     private static let tint = 0.16

@@ -90,13 +90,16 @@ private struct LibraryRow: View {
     let tint: Color
 
     var body: some View {
-        Label {
-            Text(title)
-        } icon: {
+        HStack(spacing: Spacing.s) {
             Image(systemName: systemImage)
                 .foregroundStyle(tint)
+                .frame(width: Self.icon)
+                .accessibilityHidden(true)
+            Text(title)
         }
     }
+
+    private static let icon: CGFloat = 24
 }
 
 private struct NowPlayingCard: View {
@@ -167,6 +170,7 @@ private struct Shelf: View {
                 }
             }
         }
+        .contentMargins(.horizontal, Spacing.m, for: .scrollContent)
         .scrollIndicators(.hidden)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())

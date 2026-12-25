@@ -49,6 +49,7 @@ struct DisplaySettingsScreen: View {
             NavigationStack {
                 TabsScreen(choice: tabChoice, limit: tabLimit) { editedTabs = $0 }
             }
+            .tint(Palette.control)
         }
     }
 
@@ -278,7 +279,7 @@ private struct AppearanceThumbnail: View {
     }
 
     private func lineColor(at index: Int) -> Color {
-        if index == 0 { return Palette.accent }
+        if index == 0 { return Palette.control }
         switch appearance {
         case .light: return .black.opacity(0.18)
         case .dark: return .white.opacity(0.3)
@@ -331,6 +332,7 @@ struct HomeSectionsScreen: View {
             }
         }
         .environment(\.editMode, .constant(.active))
+        .tint(Palette.control)
         .navigationTitle("Edit Sections")
         .navigationBarTitleDisplayMode(.inline)
     }

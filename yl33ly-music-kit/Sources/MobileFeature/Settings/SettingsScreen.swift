@@ -61,6 +61,7 @@ struct SettingsScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .tint(Palette.control)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text("Search Settings"))
         .navigationTitle("More")
         .navigationBarTitleDisplayMode(.large)
@@ -181,8 +182,13 @@ struct SettingsScreen: View {
         }
     }
 
-    @ViewBuilder
     private func destination(_ target: SettingsPage) -> some View {
+        content(of: target)
+            .tint(Palette.control)
+    }
+
+    @ViewBuilder
+    private func content(of target: SettingsPage) -> some View {
         switch target {
         case .server:
             Form {
@@ -296,7 +302,7 @@ struct SettingsScreen: View {
     }
 
     private var statusColor: Color {
-        app.isSynchronizing ? .accentColor : app.connection.statusColor
+        app.isSynchronizing ? Palette.control : app.connection.statusColor
     }
 
     private var status: String {
@@ -409,7 +415,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         switch self {
         case .server: .indigo
         case .display: .blue
-        case .playback: Palette.accent
+        case .playback: .pink
         case .equalizer: .orange
         case .downloads: .teal
         case .sync: .green

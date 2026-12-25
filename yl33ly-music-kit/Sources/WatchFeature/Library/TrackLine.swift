@@ -67,8 +67,9 @@ struct NowPlayingButton: View {
                 navigator.showPlayer()
             } label: {
                 LevelBars(isAnimating: model.player.isPlaying)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(.primary)
             }
+            .tint(.clear)
             .accessibilityLabel(Text(WatchCopy.nowPlaying))
         }
     }

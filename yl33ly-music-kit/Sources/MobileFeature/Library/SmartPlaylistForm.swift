@@ -91,6 +91,7 @@ struct SmartPlaylistForm: View {
                 limitSection
                 orderSection
             }
+            .tint(Palette.control)
             .navigationTitle(isNew ? String(localized: "New Smart Playlist") : String(localized: "Edit Smart Playlist"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
