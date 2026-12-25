@@ -12,7 +12,6 @@ struct GenrePageView: View {
     @State private var summary = Summary()
 
     nonisolated struct Summary: Sendable {
-        var coverArt: String?
         var albumCount = 0
         var trackIDs: [String] = []
         var duration = 0
@@ -24,7 +23,7 @@ struct GenrePageView: View {
         var genre: String
     }
 
-    private static let coverSize: CGFloat = 132
+    private static let artworkHeight: CGFloat = 132
     private static let titleSize: CGFloat = 40
     private static let buttonsWidth: CGFloat = 260
 
@@ -49,9 +48,9 @@ struct GenrePageView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: Spacing.xl) {
-            CoverView(id: summary.coverArt, size: .grid, covers: session.covers)
-                .frame(width: Self.coverSize, height: Self.coverSize)
-                .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
+            GenreArtworkView(genre: genre)
+                .frame(height: Self.artworkHeight)
+                .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
                 .elevation(.tile)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Genre")
@@ -100,9 +99,8 @@ struct GenrePageView: View {
     private nonisolated static func load(genre: String, albums: [AlbumRow], tracks: [TrackRow]) async -> Summary {
         let albums = TrackFilter(genre: genre).apply(to: albums)
         let rows = TrackFilter(genre: genre).apply(to: tracks).sorted(using: TrackSort(.albumArtist))
-        let cover = albums.max { $0.songCount < $1.songCount }?.coverArt
         return Summary(
-            coverArt: cover, albumCount: albums.count, trackIDs: rows.map(\.id),
+            albumCount: albums.count, trackIDs: rows.map(\.id),
             duration: rows.reduce(0) { $0 + $1.duration }, isReady: true
         )
     }

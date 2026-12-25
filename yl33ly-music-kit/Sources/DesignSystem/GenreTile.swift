@@ -25,6 +25,22 @@ public struct GenreTile: Sendable, Identifiable, Equatable {
     }
 }
 
+public struct GenreArtworkView: View {
+    let genre: String
+
+    public init(genre: String) {
+        self.genre = genre
+    }
+
+    public static let aspect: CGFloat = 1.3
+
+    public var body: some View {
+        GenreArtwork(style: GenreStyle(genre: genre))
+            .aspectRatio(Self.aspect, contentMode: .fit)
+            .accessibilityHidden(true)
+    }
+}
+
 public struct GenreTileView: View {
     let genre: GenreTile
 
@@ -34,7 +50,6 @@ public struct GenreTileView: View {
         self.genre = genre
     }
 
-    private static let aspect: CGFloat = 1.3
     private static let shape = RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
     private static let plateInset = Spacing.s
     private static let plateShape = RoundedRectangle(cornerRadius: Radius.artwork - plateInset, style: .continuous)
@@ -48,8 +63,7 @@ public struct GenreTileView: View {
     #endif
 
     public var body: some View {
-        GenreArtwork(style: GenreStyle(genre: genre.name))
-            .aspectRatio(Self.aspect, contentMode: .fit)
+        GenreArtworkView(genre: genre.name)
             .overlay(alignment: .bottom) { plate.padding(Self.plateInset) }
             .clipShape(Self.shape)
             .contentShape(Self.shape)
