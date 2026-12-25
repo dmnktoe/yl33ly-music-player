@@ -52,7 +52,14 @@
       }
     },
     "%@ Hertz" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Hertz"
+          }
+        }
+      }
     },
     "%@ of %@" : {
       "localizations" : {
@@ -255,7 +262,14 @@
       }
     },
     "%lld s" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld s"
+          }
+        }
+      }
     },
     "%lld songs" : {
       "localizations" : {
@@ -628,7 +642,14 @@
       }
     },
     "Album" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album"
+          }
+        }
+      }
     },
     "Album Artist" : {
       "localizations" : {
@@ -991,7 +1012,14 @@
       }
     },
     "App" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        }
+      }
     },
     "App Icon" : {
       "localizations" : {
@@ -1114,7 +1142,14 @@
       }
     },
     "Build" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build"
+          }
+        }
+      }
     },
     "Checking album metadata…" : {
       "localizations" : {
@@ -1547,7 +1582,14 @@
       }
     },
     "ISRC" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISRC"
+          }
+        }
+      }
     },
     "Last Checked" : {
       "localizations" : {
@@ -1590,7 +1632,14 @@
       }
     },
     "Links" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
+          }
+        }
+      }
     },
     "Listening" : {
       "localizations" : {
@@ -1693,7 +1742,14 @@
       }
     },
     "MusicBrainz" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MusicBrainz"
+          }
+        }
+      }
     },
     "MusicBrainz couldn’t be reached." : {
       "localizations" : {
@@ -1726,7 +1782,14 @@
       }
     },
     "Navigation" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigation"
+          }
+        }
+      }
     },
     "Needs ListenBrainz. Artist pages show similar artists even without the suggestions on Home." : {
       "localizations" : {
@@ -2919,7 +2982,14 @@
       }
     },
     "Cover Flow" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover Flow"
+          }
+        }
+      }
     },
     "Cover ID" : {
       "localizations" : {
@@ -3142,7 +3212,14 @@
       }
     },
     "Details" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        }
+      }
     },
     "Disc %lld" : {
       "localizations" : {
@@ -3305,7 +3382,14 @@
       }
     },
     "Downloads" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads"
+          }
+        }
+      }
     },
     "Downloads changes if the server has scanned since the last sync" : {
       "localizations" : {
@@ -3378,7 +3462,14 @@
       }
     },
     "EP" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EP"
+          }
+        }
+      }
     },
     "Each server keeps its own library, downloads and covers on this device." : {
       "localizations" : {
@@ -3461,7 +3552,14 @@
       }
     },
     "Equalizer" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equalizer"
+          }
+        }
+      }
     },
     "Evens out loudness differences using the ReplayGain information in the files. “Per Album” keeps the differences within an album. Songs without this information stay unchanged." : {
       "localizations" : {
@@ -3614,7 +3712,14 @@
       }
     },
     "Format" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        }
+      }
     },
     "Forward" : {
       "localizations" : {
@@ -3667,7 +3772,14 @@
       }
     },
     "Genre" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genre"
+          }
+        }
+      }
     },
     "Genre List" : {
       "localizations" : {
@@ -3690,7 +3802,14 @@
       }
     },
     "Genres" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genres"
+          }
+        }
+      }
     },
     "Get Info" : {
       "localizations" : {
@@ -3993,7 +4112,14 @@
       }
     },
     "kbit/s" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kbit/s"
+          }
+        }
+      }
     },
     "Keep on Top" : {
       "localizations" : {
@@ -4146,7 +4272,14 @@
       }
     },
     "Live" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live"
+          }
+        }
+      }
     },
     "Load All Album Covers Now" : {
       "localizations" : {
@@ -4419,10 +4552,24 @@
       }
     },
     "Name" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
     },
     "Name (optional)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name (optional)"
+          }
+        }
+      }
     },
     "Navidrome can’t change tags through its interface, so everything except rating and favorite is read-only." : {
       "localizations" : {
@@ -4905,7 +5052,14 @@
       }
     },
     "OK" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
     },
     "On" : {
       "localizations" : {
@@ -5028,7 +5182,14 @@
       }
     },
     "Original" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original"
+          }
+        }
+      }
     },
     "Other" : {
       "localizations" : {
@@ -5081,7 +5242,14 @@
       }
     },
     "Pause" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
     },
     "Pause %@" : {
       "localizations" : {
@@ -5294,7 +5462,14 @@
       }
     },
     "Player" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Player"
+          }
+        }
+      }
     },
     "Playing Next" : {
       "localizations" : {
@@ -5307,7 +5482,14 @@
       }
     },
     "Playlist" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist"
+          }
+        }
+      }
     },
     "Playlist Name" : {
       "localizations" : {
@@ -5340,7 +5522,14 @@
       }
     },
     "Playlists" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlists"
+          }
+        }
+      }
     },
     "Plays" : {
       "localizations" : {
@@ -5423,7 +5612,14 @@
       }
     },
     "Radio" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radio"
+          }
+        }
+      }
     },
     "Random" : {
       "localizations" : {
@@ -5756,7 +5952,14 @@
       }
     },
     "ReplayGain" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ReplayGain"
+          }
+        }
+      }
     },
     "Reset" : {
       "localizations" : {
@@ -5919,7 +6122,14 @@
       }
     },
     "Server" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server"
+          }
+        }
+      }
     },
     "Server Details" : {
       "localizations" : {
@@ -6452,7 +6662,14 @@
       }
     },
     "Single" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single"
+          }
+        }
+      }
     },
     "Size" : {
       "localizations" : {
@@ -6555,7 +6772,14 @@
       }
     },
     "Software" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Software"
+          }
+        }
+      }
     },
     "Solo Artist" : {
       "localizations" : {
@@ -6858,7 +7082,14 @@
       }
     },
     "Status" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        }
+      }
     },
     "Stop" : {
       "localizations" : {
@@ -7101,7 +7332,14 @@
       }
     },
     "Tabs" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs"
+          }
+        }
+      }
     },
     "Tags can’t be changed through Navidrome’s interface. Fix them in the files on the server, then sync the library." : {
       "localizations" : {
@@ -7914,7 +8152,14 @@
       }
     },
     "Updates" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        }
+      }
     },
     "Use pure black in Dark Mode" : {
       "localizations" : {
@@ -7947,10 +8192,24 @@
       }
     },
     "Version" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
     },
     "Version %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
     },
     "Version %@ (%@)" : {
       "localizations" : {
@@ -8023,7 +8282,14 @@
       }
     },
     "Website" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        }
+      }
     },
     "Welcome to\n**yl33ly Music**" : {
       "localizations" : {
