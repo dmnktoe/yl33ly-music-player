@@ -29,6 +29,8 @@ targets:
       - path: yl33ly-music
         excludes:
           - Info.plist
+      - path: CHANGELOG.md
+        buildPhase: resources
     dependencies:
       - package: yl33ly-music-kit
         product: yl33lyMusicCore
@@ -178,6 +180,8 @@ targets:
       - path: yl33ly-music/Assets.xcassets
       - path: yl33ly-music/Localizable.xcstrings
       - path: yl33ly-music/InfoPlist.xcstrings
+      - path: CHANGELOG.md
+        buildPhase: resources
     dependencies:
       - package: yl33ly-music-kit
         product: yl33lyMusicCore

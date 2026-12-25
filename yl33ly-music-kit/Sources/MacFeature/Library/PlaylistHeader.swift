@@ -12,6 +12,7 @@ struct PlaylistHeader: View {
     let session: AppModel.Session
 
     @State private var artworkAccent = HeaderAccentState()
+    @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
 
     static let artworkSide: CGFloat = 188
     static let buttonsWidth: CGFloat = 280
@@ -35,7 +36,7 @@ struct PlaylistHeader: View {
 
     var body: some View {
         let covers = coverIDs
-        let accent = artworkAccent.value(for: covers.first, covers: session.covers)
+        let accent = usesCoverColors ? artworkAccent.value(for: covers.first, covers: session.covers) : nil
         let accentColor = HeaderAccents.color(accent)
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
             PlaylistArtwork(coverIDs: covers, covers: session.covers)

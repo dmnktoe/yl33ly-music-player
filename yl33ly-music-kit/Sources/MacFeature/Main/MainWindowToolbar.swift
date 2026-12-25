@@ -230,9 +230,10 @@ struct PlayerToolbarButtonStyle: ButtonStyle {
     }
 }
 
-private struct VolumeSlider: View {
+struct VolumeSlider: View {
     let playback: Playback
     let width: CGFloat
+    var height = NowPlayingDisplay.height
 
     @State private var isHovered = false
     @State private var isDragging = false
@@ -241,7 +242,7 @@ private struct VolumeSlider: View {
 
     var body: some View {
         HStack(spacing: Spacing.s) {
-            Image(systemName: speakerSymbol)
+            Image(systemName: playback.volumeSymbol)
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
                 .frame(width: PlayerToolbarMetrics.speakerWidth)
@@ -250,19 +251,10 @@ private struct VolumeSlider: View {
         }
     }
 
-    private var speakerSymbol: String {
-        switch playback.volume {
-        case ...0: "speaker.slash"
-        case ..<0.33: "speaker.wave.1"
-        case ..<0.66: "speaker.wave.2"
-        default: "speaker.wave.3"
-        }
-    }
-
     private var track: some View {
         let isActive = isHovered || isDragging
         let knob = ScrubberControl.knobSize
-        let height = isActive ? ScrubberControl.activeHeight : ScrubberControl.restingHeight
+        let thickness = isActive ? ScrubberControl.activeHeight : ScrubberControl.restingHeight
         return GeometryReader { proxy in
             let length = max(1, proxy.size.width - knob)
             let setLevel: (CGPoint) -> Void = { point in
@@ -272,10 +264,10 @@ private struct VolumeSlider: View {
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(Palette.selectedFill)
-                    .frame(width: length, height: height)
+                    .frame(width: length, height: thickness)
                 Capsule()
                     .fill(Color.primary.opacity(Self.fillOpacity))
-                    .frame(width: length * level, height: height)
+                    .frame(width: length * level, height: thickness)
                 Circle()
                     .fill(.white)
                     .overlay { Circle().strokeBorder(.black.opacity(0.14), lineWidth: Stroke.hairline) }
@@ -299,7 +291,7 @@ private struct VolumeSlider: View {
                     }
             )
         }
-        .frame(width: width, height: NowPlayingDisplay.height)
+        .frame(width: width, height: height)
         .onHover { isHovered = $0 }
         .animation(Motion.quick, value: isActive)
         .help(String(localized: "Volume"))
@@ -354,6 +346,15 @@ struct ToolbarHover: ViewModifier {
 extension Playback {
     func previousTrackOrRestart() {
         if previousEntry != nil { skipBack() } else { seek(to: 0) }
+    }
+
+    var volumeSymbol: String {
+        switch volume {
+        case ...0: "speaker.slash"
+        case ..<0.33: "speaker.wave.1"
+        case ..<0.66: "speaker.wave.2"
+        default: "speaker.wave.3"
+        }
     }
 }
 

@@ -100,12 +100,12 @@ struct AlbumGridView: View {
                                     }
                             }
                         }
-                        .remembersFirstItem(
-                            in: scrollMemory,
-                            layout: .grid(columns: size.width > 0 ? columnCount : 0, spacing: Self.rowSpacing, row: rowMeasure),
-                            ids: albums.map(\.id)
-                        )
                     }
+                    .remembersFirstItem(
+                        in: scrollMemory,
+                        layout: .grid(columns: size.width > 0 ? columnCount : 0, spacing: Self.rowSpacing, row: rowMeasure),
+                        ids: albums.map(\.id)
+                    )
                     .padding(PageHeadline.pageInset)
                     .animation(.snappy(duration: 0.34), value: coverSize)
                     .opacity(size.width > 0 ? 1 : 0)

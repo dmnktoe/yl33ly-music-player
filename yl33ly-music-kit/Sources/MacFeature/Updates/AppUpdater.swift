@@ -45,9 +45,11 @@ final class AppUpdater {
 }
 
 struct UpdateCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+
     var body: some Commands {
         CommandGroup(after: .help) {
-            Link("Release Notes", destination: AppProfile.releaseNotesURL)
+            Button("Release Notes") { openWindow(id: ReleaseNotesWindow.id) }
         }
     }
 }

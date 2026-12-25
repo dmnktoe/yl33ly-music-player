@@ -19,6 +19,7 @@ struct NowPlayingDisplay: View {
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tint = CoverTint(includesAmbience: true)
+    @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
     @State private var showsLoading = false
     @State private var isHovered = false
 
@@ -56,7 +57,7 @@ struct NowPlayingDisplay: View {
             .frame(width: displayWidth, height: Self.height)
             .background {
                 ZStack {
-                    if let treatment = tint.treatment {
+                    if usesCoverColors, let treatment = tint.treatment {
                         ToolbarAmbience(treatment: treatment)
                             .id(treatment.id)
                             .transition(.opacity)
@@ -94,7 +95,7 @@ struct NowPlayingDisplay: View {
                 timeWidth: displayWidth >= 240 ? min(timeLabelWidth, max(0, (displayWidth - Self.minimumWidthForTimeLabels - Self.artworkSide) / 2)) : timeLabelWidth,
                 showsLevel: displayWidth >= 240,
                 allowsMarquee: !isResizing && displayWidth >= 164 && playback.isPlaying && motion,
-                tint: tint, motion: motion && !isResizing
+                tint: tint, usesCoverColors: usesCoverColors, motion: motion && !isResizing
             )
         } else if let progress = app.syncProgress {
             DisplayRow {
@@ -190,7 +191,7 @@ struct NowPlayingSubtitle: View {
     private var hasArtist: Bool { !track.artistCredits.isEmpty || !track.artist.isEmpty }
 }
 
-private struct HoverLink: View {
+struct HoverLink: View {
     let title: String
     var systemImage: String?
     let hint: String
@@ -328,6 +329,7 @@ private struct TrackDisplay: View {
     let showsLevel: Bool
     let allowsMarquee: Bool
     let tint: CoverTint
+    let usesCoverColors: Bool
     let motion: Bool
 
     @State private var artworkHovered = false
@@ -345,7 +347,7 @@ private struct TrackDisplay: View {
         let context = PlayingContext.current(in: session, smartLists: smartLists)
         let palette = tint.palette
         let scrubberStyle = ToolbarScrubberStyle(
-            accent: palette.isColorful ? NSColor(palette.accent) : .labelColor,
+            accent: usesCoverColors && palette.isColorful ? NSColor(palette.accent) : .labelColor,
             increasedContrast: contrast == .increased, motion: motion
         )
         DisplayRow(raisesArtwork: true, accessoryWidth: NowPlayingDisplay.artworkSide * (showsLevel ? 2 : 1)) {
@@ -547,7 +549,7 @@ private struct RadioDisplay: View {
     }
 }
 
-private struct LiveTrack: View {
+struct LiveTrack: View {
     let status: RadioPlayer.Status
     let statusText: String
     let isLoading: Bool

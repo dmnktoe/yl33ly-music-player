@@ -141,7 +141,7 @@ struct WidgetCover: View {
             if let key, let data = NowPlayingShare.readCover(key), let image = UIImage(data: data) {
                 Image(uiImage: image)
                     .resizable()
-                    .widgetAccentedRenderingMode(.accentedDesaturated)
+                    .widgetAccentedRenderingMode(Self.accentedMode)
                     .aspectRatio(1, contentMode: .fill)
             } else {
                 GeometryReader { proxy in
@@ -160,6 +160,12 @@ struct WidgetCover: View {
         .shadow(color: .black.opacity(Self.shadowOpacity), radius: Self.shadowRadius, y: Self.shadowOffset)
         .accessibilityHidden(true)
     }
+
+    #if os(watchOS)
+    private static var accentedMode: WidgetAccentedRenderingMode { .accentedDesaturated }
+    #else
+    private static var accentedMode: WidgetAccentedRenderingMode { .fullColor }
+    #endif
 
     private static let glyphShare: CGFloat = 0.4
     private static let shadowOpacity = 0.18

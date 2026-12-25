@@ -147,10 +147,11 @@ struct SettingsScreen: View {
     private var aboutSection: some View {
         Section("About") {
             pageRow(.about, value: AppProfile.version)
-            ExternalLinkRow(
-                title: String(localized: "Release Notes"), systemImage: "doc.text.fill", color: .gray,
-                destination: AppProfile.releaseNotesURL
-            )
+            NavigationLink {
+                ReleaseNotesScreen()
+            } label: {
+                SettingsRowLabel(title: String(localized: "Release Notes"), systemImage: "sparkles", color: .indigo)
+            }
             ExternalLinkRow(
                 title: String(localized: "Report a Problem"), systemImage: "ladybug.fill", color: .red,
                 destination: AppProfile.issuesURL

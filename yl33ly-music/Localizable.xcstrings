@@ -931,6 +931,16 @@
         }
       }
     },
+    "All Release Notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Versionshinweise"
+          }
+        }
+      }
+    },
     "All Rules" : {
       "localizations" : {
         "de" : {
@@ -1181,6 +1191,16 @@
         }
       }
     },
+    "Continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        }
+      }
+    },
     "Continue on %@" : {
       "localizations" : {
         "de" : {
@@ -1227,6 +1247,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Titelliste von MusicBrainz konnte nicht geladen werden."
+          }
+        }
+      }
+    },
+    "Colour album and playlist headers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfbereiche von Alben und Playlists einfärben"
+          }
+        }
+      }
+    },
+    "Colour the player in the toolbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Player in der Symbolleiste einfärben"
           }
         }
       }
@@ -1381,6 +1421,16 @@
         }
       }
     },
+    "Faster" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneller"
+          }
+        }
+      }
+    },
     "favorite" : {
       "localizations" : {
         "de" : {
@@ -1417,6 +1467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ähnliche Titel werden gesucht …"
+          }
+        }
+      }
+    },
+    "Fixes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlerbehebungen"
           }
         }
       }
@@ -1497,6 +1557,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In der Tab-Leiste"
+          }
+        }
+      }
+    },
+    "Installed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiert"
           }
         }
       }
@@ -1727,6 +1797,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Benötigt ListenBrainz. Künstlerseiten zeigen ähnliche Künstler auch ohne die Vorschläge auf Start."
+          }
+        }
+      }
+    },
+    "New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
           }
         }
       }
@@ -3177,16 +3257,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fertig"
-          }
-        }
-      }
-    },
-    "Don’t Keep on Top" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht mehr im Vordergrund halten"
           }
         }
       }
@@ -7561,6 +7631,16 @@
         }
       }
     },
+    "The toolbar takes its colours from the cover of the current song. Headers take theirs from the cover of the album or playlist, for the background and the Play button." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Symbolleiste nimmt ihre Farben vom Cover des aktuellen Titels. Kopfbereiche nehmen sie vom Cover des Albums oder der Playlist, für den Hintergrund und die Taste „Wiedergeben“."
+          }
+        }
+      }
+    },
     "There are no songs for this selection." : {
       "localizations" : {
         "de" : {
@@ -8081,6 +8161,16 @@
         }
       }
     },
+    "View on GitHub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf GitHub ansehen"
+          }
+        }
+      }
+    },
     "View Options" : {
       "localizations" : {
         "de" : {
@@ -8147,6 +8237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neuigkeiten"
+          }
+        }
+      }
+    },
+    "What’s New in\n**yl33ly Music**" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu in\n**yl33ly Music**"
           }
         }
       }

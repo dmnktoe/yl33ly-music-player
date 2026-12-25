@@ -25,6 +25,7 @@ struct MobileRootView: View {
             }
         }
         .task { await app.start() }
+        .whatsNewSheet(stage: app.stage)
         .onChange(of: HomeScreenActions.Inputs(session: app.session), initial: true) {
             HomeScreenActions.shared.publish(session: app.session)
         }

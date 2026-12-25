@@ -9,6 +9,7 @@ struct AboutWindow: View {
     @State private var isRevealed = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openWindow) private var openWindow
 
     private var build: String {
         (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "0"
@@ -70,7 +71,9 @@ struct AboutWindow: View {
 
     private var links: some View {
         HStack(spacing: Spacing.s) {
-            Link(destination: AppProfile.releaseNotesURL) {
+            Button {
+                openWindow(id: ReleaseNotesWindow.id)
+            } label: {
                 Label("What’s New", systemImage: "sparkles")
             }
             Link(destination: Self.repositoryURL) {

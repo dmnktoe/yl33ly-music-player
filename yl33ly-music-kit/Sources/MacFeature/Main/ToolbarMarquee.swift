@@ -7,14 +7,16 @@ import Tokens
 struct ToolbarMarquee<Content: View>: View {
     let isEnabled: Bool
     let pausesOnHover: Bool
+    let alignment: Alignment
     let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var contentWidth: CGFloat = 0
 
-    init(isEnabled: Bool, pausesOnHover: Bool = false, @ViewBuilder content: () -> Content) {
+    init(isEnabled: Bool, pausesOnHover: Bool = false, alignment: Alignment = .center, @ViewBuilder content: () -> Content) {
         self.isEnabled = isEnabled
         self.pausesOnHover = pausesOnHover
+        self.alignment = alignment
         self.content = content()
     }
 
@@ -24,7 +26,7 @@ struct ToolbarMarquee<Content: View>: View {
                 MarqueeScroller(contentWidth: contentWidth, pausesOnHover: pausesOnHover, content: line)
                     .frame(width: proxy.size.width, height: proxy.size.height)
             } else {
-                line.frame(width: proxy.size.width, height: proxy.size.height)
+                line.frame(width: proxy.size.width, height: proxy.size.height, alignment: alignment)
             }
         }
         .background {
@@ -42,8 +44,8 @@ struct ToolbarMarquee<Content: View>: View {
 }
 
 extension ToolbarMarquee where Content == Text {
-    init(text: String, font: Font, isEnabled: Bool) {
-        self.init(isEnabled: isEnabled) { Text(verbatim: text).font(font) }
+    init(text: String, font: Font, isEnabled: Bool, alignment: Alignment = .center) {
+        self.init(isEnabled: isEnabled, alignment: alignment) { Text(verbatim: text).font(font) }
     }
 }
 
