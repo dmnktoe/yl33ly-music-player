@@ -23,10 +23,10 @@ struct FavoritesSpotlight: View {
             }
             .buttonStyle(SpotlightPressStyle())
             .accessibilityLabel(Text("Favorites"))
-            .accessibilityValue(Text(verbatim: accessibilitySummary))
+            .accessibilityValue(Text(verbatim: summary))
             .accessibilityAction(named: Text("Shuffle")) { shuffle() }
             .accessibilityAction(named: Text("Play")) { session.playback.playInOrder(trackIDs) }
-            .overlay(alignment: .bottomTrailing) {
+            .overlay(alignment: .topTrailing) {
                 shuffleButton
             }
             .contextMenu {
@@ -39,27 +39,14 @@ struct FavoritesSpotlight: View {
     // MARK: Band
 
     private var band: some View {
-        Group {
-            if isCompact {
-                VStack(alignment: .leading, spacing: Spacing.xl) {
-                    header
-                    deck
-                    footer
-                }
-            } else {
-                VStack(alignment: .leading, spacing: Spacing.xl) {
-                    HStack(alignment: .center, spacing: Spacing.xxl) {
-                        header
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        deck
-                    }
-                    footer
-                }
-            }
+        VStack(alignment: .leading, spacing: Spacing.xl) {
+            FavoritesHeadline(summary: summary, font: .largeTitle)
+                .padding(.trailing, margin + CoverPlayButton.large + Spacing.m)
+                .frame(minHeight: CoverPlayButton.large)
+            SpotlightStrip(coverIDs: coverIDs, covers: session.covers, side: isCompact ? Self.compactCover : Self.regularCover)
         }
-        .padding(.horizontal, margin)
-        .padding(.top, Spacing.xxl)
-        .padding(.bottom, Self.bottomInset)
+        .padding(.leading, margin)
+        .padding(.vertical, Self.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { backdrop }
         .environment(\.colorScheme, isPlaceholder ? colorScheme : .dark)
@@ -67,49 +54,16 @@ struct FavoritesSpotlight: View {
         .contentShape(.rect)
     }
 
-    private var header: some View {
-        FavoritesHeadline(summary: summary, count: favorites.rows.count)
-    }
-
-    private var deck: some View {
-        PressableFan(
-            cards: fanCards,
-            covers: session.covers,
-            side: isCompact ? Self.compactCard : Self.regularCard,
-            isPlaceholder: isPlaceholder
-        )
-        .frame(maxWidth: isCompact ? .infinity : nil)
-    }
-
-    private var footer: some View {
-        HStack(alignment: .bottom, spacing: Spacing.l) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Recently Favorited")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, Spacing.xxs)
-                Text(verbatim: latestTitle)
-                    .font(.subheadline.weight(.semibold))
-                Text(verbatim: latestArtist)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-            Spacer(minLength: 0)
-            Color.clear
-                .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
-        }
-    }
-
     private var shuffleButton: some View {
         Button { shuffle() } label: {
             Image(systemName: "shuffle")
                 .font(.system(size: Self.shuffleGlyph, weight: .bold))
-                .foregroundStyle(.black)
+                .foregroundStyle(.white)
                 .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
-                .glassEffect(.regular.tint(.white.opacity(Self.shuffleTint)).interactive(), in: .circle)
+                .glassEffect(.regular.interactive(), in: .circle)
+                .environment(\.colorScheme, .dark)
                 .padding(.trailing, margin)
-                .padding(.bottom, Self.bottomInset)
+                .padding(.top, Self.inset)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -133,11 +87,8 @@ struct FavoritesSpotlight: View {
         session.playback.playShuffled(trackIDs)
     }
 
-    private var fanCards: [FavoritesFan.Card] {
-        if isPlaceholder {
-            return (0..<Self.placeholderCards).map { FavoritesFan.Card(id: "placeholder-\($0)", coverID: nil) }
-        }
-        return favorites.leaders.map { FavoritesFan.Card(id: $0.id, coverID: $0.coverArt) }
+    private var coverIDs: [String?] {
+        isPlaceholder ? Array(repeating: nil, count: Self.placeholderCovers) : favorites.coverIDs
     }
 
     private var summary: String {
@@ -148,58 +99,26 @@ struct FavoritesSpotlight: View {
         ].joined(separator: " · ")
     }
 
-    private var latestTitle: String {
-        guard !isPlaceholder, let row = favorites.rows.first else { return Self.placeholderTitle }
-        return row.title
-    }
-
-    private var latestArtist: String {
-        guard !isPlaceholder, let row = favorites.rows.first else { return Self.placeholderArtist }
-        return row.artist.isEmpty ? String(localized: "Unknown Artist") : row.artist
-    }
-
-    private var accessibilitySummary: String {
-        [summary, String(localized: "Recently Favorited"), latestTitle, latestArtist].joined(separator: ", ")
-    }
-
-    private static let bottomInset: CGFloat = Spacing.xl
+    private static let inset: CGFloat = Spacing.xxl
     private static let shuffleGlyph: CGFloat = 18
-    private static let shuffleTint = 0.85
-    private static let compactCard: CGFloat = 148
-    private static let regularCard: CGFloat = 164
-    private static let placeholderCards = 3
+    private static let compactCover: CGFloat = 132
+    private static let regularCover: CGFloat = 168
+    private static let placeholderCovers = 12
     private static let glowRadius: CGFloat = 420
     private static let placeholderSummary = "24 songs · 1 hour"
-    private static let placeholderTitle = "Song Title"
-    private static let placeholderArtist = "Artist Name"
 }
 
 // MARK: - Headline
 
 struct FavoritesHeadline: View {
     let summary: String
-    let count: Int
+    var font = Font.title
     var alignment = HorizontalAlignment.leading
-    var showsEyebrow = true
 
     var body: some View {
         VStack(alignment: alignment, spacing: Spacing.xs) {
-            if showsEyebrow {
-                HStack(spacing: Spacing.s) {
-                    Image(systemName: "heart.fill")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(width: Self.badgeSide, height: Self.badgeSide)
-                        .background(Palette.favorite, in: .circle)
-                        .symbolEffect(.bounce, value: count)
-                    Text("Favorites")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.bottom, Spacing.xxs)
-            }
             Text("Songs You Love")
-                .font(.title.weight(.bold))
+                .font(font.weight(.bold))
                 .tracking(Self.titleTracking)
                 .lineLimit(2)
                 .minimumScaleFactor(Self.titleMinimumScale)
@@ -214,28 +133,26 @@ struct FavoritesHeadline: View {
         .multilineTextAlignment(alignment == .center ? .center : .leading)
     }
 
-    private static let badgeSide: CGFloat = 20
     private static let titleTracking: CGFloat = -0.5
     private static let titleMinimumScale: CGFloat = 0.8
 }
 
-// MARK: - Fan
+// MARK: - Covers
 
-private struct PressableFan: View {
-    let cards: [FavoritesFan.Card]
+private struct SpotlightStrip: View {
+    let coverIDs: [String?]
     let covers: CoverArtCache
     let side: CGFloat
-    let isPlaceholder: Bool
 
     @Environment(\.isSpotlightPressed) private var isPressed
 
     var body: some View {
-        FavoritesFan(cards: cards, covers: covers, side: side, isPlaceholder: isPlaceholder)
-            .scaleEffect(isPressed ? Self.pressedScale : 1)
+        CoverStrip(coverIDs: coverIDs, covers: covers, side: side)
+            .opacity(isPressed ? Self.pressedOpacity : 1)
             .animation(Motion.quick, value: isPressed)
     }
 
-    private static let pressedScale: CGFloat = 0.97
+    private static let pressedOpacity = 0.8
 }
 
 private struct SpotlightPressStyle: ButtonStyle {
