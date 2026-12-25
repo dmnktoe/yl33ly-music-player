@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.20.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.19.0...v1.20.0) (2026-12-25)
+
+
+### What’s New
+
+* **macos:** add favourite, shuffle, repeat, recent albums and the MiniPlayer to the Dock menu ([#420](https://github.com/dmnktoe/yl33ly-music-player/issues/420)) ([9192e7e](https://github.com/dmnktoe/yl33ly-music-player/commit/9192e7e3e0beb6377070f9be2b6680b46e82c2e7))
+* see your listening statistics from the server's play history ([#419](https://github.com/dmnktoe/yl33ly-music-player/issues/419)) ([45a077e](https://github.com/dmnktoe/yl33ly-music-player/commit/45a077ea8e7f4a72c2c30846fe1ec7b578b0de7b))
+
+
+### Fixes
+
+* **macos:** give the three buttons in the About window the same width ([#418](https://github.com/dmnktoe/yl33ly-music-player/issues/418)) ([eeffadb](https://github.com/dmnktoe/yl33ly-music-player/commit/eeffadb8608cb984443afd97ec63980837a36db1))
+
 ## [1.19.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.18.0...v1.19.0) (2026-12-25)
 
 
