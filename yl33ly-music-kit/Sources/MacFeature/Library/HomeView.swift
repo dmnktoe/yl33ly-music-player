@@ -190,6 +190,7 @@ struct HomeView: View {
                     }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
+                    .pointerStyle(.link)
                 }
                 ArtistTrackGrid(title: nil, tracks: tracks, columns: trackColumns, session: session, pages: pages)
             }

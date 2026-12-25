@@ -325,6 +325,7 @@ struct AlbumPageView: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
+        .pointerStyle(page.tracks.isEmpty ? .default : .link)
         .disabled(page.tracks.isEmpty)
         .help("Missing Tracks")
         .accessibilityLabel("Missing Tracks")
