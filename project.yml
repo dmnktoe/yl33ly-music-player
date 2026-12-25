@@ -107,6 +107,7 @@ targets:
         CFBundleDisplayName: yl33ly Music
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, de, es, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
@@ -137,7 +138,7 @@ targets:
         CFBundleDisplayName: yl33ly Music
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [en, de]
+        CFBundleLocalizations: [en, de, es, fr]
         WKApplication: true
         WKCompanionAppBundleIdentifier: dev.yl33ly.Music
 
@@ -164,7 +165,7 @@ targets:
         CFBundleDisplayName: yl33ly Music
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [en, de]
+        CFBundleLocalizations: [en, de, es, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
