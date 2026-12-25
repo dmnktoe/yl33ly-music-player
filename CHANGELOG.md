@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.18.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.17.1...v1.18.0) (2026-12-25)
+
+
+### What’s New
+
+* **macos:** choose Light or Dark and switch off cover colours in the toolbar and headers in Appearance settings ([#410](https://github.com/dmnktoe/yl33ly-music-player/issues/410)) ([0eead7f](https://github.com/dmnktoe/yl33ly-music-player/commit/0eead7fa081c03290ce5981c00f3437940115895))
+* **macos:** redesign the MiniPlayer and the menu bar player around the cover ([#411](https://github.com/dmnktoe/yl33ly-music-player/issues/411)) ([4fa9d79](https://github.com/dmnktoe/yl33ly-music-player/commit/4fa9d793d52f1252147253bb4b4b96d805bf35db))
+
+
+### Fixes
+
+* **macos:** show Albums, Compilations, Artists and Genres at your place right away when you change the view ([#408](https://github.com/dmnktoe/yl33ly-music-player/issues/408)) ([93462b7](https://github.com/dmnktoe/yl33ly-music-player/commit/93462b73c0ebc8ee5c04fae5982b11dcc4149620))
+
 ## [1.17.1](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.17.0...v1.17.1) (2026-12-25)
 
 
