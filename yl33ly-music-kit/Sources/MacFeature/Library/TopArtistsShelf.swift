@@ -6,7 +6,13 @@ import SwiftUI
 import Tokens
 
 struct TopArtistsShelf: View {
-    let entries: [TopArtistsPanel.Entry]
+    struct Entry: Identifiable {
+        let id: String
+        let name: String
+        let detail: String
+    }
+
+    let entries: [Entry]
     let session: AppModel.Session
     let open: (String) -> Void
 
@@ -44,6 +50,7 @@ struct TopArtistsShelf: View {
         .padding(.bottom, Spacing.m)
     }
 
+    static let minimum = 3
     private static let side: CGFloat = 88
     private static let margin = Spacing.xl
 }

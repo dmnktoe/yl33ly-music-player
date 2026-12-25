@@ -223,6 +223,13 @@ enum HeaderAccents {
     }
 }
 extension View {
+    func tintedHeader(_ tint: Color) -> some View {
+        modifier(DetailHeaderInsets())
+            .frame(height: PlaylistHeader.height)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { TintMesh(tint) }
+    }
+
     func collapsible(isShown: Bool, height: CGFloat) -> some View {
         frame(height: height, alignment: .top)
             .offset(y: isShown ? 0 : -height * CollapsibleHeader.drift)

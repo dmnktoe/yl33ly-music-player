@@ -18,15 +18,8 @@ public nonisolated struct FavoritesArrangement: Sendable {
         }
     }
 
-    public struct Artist: Sendable, Identifiable {
-        public var id: String
-        public var name: String
-        public var count: Int
-    }
-
     public var rows: [TrackRow] = []
     public var coverIDs: [String] = []
-    public var artists: [Artist] = []
     public var duration = 0
 
     public init() {}
@@ -67,23 +60,9 @@ public nonisolated struct FavoritesArrangement: Sendable {
             if arrangement.coverIDs.count == coverLimit { break }
         }
 
-        var byArtist: [String: Artist] = [:]
-        for row in starred where !row.isCompilation {
-            let key = row.albumArtistKey
-            byArtist[key, default: Artist(id: key, name: row.albumArtist, count: 0)].count += 1
-        }
-        arrangement.artists = Array(
-            byArtist.values
-                .sorted { first, second in
-                    if first.count != second.count { return first.count > second.count }
-                    return (first.name, first.id) < (second.name, second.id)
-                }
-                .prefix(artistLimit)
-        )
         arrangement.duration = arrangement.rows.reduce(0) { $0 + $1.duration }
         return arrangement
     }
 
     private static let coverLimit = 12
-    private static let artistLimit = 12
 }

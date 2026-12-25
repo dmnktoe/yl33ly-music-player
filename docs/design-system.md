@@ -127,9 +127,9 @@ Every animation steps aside for Reduce Motion.
 | `DailyMixPoster` | poster for the daily mix |
 | `CoverCascade` | several covers in steps, each smaller and further back than the one before |
 | `TintGradient` | a colour from dark to bright, in light mode from pale to bright; behind `TintGlassCard` |
-| `TintMesh` | soft areas of one or two colours that run into each other; behind the headers of Favorites and playlists on the Mac |
+| `TintMesh` | soft areas of one or two colours that run into each other; behind the headers of Favorites, Most Played and playlists on the Mac |
 | `TintGlassCard` | a glass card like `CoverGlassCard`, in a colour instead of a cover |
-| `HeroWash` | a colour that fades into the page behind a header, in light and dark |
+| `heroWash(_:)` | a colour that fades into the page behind a header, equally long on every page, in light and dark |
 | `SkeletonShimmer`, `TextShimmer` | loading states |
 | `NoticeLabel`, `StorageBar` | status and storage |
 

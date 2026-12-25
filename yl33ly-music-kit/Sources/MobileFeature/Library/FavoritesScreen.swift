@@ -12,7 +12,6 @@ struct FavoritesScreen: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage(SettingsKey.mobileFavoritesOrder) private var storedOrder = Order.dateStarred.rawValue
-    @AppStorage(SettingsKey.mobileFavoritesShowsArtists) private var showsArtists = true
     @State private var arrangement = FavoritesArrangement()
     @State private var isReady = false
 
@@ -33,20 +32,6 @@ struct FavoritesScreen: View {
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
-                    if showsArtists, arrangement.artists.count >= Self.minimumArtists {
-                        TopArtistsShelf(
-                            entries: arrangement.artists.map { artist in
-                                TopArtistsShelf.Entry(
-                                    id: artist.id, name: artist.name,
-                                    detail: Formats.count(artist.count, one: String(localized: "song"), many: String(localized: "songs"))
-                                )
-                            },
-                            session: session, margin: Self.margin
-                        )
-                        .listRowInsets(EdgeInsets())
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                    }
                 }
                 .listSectionSeparator(.hidden)
                 Section {
@@ -59,7 +44,6 @@ struct FavoritesScreen: View {
             }
         }
         .listStyle(.plain)
-        .animation(Motion.standard, value: showsArtists)
         .scrollContentBackground(.hidden)
         .scrollEdgeEffectStyle(.soft, for: .top)
         .navigationTitle("Favorites")
@@ -72,9 +56,6 @@ struct FavoritesScreen: View {
                             ForEach(Order.allCases) { order in
                                 Text(order.title).tag(order.rawValue)
                             }
-                        }
-                        if arrangement.artists.count >= Self.minimumArtists {
-                            Toggle("Top Artists", systemImage: "person.2", isOn: $showsArtists)
                         }
                     }
                 }
@@ -115,7 +96,7 @@ struct FavoritesScreen: View {
     private var hero: some View {
         let ids = rows.map(\.id)
         let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
-        return VStack(spacing: Spacing.xl) {
+        return SmartListHero(tint: Palette.favorite, buttonTint: Palette.favorite, ids: ids, playback: playback) {
             if let song = arrangement.cover {
                 Button {
                     playback.play(trackIDs: ids, startAt: ids.firstIndex(of: song.id) ?? 0)
@@ -127,32 +108,14 @@ struct FavoritesScreen: View {
                     )
                 }
                 .buttonStyle(PressStyle())
-                .padding(.bottom, Spacing.m)
                 .accessibilityLabel(Text(verbatim: "\(song.title), \(song.artist)"))
             }
             FavoritesHeadline(summary: summary, alignment: .center)
-                .padding(.horizontal, Self.margin)
-            PlayShuffleButtons(
-                emphasis: .tinted(Palette.favorite),
-                isPlaying: isCurrent && playback.isPlaying,
-                play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) } },
-                shuffle: { playback.playShuffled(ids) }
-            )
-            .frame(maxWidth: Self.buttonsMaxWidth)
-            .padding(.horizontal, Self.margin)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, Spacing.xxl)
-        .padding(.bottom, Spacing.xl)
-        .background { HeroWash(Palette.favorite, reach: Self.washReach) }
     }
 
-    private static let washReach: CGFloat = 600
-    private static let margin: CGFloat = Spacing.l + Spacing.xs
-    private static let buttonsMaxWidth: CGFloat = 520
-    private static let minimumArtists = TopArtistsShelf.minimum
     private static let coverCount = 5
-    private static let coverSide: CGFloat = 200
-    private static let coverSideRegular: CGFloat = 248
+    private static let coverSide: CGFloat = 184
+    private static let coverSideRegular: CGFloat = 240
 }
 #endif

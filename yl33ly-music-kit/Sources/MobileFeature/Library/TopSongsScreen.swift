@@ -9,6 +9,8 @@ struct TopSongsScreen: View {
     let session: AppModel.Session
     let smartLists: SmartLists
 
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
     private var playback: Playback { session.playback }
     private var ids: [String] { smartLists.trackIDs[.mostPlayed] ?? [] }
     private var rows: [TrackRow] { session.content.rows(for: ids) }
@@ -26,7 +28,7 @@ struct TopSongsScreen: View {
                     if artists.count >= TopArtistsShelf.minimum {
                         TopArtistsShelf(
                             entries: artists.map { TopArtistsShelf.Entry(id: $0.id, name: $0.name, detail: playCount($0.plays)) },
-                            session: session, margin: Self.margin
+                            session: session, margin: SmartListHeroMetrics.margin
                         )
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
@@ -47,7 +49,7 @@ struct TopSongsScreen: View {
                         }
                         .buttonStyle(PressStyle())
                         .trackActions(track, session: session)
-                        .listRowInsets(EdgeInsets(top: 0, leading: Self.margin, bottom: 0, trailing: Self.margin))
+                        .listRowInsets(EdgeInsets(top: 0, leading: SmartListHeroMetrics.margin, bottom: 0, trailing: SmartListHeroMetrics.margin))
                         .listRowBackground(Color.clear)
                     }
                 }
@@ -58,7 +60,6 @@ struct TopSongsScreen: View {
         .scrollContentBackground(.hidden)
         .scrollEdgeEffectStyle(.soft, for: .top)
         .navigationTitle(SmartList.mostPlayed.title)
-        .navigationSubtitle(rows.isEmpty ? "" : summary(rows))
         .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if rows.isEmpty {
@@ -85,30 +86,26 @@ struct TopSongsScreen: View {
 
     private func hero(_ rows: [TrackRow]) -> some View {
         let ids = rows.map(\.id)
-        let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
-        return VStack(spacing: Spacing.xl) {
+        return SmartListHero(tint: Palette.rankGold, buttonTint: Palette.accent, ids: ids, playback: playback) {
             HStack(alignment: .bottom, spacing: Spacing.m) {
                 if rows.count > 1 { leader(rows[1], rank: 2, ids: ids) }
                 leader(rows[0], rank: 1, ids: ids)
                 if rows.count > 2 { leader(rows[2], rank: 3, ids: ids) }
             }
-            PlayShuffleButtons(
-                emphasis: .tinted(Palette.accent),
-                isPlaying: isCurrent && playback.isPlaying,
-                play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) } },
-                shuffle: { playback.playShuffled(ids) }
-            )
-            .frame(maxWidth: Self.buttonsMaxWidth)
+            Text(verbatim: summary(rows))
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .lineLimit(1)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, Self.margin)
-        .padding(.top, Spacing.l)
-        .padding(.bottom, Spacing.xl)
-        .background { HeroWash(Palette.rankGold, reach: Self.washReach) }
     }
 
     private func leader(_ track: TrackRow, rank: Int, ids: [String]) -> some View {
-        let side = rank == 1 ? Self.firstSide : Self.otherSide
+        let isCompact = sizeClass == .compact
+        let side = switch rank {
+        case 1: isCompact ? Self.firstSide : Self.firstSideRegular
+        default: isCompact ? Self.otherSide : Self.otherSideRegular
+        }
         let medal = rank == 1 ? Self.firstMedal : Self.otherMedal
         return Menu {
             TrackMenu(track: track, session: session)
@@ -125,13 +122,12 @@ struct TopSongsScreen: View {
         .podiumMedal(rank: rank, tile: side, medal: medal)
     }
 
-    private static let margin: CGFloat = Spacing.l + Spacing.xs
-    private static let buttonsMaxWidth: CGFloat = 520
     private static let firstSide: CGFloat = 148
     private static let otherSide: CGFloat = 96
+    private static let firstSideRegular: CGFloat = 204
+    private static let otherSideRegular: CGFloat = 136
     private static let firstMedal: CGFloat = 44
     private static let otherMedal: CGFloat = 34
-    private static let washReach: CGFloat = 600
 }
 
 // MARK: - Rows

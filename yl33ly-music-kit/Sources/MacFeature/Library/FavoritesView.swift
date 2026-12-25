@@ -7,14 +7,12 @@ import Tokens
 
 struct FavoritesView: View {
     let session: AppModel.Session
-    let pages: LibraryPageStack
 
     @State private var arrangement: FavoritesArrangement
     @State private var arrangedRevision: Int
 
-    init(session: AppModel.Session, pages: LibraryPageStack) {
+    init(session: AppModel.Session) {
         self.session = session
-        self.pages = pages
         _arrangement = State(initialValue: FavoritesArrangement.make(session.content.tracks, order: .dateStarred))
         _arrangedRevision = State(initialValue: session.content.revision)
     }
@@ -28,7 +26,7 @@ struct FavoritesView: View {
         VStack(spacing: 0) {
             if !arrangement.rows.isEmpty {
                 banner
-                    .collapsible(isShown: showsHeader, height: Self.height)
+                    .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             }
             NumberedTrackList(trackIDs: ids, session: session, sort: $sort, editing: nil) {
                 ContentUnavailableView(
@@ -73,22 +71,9 @@ struct FavoritesView: View {
                 accent: Palette.favorite, trackIDs: ids, playback: playback
             )
             .layoutPriority(1)
-            Spacer(minLength: Spacing.l)
-            TopArtistsPanel(
-                entries: arrangement.artists.map { artist in
-                    TopArtistsPanel.Entry(
-                        id: artist.id, name: artist.name,
-                        detail: Formats.count(artist.count, one: String(localized: "song"), many: String(localized: "songs"))
-                    )
-                },
-                session: session
-            ) { pages.open(.artist($0)) }
-            .frame(maxHeight: .infinity, alignment: .center)
+            Spacer(minLength: 0)
         }
-        .modifier(DetailHeaderInsets())
-        .frame(height: Self.height)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { TintMesh(Palette.favorite) }
+        .tintedHeader(Palette.favorite)
     }
 
     private func play(from row: TrackRow) {
@@ -97,7 +82,6 @@ struct FavoritesView: View {
         playback.play(trackIDs: ids, startAt: index)
     }
 
-    private static let height = PlaylistHeader.height
     private static let coverCount = 3
     private static let coverStep: CGFloat = 0.05
 }

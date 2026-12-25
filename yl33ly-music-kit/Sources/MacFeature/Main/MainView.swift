@@ -162,7 +162,7 @@ struct MainView: View {
         case .compilations:
             AlbumsView(session: session, section: .compilations)
         case .smart(.favorites):
-            FavoritesView(session: session, pages: pages)
+            FavoritesView(session: session)
         case .smart(.mostPlayed):
             TopSongsView(session: session, smartLists: smartLists, pages: pages)
         case .smart(let list):

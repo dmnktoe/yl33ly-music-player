@@ -1,21 +1,15 @@
 import SwiftUI
 import Tokens
 
-public struct HeroWash: View {
+private struct HeroWash: View {
     let color: Color
-    let reach: CGFloat
 
     @Environment(\.colorScheme) private var colorScheme
 
-    public init(_ color: Color, reach: CGFloat) {
-        self.color = color
-        self.reach = reach
-    }
-
-    public var body: some View {
+    var body: some View {
         VStack(spacing: 0) {
             color.opacity(strength)
-                .frame(height: reach)
+                .frame(height: Self.reach)
             LinearGradient(
                 stops: [
                     .init(color: color.opacity(strength), location: 0),
@@ -24,16 +18,25 @@ public struct HeroWash: View {
                 ],
                 startPoint: .top, endPoint: .bottom
             )
+            .frame(height: Self.length)
         }
-        .padding(.top, -reach)
+        .padding(.top, -Self.reach)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }
 
     private var strength: Double { colorScheme == .dark ? Self.darkStrength : Self.lightStrength }
 
+    private static let reach: CGFloat = 600
+    private static let length: CGFloat = 300
     private static let darkStrength = 0.42
     private static let lightStrength = 0.36
     private static let middle = 0.55
     private static let middleShare = 0.55
+}
+
+extension View {
+    public func heroWash(_ color: Color) -> some View {
+        background(alignment: .top) { HeroWash(color: color) }
+    }
 }
