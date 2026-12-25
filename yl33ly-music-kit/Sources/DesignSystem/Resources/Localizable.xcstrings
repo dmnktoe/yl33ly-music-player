@@ -61,6 +61,9 @@
         }
       }
     },
+    "%@ with %@ on repeat." : {
+      "comment" : "A headline. The first placeholder is a listening time such as 4 h 12 min, the second is an album cover."
+    },
     "1 play" : {
       "localizations" : {
         "de" : {

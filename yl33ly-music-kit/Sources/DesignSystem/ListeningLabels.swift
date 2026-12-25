@@ -27,6 +27,22 @@ public struct ListeningTrend: Sendable, Equatable {
     }
 }
 
+public struct ListeningHeadlinePiece: Sendable, Equatable {
+    public enum Content: Sendable, Equatable {
+        case word(String)
+        case time
+        case cover
+    }
+
+    public var content: Content
+    public var isAttached: Bool
+
+    public init(_ content: Content, isAttached: Bool = false) {
+        self.content = content
+        self.isAttached = isAttached
+    }
+}
+
 public enum ListeningLabels {
     public static func title(_ period: ListeningPeriod) -> String {
         switch period {
@@ -86,6 +102,54 @@ public enum ListeningLabels {
         return nil
     }
 
+    static func headline() -> [ListeningHeadlinePiece] {
+        headline(
+            from: String(
+                localized: "\(String(timeMark)) with \(String(coverMark)) on repeat.", bundle: .module,
+                comment: "A headline. The first placeholder is a listening time such as 4 h 12 min, the second is an album cover."
+            )
+        )
+    }
+
+    static func headline(from sentence: String) -> [ListeningHeadlinePiece] {
+        var pieces: [ListeningHeadlinePiece] = []
+        var word = ""
+        var wordFollowsSpace = true
+        var followsSpace = true
+        for character in sentence {
+            let mark: ListeningHeadlinePiece.Content? = switch character {
+            case timeMark: .time
+            case coverMark: .cover
+            default: nil
+            }
+            if mark == nil, !character.isWhitespace {
+                if word.isEmpty {
+                    wordFollowsSpace = followsSpace
+                }
+                word.append(character)
+                followsSpace = false
+                continue
+            }
+            if !word.isEmpty {
+                pieces.append(ListeningHeadlinePiece(.word(word), isAttached: !wordFollowsSpace))
+                word = ""
+            }
+            if let mark {
+                pieces.append(ListeningHeadlinePiece(mark, isAttached: !followsSpace))
+            }
+            followsSpace = mark == nil
+        }
+        if !word.isEmpty {
+            pieces.append(ListeningHeadlinePiece(.word(word), isAttached: !wordFollowsSpace))
+        }
+        return pieces
+    }
+
+    static func caption(for album: ListeningStats.Leader) -> String {
+        let name = album.name.isEmpty ? String(localized: "Unknown Album", bundle: .module) : album.name
+        return [name, album.detail, Formats.playCount(album.plays)].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
     static func caption(for bucket: ListeningStats.Bucket, granularity: ListeningStats.Granularity) -> String {
         let date = switch granularity {
         case .day: bucket.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
@@ -103,5 +167,7 @@ public enum ListeningLabels {
         return date.formatted(.dateTime.hour())
     }
 
+    static let timeMark: Character = "\u{E000}"
+    static let coverMark: Character = "\u{E001}"
     private static let noticeableChange = 0.005
 }
