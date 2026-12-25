@@ -3071,16 +3071,6 @@
         }
       }
     },
-    "Don’t Keep on Top" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht mehr im Vordergrund halten"
-          }
-        }
-      }
-    },
     "Download" : {
       "localizations" : {
         "de" : {
