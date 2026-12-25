@@ -119,6 +119,7 @@ public final class AppModel {
     private let credentials: any CredentialStore
     private let defaults: UserDefaults
     private var didStart = false
+    private var isWatchingNetwork = false
     private var refreshTask: Task<Void, Never>?
     private var coverPrefetchTask: Task<Void, Never>?
     private var prefetchedRevision: Int?
@@ -154,9 +155,12 @@ public final class AppModel {
     public func start() async {
         guard !didStart else { return }
         didStart = true
-        watchNetwork()
-        if let profile = AppProfile.name {
-            Self.log.info("Profile: \(profile, privacy: .public)")
+        if !isWatchingNetwork {
+            isWatchingNetwork = true
+            watchNetwork()
+            if let profile = AppProfile.name {
+                Self.log.info("Profile: \(profile, privacy: .public)")
+            }
         }
 
         loadAccounts()
@@ -193,6 +197,10 @@ public final class AppModel {
         let password: String?
         do {
             password = try credentials.password(for: account.credentialKey)
+        } catch CredentialStoreError.locked {
+            Self.log.info("Keychain locked, waiting for the next start")
+            didStart = false
+            return false
         } catch {
             Self.log.error("Keychain not readable: \(String(describing: error), privacy: .public)")
             password = nil

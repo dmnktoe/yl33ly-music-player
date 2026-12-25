@@ -22,12 +22,13 @@ public protocol CredentialStore: Sendable {
 
 public enum CredentialStoreError: Error, Sendable, Hashable, LocalizedError {
     case accessDenied
+    case locked
     case invalidData
     case unexpected(status: Int32)
 
     public var errorDescription: String? {
         switch self {
-        case .accessDenied: String(localized: "Access to the keychain was not allowed.", bundle: .module)
+        case .accessDenied, .locked: String(localized: "Access to the keychain was not allowed.", bundle: .module)
         case .invalidData: String(localized: "The keychain item cannot be read.", bundle: .module)
         case .unexpected(let status): String(localized: "The keychain reported an error (\(Int(status))).", bundle: .module)
         }
@@ -84,9 +85,16 @@ public struct KeychainCredentialStore: CredentialStore {
         guard status == errSecSuccess || status == errSecItemNotFound else { throw Self.error(for: status) }
     }
 
+    #if os(macOS)
+    private static let whenLocked = CredentialStoreError.accessDenied
+    #else
+    private static let whenLocked = CredentialStoreError.locked
+    #endif
+
     private static func error(for status: OSStatus) -> CredentialStoreError {
         switch status {
-        case errSecUserCanceled, errSecAuthFailed, errSecInteractionNotAllowed: .accessDenied
+        case errSecInteractionNotAllowed: whenLocked
+        case errSecUserCanceled, errSecAuthFailed: .accessDenied
         default: .unexpected(status: status)
         }
     }
