@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.1](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.17.0...v1.17.1) (2026-12-25)
+
+
+### Fixes
+
+* show the apps as yl33ly Music again on the Home Screen and in the Mac menu bar ([#406](https://github.com/dmnktoe/yl33ly-music-player/issues/406)) ([69962e4](https://github.com/dmnktoe/yl33ly-music-player/commit/69962e4d002e04c6ccdb292d6335db923f4ad18b))
+
 ## [1.17.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.16.0...v1.17.0) (2026-12-25)
 
 
