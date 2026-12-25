@@ -15,13 +15,13 @@ native [navidrome](https://www.navidrome.org) client for mac, iphone, ipad and a
 your own library on the device: instant, offline, gapless.
 
 [![ci](https://img.shields.io/github/actions/workflow/status/dmnktoe/yl33ly-music-player/ci.yml?branch=main&logo=github&logoColor=fff&label=ci&labelColor=000&style=plastic)](https://github.com/dmnktoe/yl33ly-music-player/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/dmnktoe/yl33ly-music-player?logo=semanticrelease&logoColor=fff&label=release&labelColor=000&color=f34174&style=plastic)](https://github.com/dmnktoe/yl33ly-music-player/releases/latest)
+[![release](https://img.shields.io/github/v/release/dmnktoe/yl33ly-music-player?logo=semanticrelease&logoColor=fff&label=release&labelColor=000&color=0066cc&style=plastic)](https://github.com/dmnktoe/yl33ly-music-player/releases/latest)
+[![translations](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fbadges.crowdin.net%2Fyl33ly-music-player%2Flocalized.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D&label=translations&logo=crowdin&logoColor=fff&labelColor=000&color=fff&style=plastic)](https://crowdin.com/project/yl33ly-music-player)<br>
 [![swift](https://img.shields.io/badge/swift-6.2-f05138?logo=swift&logoColor=fff&labelColor=000&style=plastic)](yl33ly-music-kit/Package.swift)
-[![xcode](https://img.shields.io/badge/xcode-27-f34174?logo=xcode&logoColor=fff&labelColor=000&style=plastic)](#building)
-[![macos](https://img.shields.io/badge/macos-27-000?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
-[![ios](https://img.shields.io/badge/ios-27-000?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
-[![navidrome](https://img.shields.io/badge/navidrome-opensubsonic-f34174?labelColor=000&style=plastic)](https://www.navidrome.org)
-[![translations](https://img.shields.io/badge/translations-crowdin-f34174?logo=crowdin&logoColor=fff&labelColor=000&style=plastic)](https://crowdin.com/project/yl33ly-music-player)
+[![xcode](https://img.shields.io/badge/xcode-27-fff?logo=xcode&logoColor=fff&labelColor=000&style=plastic)](#building)
+[![macos](https://img.shields.io/badge/macos-27-fff?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
+[![ios](https://img.shields.io/badge/ios-27-fff?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
+[![navidrome](https://img.shields.io/badge/navidrome-opensubsonic-fff?labelColor=000&style=plastic)](https://www.navidrome.org)
 
 [screenshots](#screenshots) ⋆ [features](#features) ⋆ [building](#building) ⋆ [code](#code)
 
