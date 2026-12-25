@@ -86,7 +86,6 @@ struct LibraryHomeScreen: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                libraryMenu
                 Button {
                     guard !content.tracks.isEmpty else { return }
                     shuffles += 1
@@ -95,6 +94,7 @@ struct LibraryHomeScreen: View {
                     ShuffleAllLabel(app: app, isLoading: isLoading)
                 }
                 .disabled(content.tracks.isEmpty && !isLoading)
+                LibraryMenu(session: session, editsHome: true)
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: shuffles)
@@ -217,39 +217,6 @@ struct LibraryHomeScreen: View {
         case .artists: artistSpotlight
         case .artistSuggestions: artistSuggestions
         case .decades: decadeShelf
-        }
-    }
-
-    // MARK: Menu
-
-    private var libraryMenu: some View {
-        Menu("More", systemImage: "ellipsis") {
-            Section {
-                Button("New Playlist", systemImage: "music.note.list") { playlists.create() }
-                Button("New Smart Playlist", systemImage: "gearshape.2") { session.smartPlaylists.createNew() }
-            }
-            Section {
-                Button("Edit Sections", systemImage: "slider.horizontal.3") { navigator?.show(.homeSections) }
-                Button("Sync Now", systemImage: "arrow.clockwise") { app.refresh() }
-                    .disabled(app.isSynchronizing)
-                Button("Settings", systemImage: "gearshape") { navigator?.show(.settings) }
-            }
-            if app.accountList.accounts.count > 1 {
-                Section("Server") {
-                    ForEach(app.accountList.accounts, id: \.self) { account in
-                        Button {
-                            guard account != session.account else { return }
-                            Task { await app.switchTo(account) }
-                        } label: {
-                            if account == session.account {
-                                Label(app.accountList.title(for: account), systemImage: "checkmark")
-                            } else {
-                                Text(verbatim: app.accountList.title(for: account))
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -995,9 +962,7 @@ struct LibraryBrowseScreen: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink(value: MobileRoute.settings) {
-                    Label("Settings", systemImage: "gearshape")
-                }
+                LibraryMenu(session: session)
             }
         }
         .task {

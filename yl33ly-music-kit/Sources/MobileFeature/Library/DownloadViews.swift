@@ -113,7 +113,6 @@ struct DownloadsScreen: View {
         }
         .listStyle(.plain)
         .navigationTitle("Downloaded")
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: Inputs(revision: session.content.revision, downloaded: downloads.downloadedIDs)) {
             groups = await Self.groups(session.content.tracks, downloaded: downloads.downloadedIDs)
             isReady = true
