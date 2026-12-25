@@ -75,14 +75,17 @@ struct AboutWindow: View {
                 openWindow(id: ReleaseNotesWindow.id)
             } label: {
                 Label("What’s New", systemImage: "sparkles")
+                    .frame(width: Self.linkGlyphWidth)
             }
             Link(destination: Self.repositoryURL) {
                 Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
+                    .frame(width: Self.linkGlyphWidth)
             }
             Button {
                 updater.checkForUpdates()
             } label: {
                 Label("Check for Updates…", systemImage: "arrow.down.circle")
+                    .frame(width: Self.linkGlyphWidth)
             }
             .disabled(!updater.canCheck)
         }
@@ -96,6 +99,7 @@ struct AboutWindow: View {
     private static let repositoryURL = URL(string: "https://github.com/dmnktoe/yl33ly-music-player")!
     private static let width: CGFloat = 320
     private static let iconSide: CGFloat = 128
+    private static let linkGlyphWidth: CGFloat = 22
     private static let hiddenScale: CGFloat = 0.85
 }
 
