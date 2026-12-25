@@ -32,6 +32,7 @@ final class Feeder: @unchecked Sendable {
     private var isAnnounced = false
     private var hasEnded = false
     private var didReportEnd = false
+    private var interruption: (token: Int, failure: AudioPlayer.Failure)?
     private var sampleRate: Double = 44_100
     private var scheduledFrames: Int64 = 0
     private var playedFrames: Int64 = 0
@@ -70,6 +71,7 @@ final class Feeder: @unchecked Sendable {
         isAnnounced = false
         hasEnded = false
         didReportEnd = false
+        interruption = nil
         scheduledFrames = 0
         playedFrames = 0
         timeline = []
@@ -199,6 +201,7 @@ final class Feeder: @unchecked Sendable {
             for failure in output.failures {
                 continuation.yield(.failed(token: failure.token, failure.failure, wasInStream: failure.wasInStream))
             }
+            if let broken = output.interruption { interruption = broken }
             for token in output.retired {
                 continuation.yield(.retired(generation, token: token))
             }
@@ -232,6 +235,7 @@ final class Feeder: @unchecked Sendable {
             if pieces.isEmpty {
                 announceAdvances(generation)
                 reportEndIfDone(generation)
+                reportInterruptionIfDone()
             }
             condition.unlock()
 
@@ -267,6 +271,8 @@ final class Feeder: @unchecked Sendable {
         if queued == 0 {
             if hasEnded {
                 reportEndIfDone(generation)
+            } else if interruption != nil {
+                reportInterruptionIfDone()
             } else {
                 isAnnounced = false
                 isAwaitingPause = true
@@ -288,6 +294,12 @@ final class Feeder: @unchecked Sendable {
         guard hasEnded, queued == 0, !didReportEnd else { return }
         didReportEnd = true
         continuation.yield(.ended(generation))
+    }
+
+    private func reportInterruptionIfDone() {
+        guard let interruption, queued == 0 else { return }
+        self.interruption = nil
+        continuation.yield(.failed(token: interruption.token, interruption.failure, wasInStream: true))
     }
 
     private static func slice(_ buffer: AVAudioPCMBuffer, from start: Int, count: Int) -> AVAudioPCMBuffer? {
