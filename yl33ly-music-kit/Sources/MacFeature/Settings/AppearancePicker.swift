@@ -32,6 +32,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
 struct AppearancePicker: View {
     @Binding var selection: AppAppearance
+    let usesPureBlack: Bool
 
     var body: some View {
         HStack(spacing: Spacing.xl) {
@@ -41,7 +42,7 @@ struct AppearancePicker: View {
                     selection = appearance
                 } label: {
                     VStack(spacing: Spacing.xs) {
-                        AppearanceThumbnail(appearance: appearance)
+                        AppearanceThumbnail(appearance: appearance, usesPureBlack: usesPureBlack)
                             .padding(Self.ringGap)
                             .overlay {
                                 RoundedRectangle(cornerRadius: AppearanceThumbnail.radius + Self.ringGap, style: .continuous)
@@ -60,6 +61,7 @@ struct AppearancePicker: View {
         }
         .frame(maxWidth: .infinity)
         .animation(Motion.quick, value: selection)
+        .animation(Motion.quick, value: usesPureBlack)
     }
 
     private static let ringGap: CGFloat = 3
@@ -68,17 +70,18 @@ struct AppearancePicker: View {
 
 private struct AppearanceThumbnail: View {
     let appearance: AppAppearance
+    let usesPureBlack: Bool
 
     var body: some View {
         ZStack {
             switch appearance {
             case .light:
-                MiniWindow(isDark: false)
+                MiniWindow(shade: .light)
             case .dark:
-                MiniWindow(isDark: true)
+                MiniWindow(shade: dark)
             case .system:
-                MiniWindow(isDark: false)
-                MiniWindow(isDark: true)
+                MiniWindow(shade: .light)
+                MiniWindow(shade: dark)
                     .mask(alignment: .trailing) {
                         Rectangle().frame(width: Self.width / 2)
                     }
@@ -93,13 +96,39 @@ private struct AppearanceThumbnail: View {
         .accessibilityHidden(true)
     }
 
+    private var dark: MiniWindow.Shade { usesPureBlack ? .black : .dark }
+
     static let radius: CGFloat = 8
     private static let width: CGFloat = 96
     private static let height: CGFloat = 64
 }
 
 private struct MiniWindow: View {
-    let isDark: Bool
+    enum Shade {
+        case light, dark, black
+
+        var content: Double {
+            switch self {
+            case .light: 1
+            case .dark: 0.12
+            case .black: 0
+            }
+        }
+
+        var sidebar: Double {
+            switch self {
+            case .light: 0.92
+            case .dark: 0.19
+            case .black: 0.09
+            }
+        }
+
+        var ink: Color {
+            self == .light ? .black.opacity(0.18) : .white.opacity(0.3)
+        }
+    }
+
+    let shade: Shade
 
     var body: some View {
         HStack(spacing: 0) {
@@ -114,29 +143,25 @@ private struct MiniWindow: View {
                     Capsule().frame(height: Self.line)
                 }
             }
-            .foregroundStyle(ink)
+            .foregroundStyle(shade.ink)
             .padding(Self.inset)
             .frame(width: Self.sidebar)
             .frame(maxHeight: .infinity, alignment: .top)
-            .background(Color(white: isDark ? Self.darkSidebar : Self.lightSidebar))
+            .background(Color(white: shade.sidebar))
             VStack(alignment: .leading, spacing: Self.gap) {
                 Capsule()
                     .fill(Palette.accent)
                     .frame(width: Self.headline, height: Self.line)
                 ForEach(0..<Self.contentLines, id: \.self) { index in
                     Capsule()
-                        .fill(ink)
+                        .fill(shade.ink)
                         .frame(width: index.isMultiple(of: 2) ? Self.longLine : Self.shortLine, height: Self.line)
                 }
             }
             .padding(Self.inset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color(white: isDark ? Self.darkContent : Self.lightContent))
+            .background(Color(white: shade.content))
         }
-    }
-
-    private var ink: Color {
-        isDark ? .white.opacity(Self.darkInk) : .black.opacity(Self.lightInk)
     }
 
     private static let sidebar: CGFloat = 30
@@ -151,11 +176,5 @@ private struct MiniWindow: View {
     private static let headline: CGFloat = 24
     private static let longLine: CGFloat = 46
     private static let shortLine: CGFloat = 34
-    private static let lightContent = 1.0
-    private static let lightSidebar = 0.92
-    private static let darkContent = 0.12
-    private static let darkSidebar = 0.19
-    private static let lightInk = 0.18
-    private static let darkInk = 0.3
 }
 #endif

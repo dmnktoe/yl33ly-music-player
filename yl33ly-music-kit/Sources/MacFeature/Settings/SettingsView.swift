@@ -122,9 +122,10 @@ private struct AppearanceSettings: View {
     var body: some View {
         Form {
             Section {
-                AppearancePicker(selection: $appearance)
+                AppearancePicker(selection: $appearance, usesPureBlack: pureBlack)
                     .padding(.vertical, Spacing.s)
                 Toggle("Use pure black in Dark Mode", isOn: $pureBlack)
+                    .disabled(appearance == .light)
             }
             Section {
                 Toggle("Colour the player in the toolbar", isOn: $toolbarCoverColors)
