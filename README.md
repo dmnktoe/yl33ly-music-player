@@ -21,6 +21,7 @@ your own library on the device: instant, offline, gapless.
 [![macos](https://img.shields.io/badge/macos-27-000?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
 [![ios](https://img.shields.io/badge/ios-27-000?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
 [![navidrome](https://img.shields.io/badge/navidrome-opensubsonic-f34174?labelColor=000&style=plastic)](https://www.navidrome.org)
+[![translations](https://img.shields.io/badge/translations-crowdin-f34174?logo=crowdin&logoColor=fff&labelColor=000&style=plastic)](https://crowdin.com/project/yl33ly-music-player)
 
 [screenshots](#screenshots) ⋆ [features](#features) ⋆ [building](#building) ⋆ [code](#code)
 
@@ -86,7 +87,7 @@ on the mac a full library manager: home page, track table, column browser, album
 | ◎ **apple watch** | now playing with artwork, the queue, shuffle and repeat, favourites, iphone volume on the digital crown, albums, mixes, playlists and radio from your library, complications and a smart stack widget. the music plays on the iphone. not part of a release yet |
 | ◇ **outside services** | missing album tracks, artist details and pictures of suggested artists from [musicbrainz](https://musicbrainz.org) and wikimedia commons, similar artists from [listenbrainz](https://listenbrainz.org), station icons. each one has its own switch, listenbrainz is off until you turn it on |
 
-▰▱▰▱▰▱ english, with a german translation
+▰▱▰▱▰▱ english, with a german translation. more languages are welcome on [crowdin](https://crowdin.com/project/yl33ly-music-player)
 
 ## ⇝building
 
