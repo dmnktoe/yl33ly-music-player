@@ -46,7 +46,7 @@ The schemes are `yl33ly-music-mac` (Mac), `yl33ly-music` (iPhone, iPad and widge
 
 **Imports.** No umbrella re-exports: a file imports the modules it names. Reading the import block tells you which layers it touches.
 
-**App folders.** `yl33ly-music/`, `yl33ly-music-mac/`, `yl33ly-music-widgets/`, `yl33ly-music-watch/` and `yl33ly-music-watch-widgets/` hold an `@main` struct, `Info.plist`, entitlements and resources, nothing else. `yl33ly-music/` also holds what the apps share: the app icon `cd.icon`, `Assets.xcassets` and the String Catalogs.
+**App folders.** `yl33ly-music/`, `yl33ly-music-mac/`, `yl33ly-music-widgets/`, `yl33ly-music-watch/` and `yl33ly-music-watch-widgets/` hold an `@main` struct, `Info.plist`, entitlements and resources, nothing else. `yl33ly-music/` also holds what the apps share: the app icon `cd.icon`, `Assets.xcassets` and the String Catalogs. `Icons/` belongs to the iOS app alone: the earlier icons people can choose in the settings, one per case of `AppIcon`. iOS can't draw them inside the app, so the picker uses the pictures in `IconPreviews.xcassets`.
 
 **Platforms.** `MacFeature` files sit inside `#if os(macOS)`, `MobileFeature` files inside `#if os(iOS)`, `WatchFeature` files inside `#if os(watchOS)` and `WidgetFeature` files inside the platform they draw for, so `swift test` builds the whole package on a Mac. The watch app compiles only `Tokens`, `NowPlayingShare`, `WatchLink`, `WidgetFeature` and `WatchFeature`; everything else compiles for the Mac and iOS.
 

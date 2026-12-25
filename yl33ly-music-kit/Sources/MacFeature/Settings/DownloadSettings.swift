@@ -11,7 +11,7 @@ struct DownloadStorageSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("Downloaded songs", value: usage)
+            LabeledContent("Downloaded Songs", value: usage)
             LabeledContent {
                 Button("Remove All Downloads…") { isConfirmingRemoval = true }
                     .disabled(isEmpty)

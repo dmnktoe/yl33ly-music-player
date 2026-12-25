@@ -86,7 +86,6 @@ struct LibraryHomeScreen: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                libraryMenu
                 Button {
                     guard !content.tracks.isEmpty else { return }
                     shuffles += 1
@@ -95,6 +94,7 @@ struct LibraryHomeScreen: View {
                     ShuffleAllLabel(app: app, isLoading: isLoading)
                 }
                 .disabled(content.tracks.isEmpty && !isLoading)
+                LibraryMenu(session: session, editsHome: true)
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: shuffles)
@@ -217,39 +217,6 @@ struct LibraryHomeScreen: View {
         case .artists: artistSpotlight
         case .artistSuggestions: artistSuggestions
         case .decades: decadeShelf
-        }
-    }
-
-    // MARK: Menu
-
-    private var libraryMenu: some View {
-        Menu("More", systemImage: "ellipsis") {
-            Section {
-                Button("New Playlist", systemImage: "music.note.list") { playlists.create() }
-                Button("New Smart Playlist", systemImage: "gearshape.2") { session.smartPlaylists.createNew() }
-            }
-            Section {
-                Button("Edit Sections", systemImage: "slider.horizontal.3") { navigator?.show(.homeSections) }
-                Button("Sync Now", systemImage: "arrow.clockwise") { app.refresh() }
-                    .disabled(app.isSynchronizing)
-                Button("Settings", systemImage: "gearshape") { navigator?.show(.settings) }
-            }
-            if app.accountList.accounts.count > 1 {
-                Section("Server") {
-                    ForEach(app.accountList.accounts, id: \.self) { account in
-                        Button {
-                            guard account != session.account else { return }
-                            Task { await app.switchTo(account) }
-                        } label: {
-                            if account == session.account {
-                                Label(app.accountList.title(for: account), systemImage: "checkmark")
-                            } else {
-                                Text(verbatim: app.accountList.title(for: account))
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -385,7 +352,7 @@ struct LibraryHomeScreen: View {
                 )
             }
             .buttonStyle(PressStyle())
-            .overlay(alignment: .bottomLeading) {
+            .overlay(alignment: .bottomTrailing) {
                 ContinueListeningButton(playback: session.playback, album: album)
             }
             .albumContextMenu(album, covers: session.covers) { albumActions(album) }
@@ -995,9 +962,7 @@ struct LibraryBrowseScreen: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink(value: MobileRoute.settings) {
-                    Label("Settings", systemImage: "gearshape")
-                }
+                LibraryMenu(session: session)
             }
         }
         .task {
@@ -1115,14 +1080,14 @@ private struct ContinueListeningButton: View {
     private var isPlaying: Bool { playback.isPlaying(albumID: album.id) }
 
     var body: some View {
-        CardPlayButton(
+        GlassPlayButton(
             isPlaying: isPlaying,
-            label: isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)")
+            label: isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)"),
+            diameter: ContinueListeningCard.playSide
         ) {
             playback.continueListening(to: album.id)
         }
-        .padding(.leading, ContinueListeningCard.actionLeading)
-        .padding(.bottom, ContinueListeningCard.inset - CardPlayButton.touchInset)
+        .padding(ContinueListeningCard.inset)
     }
 }
 
@@ -1154,24 +1119,19 @@ struct ContinueListeningCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                Spacer(minLength: Spacing.m)
-                Color.clear
-                    .frame(height: CardPlayButton.height)
             }
-            .frame(minHeight: Self.coverSide)
+            .padding(.trailing, Self.playSide)
             Spacer(minLength: 0)
         }
-        .padding(Self.inset)
+        .padding(Self.inset - CoverGlassCard.rim)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-        .contentShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
+        .modifier(CoverGlassCard(coverID: coverID, covers: covers, cornerRadius: Self.cornerRadius))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 
     static let inset: CGFloat = Spacing.l
-    static let actionLeading: CGFloat = inset + coverSide + gap
+    static let playSide: CGFloat = 44
     private static let gap: CGFloat = Spacing.l
     private static let cornerRadius: CGFloat = Radius.artwork + inset
     private static let coverSide: CGFloat = 112

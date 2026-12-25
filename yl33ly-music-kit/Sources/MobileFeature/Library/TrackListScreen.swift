@@ -138,7 +138,7 @@ struct TrackListScreen: View {
             }
             if let id = smartPlaylistID {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Edit") { session.smartPlaylists.edit(id) }
+                    Button("Edit", systemImage: "slider.horizontal.3") { session.smartPlaylists.edit(id) }
                 }
             }
         }

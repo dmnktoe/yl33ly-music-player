@@ -78,7 +78,7 @@ struct FavoritesScreen: View {
         .toolbar {
             if !rows.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu("Sort", systemImage: "line.3.horizontal.decrease") {
+                    Menu("Sort", systemImage: "arrow.up.arrow.down") {
                         Picker("Sort By", selection: $storedOrder) {
                             ForEach(Order.allCases) { order in
                                 Text(order.title).tag(order.rawValue)
@@ -137,7 +137,7 @@ struct FavoritesScreen: View {
                 guard let start = ids.firstIndex(of: cards[index].id) else { return }
                 playback.play(trackIDs: ids, startAt: start)
             }
-            FavoritesHeadline(summary: summary, count: rows.count, alignment: .center, showsEyebrow: false)
+            FavoritesHeadline(summary: summary, alignment: .center)
                 .padding(.horizontal, Self.margin)
             PlayShuffleButtons(
                 emphasis: .tinted(Palette.favorite),

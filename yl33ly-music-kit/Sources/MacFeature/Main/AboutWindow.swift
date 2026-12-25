@@ -33,7 +33,15 @@ struct AboutWindow: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            links
+            VStack(spacing: Spacing.s) {
+                links
+                if let newVersion = updater.newVersion {
+                    Text("New version available (\(newVersion))")
+                        .font(.callout)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+            }
             VStack(spacing: Spacing.xxs) {
                 Link(destination: Self.websiteURL) {
                     Text(verbatim: "httpjpg.com")
@@ -50,6 +58,7 @@ struct AboutWindow: View {
         .padding(.horizontal, Spacing.xxl)
         .frame(width: Self.width)
         .onAppear {
+            updater.lookForUpdate()
             guard !isRevealed else { return }
             if reduceMotion {
                 isRevealed = true
@@ -81,18 +90,31 @@ struct AboutWindow: View {
                 Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
                     .frame(width: Self.linkGlyphWidth)
             }
-            Button {
-                updater.checkForUpdates()
-            } label: {
-                Label("Check for Updates…", systemImage: "arrow.down.circle")
-                    .frame(width: Self.linkGlyphWidth)
-            }
-            .disabled(!updater.canCheck)
+            updateButton
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.glass)
         .controlSize(.large)
         .help(Text("What’s New, Source Code, Check for Updates…"))
+    }
+
+    @ViewBuilder
+    private var updateButton: some View {
+        let button = Button {
+            updater.checkForUpdates()
+        } label: {
+            Label(updater.newVersion == nil ? "Check for Updates…" : "Update Available", systemImage: "arrow.down.circle")
+                .frame(width: Self.linkGlyphWidth)
+        }
+        .disabled(!updater.canCheck)
+        if updater.newVersion != nil {
+            button
+                .buttonStyle(.glassProminent)
+                .tint(Palette.control)
+                .help(Text("Update Available"))
+        } else {
+            button
+        }
     }
 
     private static let websiteURL = URL(string: "https://httpjpg.com")!

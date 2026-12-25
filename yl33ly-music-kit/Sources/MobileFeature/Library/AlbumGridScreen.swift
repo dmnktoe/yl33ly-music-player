@@ -41,36 +41,15 @@ struct AlbumGridScreen: View {
         }
     }
 
-    nonisolated enum Layout: String, Sendable {
-        case grid, list
-
-        var toggled: Layout { self == .grid ? .list : .grid }
-
-        var toggleTitle: String {
-            switch self {
-            case .grid: String(localized: "Show as List")
-            case .list: String(localized: "Show as Grid")
-            }
-        }
-
-        var toggleSymbol: String {
-            switch self {
-            case .grid: "list.bullet"
-            case .list: "square.grid.2x2"
-            }
-        }
-    }
-
     let session: AppModel.Session
     let title: String
     let scope: Scope
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage(SettingsKey.mobileAlbumColumns) private var compactColumns = GridColumns.automatic
     @AppStorage(SettingsKey.mobileAlbumColumnsRegular) private var regularColumns = GridColumns.automatic
     @AppStorage(SettingsKey.mobileAlbumOrder) private var storedOrder = Order.artist.rawValue
-    @AppStorage(SettingsKey.mobileAlbumLayout) private var storedLayout = Layout.grid.rawValue
+    @AppStorage(SettingsKey.mobileAlbumLayout) private var layout = CollectionLayout.grid
     @State private var albums: [AlbumRow] = []
     @State private var guests: [TrackRow] = []
     @State private var sections: [LetterSection<AlbumRow>] = []
@@ -95,7 +74,6 @@ struct AlbumGridScreen: View {
     }
 
     private var order: Order { Order(rawValue: storedOrder) ?? .artist }
-    private var layout: Layout { Layout(rawValue: storedLayout) ?? .grid }
     private var playback: Playback { session.playback }
 
     private static let adaptiveColumns = [
@@ -132,7 +110,7 @@ struct AlbumGridScreen: View {
                 if let key = scope.artistKey {
                     artistMenu(key: key)
                 } else {
-                    layoutButton
+                    LayoutButton(layout: $layout)
                     Menu("Sort", systemImage: "arrow.up.arrow.down") { orderPicker }
                 }
             }
@@ -258,20 +236,12 @@ struct AlbumGridScreen: View {
                 .disabled(albums.isEmpty && guests.isEmpty)
             }
             Section {
-                layoutButton
+                LayoutButton(layout: $layout)
                 orderPicker
                     .pickerStyle(.menu)
             }
         }
         .tint(heroCoverID == nil ? nil : Color.primary)
-    }
-
-    private var layoutButton: some View {
-        Button(layout.toggleTitle, systemImage: layout.toggleSymbol) {
-            withAnimation(reduceMotion ? nil : Motion.standard) {
-                storedLayout = layout.toggled.rawValue
-            }
-        }
     }
 
     private var orderPicker: some View {

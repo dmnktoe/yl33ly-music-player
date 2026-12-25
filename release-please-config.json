@@ -19,6 +19,8 @@
         "yl33ly-music-widgets",
         "yl33ly-music-watch",
         "yl33ly-music-watch-widgets",
+        "yl33ly-music/IconPreviews.xcassets",
+        "yl33ly-music/Icons",
         "yl33ly-music/Info.plist",
         "yl33ly-music/yl33ly-music.entitlements",
         "yl33ly-music/yl33lyMusicApp.swift",
