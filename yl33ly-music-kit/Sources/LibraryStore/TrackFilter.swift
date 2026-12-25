@@ -91,7 +91,6 @@ public struct ColumnBrowser: Sendable {
         }
         var primaryKeys = Set(known.keys)
         for track in tracks {
-            // Ordered credits have no explicit guest role. Keep leads on compilations too.
             if let lead = track.artistCredits.first { primaryKeys.insert(lead.key) }
             for credit in track.artistCredits where credit.key != track.albumArtistKey && ArtistKey.serverID(credit.key) != nil {
                 if known[credit.key] == nil {

@@ -18,10 +18,10 @@ struct Sidebar: View {
     @State private var servers = ServerManagement()
     @AppStorage(SettingsKey.trackSortField) private var trackSortField = TrackSortField.albumArtist
     @AppStorage(SettingsKey.trackSortAscending) private var trackSortAscending = true
-    @AppStorage("sidebarArtworkExpanded") private var isArtworkExpanded = true
-    @AppStorage("sidebarShowsSmartPlaylists") private var showsSmartPlaylists = true
-    @AppStorage("sidebarShowsPlaylists") private var showsPlaylists = true
-    @AppStorage("sidebarShowsMixes") private var showsMixes = true
+    @AppStorage(SettingsKey.sidebarArtworkExpanded) private var isArtworkExpanded = true
+    @AppStorage(SettingsKey.sidebarShowsSmartPlaylists) private var showsSmartPlaylists = true
+    @AppStorage(SettingsKey.sidebarShowsPlaylists) private var showsPlaylists = true
+    @AppStorage(SettingsKey.sidebarShowsMixes) private var showsMixes = true
     @AppStorage(SettingsKey.showMadeForYou, store: AppProfile.defaults) private var showsMadeForYou = true
     @Environment(\.undoManager) private var undoManager
 

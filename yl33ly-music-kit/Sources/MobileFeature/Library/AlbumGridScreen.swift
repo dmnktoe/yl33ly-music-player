@@ -69,7 +69,7 @@ struct AlbumGridScreen: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage(SettingsKey.mobileAlbumColumns) private var compactColumns = GridColumns.automatic
     @AppStorage(SettingsKey.mobileAlbumColumnsRegular) private var regularColumns = GridColumns.automatic
-    @AppStorage("mobileAlbumOrder") private var storedOrder = Order.artist.rawValue
+    @AppStorage(SettingsKey.mobileAlbumOrder) private var storedOrder = Order.artist.rawValue
     @AppStorage(SettingsKey.mobileAlbumLayout) private var storedLayout = Layout.grid.rawValue
     @State private var albums: [AlbumRow] = []
     @State private var guests: [TrackRow] = []

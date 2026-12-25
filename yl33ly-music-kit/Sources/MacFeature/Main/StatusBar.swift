@@ -29,7 +29,6 @@ struct StatusBar: View {
     @FocusState private var isFilterFocused: Bool
 
     private static let inset = Spacing.s
-    // Both window footers put a native divider above this content area.
     static let contentHeight = FilterField.height + 2 * Spacing.xs
 
     static func artistCount(_ count: Int, isLoaded: Bool) -> String {

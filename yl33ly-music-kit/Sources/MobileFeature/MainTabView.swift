@@ -223,7 +223,6 @@ struct MainTabView: View {
             return
         }
         guard request.serverID == session.library.location.serverID else { return }
-        // Cold launch may still be reading the library or restoring the saved queue.
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: .seconds(15))
         while !Task.isCancelled, clock.now < deadline {

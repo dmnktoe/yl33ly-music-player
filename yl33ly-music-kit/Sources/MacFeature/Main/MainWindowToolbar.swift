@@ -39,7 +39,6 @@ struct MainWindowToolbar: View {
                 .layoutPriority(-1)
             }
             .onChange(of: proxy.size.width, initial: true) { previous, width in
-                // The outer proposal is independent of the selected mode and the animated controls.
                 let next = width >= (expanded ? 1060 : 1120)
                 guard next != expanded else { return }
                 withAnimation(reduceMotion || previous == width ? nil : .smooth(duration: 0.22)) {

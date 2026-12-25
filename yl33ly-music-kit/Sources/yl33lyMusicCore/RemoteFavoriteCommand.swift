@@ -15,7 +15,6 @@ nonisolated struct RemoteFavoriteItem: Equatable, Sendable {
 import MediaPlayer
 import Observation
 
-/// Owns only the Like command. Dislike would express a different preference.
 @MainActor
 final class RemoteFavoriteCommand {
     private let command = MPRemoteCommandCenter.shared().likeCommand
@@ -41,7 +40,6 @@ final class RemoteFavoriteCommand {
 
     private func observe() {
         guard !stopped else { return }
-        // Read the live library row, including optimistic edits and reloads after failure.
         let item = withObservationTracking {
             current()
         } onChange: { [weak self] in
@@ -64,8 +62,6 @@ final class RemoteFavoriteCommand {
         command.isEnabled = item != nil
     }
 
-    // MediaPlayer may invoke the callback off the main actor. Bind the target
-    // to this track before dispatching and reject events from an old session.
     private func register(id: String, generation: Int) -> Any {
         command.addTarget { @Sendable [weak self] event in
             guard let event = event as? MPFeedbackCommandEvent else { return .commandFailed }

@@ -96,7 +96,6 @@ public actor AudioPlayer {
         let delegateQueue = OperationQueue()
         delegateQueue.name = "yl33lyMusic.audio.streaming"
         delegateQueue.maxConcurrentOperationCount = 1
-        // Playback deck threads wait for these callbacks when opening or reading a stream.
         delegateQueue.qualityOfService = .userInitiated
         return URLSession(configuration: configuration, delegate: nil, delegateQueue: delegateQueue)
     }
