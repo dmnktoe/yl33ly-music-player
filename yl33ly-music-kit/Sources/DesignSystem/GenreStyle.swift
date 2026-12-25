@@ -63,8 +63,10 @@ public struct GenreStyle: Sendable, Equatable {
         Family(["metal", "grindcore", "deathcore", "djent"], "flame.fill", "bolt.fill", 0.99),
         Family(["funk", "disco", "boogie"], "figure.dance", "sparkles", 0.86),
         Family(["ambient", "chill", "lo fi", "lofi", "downtempo", "new age", "meditat", "trip hop", "drone"], "moon.stars.fill", "cloud.fill", 0.7),
+        Family(["dubstep", "brostep", "riddim"], "speaker.wave.3.fill", "bolt.fill", 0.74),
+        Family(["house"], "house.fill", "music.note", 0.58),
         Family(
-            ["house", "techno", "trance", "dance", " edm ", "dubstep", "drum and bass", "drum bass", " dnb ", "jungle", "breakbeat",
+            ["techno", "trance", "dance", " edm ", "dubstep", "drum and bass", "drum bass", " dnb ", "jungle", "breakbeat",
              "hardstyle", "rave", "club"],
             "hifispeaker.2.fill", "waveform", 0.64
         ),

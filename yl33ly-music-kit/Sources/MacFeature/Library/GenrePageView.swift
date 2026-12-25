@@ -23,10 +23,6 @@ struct GenrePageView: View {
         var genre: String
     }
 
-    private static let artworkHeight: CGFloat = 132
-    private static let titleSize: CGFloat = 40
-    private static let buttonsWidth: CGFloat = 260
-
     private var playback: Playback { session.playback }
 
     var body: some View {
@@ -47,43 +43,26 @@ struct GenrePageView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: Spacing.xl) {
+        HStack(alignment: .bottom, spacing: Spacing.xxl) {
             GenreArtworkView(genre: genre)
-                .frame(height: Self.artworkHeight)
+                .frame(height: PlaylistHeader.artworkSide)
                 .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
-                .elevation(.tile)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Genre")
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text(verbatim: genre)
-                    .font(.system(size: Self.titleSize, weight: .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .textSelection(.enabled)
-                Text(summary.isReady ? counts : " ")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                PlayShuffleButtons(
-                    emphasis: .neutral,
-                    play: { PagePlayback.play(summary.trackIDs, with: playback) },
-                    shuffle: { PagePlayback.shuffle(summary.trackIDs, with: playback) }
-                )
-                .frame(width: Self.buttonsWidth)
-                .padding(.top, Spacing.s)
-                .disabled(summary.trackIDs.isEmpty)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+                .elevation(.artwork)
+            PlaylistHeaderText(
+                kicker: String(localized: "Genre"), title: genre, details: summary.isReady ? counts : " ",
+                accent: .primary, trackIDs: summary.trackIDs, playback: playback
+            )
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, Spacing.xxl)
-        .padding(.vertical, Spacing.xl)
+        .modifier(DetailHeaderInsets())
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var counts: String {
         let count = summary.albumCount
         let albums = count == 1 ? String(localized: "1 album") : String(localized: "\(count.formatted()) albums")
         return [albums, Formats.songCount(summary.trackIDs.count), Formats.totalDuration(seconds: summary.duration)]
-            .joined(separator: ", ")
+            .joined(separator: " · ")
     }
 
     private func reveal(_ selection: BrowserSelection) {
