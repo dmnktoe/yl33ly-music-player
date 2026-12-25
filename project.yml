@@ -47,7 +47,7 @@ targets:
     info:
       path: yl33ly-music/Info.plist
       properties:
-        CFBundleDisplayName: NaviTunes
+        CFBundleDisplayName: yl33ly Music
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.music
@@ -101,7 +101,7 @@ targets:
     info:
       path: yl33ly-music-widgets/Info.plist
       properties:
-        CFBundleDisplayName: NaviTunes
+        CFBundleDisplayName: yl33ly Music
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -192,8 +192,7 @@ targets:
     info:
       path: yl33ly-music-mac/Info.plist
       properties:
-        CFBundleDisplayName: NaviTunes
-        CFBundleName: NaviTunes
+        CFBundleDisplayName: yl33ly Music
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.music
