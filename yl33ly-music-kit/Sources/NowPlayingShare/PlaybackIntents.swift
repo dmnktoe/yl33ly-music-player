@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) || os(watchOS)
 import AppIntents
 
 public enum PlaybackRemoteCommand: Sendable, Equatable {

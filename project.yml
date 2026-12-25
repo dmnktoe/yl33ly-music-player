@@ -3,6 +3,7 @@ options:
   deploymentTarget:
     macOS: "27.0"
     iOS: "27.0"
+    watchOS: "27.0"
   createIntermediateGroups: true
   developmentLanguage: en
   fileTypes:
@@ -34,6 +35,8 @@ targets:
       - package: yl33ly-music-kit
         product: MobileFeature
       - target: yl33ly-music-widgets
+        embed: true
+      - target: yl33ly-music-watch
         embed: true
     configFiles:
       Debug: Config/iOS.xcconfig
@@ -97,6 +100,64 @@ targets:
         CFBundleDisplayName: NaviTunes
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  yl33ly-music-watch:
+    type: application
+    scheme: {}
+    platform: watchOS
+    sources:
+      - path: yl33ly-music-watch
+        excludes:
+          - Info.plist
+      - path: yl33ly-music/cd.icon
+      - path: yl33ly-music/Assets.xcassets
+    dependencies:
+      - package: yl33ly-music-kit
+        product: WatchFeature
+      - target: yl33ly-music-watch-widgets
+        embed: true
+    configFiles:
+      Debug: Config/Watch.xcconfig
+      Release: Config/Watch.xcconfig
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "4"
+    info:
+      path: yl33ly-music-watch/Info.plist
+      properties:
+        CFBundleDisplayName: yl33ly Music
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, de]
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: dev.yl33ly.Music
+
+  yl33ly-music-watch-widgets:
+    type: app-extension
+    scheme: {}
+    platform: watchOS
+    sources:
+      - path: yl33ly-music-watch-widgets
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: yl33ly-music-kit
+        product: WidgetFeature
+    configFiles:
+      Debug: Config/WatchWidgets.xcconfig
+      Release: Config/WatchWidgets.xcconfig
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "4"
+    info:
+      path: yl33ly-music-watch-widgets/Info.plist
+      properties:
+        CFBundleDisplayName: yl33ly Music
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, de]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 

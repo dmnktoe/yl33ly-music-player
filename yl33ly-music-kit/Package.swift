@@ -10,7 +10,7 @@ let appLayer: [SwiftSetting] = [
 let package = Package(
     name: "yl33ly-music-kit",
     defaultLocalization: "en",
-    platforms: [.macOS("27.0"), .iOS("27.0")],
+    platforms: [.macOS("27.0"), .iOS("27.0"), .watchOS("27.0")],
     products: [
         .library(name: "Tokens", targets: ["Tokens"]),
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
@@ -21,6 +21,7 @@ let package = Package(
         .library(name: "MacFeature", targets: ["MacFeature"]),
         .library(name: "MobileFeature", targets: ["MobileFeature"]),
         .library(name: "WidgetFeature", targets: ["WidgetFeature"]),
+        .library(name: "WatchFeature", targets: ["WatchFeature"]),
     ],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.11.0"),
@@ -46,6 +47,8 @@ let package = Package(
 
         .target(name: "NowPlayingShare"),
 
+        .target(name: "WatchLink", dependencies: ["NowPlayingShare"]),
+
         // MARK: - App layers
 
         .target(
@@ -67,6 +70,7 @@ let package = Package(
             name: "MobileFeature",
             dependencies: [
                 "yl33lyMusicCore", "DesignSystem", "Tokens", "LibraryStore", "NavidromeKit", "AudioEngine", "NowPlayingShare",
+                "WatchLink",
                 .product(name: "MarqueeLabel", package: "MarqueeLabel", condition: .when(platforms: [.iOS])),
                 .product(name: "LNPopupUI-Static", package: "LNPopupUI", condition: .when(platforms: [.iOS])),
             ],
@@ -77,6 +81,13 @@ let package = Package(
             name: "WidgetFeature",
             dependencies: ["Tokens", "NowPlayingShare"],
             resources: [.process("Resources")]
+        ),
+
+        .target(
+            name: "WatchFeature",
+            dependencies: ["Tokens", "NowPlayingShare", "WatchLink"],
+            resources: [.process("Resources")],
+            swiftSettings: appLayer
         ),
 
         // MARK: - Tests
@@ -96,6 +107,7 @@ let package = Package(
         .testTarget(name: "MacFeatureTests", dependencies: ["MacFeature"]),
         .testTarget(name: "yl33lyMusicCoreTests", dependencies: ["yl33lyMusicCore"]),
         .testTarget(name: "NowPlayingShareTests", dependencies: ["NowPlayingShare"]),
+        .testTarget(name: "WatchLinkTests", dependencies: ["WatchLink", "NowPlayingShare"]),
     ],
     swiftLanguageModes: [.v6]
 )

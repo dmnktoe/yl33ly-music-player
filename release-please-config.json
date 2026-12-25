@@ -13,12 +13,19 @@
       "exclude-paths": [
         "yl33ly-music-kit/Sources/MobileFeature",
         "yl33ly-music-kit/Sources/WidgetFeature",
+        "yl33ly-music-kit/Sources/WatchFeature",
+        "yl33ly-music-kit/Sources/WatchLink",
+        "yl33ly-music-kit/Tests/WatchLinkTests",
         "yl33ly-music-widgets",
+        "yl33ly-music-watch",
+        "yl33ly-music-watch-widgets",
         "yl33ly-music/Info.plist",
         "yl33ly-music/yl33ly-music.entitlements",
         "yl33ly-music/yl33lyMusicApp.swift",
         "Config/iOS.xcconfig",
-        "Config/Widgets.xcconfig"
+        "Config/Widgets.xcconfig",
+        "Config/Watch.xcconfig",
+        "Config/WatchWidgets.xcconfig"
       ],
       "changelog-sections": [
         { "type": "feat", "section": "What’s New" },

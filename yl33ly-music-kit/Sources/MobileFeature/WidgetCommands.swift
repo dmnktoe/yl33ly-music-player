@@ -11,7 +11,7 @@ enum WidgetCommands {
         }
     }
 
-    private static func run(_ command: PlaybackRemoteCommand, app: AppModel) async {
+    static func run(_ command: PlaybackRemoteCommand, app: AppModel) async {
         NowPlayingWidgetPublisher.shared.start(app: app)
         await app.start()
         guard let session = await loadedSession(app) else { return }
@@ -52,7 +52,7 @@ enum WidgetCommands {
         return true
     }
 
-    private static func loadedSession(_ app: AppModel) async -> AppModel.Session? {
+    static func loadedSession(_ app: AppModel) async -> AppModel.Session? {
         for _ in 0..<attempts {
             if let session = app.session, session.content.isLoaded { return session }
             if app.stage == .needsSetup { return nil }

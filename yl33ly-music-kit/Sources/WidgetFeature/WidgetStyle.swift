@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) || os(watchOS)
 import NowPlayingShare
 import SwiftUI
 import Tokens

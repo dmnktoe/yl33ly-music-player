@@ -1,0 +1,8 @@
+#include "Shared.xcconfig"
+
+PRODUCT_NAME = yl33lyMusicWatchWidgets
+PRODUCT_BUNDLE_IDENTIFIER = dev.yl33ly.Music.watchkitapp.Widgets
+
+TARGETED_DEVICE_FAMILY = 4
+
+CODE_SIGN_ENTITLEMENTS = yl33ly-music-watch-widgets/yl33ly-music-watch-widgets.entitlements

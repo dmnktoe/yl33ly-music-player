@@ -29,6 +29,26 @@ nonisolated enum WidgetArtwork {
         return await render(data, sizes: sizes)
     }
 
+    struct Scaled: Sendable {
+        var jpeg: Data
+        var tint: WidgetTint?
+    }
+
+    @concurrent
+    static func scaled(_ data: Data, pixels: Int) async -> Scaled? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = thumbnail(source, pixels: pixels),
+              let jpeg = jpeg(image, quality: compactQuality) else { return nil }
+        let sample = thumbnail(source, pixels: sampleSide * sampleScale)
+        return Scaled(jpeg: jpeg, tint: sample.flatMap(dominantTint))
+    }
+
+    @concurrent
+    static func scaled(_ image: CGImage, pixels: Int) async -> Scaled? {
+        guard let data = jpeg(image) else { return nil }
+        return await scaled(data, pixels: pixels)
+    }
+
     private static func thumbnail(_ source: CGImageSource, pixels: Int) -> CGImage? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -38,10 +58,10 @@ nonisolated enum WidgetArtwork {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    private static func jpeg(_ image: CGImage) -> Data? {
+    private static func jpeg(_ image: CGImage, quality: Double = jpegQuality) -> Data? {
         let output = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
-        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: jpegQuality] as CFDictionary)
+        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return output as Data
     }
@@ -104,5 +124,6 @@ nonisolated enum WidgetArtwork {
     private static let minimumBrightness = 0.15
     private static let minimumWeight = 0.015
     private static let jpegQuality = 0.85
+    private static let compactQuality = 0.72
 }
 #endif

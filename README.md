@@ -11,7 +11,7 @@
 
 **swiftui · swiftdata · avaudioengine · xcodegen**
 
-native [navidrome](https://www.navidrome.org) client for mac, iphone and ipad.<br>
+native [navidrome](https://www.navidrome.org) client for mac, iphone, ipad and apple watch.<br>
 your own library on the device: instant, offline, gapless.
 
 [![ci](https://img.shields.io/github/actions/workflow/status/dmnktoe/yl33ly-music-player/ci.yml?branch=main&logo=github&logoColor=fff&label=ci&labelColor=000&style=plastic)](https://github.com/dmnktoe/yl33ly-music-player/actions/workflows/ci.yml)
@@ -30,7 +30,7 @@ your own library on the device: instant, offline, gapless.
 
 ( o.o ) ·° ⋆ a navidrome client in the spirit of itunes. the library lives on the device: browsing, sorting and searching stay instant, even when the server is gone. audio streams through its own engine, gapless and crossfaded.
 
-on the mac a full library manager: home page, track table, column browser, album grid, cover flow, mini player, menu bar player. on iphone and ipad a player with the artwork behind everything and the queue shared with the mac.
+on the mac a full library manager: home page, track table, column browser, album grid, cover flow, mini player, menu bar player. on iphone and ipad a player with the artwork behind everything and the queue shared with the mac. on the apple watch the library and the controls for what the iphone plays.
 
 ## ⇝screenshots
 
@@ -83,6 +83,7 @@ on the mac a full library manager: home page, track table, column browser, album
 | ♪ **playback** | gapless, crossfade, replaygain, ten-band equalizer, queue shared with the server, lyrics, internet radio, endless mix with similar songs, scrobbling to navidrome |
 | ◆ **mac** | track table, column browser, album grid, cover flow, mini player, menu bar player, get info, duplicate and gap checks, a shortcut for everything, updates through [sparkle](https://sparkle-project.org) |
 | ♥ **iphone and ipad** | tabs and home sections you arrange yourself, full player, a queue you can reorder, background audio, airplay, home screen quick actions, now playing and most played widgets. not part of a release yet |
+| ◎ **apple watch** | now playing with artwork, the queue, shuffle and repeat, favourites, iphone volume on the digital crown, albums, mixes, playlists and radio from your library, complications and a smart stack widget. the music plays on the iphone. not part of a release yet |
 | ◇ **outside services** | missing album tracks, artist details and pictures of suggested artists from [musicbrainz](https://musicbrainz.org) and wikimedia commons, similar artists from [listenbrainz](https://listenbrainz.org), station icons. each one has its own switch, listenbrainz is off until you turn it on |
 
 ▰▱▰▱▰▱ english, with a german translation
@@ -97,7 +98,7 @@ scripts/generate.sh
 open yl33ly-music.xcodeproj
 ```
 
-the schemes are `yl33ly-music-mac` (macos) and `yl33ly-music` (iphone and ipad). the tests need no network:
+the schemes are `yl33ly-music-mac` (macos), `yl33ly-music` (iphone and ipad, with the watch app inside) and `yl33ly-music-watch` (the watch app alone). the tests need no network:
 
 ```bash
 scripts/test.sh
@@ -109,7 +110,8 @@ the app folders hold an entry point and resources. all real code lives in the lo
 
 | module | contents |
 |---|---|
-| `MacFeature`, `MobileFeature`, `WidgetFeature` | the mac app, the ios app and the widgets |
+| `MacFeature`, `MobileFeature`, `WidgetFeature`, `WatchFeature` | the mac app, the ios app, the widgets and the watch app |
+| `WatchLink`, `NowPlayingShare` | what the iphone exchanges with the watch and with its widgets |
 | `yl33lyMusicCore` | app state both apps share: session, library in memory, playback, playlists |
 | `DesignSystem`, `Tokens` | shared views and their spacing, sizes and timings |
 | `LibraryStore` | the swiftdata mirror, sync, cover cache, sorting and filtering, edits, downloads |

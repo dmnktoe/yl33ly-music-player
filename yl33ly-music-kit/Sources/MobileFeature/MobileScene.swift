@@ -15,6 +15,7 @@ public struct MobileScene: Scene {
             UIImpactFeedbackGenerator(style: adding ? .medium : .light).impactOccurred()
         }
         WidgetCommands.install(app: app)
+        WatchBridge.shared.start(app: app)
         do {
             try PlaybackSession.configure()
         } catch {
