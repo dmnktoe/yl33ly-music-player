@@ -25,6 +25,9 @@ struct AboutScreen: View {
             Section("App") {
                 CopyableRow(title: String(localized: "Version"), value: AppProfile.version)
                 CopyableRow(title: String(localized: "Build"), value: AppProfile.build)
+                NavigationLink("Release Notes") {
+                    ReleaseNotesScreen()
+                }
             }
 
             Section("Server") {
@@ -45,10 +48,6 @@ struct AboutScreen: View {
             }
 
             Section("Links") {
-                ExternalLinkRow(
-                    title: String(localized: "Release Notes"), systemImage: "doc.text.fill", color: .gray,
-                    destination: AppProfile.releaseNotesURL
-                )
                 ExternalLinkRow(
                     title: String(localized: "Report a Problem"), systemImage: "ladybug.fill", color: .red,
                     destination: AppProfile.issuesURL

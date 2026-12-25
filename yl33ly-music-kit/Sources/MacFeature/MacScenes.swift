@@ -117,6 +117,17 @@ public struct MacScenes: Scene {
         .defaultPosition(.center)
         .commandsRemoved()
 
+        Window("Release Notes", id: ReleaseNotesWindow.id) {
+            ReleaseNotesWindow()
+                .tint(Palette.accent)
+        }
+        .defaultAppStorage(AppProfile.defaults)
+        .defaultSize(width: 540, height: 660)
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(.suppressed)
+        .defaultPosition(.center)
+        .commandsRemoved()
+
         Settings {
             SettingsView()
                 .environment(app)

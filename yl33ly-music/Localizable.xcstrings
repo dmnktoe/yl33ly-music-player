@@ -931,6 +931,16 @@
         }
       }
     },
+    "All Release Notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Versionshinweise"
+          }
+        }
+      }
+    },
     "All Rules" : {
       "localizations" : {
         "de" : {
@@ -1171,6 +1181,16 @@
         }
       }
     },
+    "Continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        }
+      }
+    },
     "Couldn’t load the album’s release information." : {
       "localizations" : {
         "de" : {
@@ -1351,6 +1371,16 @@
         }
       }
     },
+    "Faster" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneller"
+          }
+        }
+      }
+    },
     "favorite" : {
       "localizations" : {
         "de" : {
@@ -1387,6 +1417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ähnliche Titel werden gesucht …"
+          }
+        }
+      }
+    },
+    "Fixes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlerbehebungen"
           }
         }
       }
@@ -1467,6 +1507,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In der Tab-Leiste"
+          }
+        }
+      }
+    },
+    "Installed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiert"
           }
         }
       }
@@ -1687,6 +1737,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Benötigt ListenBrainz. Künstlerseiten zeigen ähnliche Künstler auch ohne die Vorschläge auf Start."
+          }
+        }
+      }
+    },
+    "New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
           }
         }
       }
@@ -7951,6 +8011,16 @@
         }
       }
     },
+    "View on GitHub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf GitHub ansehen"
+          }
+        }
+      }
+    },
     "View Options" : {
       "localizations" : {
         "de" : {
@@ -8017,6 +8087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neuigkeiten"
+          }
+        }
+      }
+    },
+    "What’s New in\n**yl33ly Music**" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu in\n**yl33ly Music**"
           }
         }
       }

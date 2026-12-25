@@ -11,10 +11,7 @@ public enum AppProfile {
 
     public static let issuesURL = URL(string: "https://github.com/dmnktoe/yl33ly-music-player/issues")!
 
-    public static var releaseNotesURL: URL {
-        URL(string: "https://github.com/dmnktoe/yl33ly-music-player/releases/tag/v\(version)")
-            ?? URL(string: "https://github.com/dmnktoe/yl33ly-music-player/releases")!
-    }
+    public static let releasesURL = URL(string: "https://github.com/dmnktoe/yl33ly-music-player/releases")!
 
     public static let name: String? = {
         #if DEBUG
@@ -73,6 +70,7 @@ public enum SettingsKey {
     public static let accountNames = "accountNames"
     public static let syncOnActivate = "syncOnActivate"
     public static let historyStart = "historyStart"
+    public static let whatsNewVersion = "whatsNewVersion"
     public static let resumePoint = "resumePoint"
     public static let syncedQueue = "syncedQueue"
     public static let coverCacheLimit = "coverCacheLimitMB"

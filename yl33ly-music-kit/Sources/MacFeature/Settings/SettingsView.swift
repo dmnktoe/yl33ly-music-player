@@ -71,6 +71,7 @@ private struct GeneralSettings: View {
     @AppStorage(SettingsKey.menuBarPlayerIcon, store: AppProfile.defaults) private var menuBarIcon = MenuBarPlayerIcon.cover
     @AppStorage(SettingsKey.menuBarShowsTitle, store: AppProfile.defaults) private var menuBarShowsTitle = true
     @State private var updater = AppUpdater.shared
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Form {
@@ -103,7 +104,7 @@ private struct GeneralSettings: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Link("Release Notes", destination: AppProfile.releaseNotesURL)
+                Button("Release Notes") { openWindow(id: ReleaseNotesWindow.id) }
                     .buttonStyle(.accentLink)
             }
         }
