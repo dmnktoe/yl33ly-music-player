@@ -28,7 +28,6 @@ struct LibraryHomeScreen: View {
     @State private var isBadgeShown = false
     @State private var isPulling = false
     @State private var awaitsSyncResult = false
-    @State private var continuePalette: ArtworkPalette?
     @State private var mix = DailyMix()
     @State private var decades: [Decade] = []
     @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
@@ -67,7 +66,7 @@ struct LibraryHomeScreen: View {
 
     var body: some View {
         home
-        .navigationTitle("yl33ly Music")
+        .navigationTitle("Home")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             if syncStatus == .failed {
@@ -348,7 +347,7 @@ struct LibraryHomeScreen: View {
                 shelf {
                     if isPlaceholder {
                         ForEach(0..<Self.placeholderCount, id: \.self) { _ in
-                            PinnedTile(title: Self.placeholderAlbum, coverID: nil, covers: session.covers)
+                            PinnedTile(title: Self.placeholderAlbum, artist: Self.placeholderArtist, coverID: nil, covers: session.covers)
                                 .containerRelativeFrame(.horizontal, count: isCompact ? 7 : 6, span: isCompact ? 2 : 1, spacing: Spacing.m)
                         }
                     } else {
@@ -356,6 +355,7 @@ struct LibraryHomeScreen: View {
                             NavigationLink(value: MobileRoute.album(album.id)) {
                                 PinnedTile(
                                     title: album.name.isEmpty ? String(localized: "Unknown Album") : album.name,
+                                    artist: album.artist,
                                     coverID: album.coverArt,
                                     covers: session.covers
                                 )
@@ -370,14 +370,10 @@ struct LibraryHomeScreen: View {
         }
     }
 
-    private func cardPalette(for album: AlbumRow) -> ArtworkPalette? {
-        album.coverArt == nil ? nil : continuePalette ?? .neutral
-    }
-
     @ViewBuilder
     private var continueListening: some View {
         if isPlaceholder {
-            ContinueListeningCard(title: Self.placeholderAlbum, artist: Self.placeholderArtist, coverID: nil, palette: nil, covers: session.covers)
+            ContinueListeningCard(title: Self.placeholderAlbum, artist: Self.placeholderArtist, coverID: nil, covers: session.covers)
                 .padding(.horizontal, Self.margin)
         } else if let album = played.first {
             NavigationLink(value: MobileRoute.album(album.id)) {
@@ -385,24 +381,15 @@ struct LibraryHomeScreen: View {
                     title: album.name.isEmpty ? String(localized: "Unknown Album") : album.name,
                     artist: album.artist,
                     coverID: album.coverArt,
-                    palette: cardPalette(for: album),
                     covers: session.covers
                 )
             }
             .buttonStyle(PressStyle())
-            .overlay(alignment: .trailing) {
-                ContinueListeningButton(playback: session.playback, album: album, isTinted: cardPalette(for: album) != nil)
+            .overlay(alignment: .bottomLeading) {
+                ContinueListeningButton(playback: session.playback, album: album)
             }
             .albumContextMenu(album, covers: session.covers) { albumActions(album) }
             .padding(.horizontal, Self.margin)
-            .animation(Motion.standard, value: continuePalette)
-            .task(id: album.coverArt) {
-                guard let id = album.coverArt,
-                      let image = try? await session.covers.image(id: id, size: .grid) else { return }
-                let palette = await ArtworkPalette.extract(from: image)
-                guard !Task.isCancelled else { return }
-                continuePalette = palette
-            }
         }
     }
 
@@ -970,6 +957,7 @@ struct PressStyle: ButtonStyle {
 
 private struct PinnedTile: View {
     let title: String
+    let artist: String
     let coverID: String?
     let covers: CoverArtCache
 
@@ -978,11 +966,16 @@ private struct PinnedTile: View {
             CoverView(id: coverID, size: .grid, covers: covers)
                 .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
                 .elevation(.tile)
-            Text(title)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.primary)
+                Text(artist)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -1115,27 +1108,18 @@ private struct RandomSongsPlayButton: View {
 private struct ContinueListeningButton: View {
     let playback: Playback
     let album: AlbumRow
-    let isTinted: Bool
 
     private var isPlaying: Bool { playback.isPlaying(albumID: album.id) }
 
     var body: some View {
-        Button {
+        CardPlayButton(
+            isPlaying: isPlaying,
+            label: isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)")
+        ) {
             playback.continueListening(to: album.id)
-        } label: {
-            PlayPauseIcon(isPlaying: isPlaying)
-                .font(.system(size: ContinueListeningCard.playGlyph, weight: .bold))
-                .foregroundStyle(isTinted ? Color.black : Palette.onAccent)
-                .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
-                .glassEffect(
-                    .regular.tint(isTinted ? .white.opacity(ContinueListeningCard.playTint) : Palette.accent).interactive(), in: .circle
-                )
-                .padding(.trailing, ContinueListeningCard.playTrailing)
-                .padding(.vertical, ContinueListeningCard.inset)
-                .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(isPlaying ? Text("Pause \(album.name)") : Text("Play \(album.name)"))
+        .padding(.leading, ContinueListeningCard.actionLeading)
+        .padding(.bottom, ContinueListeningCard.inset - CardPlayButton.touchInset)
     }
 }
 
@@ -1143,88 +1127,57 @@ struct ContinueListeningCard: View {
     let title: String
     let artist: String
     let coverID: String?
-    let palette: ArtworkPalette?
     let covers: CoverArtCache
 
     var body: some View {
-        HStack(spacing: Spacing.l) {
+        HStack(spacing: Self.gap) {
             CoverView(id: coverID, size: .grid, covers: covers)
                 .frame(width: Self.coverSide)
-                .clipShape(.rect(cornerRadius: Self.coverRadius, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Self.coverRadius, style: .continuous)
-                        .strokeBorder(.white.opacity(Self.edgeOpacity), lineWidth: Stroke.hairline)
-                }
-                .shadow(color: .black.opacity(Self.coverShadowOpacity), radius: Self.coverShadowRadius, y: Self.coverShadowOffset)
+                .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
+                .shadow(
+                    color: .black.opacity(Self.coverShadowOpacity), radius: Self.coverShadowRadius,
+                    x: Self.coverShadowX, y: Self.coverShadowY
+                )
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Continue Listening")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(isTinted ? AnyShapeStyle(.white.opacity(Self.eyebrowOpacity)) : AnyShapeStyle(.secondary))
-                    .padding(.bottom, Spacing.xxs)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
                 Text(verbatim: title)
-                    .font(.title3.weight(.bold))
-                    .tracking(-0.3)
+                    .font(.title3.weight(.semibold))
+                    .tracking(Self.titleTracking)
                     .lineLimit(2)
+                    .minimumScaleFactor(Self.titleMinimumScale)
                 Text(verbatim: artist)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(isTinted ? AnyShapeStyle(.white.opacity(Self.artistOpacity)) : AnyShapeStyle(.secondary))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
+                Spacer(minLength: Spacing.m)
+                Color.clear
+                    .frame(height: CardPlayButton.height)
             }
-            .padding(.trailing, Self.playInset)
+            .frame(minHeight: Self.coverSide)
             Spacer(minLength: 0)
         }
-        .foregroundStyle(isTinted ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         .padding(Self.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            if let palette {
-                MeshGradient(width: 3, height: 3, points: Self.meshPoints, colors: palette.colors)
-                    .overlay {
-                        LinearGradient(
-                            colors: [.white.opacity(Self.sheenOpacity), .clear],
-                            startPoint: .top,
-                            endPoint: .center
-                        )
-                    }
-            } else {
-                Color(.secondarySystemBackground)
-            }
-        }
+        .background(Color(.secondarySystemBackground))
         .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .strokeBorder(isTinted ? AnyShapeStyle(.white.opacity(Self.edgeOpacity)) : AnyShapeStyle(.primary.opacity(Self.edgeOpacity)), lineWidth: Stroke.hairline)
-        }
         .contentShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-        .environment(\.colorScheme, isTinted ? .dark : colorScheme)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var isTinted: Bool { palette != nil }
-
-    static let inset: CGFloat = Spacing.m
-    static let playTrailing: CGFloat = Spacing.l + Spacing.xs
-    static let playGlyph: CGFloat = 18
-    static let playTint = 0.85
+    static let inset: CGFloat = Spacing.l
+    static let actionLeading: CGFloat = inset + coverSide + gap
+    private static let gap: CGFloat = Spacing.l
+    private static let cornerRadius: CGFloat = Radius.artwork + inset
     private static let coverSide: CGFloat = 112
-    private static let coverRadius: CGFloat = Radius.artwork
-    private static let cornerRadius: CGFloat = coverRadius + inset
-    private static let playInset: CGFloat = CoverPlayButton.large + playTrailing
-    private static let meshPoints: [SIMD2<Float>] = [
-        [0, 0], [0.5, 0], [1, 0],
-        [0, 0.5], [0.6, 0.45], [1, 0.5],
-        [0, 1], [0.5, 1], [1, 1],
-    ]
-    private static let sheenOpacity = 0.1
-    private static let eyebrowOpacity = 0.65
-    private static let artistOpacity = 0.75
-    private static let edgeOpacity = 0.12
-    private static let coverShadowOpacity = 0.35
-    private static let coverShadowRadius: CGFloat = 12
-    private static let coverShadowOffset: CGFloat = 6
+    private static let titleTracking: CGFloat = -0.3
+    private static let titleMinimumScale = 0.85
+    private static let coverShadowOpacity = 0.22
+    private static let coverShadowRadius: CGFloat = 15
+    private static let coverShadowX: CGFloat = 3
+    private static let coverShadowY: CGFloat = 5
 }
 
 private enum LibraryHomeMetric {

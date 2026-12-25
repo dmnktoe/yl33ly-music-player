@@ -7,7 +7,7 @@
       "value": {
         "linear-gradient": [
           "srgb:1.00000,1.00000,1.00000,1.00000",
-          "srgb:0.94510,0.93333,0.94510,1.00000"
+          "srgb:0.92549,0.92941,0.94902,1.00000"
         ]
       }
     },
@@ -15,230 +15,80 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "srgb:0.16863,0.16863,0.17647,1.00000",
-          "srgb:0.07059,0.07059,0.07451,1.00000"
+          "srgb:0.14118,0.14118,0.15686,1.00000",
+          "srgb:0.04314,0.04314,0.05490,1.00000"
         ]
       }
     }
   ],
   "groups": [
     {
-      "blur-material": 0.5,
+      "name": "Light",
       "layers": [
         {
-          "fill-specializations": [
-            {
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,1.00000,1.00000,1.00000",
-                  "srgb:1.00000,0.93725,0.95686,1.00000"
-                ]
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,1.00000,1.00000,1.00000",
-                  "srgb:1.00000,0.93725,0.95686,1.00000"
-                ]
-              }
-            }
-          ],
-          "glass": true,
-          "image-name": "Hub.svg",
-          "name": "Hub",
-          "opacity-specializations": [
-            {
-              "value": 0.95
-            },
-            {
-              "appearance": "dark",
-              "value": 0.95
-            }
-          ]
+          "name": "Light",
+          "image-name": "DiscLight.png",
+          "glass": true
         }
       ],
-      "name": "Cover",
+      "blur-material": 0.2,
+      "specular": true,
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.45
+        "opacity": 0.9
       },
-      "specular": true,
       "translucency": {
-        "enabled": true,
-        "value": 0.18
+        "enabled": false,
+        "value": 0
       },
       "refractivity": {
         "enabled": true,
-        "depth": 0.25,
-        "strength": 0.12
-      }
-    },
-    {
-      "blur-material": 0.5,
-      "layers": [
-        {
-          "fill-specializations": [
-            {
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,1.00000,1.00000,1.00000",
-                  "srgb:1.00000,0.93725,0.95686,1.00000"
-                ]
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,1.00000,1.00000,1.00000",
-                  "srgb:1.00000,0.93725,0.95686,1.00000"
-                ]
-              }
-            }
-          ],
-          "glass": true,
-          "image-name": "Clear.svg",
-          "name": "Clear",
-          "opacity-specializations": [
-            {
-              "value": 0.34
-            },
-            {
-              "appearance": "dark",
-              "value": 0.34
-            }
-          ]
-        }
-      ],
-      "name": "Cover",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.45
+        "depth": 0.5,
+        "strength": 0.4
       },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.18
-      },
-      "refractivity": {
-        "enabled": true,
-        "depth": 0.25,
-        "strength": 0.12
-      }
-    },
-    {
-      "blur-material": 0.5,
-      "layers": [
+      "hidden-specializations": [
         {
-          "fill-specializations": [
-            {
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,1.00000,1.00000,1.00000",
-                  "srgb:1.00000,0.93725,0.95686,1.00000"
-                ]
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,1.00000,1.00000,1.00000",
-                  "srgb:1.00000,0.93725,0.95686,1.00000"
-                ]
-              }
-            }
-          ],
-          "glass": true,
-          "image-name": "Rim.svg",
-          "name": "Rim",
-          "opacity-specializations": [
-            {
-              "value": 0.3
-            },
-            {
-              "appearance": "dark",
-              "value": 0.3
-            }
-          ]
+          "value": false
         },
         {
-          "name": "Sheen",
-          "image-name": "Sheen.png",
-          "glass": false
+          "appearance": "dark",
+          "value": true
         }
-      ],
-      "name": "Light",
-      "shadow": {
-        "kind": "none",
-        "opacity": 0
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.18
-      },
-      "refractivity": {
-        "enabled": true,
-        "depth": 0.25,
-        "strength": 0.12
-      },
-      "lighting": "individual"
+      ]
     },
     {
-      "blur-material": 0.5,
+      "name": "Dark",
       "layers": [
         {
-          "fill-specializations": [
-            {
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,0.41569,0.59216,1.00000",
-                  "srgb:0.92549,0.18431,0.41176,1.00000"
-                ]
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,0.39608,0.57647,1.00000",
-                  "srgb:0.87451,0.16471,0.38431,1.00000"
-                ]
-              }
-            }
-          ],
-          "glass": true,
-          "image-name": "Disc.svg",
-          "name": "Disc",
-          "opacity-specializations": [
-            {
-              "value": 1
-            },
-            {
-              "appearance": "dark",
-              "value": 1
-            }
-          ]
+          "name": "Dark",
+          "image-name": "DiscDark.png",
+          "glass": true
         }
       ],
-      "name": "Cover",
+      "blur-material": 0.2,
+      "specular": true,
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.45
+        "opacity": 0.6
       },
-      "specular": true,
       "translucency": {
-        "enabled": true,
-        "value": 0.18
+        "enabled": false,
+        "value": 0
       },
       "refractivity": {
         "enabled": true,
-        "depth": 0.25,
-        "strength": 0.12
-      }
+        "depth": 0.5,
+        "strength": 0.4
+      },
+      "hidden-specializations": [
+        {
+          "value": true
+        },
+        {
+          "appearance": "dark",
+          "value": false
+        }
+      ]
     }
   ],
   "supported-platforms": {

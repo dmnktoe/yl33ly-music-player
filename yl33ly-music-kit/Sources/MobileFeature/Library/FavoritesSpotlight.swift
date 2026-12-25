@@ -104,10 +104,10 @@ struct FavoritesSpotlight: View {
     private var shuffleButton: some View {
         Button { shuffle() } label: {
             Image(systemName: "shuffle")
-                .font(.system(size: ContinueListeningCard.playGlyph, weight: .bold))
+                .font(.system(size: Self.shuffleGlyph, weight: .bold))
                 .foregroundStyle(.black)
                 .frame(width: CoverPlayButton.large, height: CoverPlayButton.large)
-                .glassEffect(.regular.tint(.white.opacity(ContinueListeningCard.playTint)).interactive(), in: .circle)
+                .glassEffect(.regular.tint(.white.opacity(Self.shuffleTint)).interactive(), in: .circle)
                 .padding(.trailing, margin)
                 .padding(.bottom, Self.bottomInset)
                 .contentShape(.rect)
@@ -163,6 +163,8 @@ struct FavoritesSpotlight: View {
     }
 
     private static let bottomInset: CGFloat = Spacing.xl
+    private static let shuffleGlyph: CGFloat = 18
+    private static let shuffleTint = 0.85
     private static let compactCard: CGFloat = 148
     private static let regularCard: CGFloat = 164
     private static let placeholderCards = 3
@@ -178,21 +180,24 @@ struct FavoritesHeadline: View {
     let summary: String
     let count: Int
     var alignment = HorizontalAlignment.leading
+    var showsEyebrow = true
 
     var body: some View {
         VStack(alignment: alignment, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.s) {
-                Image(systemName: "heart.fill")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(width: Self.badgeSide, height: Self.badgeSide)
-                    .background(Palette.favorite, in: .circle)
-                    .symbolEffect(.bounce, value: count)
-                Text("Favorites")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
+            if showsEyebrow {
+                HStack(spacing: Spacing.s) {
+                    Image(systemName: "heart.fill")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: Self.badgeSide, height: Self.badgeSide)
+                        .background(Palette.favorite, in: .circle)
+                        .symbolEffect(.bounce, value: count)
+                    Text("Favorites")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.bottom, Spacing.xxs)
             }
-            .padding(.bottom, Spacing.xxs)
             Text("Songs You Love")
                 .font(.title.weight(.bold))
                 .tracking(Self.titleTracking)

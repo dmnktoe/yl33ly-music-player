@@ -102,7 +102,7 @@ struct FavoritesBand: View {
         }
         .buttonStyle(.plain)
         .pointerStyle(.link)
-        .glassEffect(.regular.tint(.white.opacity(CoverHeroCard.playTint)).interactive(), in: .circle)
+        .glassEffect(.regular.tint(.white.opacity(Self.shuffleTint)).interactive(), in: .circle)
         .padding(.trailing, Spacing.xl)
         .padding(.bottom, Self.bottomInset)
         .help(Text("Shuffle"))
@@ -155,6 +155,7 @@ struct FavoritesBand: View {
     private static let cornerRadius: CGFloat = Radius.artwork + Spacing.l
     private static let cardSide: CGFloat = 164
     private static let shuffleGlyph: CGFloat = 20
+    private static let shuffleTint = 0.85
     private static let placeholderCards = 3
     private static let glowRadius: CGFloat = 520
     private static let edgeOpacity = 0.12

@@ -11,11 +11,10 @@ public struct ArtistLinks: View {
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
+        TailTruncatedRow {
             ForEach(Array(credits.enumerated()), id: \.element.key) { index, credit in
                 if index > 0 {
                     Text(verbatim: credits.nameSeparator)
-                        .layoutPriority(1)
                 }
                 ArtistLink(credit: credit) { open(credit) }
             }

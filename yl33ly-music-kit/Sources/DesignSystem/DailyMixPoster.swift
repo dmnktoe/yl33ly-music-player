@@ -154,10 +154,8 @@ public struct DailyMixPoster: View {
 
     private var tint: Color {
         let weekday = Calendar.current.component(.weekday, from: date)
-        return Self.dayTints[(weekday - 1) % Self.dayTints.count]
+        return Palette.weekdayTints[(weekday - 1) % Palette.weekdayTints.count]
     }
-
-    private static let dayTints: [Color] = [.orange, .indigo, .teal, .pink, .purple, .mint, .red]
 
     #if os(macOS)
     private static let titleFont = Font.system(size: 40, weight: .heavy)

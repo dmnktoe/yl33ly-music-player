@@ -59,23 +59,57 @@ struct QueueSnapshotTests {
 
     // MARK: - Device or server
 
-    @Test("The server's queue wins only if another app saved it later")
+    @Test("The server's queue wins only if it is newer and not what this device last synced")
     func prefersServer() {
         let local = snapshot(["a"], current: 0)
         let later = savedAt.addingTimeInterval(60)
         let earlier = savedAt.addingTimeInterval(-60)
-        func prefers(_ local: QueueSnapshot?, _ changed: Date?, by: String?, hasTracks: Bool = true) -> Bool {
-            QueueSnapshot.prefersServer(
-                local: local, serverChanged: changed, serverChangedBy: by, serverHasTracks: hasTracks, clientName: "yl33ly Music"
-            )
+        let other = QueueFingerprint(trackIDs: ["b", "c"], currentTrackID: "c", positionMilliseconds: 5000)
+        let own = QueueFingerprint(trackIDs: ["a"], currentTrackID: "a", positionMilliseconds: 41_000)
+        func prefers(
+            _ local: QueueSnapshot?, _ server: QueueFingerprint?, _ changed: Date?, lastSynced: QueueFingerprint? = own
+        ) -> Bool {
+            QueueSnapshot.prefersServer(local: local, server: server, serverChanged: changed, lastSynced: lastSynced)
         }
-        #expect(prefers(local, later, by: "Feishin"))
-        #expect(!prefers(local, earlier, by: "Feishin"))
-        #expect(!prefers(local, later, by: "yl33ly Music"))
-        #expect(!prefers(local, later, by: "Feishin", hasTracks: false))
-        #expect(!prefers(local, nil, by: "Feishin"))
-        #expect(prefers(nil, earlier, by: "Feishin"))
-        #expect(prefers(snapshot([], current: nil), earlier, by: nil))
+        #expect(prefers(local, other, later))
+        #expect(!prefers(local, other, earlier))
+        #expect(!prefers(local, own, later))
+        #expect(!prefers(local, other, later, lastSynced: other))
+        #expect(!prefers(local, nil, later))
+        #expect(!prefers(local, other, nil))
+        #expect(prefers(nil, other, earlier))
+        #expect(prefers(snapshot([], current: nil), other, earlier, lastSynced: nil))
+    }
+
+    @Test("A server queue equal to the device's own is nothing new, whoever saved it")
+    func sameAsLocal() {
+        let local = snapshot(["a", "b"], current: 1)
+        let later = savedAt.addingTimeInterval(60)
+        #expect(!QueueSnapshot.prefersServer(
+            local: local, server: local.serverFingerprint, serverChanged: later, lastSynced: nil
+        ))
+        let moved = snapshot(["a", "b"], current: 1, position: 43)
+        #expect(QueueSnapshot.prefersServer(
+            local: local, server: moved.serverFingerprint, serverChanged: later, lastSynced: nil
+        ))
+    }
+
+    @Test("The fingerprint follows the tracks, the current one and the position, and matches the server's answer")
+    func fingerprint() {
+        let base = snapshot(["a", "b", "c"], current: 1, position: 61.501)
+        #expect(base.positionMilliseconds == 61_501)
+        #expect(base.serverFingerprint == QueueFingerprint(trackIDs: ["a", "b", "c"], currentTrackID: "b", positionMilliseconds: 61_501))
+        #expect(base.serverFingerprint != snapshot(["a", "b", "c"], current: 2, position: 61.501).serverFingerprint)
+        #expect(base.serverFingerprint != snapshot(["a", "c", "b"], current: 2, position: 61.501).serverFingerprint)
+        #expect(base.serverFingerprint != snapshot(["a", "b", "c"], current: 1, position: 61.502).serverFingerprint)
+        #expect(base.serverFingerprint == snapshot(["a", "b", "c"], source: ["c", "b", "a"], current: 1, position: 61.501).serverFingerprint)
+
+        let returned = QueueSnapshot(
+            serverTrackIDs: ["a", "b", "c"], currentTrackID: "b", positionMilliseconds: 61_501, changed: savedAt,
+            isShuffled: false, repeatMode: "off"
+        )
+        #expect(returned.serverFingerprint == base.serverFingerprint)
+        #expect(QueueFingerprint(digest: base.serverFingerprint.digest) == base.serverFingerprint)
     }
 
     @Test("A server queue becomes a snapshot with the device's shuffle and repeat")

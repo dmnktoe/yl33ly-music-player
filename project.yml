@@ -29,7 +29,6 @@ targets:
       - path: yl33ly-music
         excludes:
           - Info.plist
-          - AppIcon.icon
     dependencies:
       - package: yl33ly-music-kit
         product: yl33lyMusicCore
@@ -48,7 +47,7 @@ targets:
     info:
       path: yl33ly-music/Info.plist
       properties:
-        CFBundleDisplayName: yl33ly Music
+        CFBundleDisplayName: NaviTunes
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.music
@@ -98,7 +97,7 @@ targets:
     info:
       path: yl33ly-music-widgets/Info.plist
       properties:
-        CFBundleDisplayName: yl33ly Music
+        CFBundleDisplayName: NaviTunes
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -170,7 +169,6 @@ targets:
       - path: yl33ly-music-mac
         excludes:
           - Info.plist
-          - AppIcon.icon
       - path: yl33ly-music/cd.icon
       - path: yl33ly-music/Assets.xcassets
       - path: yl33ly-music/Localizable.xcstrings
@@ -190,7 +188,8 @@ targets:
     info:
       path: yl33ly-music-mac/Info.plist
       properties:
-        CFBundleDisplayName: yl33ly Music
+        CFBundleDisplayName: NaviTunes
+        CFBundleName: NaviTunes
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.music

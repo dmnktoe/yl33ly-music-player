@@ -264,6 +264,7 @@ private struct PlaylistRow: View {
     @State private var isTargeted = false
     @FocusState private var nameFocused: Bool
     @Environment(\.undoManager) private var undoManager
+    @Environment(\.sidebarRowIsSelected) private var isSelected
 
     private var model: PlaylistsModel { session.playlists }
     private var isRenaming: Bool { model.renaming == playlist.id }
@@ -329,6 +330,7 @@ private struct PlaylistRow: View {
         } else {
             Text(playlist.name)
                 .lineLimit(1)
+                .fontWeight(isSelected ? .semibold : .regular)
         }
     }
 
@@ -514,6 +516,10 @@ struct SidebarRow: View {
     var count = 0
     var source: Playback?
 
+    @Environment(\.sidebarRowIsSelected) private var isSelected
+
+    private static let restingIconOpacity = 0.55
+
     init(_ title: Text, systemImage: String, count: Int = 0, source: Playback? = nil) {
         self.title = title
         self.systemImage = systemImage
@@ -528,14 +534,22 @@ struct SidebarRow: View {
                     SourceSpeaker(isPlaying: source.isPlaying)
                 }
                 title.lineLimit(1)
+                    .fontWeight(isSelected ? .semibold : .regular)
             }
         } icon: {
             Image(systemName: systemImage)
                 .imageScale(.medium)
-                .foregroundStyle(systemImage == SmartList.favorites.systemImage ? Palette.favorite : Palette.accent)
+                .foregroundStyle(
+                    systemImage == SmartList.favorites.systemImage
+                        ? Palette.favorite : Palette.accent.opacity(isSelected ? 1 : Self.restingIconOpacity)
+                )
         }
         .badge(count)
     }
+}
+
+extension EnvironmentValues {
+    @Entry var sidebarRowIsSelected = false
 }
 
 struct SourceSpeaker: View {
@@ -714,6 +728,7 @@ private extension View {
                     .padding(.vertical, 1)
             )
             .tag(item)
+            .environment(\.sidebarRowIsSelected, selected == item)
             .simultaneousGesture(TapGesture().onEnded {
                 if selected == item { WindowState.shared.rootRequests += 1 }
             })

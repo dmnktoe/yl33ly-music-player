@@ -11,10 +11,13 @@ struct FavoritesScreen: View {
     let session: AppModel.Session
 
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.colorScheme) private var colorScheme
     @AppStorage("mobileFavoritesOrder") private var storedOrder = Order.dateStarred.rawValue
     @AppStorage("mobileFavoritesShowsArtists") private var showsArtists = true
     @State private var arrangement = FavoritesArrangement()
     @State private var isReady = false
+    @State private var heroHeight = CGFloat.infinity
+    @State private var isPastHero = false
 
     private struct Inputs: Equatable {
         var revision: Int
@@ -24,6 +27,7 @@ struct FavoritesScreen: View {
     private var playback: Playback { session.playback }
     private var rows: [TrackRow] { arrangement.rows }
     private var order: Order { Order(rawValue: storedOrder) ?? .dateStarred }
+    private var barScheme: ColorScheme { rows.isEmpty || isPastHero ? colorScheme : .dark }
 
     var body: some View {
         List {
@@ -62,8 +66,15 @@ struct FavoritesScreen: View {
         .animation(Motion.standard, value: showsArtists)
         .scrollContentBackground(.hidden)
         .scrollEdgeEffectStyle(.soft, for: .top)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top >= heroHeight
+        } action: { _, isPast in
+            isPastHero = isPast
+        }
         .navigationTitle("Favorites")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(barScheme, for: .navigationBar)
+        .background { NavigationBarFade(trigger: isPastHero) }
         .toolbar {
             if !rows.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -77,6 +88,7 @@ struct FavoritesScreen: View {
                             Toggle("Top Artists", systemImage: "person.2", isOn: $showsArtists)
                         }
                     }
+                    .tint(isPastHero ? Palette.accent : .white)
                 }
             }
         }
@@ -125,10 +137,10 @@ struct FavoritesScreen: View {
                 guard let start = ids.firstIndex(of: cards[index].id) else { return }
                 playback.play(trackIDs: ids, startAt: start)
             }
-            FavoritesHeadline(summary: summary, count: rows.count, alignment: .center)
+            FavoritesHeadline(summary: summary, count: rows.count, alignment: .center, showsEyebrow: false)
                 .padding(.horizontal, Self.margin)
             PlayShuffleButtons(
-                emphasis: .tinted(Palette.favorite),
+                emphasis: .tintedBackdrop(Palette.favorite),
                 isPlaying: isCurrent && playback.isPlaying,
                 play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) } },
                 shuffle: { playback.playShuffled(ids) }
@@ -139,15 +151,61 @@ struct FavoritesScreen: View {
         .frame(maxWidth: .infinity)
         .padding(.top, Spacing.xxl)
         .padding(.bottom, Spacing.xl)
-        .background { FavoritesBackdrop(glowCenter: .bottom, glowRadius: Self.glowRadius) }
+        .background {
+            VStack(spacing: 0) {
+                Palette.favoritesNight.frame(height: Self.backdropReach)
+                FavoritesBackdrop(glowCenter: .bottom, glowRadius: Self.glowRadius)
+            }
+            .padding(.top, -Self.backdropReach)
+        }
         .environment(\.colorScheme, .dark)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heroHeight = $0 }
     }
 
     private static let glowRadius: CGFloat = 420
+    private static let backdropReach: CGFloat = 600
     private static let margin: CGFloat = Spacing.l + Spacing.xs
     private static let buttonsMaxWidth: CGFloat = 520
     private static let minimumArtists = TopArtistsShelf.minimum
     private static let fanSide: CGFloat = 172
     private static let fanSideRegular: CGFloat = 196
+}
+
+// MARK: - Navigation Bar
+
+private struct NavigationBarFade: UIViewRepresentable {
+    let trigger: Bool
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(trigger: trigger)
+    }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        guard context.coordinator.trigger != trigger else { return }
+        context.coordinator.trigger = trigger
+        let controller = sequence(first: view as UIResponder, next: \.next).lazy.compactMap { $0 as? UIViewController }.first
+        guard let bar = controller?.navigationController?.navigationBar else { return }
+        let fade = CATransition()
+        fade.type = .fade
+        fade.duration = Self.duration
+        bar.layer.add(fade, forKey: Self.key)
+    }
+
+    final class Coordinator {
+        var trigger: Bool
+
+        init(trigger: Bool) {
+            self.trigger = trigger
+        }
+    }
+
+    private static let duration = 0.35
+    private static let key = "fade"
 }
 #endif

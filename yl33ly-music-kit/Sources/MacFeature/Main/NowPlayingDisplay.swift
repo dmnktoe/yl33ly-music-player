@@ -374,11 +374,10 @@ private struct TrackDisplay: View {
                 .frame(height: Self.titleHeight)
                 .clipped()
                 .animation(motion ? Motion.standard : nil, value: track.id)
-                TimelineView(.animation(minimumInterval: 0.25, paused: !playback.isPositionRunning)) { timeline in
-                    let position = playback.position(at: timeline.date)
-                    VStack(spacing: 0) {
-                        HStack(spacing: Spacing.xs) {
-                            elapsedTime(at: position)
+                VStack(spacing: 0) {
+                    HStack(spacing: Spacing.xs) {
+                        positionTimeline { elapsedTime(at: $0) }
+                        ToolbarMarquee(isEnabled: allowsMarquee, pausesOnHover: true) {
                             NowPlayingSubtitle(
                                 track: track,
                                 openArtist: { pages.open(.artist($0)) },
@@ -388,22 +387,25 @@ private struct TrackDisplay: View {
                                     if let context { pages.visit(context.item) }
                                 }
                             )
-                            .font(NowPlayingDisplay.subtitleFont)
-                            .foregroundStyle(.secondary)
-                            .frame(minWidth: 0, maxWidth: .infinity)
-                            .layoutPriority(1)
-                            trailingTimeButton(at: position)
                         }
-                        .padding(.horizontal, ScrubberControl.knobSize / 2)
-                        .frame(height: Self.subtitleHeight)
+                        .id(track.id)
+                        .font(NowPlayingDisplay.subtitleFont)
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 0, maxWidth: .infinity)
+                        .layoutPriority(1)
+                        positionTimeline { trailingTimeButton(at: $0) }
+                    }
+                    .padding(.horizontal, ScrubberControl.knobSize / 2)
+                    .frame(height: Self.subtitleHeight)
+                    positionTimeline { position in
                         Scrubber(
                             position: position, duration: playback.duration,
                             downloaded: playback.downloaded, ink: .labelColor, isLoading: isLoading,
                             toolbar: scrubberStyle
                         ) { playback.seek(to: $0) }
                         .fixedSize(horizontal: false, vertical: true)
-                        .frame(height: Self.scrubberHeight)
                     }
+                    .frame(height: Self.scrubberHeight)
                 }
             }
         } accessory: {
@@ -450,6 +452,12 @@ private struct TrackDisplay: View {
         .disabled(row == nil)
         .help(title)
         .accessibilityAddTraits(isStarred ? [.isToggle, .isSelected] : .isToggle)
+    }
+
+    private func positionTimeline(@ViewBuilder content: @escaping (TimeInterval) -> some View) -> some View {
+        TimelineView(.animation(minimumInterval: 0.25, paused: !playback.isPositionRunning)) { timeline in
+            content(playback.position(at: timeline.date))
+        }
     }
 
     private func elapsedTime(at position: TimeInterval) -> some View {

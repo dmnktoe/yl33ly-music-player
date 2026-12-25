@@ -24,7 +24,7 @@ struct TopSongsView: View {
         let rows = session.content.rows(for: keepOrder ? (visibleOrder ?? ranked) : ranked)
         VStack(spacing: 0) {
             if !rows.isEmpty {
-                TopSongsHeader(rows: rows, session: session) { pages.open(.artist($0)) }
+                TopSongsHeader(rows: rows, session: session)
                     .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             }
             list(rows)
@@ -38,7 +38,21 @@ struct TopSongsView: View {
     }
 
     private func list(_ rows: [TrackRow]) -> some View {
-        List(selection: $selection) {
+        let artists = PlayLeader.artists(of: rows)
+        return List(selection: $selection) {
+            if artists.count >= TopArtistsPanel.minimum {
+                TopArtistsShelf(
+                    entries: artists.map { artist in
+                        TopArtistsPanel.Entry(
+                            id: artist.id, name: artist.name,
+                            detail: Formats.count(artist.plays, one: String(localized: "play"), many: String(localized: "plays"))
+                        )
+                    },
+                    session: session
+                ) { pages.open(.artist($0)) }
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+            }
             ForEach(rows.indices, id: \.self) { index in
                 CompactTrackRow(
                     track: rows[index], covers: session.covers, layout: .ranking(index + 1),
@@ -97,13 +111,16 @@ struct TopSongsView: View {
 private struct TopSongsHeader: View {
     let rows: [TrackRow]
     let session: AppModel.Session
-    let openArtist: (String) -> Void
 
     @State private var artworkAccent = HeaderAccentState()
 
     private var playback: Playback { session.playback }
     private var leader: TrackRow { rows[0] }
     private var ids: [String] { rows.map(\.id) }
+
+    private var mosaic: [String] {
+        CompilationMosaic.tiles(PlaylistArtwork.coverIDs(of: rows.prefix(Self.sampledRows)))
+    }
 
     private var coverAccent: CoverAccent? { artworkAccent.value(for: leader.coverArt, covers: session.covers) }
 
@@ -118,53 +135,29 @@ private struct TopSongsHeader: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
-            podium
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Smart Playlist")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text(SmartList.mostPlayed.title)
-                    .font(.largeTitle.weight(.bold))
-                    .tracking(PlaylistHeader.titleTracking)
-                    .lineLimit(2)
-                    .textSelection(.enabled)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: details)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .frame(minHeight: DetailHeaderInsets.metadataHeight)
-                    .padding(.top, Spacing.xxs)
-                let isSource = playback.isPlaying(fromAnyOrderOf: ids)
-                PlayShuffleButtons(
-                    emphasis: .tinted(accentColor),
-                    isPlaying: isSource && playback.isPlaying,
-                    play: { isSource ? playback.togglePlayPause() : PagePlayback.play(ids, with: playback) },
-                    shuffle: { PagePlayback.shuffle(ids, with: playback) }
-                )
-                .frame(width: PlaylistHeader.buttonsWidth)
-                .padding(.top, Spacing.m)
-            }
+            PlaylistArtwork(coverIDs: mosaic, covers: session.covers)
+                .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide)
+                .clipShape(.rect(cornerRadius: Radius.artwork))
+                .elevation(.artwork)
+            PlaylistHeaderText(
+                kicker: String(localized: "Smart Playlist"), title: SmartList.mostPlayed.title, details: details,
+                accent: accentColor, trackIDs: ids, playback: playback
+            )
             .layoutPriority(1)
             Spacer(minLength: Spacing.l)
-            TopArtistsPanel(
-                entries: PlayLeader.artists(of: rows).map { artist in
-                    TopArtistsPanel.Entry(id: artist.id, name: artist.name, detail: playCount(artist.plays))
-                },
-                session: session, open: openArtist
-            )
+            ViewThatFits(in: .horizontal) {
+                podium
+                Color.clear.frame(width: 0, height: 0)
+            }
             .frame(maxHeight: .infinity, alignment: .center)
         }
         .modifier(DetailHeaderInsets())
         .frame(height: PlaylistHeader.height)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            LinearGradient(
-                colors: [accentColor.opacity(coverAccent == nil ? 0 : PlaylistHeader.washOpacity), .clear],
-                startPoint: .top, endPoint: .bottom
-            )
+            TopSongsBackdrop(coverIDs: rows.prefix(Self.places).map(\.coverArt), covers: session.covers)
         }
+        .environment(\.colorScheme, .dark)
         .tint(accentColor)
         .animation(Motion.standard, value: coverAccent)
         .task(id: leader.coverArt) {
@@ -181,9 +174,7 @@ private struct TopSongsHeader: View {
             place(1)
             if rows.count > 2 { place(3) }
         }
-        .background(alignment: .top) {
-            CoverGlow(coverIDs: rows.prefix(Self.places).map(\.coverArt), covers: session.covers, side: Self.glowSide)
-        }
+        .fixedSize()
     }
 
     private func place(_ rank: Int) -> some View {
@@ -208,10 +199,49 @@ private struct TopSongsHeader: View {
     }
 
     private static let places = 3
-    private static let firstSide: CGFloat = 120
-    private static let otherSide: CGFloat = 84
-    private static let firstMedal: CGFloat = 38
-    private static let otherMedal: CGFloat = 30
-    private static let glowSide: CGFloat = 220
+    private static let sampledRows = 60
+    private static let firstSide: CGFloat = 112
+    private static let otherSide: CGFloat = 80
+    private static let firstMedal: CGFloat = 36
+    private static let otherMedal: CGFloat = 28
+}
+private struct TopSongsBackdrop: View {
+    let coverIDs: [String?]
+    let covers: CoverArtCache
+
+    var body: some View {
+        GeometryReader { proxy in
+            let count = CGFloat(max(coverIDs.count, 1))
+            let side = max(proxy.size.width / count, proxy.size.height) * Self.reach
+            ZStack {
+                Self.night
+                ForEach(Array(coverIDs.enumerated()), id: \.offset) { index, id in
+                    CoverView(id: id, size: .thumbnail, covers: covers)
+                        .frame(width: side, height: side)
+                        .clipShape(.circle)
+                        .blur(radius: side * Self.blurShare)
+                        .position(
+                            x: proxy.size.width * (CGFloat(index) + 0.5) / count,
+                            y: proxy.size.height * Self.rise
+                        )
+                }
+                .saturation(Self.saturation)
+                .opacity(Self.glow)
+                LinearGradient(
+                    colors: [.clear, Self.night.opacity(Self.veil)], startPoint: .top, endPoint: .bottom
+                )
+            }
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+
+    private static let night = Color(red: 0.05, green: 0.05, blue: 0.07)
+    private static let reach: CGFloat = 1.5
+    private static let blurShare: CGFloat = 0.28
+    private static let rise: CGFloat = 0.3
+    private static let saturation = 1.5
+    private static let glow = 0.6
+    private static let veil = 0.7
 }
 #endif

@@ -6,6 +6,7 @@ public struct PlayShuffleButtons: View {
         case accent
         case neutral
         case tinted(Color)
+        case tintedBackdrop(Color)
         case onArtwork
     }
 
@@ -44,7 +45,7 @@ public struct PlayShuffleButtons: View {
             buttons
         case .neutral:
             buttons.tint(Color.primary)
-        case .tinted, .onArtwork:
+        case .tinted, .tintedBackdrop, .onArtwork:
             buttons
         }
     }
@@ -57,6 +58,10 @@ public struct PlayShuffleButtons: View {
         switch emphasis {
         case .tinted(let color):
             Button(action: shuffle) { label.foregroundStyle(color) }
+                .buttonStyle(.glass)
+                .tint(nil)
+        case .tintedBackdrop:
+            Button(action: shuffle) { label.foregroundStyle(Color.primary) }
                 .buttonStyle(.glass)
                 .tint(nil)
         case .accent, .neutral:
@@ -78,7 +83,7 @@ public struct PlayShuffleButtons: View {
             Button(action: play) { label.foregroundStyle(Palette.onAccent) }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)
-        case .tinted(let color):
+        case .tinted(let color), .tintedBackdrop(let color):
             #if os(macOS)
             Button(action: play) { label.foregroundStyle(Color.white) }
                 .buttonStyle(.glassProminent)

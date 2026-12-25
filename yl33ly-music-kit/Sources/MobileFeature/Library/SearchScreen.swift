@@ -4,6 +4,7 @@ import LibraryStore
 import yl33lyMusicCore
 import SwiftUI
 import Tokens
+import UIKit
 
 struct SearchScreen: View {
     let session: AppModel.Session
@@ -73,14 +74,15 @@ struct LibrarySearchResults: View {
     @Environment(Navigator.self) private var navigator: Navigator?
 
     private enum Scope: String, CaseIterable {
-        case topHits, artists, albums, songs
+        case topHits, artists, albums, songs, playlists
 
-        var title: LocalizedStringKey {
+        var title: String {
             switch self {
-            case .topHits: "Top Hits"
-            case .artists: "Artists"
-            case .albums: "Albums"
-            case .songs: "Songs"
+            case .topHits: String(localized: "Top Hits")
+            case .artists: String(localized: "Artists")
+            case .albums: String(localized: "Albums")
+            case .songs: String(localized: "Songs")
+            case .playlists: String(localized: "Playlists")
             }
         }
     }
@@ -109,18 +111,22 @@ struct LibrarySearchResults: View {
                 case .albums:
                     ForEach(found.albums) { album in albumRow(album) }
                 case .songs: songRows
+                case .playlists:
+                    ForEach(found.playlists) { playlist in playlistRow(playlist) }
                 }
             }
         }
         .listStyle(.plain)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .top, spacing: 0) {
-            Picker("Search", selection: $scope) {
-                ForEach(Scope.allCases, id: \.self) { category in
-                    Text(category.title).tag(category)
-                }
-            }
-            .pickerStyle(.segmented)
+            SearchScopeBar(
+                titles: Scope.allCases.map(\.title),
+                selection: Binding(
+                    get: { Scope.allCases.firstIndex(of: scope) ?? 0 },
+                    set: { scope = Scope.allCases[$0] }
+                )
+            )
+            .accessibilityLabel("Search")
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
         }
@@ -147,6 +153,7 @@ struct LibrarySearchResults: View {
         case .artists: found.artists.isEmpty
         case .albums: found.albums.isEmpty
         case .songs: found.tracks.isEmpty
+        case .playlists: found.playlists.isEmpty
         }
     }
 
@@ -198,11 +205,7 @@ struct LibrarySearchResults: View {
         }
         if !found.playlists.isEmpty {
             Section("Playlists") {
-                ForEach(found.playlists) { playlist in
-                    NavigationLink(value: MobileRoute.playlist(playlist.id)) {
-                        Label(playlist.name, systemImage: "music.note.list")
-                    }
-                }
+                ForEach(found.playlists) { playlist in playlistRow(playlist) }
             }
         }
     }
@@ -219,6 +222,12 @@ struct LibrarySearchResults: View {
                     .frame(width: CoverMetric.row, height: CoverMetric.row)
                 Text(verbatim: artist.name)
             }
+        }
+    }
+
+    private func playlistRow(_ playlist: LibrarySearch.Playlist) -> some View {
+        NavigationLink(value: MobileRoute.playlist(playlist.id)) {
+            Label(playlist.name, systemImage: "music.note.list")
         }
     }
 
@@ -325,5 +334,40 @@ struct LibrarySearchResults: View {
         count == 1 ? String(localized: "1 album") : String(localized: "\(count.formatted()) albums")
     }
 }
-#endif
 
+private struct SearchScopeBar: UIViewRepresentable {
+    let titles: [String]
+    @Binding var selection: Int
+
+    func makeUIView(context: Context) -> UISegmentedControl {
+        let control = UISegmentedControl(items: titles)
+        control.apportionsSegmentWidthsByContent = true
+        control.selectedSegmentIndex = selection
+        control.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        return control
+    }
+
+    func updateUIView(_ control: UISegmentedControl, context: Context) {
+        context.coordinator.selection = $selection
+        if control.selectedSegmentIndex != selection {
+            control.selectedSegmentIndex = selection
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(selection: $selection)
+    }
+
+    final class Coordinator: NSObject {
+        var selection: Binding<Int>
+
+        init(selection: Binding<Int>) {
+            self.selection = selection
+        }
+
+        @objc func changed(_ control: UISegmentedControl) {
+            selection.wrappedValue = control.selectedSegmentIndex
+        }
+    }
+}
+#endif

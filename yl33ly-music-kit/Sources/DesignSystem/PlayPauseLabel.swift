@@ -28,16 +28,13 @@ public struct PlayPauseLabel: View {
         let play = String(localized: "Play", bundle: .module)
         let pause = String(localized: "Pause", bundle: .module)
         Label {
-            ZStack(alignment: .leading) {
-                Text(play).hidden()
-                Text(pause).hidden()
-                Text(isPlaying ? pause : play)
-                    .contentTransition(reduceMotion ? .identity : .interpolate)
-            }
+            Text(isPlaying ? pause : play)
+                .id(isPlaying)
+                .transition(reduceMotion ? AnyTransition.identity : AnyTransition(.blurReplace))
         } icon: {
             PlayPauseIcon(isPlaying: isPlaying)
         }
-        .animation(reduceMotion ? nil : Motion.quick, value: isPlaying)
+        .animation(reduceMotion ? nil : Motion.standard, value: isPlaying)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isPlaying ? pause : play)
     }

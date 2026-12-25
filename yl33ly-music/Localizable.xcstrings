@@ -7861,6 +7861,16 @@
         }
       }
     },
+    "Use pure black in Dark Mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reines Schwarz im Dunkelmodus verwenden"
+          }
+        }
+      }
+    },
     "Username" : {
       "localizations" : {
         "de" : {

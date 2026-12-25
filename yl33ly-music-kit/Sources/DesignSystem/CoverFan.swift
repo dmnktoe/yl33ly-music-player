@@ -3,12 +3,20 @@ import SwiftUI
 import Tokens
 
 public enum CoverFanMetric {
-    public static func width(count: Int, side: CGFloat) -> CGFloat {
+    public static func width(count: Int, side: CGFloat, spread: CGFloat = spreadShare) -> CGFloat {
         let depth = depth(of: max(count - 1, 0))
         let angle = depth * tilt * .pi / 180
         let scaled = side * (1 - depth * scaleStep)
-        let reach = depth * side * spreadShare + scaled * (cos(angle) / 2 + sin(angle))
+        let reach = depth * side * spread + scaled * (cos(angle) / 2 + sin(angle))
         return 2 * max(reach, side / 2)
+    }
+
+    public static func spread(count: Int, side: CGFloat, width: CGFloat) -> CGFloat {
+        let depth = depth(of: max(count - 1, 0))
+        guard depth > 0 else { return spreadShare }
+        let angle = depth * tilt * .pi / 180
+        let scaled = side * (1 - depth * scaleStep)
+        return max((width / 2 - scaled * (cos(angle) / 2 + sin(angle))) / (depth * side), 0)
     }
 
     public static func height(side: CGFloat) -> CGFloat {
@@ -27,7 +35,7 @@ public enum CoverFanMetric {
         index.isMultiple(of: 2) ? 1 : -1
     }
 
-    static let spreadShare: CGFloat = 0.316
+    public static let spreadShare: CGFloat = 0.316
     static let scaleStep: CGFloat = 0.14
     static let tilt: CGFloat = 5
     static let frontMedalShare: CGFloat = 0.23
@@ -37,13 +45,18 @@ public enum CoverFanMetric {
 public struct CoverFan<Card: View>: View {
     let ids: [String]
     let side: CGFloat
+    let spread: CGFloat
     let card: (Int) -> Card
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(ids: [String], side: CGFloat, @ViewBuilder card: @escaping (Int) -> Card) {
+    public init(
+        ids: [String], side: CGFloat, spread: CGFloat = CoverFanMetric.spreadShare,
+        @ViewBuilder card: @escaping (Int) -> Card
+    ) {
         self.ids = ids
         self.side = side
+        self.spread = spread
         self.card = card
     }
 
@@ -56,12 +69,12 @@ public struct CoverFan<Card: View>: View {
                     .frame(width: side, height: side)
                     .scaleEffect(1 - depth * CoverFanMetric.scaleStep)
                     .rotationEffect(.degrees(Double(depth * direction * CoverFanMetric.tilt)), anchor: .bottom)
-                    .offset(x: depth * direction * side * CoverFanMetric.spreadShare)
+                    .offset(x: depth * direction * side * spread)
                     .zIndex(Double(-depth))
             }
         }
         .frame(
-            width: CoverFanMetric.width(count: ids.count, side: side),
+            width: CoverFanMetric.width(count: ids.count, side: side, spread: spread),
             height: CoverFanMetric.height(side: side),
             alignment: .top
         )
@@ -85,21 +98,24 @@ public struct FavoritesFan: View {
     let cards: [Card]
     let covers: CoverArtCache
     let side: CGFloat
+    let spread: CGFloat
     let isPlaceholder: Bool
     let select: ((Int) -> Void)?
 
     public init(
-        cards: [Card], covers: CoverArtCache, side: CGFloat, isPlaceholder: Bool = false, select: ((Int) -> Void)? = nil
+        cards: [Card], covers: CoverArtCache, side: CGFloat, spread: CGFloat = CoverFanMetric.spreadShare,
+        isPlaceholder: Bool = false, select: ((Int) -> Void)? = nil
     ) {
         self.cards = cards
         self.covers = covers
         self.side = side
+        self.spread = spread
         self.isPlaceholder = isPlaceholder
         self.select = select
     }
 
     public var body: some View {
-        CoverFan(ids: cards.map(\.id), side: side) { index in
+        CoverFan(ids: cards.map(\.id), side: side, spread: spread) { index in
             let cover = FanCover(
                 coverID: cards[index].coverID, covers: covers, index: index, side: side,
                 medal: index == 0 && !isPlaceholder ? .symbol("heart.fill", Palette.favorite) : nil
@@ -190,21 +206,14 @@ public struct CoverMedal: View {
             .frame(width: side, height: side)
             .background {
                 Circle()
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(Self.sheen), .clear, .black.opacity(Self.shade)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    ))
+                    .fill(metal)
+                    .overlay {
+                        Circle().fill(LinearGradient(
+                            colors: [.white.opacity(Self.sheen), .clear, .black.opacity(Self.shade)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        ))
+                    }
             }
-            .overlay {
-                Circle().strokeBorder(
-                    AngularGradient(
-                        colors: [.white.opacity(Self.rimLight), metal, .white.opacity(Self.rimFaint), metal, .white.opacity(Self.rimLight)],
-                        center: .center, angle: .degrees(Self.rimAngle)
-                    ),
-                    lineWidth: Self.rimWidth
-                )
-            }
-            .glassEffect(.regular.tint(metal.opacity(Self.tint)), in: .circle)
             .elevation(.control)
             .accessibilityHidden(true)
     }
@@ -223,9 +232,9 @@ public struct CoverMedal: View {
 
     private var metal: Color {
         switch kind {
-        case .rank(1): Color(red: 0.95, green: 0.7, blue: 0.16)
-        case .rank(2): Color(red: 0.6, green: 0.65, blue: 0.73)
-        case .rank: Color(red: 0.78, green: 0.47, blue: 0.27)
+        case .rank(1): Palette.rankGold
+        case .rank(2): Palette.rankSilver
+        case .rank: Palette.rankBronze
         case .symbol(_, let color): color
         }
     }
@@ -233,13 +242,8 @@ public struct CoverMedal: View {
     private static let numeralScale = 0.5
     private static let symbolScale = 0.42
     private static let glyphShade = 0.25
-    private static let sheen = 0.45
+    private static let sheen = 0.3
     private static let shade = 0.14
-    private static let rimLight = 0.95
-    private static let rimFaint = 0.35
-    private static let rimAngle = 225.0
-    private static let rimWidth: CGFloat = 1.5
-    private static let tint = 0.85
 }
 
 public struct CoverGlow: View {

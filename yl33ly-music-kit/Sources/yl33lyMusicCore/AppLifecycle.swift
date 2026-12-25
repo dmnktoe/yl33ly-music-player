@@ -12,5 +12,13 @@ enum AppLifecycle {
         UIApplication.didEnterBackgroundNotification
         #endif
     }
+
+    static var resumeNotification: Notification.Name {
+        #if os(macOS)
+        NSApplication.didBecomeActiveNotification
+        #else
+        UIApplication.willEnterForegroundNotification
+        #endif
+    }
 }
 

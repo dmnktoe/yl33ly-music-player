@@ -53,27 +53,18 @@ struct FavoritesView: View {
 
     private var banner: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
-            FavoritesFan(cards: fanCards, covers: session.covers, side: Self.fanSide) { index in
+            FavoritesFan(cards: fanCards, covers: session.covers, side: Self.fanSide, spread: Self.fanSpread) { index in
                 play(from: arrangement.leaders[index])
             }
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                FavoritesHeadline(
-                    summary: [
-                        Formats.songCount(arrangement.rows.count),
-                        Formats.totalDuration(seconds: arrangement.duration)
-                    ].joined(separator: " · "),
-                    count: arrangement.rows.count
-                )
-                let isSource = playback.isPlaying(fromAnyOrderOf: ids)
-                PlayShuffleButtons(
-                    emphasis: .tinted(Palette.favorite),
-                    isPlaying: isSource && playback.isPlaying,
-                    play: { isSource ? playback.togglePlayPause() : PagePlayback.play(ids, with: playback) },
-                    shuffle: { PagePlayback.shuffle(ids, with: playback) }
-                )
-                .frame(width: PlaylistHeader.buttonsWidth)
-                .padding(.top, Spacing.m)
-            }
+            .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide, alignment: .bottom)
+            PlaylistHeaderText(
+                kicker: String(localized: "Favorites"), title: String(localized: "Songs You Love"),
+                details: [
+                    Formats.songCount(arrangement.rows.count),
+                    Formats.totalDuration(seconds: arrangement.duration)
+                ].joined(separator: " · "),
+                accent: Palette.favorite, trackIDs: ids, playback: playback
+            )
             .layoutPriority(1)
             Spacer(minLength: Spacing.l)
             TopArtistsPanel(
@@ -107,7 +98,11 @@ struct FavoritesView: View {
     }
 
     private static let height = PlaylistHeader.height
-    private static let fanSide: CGFloat = 164
     private static let fanCount = 3
+    private static let fanSide: CGFloat = 164
+    private static let fanOverhang: CGFloat = Spacing.l + Spacing.xs
+    private static let fanSpread = CoverFanMetric.spread(
+        count: fanCount, side: fanSide, width: PlaylistHeader.artworkSide + 2 * fanOverhang
+    )
 }
 #endif

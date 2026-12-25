@@ -132,6 +132,7 @@ struct HomeView: View {
                 Button("Edit Sections", systemImage: "slider.horizontal.3") { isEditingSections = true }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
+                    .pointerStyle(.link)
                     .help("Edit Sections")
                     .popover(isPresented: $isEditingSections, arrowEdge: .bottom) {
                         HomeSectionsEditor()

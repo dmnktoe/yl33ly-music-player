@@ -12,47 +12,37 @@ struct HomeSectionsEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Edit Sections")
-                .font(.headline)
-                .padding(.horizontal, Spacing.l)
-                .padding(.top, Spacing.l)
-                .padding(.bottom, Spacing.s)
-                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Edit Sections")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Drag to change the order. Hidden sections stay off Home.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.top, Spacing.l)
+            .padding(.bottom, Spacing.s)
             List {
                 ForEach($layout.entries) { $entry in
-                    Toggle(isOn: $entry.isShown) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: entry.section.title)
-                                if needsSetup(entry.section) {
-                                    Text("Off in Settings › Integrations")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        } icon: {
-                            Image(systemName: entry.section.systemImage)
-                                .foregroundStyle(.tint)
-                        }
-                    }
+                    HomeSectionRow(entry: $entry, needsSetup: needsSetup(entry.section))
                 }
                 .onMove { source, destination in
                     layout.entries.move(fromOffsets: source, toOffset: destination)
                 }
             }
-            .listStyle(.inset)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             Divider()
-            HStack(spacing: Spacing.m) {
-                Text("Drag to change the order. Hidden sections stay off Home.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: Spacing.s)
+            HStack {
+                Spacer(minLength: 0)
                 Button("Reset to Default") { layout = .standard }
                     .disabled(layout == .standard)
+                    .fixedSize()
             }
-            .padding(Spacing.l)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.m)
         }
         .frame(width: Self.width, height: Self.height)
     }
@@ -65,7 +55,61 @@ struct HomeSectionsEditor: View {
         }
     }
 
-    private static let width: CGFloat = 340
-    private static let height: CGFloat = 520
+    private static let width: CGFloat = 360
+    private static let height: CGFloat = 590
+}
+
+private struct HomeSectionRow: View {
+    @Binding var entry: HomeLayout.Entry
+    let needsSetup: Bool
+
+    @State private var isHovered = false
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            Image(systemName: "line.3.horizontal")
+                .font(.body.weight(.medium))
+                .foregroundStyle(isHovered ? .secondary : .tertiary)
+                .accessibilityHidden(true)
+            Image(systemName: entry.section.systemImage)
+                .foregroundStyle(.tint)
+                .frame(width: Self.iconWidth)
+                .opacity(entry.isShown ? 1 : Self.hiddenOpacity)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: entry.section.title)
+                    .lineLimit(1)
+                if needsSetup {
+                    Text("Off in Settings › Integrations")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .opacity(entry.isShown ? 1 : Self.hiddenOpacity)
+            .accessibilityHidden(true)
+            Spacer(minLength: Spacing.s)
+            Toggle(isOn: $entry.isShown) {
+                Text(verbatim: entry.section.title)
+            }
+            .labelsHidden()
+            .toggleStyle(.switch)
+            .controlSize(.mini)
+            .tint(Palette.control)
+            .pointerStyle(.link)
+        }
+        .padding(.horizontal, Spacing.s)
+        .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
+        .background(isHovered ? Palette.hoverFill : .clear, in: .rect(cornerRadius: Radius.thumbnail))
+        .contentShape(.rect)
+        .onHover { isHovered = $0 }
+        .pointerStyle(.grabIdle)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 1, leading: Spacing.s, bottom: 1, trailing: Spacing.s))
+    }
+
+    private static let iconWidth: CGFloat = 20
+    private static let rowHeight: CGFloat = 32
+    private static let hiddenOpacity = 0.45
 }
 #endif
