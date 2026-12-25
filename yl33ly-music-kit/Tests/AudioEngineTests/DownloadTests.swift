@@ -198,6 +198,9 @@ struct DownloadTests {
         } catch {
             Issue.record("Reading after giving up failed: \(error); available \(source.availableFraction)")
         }
+        #expect(throws: Never.self) {
+            #expect(try source.size() == 50_000)
+        }
     }
 
     @Test("Once the main download reaches a section fetched ahead, nothing is loaded twice")
