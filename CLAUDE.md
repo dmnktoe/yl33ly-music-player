@@ -60,8 +60,9 @@ The schemes are `yl33ly-music-mac` (Mac), `yl33ly-music` (iPhone, iPad and widge
 
 ## Conventions
 
-- English everywhere: code, logs, tests, docs and the interface. German is a translation.
-- Interface text in `yl33lyMusicCore`, `MacFeature` and `MobileFeature` is `String(localized:)` or a SwiftUI string literal; both look in the app bundle, so new strings go into `yl33ly-music/Localizable.xcstrings` with their German translation. Modules that ship their own catalog (`NavidromeKit`, `AudioEngine`, `DesignSystem`, `WidgetFeature`, `WatchFeature`) pass `bundle: .module`. Stored keys and identifiers are never translated.
+- English everywhere: code, logs, tests, docs and the interface. Every other language, German included, is a translation.
+- Interface text in `yl33lyMusicCore`, `MacFeature` and `MobileFeature` is `String(localized:)` or a SwiftUI string literal; both look in the app bundle, so new strings go into `yl33ly-music/Localizable.xcstrings`. Modules that ship their own catalog (`NavidromeKit`, `AudioEngine`, `DesignSystem`, `WidgetFeature`, `WatchFeature`) pass `bundle: .module`. Stored keys and identifiers are never translated.
+- Translations are written on [Crowdin](https://crowdin.com/project/yl33ly-music-player), never in this repository. A new string goes into its catalog as a key without localizations (`"Key" : {}`); `crowdin.yml` lists the catalogs, and Crowdin's pull request `chore: update translations` brings the translations. Until it does, the string shows in English. Don't add, change or remove a translation by hand: Crowdin rewrites each catalog from its own copy and the edit is lost.
 - Swift API Design Guidelines; `lowerCamelCase` static members.
 - Use tokens (`Spacing`, `Radius`, `CoverMetric`, `Elevation`, `Palette`, `Emphasis`, `Stroke`, `Motion`) instead of raw numbers in views, unless the value is genuinely one-off.
 - Log with `Logger(subsystem: AppProfile.bundleID, category: …)`. Titles, names, paths and server addresses are never logged `.public`.
