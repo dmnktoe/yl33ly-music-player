@@ -45,9 +45,10 @@ struct GenrePageView: View {
     private var header: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
             GenreArtworkView(genre: genre)
-                .frame(height: PlaylistHeader.artworkSide)
+                .frame(width: PlaylistHeader.artworkSide)
                 .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
                 .elevation(.artwork)
+                .frame(height: PlaylistHeader.artworkSide, alignment: .bottom)
             PlaylistHeaderText(
                 kicker: String(localized: "Genre"), title: genre, details: summary.isReady ? counts : " ",
                 accent: .primary, trackIDs: summary.trackIDs, playback: playback
