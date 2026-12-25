@@ -10,14 +10,19 @@ struct SettingsScreen: View {
     let session: AppModel.Session
 
     @Environment(AppModel.self) private var app
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
-    @AppStorage(SettingsKey.syncOnActivate) private var syncOnActivate = true
     @AppStorage(SettingsKey.crossfade) private var crossfade = false
     @AppStorage(SettingsKey.remoteControl, store: AppProfile.defaults) private var allowsRemoteControl = true
     @AppStorage(SettingsKey.crossfadeSeconds)
     private var crossfadeSeconds = SettingsKey.defaultCrossfadeSeconds
     @AppStorage(SettingsKey.volumeAdjustment)
     private var volumeAdjustment = VolumeAdjustment.Mode.off.rawValue
+    @AppStorage(SettingsKey.mobileAppearance) private var appearance = Appearance.system
+    @AppStorage(SettingsKey.mobileHomeSections) private var homeLayout = HomeLayout.standard
+    @AppStorage(SettingsKey.mobileTabs) private var tabChoice = TabChoice.standard
+    @State private var showsTabEditor = false
+    @State private var editedTabs: TabChoice?
     @State private var password = ""
     @State private var passwordError: String?
     @State private var isSigningIn = false
@@ -38,31 +43,28 @@ struct SettingsScreen: View {
                 accountSection
                 statusSection
                 if app.connection == .unauthorized { passwordSection }
-                Section("Listening") {
-                    pageRow(.display)
+                Section {
+                    pageRow(.appearance, value: appearance.title)
                     if SettingsPage.available.contains(.appIcon) {
                         pageRow(.appIcon, value: appIcon.title)
                     }
+                    pageRow(.lists)
+                    pageRow(.nowPlaying)
+                }
+                Section {
+                    pageRow(.home, value: homeValue)
+                    pageRow(.tabs, value: tabsValue)
+                }
+                Section {
+                    pageRow(.library, value: syncValue)
                     pageRow(.playback)
                     pageRow(.equalizer, value: equalizerValue)
                 }
-                Section("Library") {
-                    pageRow(.downloads, value: downloadsValue)
-                    pageRow(.sync, value: syncValue)
+                Section {
                     pageRow(.integrations)
-                    pageRow(.storage)
+                    pageRow(.storage, value: downloadsValue)
                 }
                 aboutSection
-                Section {
-                    Button(role: .destructive) {
-                        isConfirmingSignOut = true
-                    } label: {
-                        Text("Sign Out…")
-                            .frame(maxWidth: .infinity)
-                    }
-                } footer: {
-                    AppSignature()
-                }
             } else {
                 searchResults
             }
@@ -75,16 +77,11 @@ struct SettingsScreen: View {
         .onChange(of: crossfade) { playback.playbackSettingsChanged() }
         .onChange(of: crossfadeSeconds) { playback.playbackSettingsChanged() }
         .onChange(of: volumeAdjustment) { playback.playbackSettingsChanged() }
-        .confirmationDialog("Sign Out of the Server?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
-            Button("Sign Out") {
-                Task { await app.signOut(deletingData: false) }
+        .sheet(isPresented: $showsTabEditor, onDismiss: applyTabEdits) {
+            NavigationStack {
+                TabsScreen(choice: tabChoice, limit: tabLimit) { editedTabs = $0 }
             }
-            Button("Sign Out and Delete Local Data", role: .destructive) {
-                Task { await app.signOut(deletingData: true) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("The password is removed from the keychain. The music on the server isn’t affected.")
+            .tint(Palette.control)
         }
     }
 
@@ -149,7 +146,7 @@ struct SettingsScreen: View {
     }
 
     private var aboutSection: some View {
-        Section("About") {
+        Section {
             pageRow(.about, value: AppProfile.version)
             NavigationLink {
                 ReleaseNotesScreen()
@@ -160,6 +157,8 @@ struct SettingsScreen: View {
                 title: String(localized: "Report a Problem"), systemImage: "ladybug.fill", color: .red,
                 destination: AppProfile.issuesURL
             )
+        } footer: {
+            AppSignature()
         }
     }
 
@@ -178,15 +177,33 @@ struct SettingsScreen: View {
         }
     }
 
+    @ViewBuilder
     private func pageRow(_ page: SettingsPage, value: String? = nil) -> some View {
-        NavigationLink {
-            destination(page)
-        } label: {
-            LabeledContent {
-                if let value { Text(verbatim: value) }
+        if page == .tabs {
+            Button {
+                showsTabEditor = true
             } label: {
-                SettingsRowLabel(title: page.title, systemImage: page.systemImage, color: page.color)
+                pageLabel(page, value: value)
+                    .foregroundStyle(Color.primary)
             }
+        } else {
+            NavigationLink {
+                destination(page)
+            } label: {
+                pageLabel(page, value: value)
+            }
+        }
+    }
+
+    private func pageLabel(_ page: SettingsPage, value: String?) -> some View {
+        LabeledContent {
+            if let value {
+                Text(verbatim: value)
+                    .foregroundStyle(Color.secondary)
+                    .lineLimit(1)
+            }
+        } label: {
+            SettingsRowLabel(title: page.title, systemImage: page.systemImage, color: page.color)
         }
     }
 
@@ -201,30 +218,48 @@ struct SettingsScreen: View {
         case .server:
             Form {
                 serverSection
+                synchronizationSection
                 ServerListSection(management: servers)
+                signOutSection
             }
             .navigationTitle("Server")
             .navigationBarTitleDisplayMode(.inline)
             .serverManagement(servers)
-        case .display:
-            DisplaySettingsScreen(session: session)
+            .confirmationDialog("Sign Out of the Server?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
+                Button("Sign Out") {
+                    Task { await app.signOut(deletingData: false) }
+                }
+                Button("Sign Out and Delete Local Data", role: .destructive) {
+                    Task { await app.signOut(deletingData: true) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The password is removed from the keychain. The music on the server isn’t affected.")
+            }
+        case .appearance:
+            AppearanceScreen()
         case .appIcon:
             AppIconScreen(selection: $appIcon)
+        case .lists:
+            ListsScreen(session: session)
+        case .nowPlaying:
+            NowPlayingSettingsScreen()
+        case .home:
+            HomeSectionsScreen()
+        case .tabs:
+            EmptyView()
         case .playback:
             page("Playback") {
-                playbackSection
+                transitionsSection
+                volumeSection
                 StreamingQualitySection()
                 remoteSection
                 historySection
             }
         case .equalizer:
             EqualizerScreen(playback: playback)
-        case .downloads:
-            page("Downloads") {
-                DownloadSettingsSection(downloads: session.downloads)
-            }
-        case .sync:
-            page("Sync") { syncSection }
+        case .library:
+            LibrarySettingsScreen()
         case .integrations:
             IntegrationsScreen()
         case .storage:
@@ -234,6 +269,25 @@ struct SettingsScreen: View {
         }
     }
 
+    private var homeValue: String {
+        String(localized: "\(homeLayout.shown.count) of \(HomeSection.allCases.count)")
+    }
+
+    private var tabsValue: String {
+        let pages = tabChoice.pages.prefix(tabLimit)
+        return pages.isEmpty ? "–" : pages.map(\.title).formatted(.list(type: .and))
+    }
+
+    private var tabLimit: Int {
+        UIDevice.current.userInterfaceIdiom == .pad && sizeClass == .regular ? TabChoice.limit : TabChoice.compactLimit
+    }
+
+    private func applyTabEdits() {
+        guard let editedTabs else { return }
+        self.editedTabs = nil
+        tabChoice = editedTabs
+    }
+
     private var equalizerValue: String {
         let equalizer = playback.equalizer
         guard equalizer.isEnabled else { return String(localized: "Off") }
@@ -241,8 +295,8 @@ struct SettingsScreen: View {
     }
 
     private var downloadsValue: String? {
-        let count = session.downloads.downloadedIDs.count
-        return count > 0 ? count.formatted() : nil
+        let bytes = session.downloads.totalBytes
+        return bytes > 0 ? Formats.size(bytes: bytes) : nil
     }
 
     private var syncValue: String? {
@@ -290,19 +344,25 @@ struct SettingsScreen: View {
         }
     }
 
-    private var syncSection: some View {
+    private var synchronizationSection: some View {
         Section {
-            Toggle("Check for Changes When Opened", isOn: $syncOnActivate)
             Button("Sync Now") { app.refresh() }
                 .disabled(app.isSynchronizing)
             Button("Reload Entire Library") { app.refresh(mode: .full) }
                 .disabled(app.isSynchronizing)
         } header: {
-            Text("Sync")
+            Text("Synchronization")
         } footer: {
             if let last = app.lastRefresh {
                 Text("Last synced: \(last.formatted(date: .abbreviated, time: .shortened))")
             }
+        }
+    }
+
+    private var signOutSection: some View {
+        Section {
+            Button("Sign Out…", role: .destructive) { isConfirmingSignOut = true }
+                .frame(maxWidth: .infinity)
         }
     }
 
@@ -343,7 +403,7 @@ struct SettingsScreen: View {
 
     // MARK: - Playback
 
-    private var playbackSection: some View {
+    private var transitionsSection: some View {
         Section {
             Toggle("Crossfade Songs", isOn: $crossfade)
             if crossfade {
@@ -357,15 +417,24 @@ struct SettingsScreen: View {
                     }
                 }
             }
+        } header: {
+            Text("Transitions")
+        } footer: {
+            Text("Consecutive songs from the same album are never crossfaded; they play without a gap.")
+        }
+    }
+
+    private var volumeSection: some View {
+        Section {
             Picker("Volume Adjustment", selection: $volumeAdjustment) {
                 Text("Off").tag(VolumeAdjustment.Mode.off.rawValue)
                 Text("Per Song").tag(VolumeAdjustment.Mode.track.rawValue)
                 Text("Per Album").tag(VolumeAdjustment.Mode.album.rawValue)
             }
         } header: {
-            Text("Playback")
+            Text(verbatim: "ReplayGain")
         } footer: {
-            Text("Consecutive songs from an album are never crossfaded; they play without a gap. Volume adjustment uses the ReplayGain information in the files.")
+            Text("Evens out loudness differences using the ReplayGain information in the files. “Per Album” keeps the differences within an album. Songs without this information stay unchanged.")
         }
     }
 
@@ -407,7 +476,7 @@ struct SettingsScreen: View {
 }
 
 private enum SettingsPage: CaseIterable, Identifiable {
-    case server, display, appIcon, playback, equalizer, downloads, sync, integrations, storage, about
+    case server, appearance, appIcon, lists, nowPlaying, home, tabs, library, playback, equalizer, integrations, storage, about
 
     var id: Self { self }
 
@@ -418,12 +487,15 @@ private enum SettingsPage: CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .server: String(localized: "Server")
-        case .display: String(localized: "Display")
+        case .appearance: String(localized: "Appearance")
         case .appIcon: String(localized: "App Icon")
+        case .lists: String(localized: "Lists and Grids")
+        case .nowPlaying: String(localized: "Now Playing")
+        case .home: String(localized: "Home")
+        case .tabs: String(localized: "Tabs")
+        case .library: String(localized: "Library")
         case .playback: String(localized: "Playback")
         case .equalizer: String(localized: "Equalizer")
-        case .downloads: String(localized: "Downloads")
-        case .sync: String(localized: "Sync")
         case .integrations: String(localized: "Integrations")
         case .storage: String(localized: "Storage")
         case .about: String(localized: "About yl33ly Music")
@@ -433,12 +505,15 @@ private enum SettingsPage: CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .server: "server.rack"
-        case .display: "sun.max.fill"
+        case .appearance: "paintbrush.fill"
         case .appIcon: "app.fill"
+        case .lists: "square.grid.2x2.fill"
+        case .nowPlaying: "music.note"
+        case .home: "music.note.house.fill"
+        case .tabs: "dock.rectangle"
+        case .library: "square.stack.fill"
         case .playback: "play.fill"
         case .equalizer: "slider.vertical.3"
-        case .downloads: "arrow.down.to.line"
-        case .sync: "arrow.triangle.2.circlepath"
         case .integrations: "puzzlepiece.extension.fill"
         case .storage: "internaldrive.fill"
         case .about: "info"
@@ -448,12 +523,15 @@ private enum SettingsPage: CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .server: .indigo
-        case .display: .blue
+        case .appearance: .blue
         case .appIcon: .cyan
-        case .playback: .pink
+        case .lists: .indigo
+        case .nowPlaying: .pink
+        case .home: .orange
+        case .tabs: .gray
+        case .library: .green
+        case .playback: .red
         case .equalizer: .orange
-        case .downloads: .teal
-        case .sync: .green
         case .integrations: .purple
         case .storage: .gray
         case .about: .gray
@@ -466,22 +544,29 @@ private enum SettingsPage: CaseIterable, Identifiable {
 
     private var keywords: [String] {
         switch self {
-        case .server: [String(localized: "Address"), String(localized: "Username"), String(localized: "Password"), String(localized: "Name")]
-        case .display: [
-            String(localized: "Appearance"), String(localized: "Dark"), String(localized: "Light"), String(localized: "Song Lists"),
-            String(localized: "Grids"), String(localized: "Columns"), String(localized: "Tabs"), String(localized: "Library Home"),
-            String(localized: "Background"),
+        case .server: [
+            String(localized: "Address"), String(localized: "Username"), String(localized: "Password"), String(localized: "Name"),
+            String(localized: "Sync Now"), String(localized: "Reload Entire Library"), String(localized: "Sign Out…"),
         ]
+        case .appearance: [String(localized: "Display"), String(localized: "Dark"), String(localized: "Light")]
+        case .lists: [
+            String(localized: "Song Lists"), String(localized: "Grids"), String(localized: "Columns"), String(localized: "Row Height"),
+            String(localized: "Covers"), String(localized: "Albums"), String(localized: "Playlists"), String(localized: "Artists"),
+        ]
+        case .nowPlaying: [String(localized: "Player"), String(localized: "Background"), String(localized: "Show Remaining Time")]
+        case .home: [String(localized: "Edit Sections"), String(localized: "Navigation")]
+        case .tabs: [String(localized: "Navigation")]
         case .playback: [
             String(localized: "Crossfade Songs"), String(localized: "Volume Adjustment"), String(localized: "Streaming Quality"),
-            String(localized: "History"), String(localized: "Remote Control"),
+            String(localized: "History"), String(localized: "Remote Control"), String(localized: "Transitions"),
         ]
         case .appIcon: AppIcon.allCases.map(\.title)
         case .equalizer: [String(localized: "Preamp")]
-        case .downloads: [String(localized: "Cellular")]
-        case .sync: [String(localized: "Reload Entire Library"), String(localized: "Check for Changes When Opened")]
+        case .library: [
+            String(localized: "Sync"), String(localized: "Check for Changes When Opened"), String(localized: "Show Missing Album Tracks"),
+        ]
         case .integrations: OutsideService.allCases.map(\.title) + ServerCapability.allCases.map(\.title)
-        case .storage: [String(localized: "Covers")]
+        case .storage: [String(localized: "Covers"), String(localized: "Downloads"), String(localized: "Cellular")]
         case .about: [
             String(localized: "Version"), String(localized: "Release Notes"), String(localized: "Report a Problem"),
             String(localized: "Acknowledgements"), String(localized: "Source Code"),
