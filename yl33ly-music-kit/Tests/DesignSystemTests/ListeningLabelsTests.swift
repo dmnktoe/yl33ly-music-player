@@ -39,6 +39,39 @@ struct ListeningLabelsTests {
         #expect(ListeningLabels.trend(stats)?.direction == .start)
     }
 
+    @Test("The headline follows the word order of its translation and keeps punctuation attached")
+    func headline() {
+        let time = String(ListeningLabels.timeMark)
+        let cover = String(ListeningLabels.coverMark)
+        #expect(
+            ListeningLabels.headline(from: "\(time) with \(cover) on repeat.") == [
+                ListeningHeadlinePiece(.time),
+                ListeningHeadlinePiece(.word("with")),
+                ListeningHeadlinePiece(.cover),
+                ListeningHeadlinePiece(.word("on")),
+                ListeningHeadlinePiece(.word("repeat.")),
+            ]
+        )
+        #expect(
+            ListeningLabels.headline(from: " \(cover)  on repeat: \(time).") == [
+                ListeningHeadlinePiece(.cover),
+                ListeningHeadlinePiece(.word("on")),
+                ListeningHeadlinePiece(.word("repeat:")),
+                ListeningHeadlinePiece(.time),
+                ListeningHeadlinePiece(.word("."), isAttached: true),
+            ]
+        )
+        #expect(ListeningLabels.headline(from: "\(time)\(cover)").map(\.isAttached) == [false, true])
+        #expect(ListeningLabels.headline().map(\.content).filter { $0 == .time || $0 == .cover }.count == 2)
+    }
+
+    @Test("The caption under the headline names the album, its artist and its plays")
+    func albumCaption() {
+        let album = ListeningStats.Leader(id: "1", name: "Blue Train", detail: "John Coltrane", plays: 12)
+        #expect(ListeningLabels.caption(for: album).hasPrefix("Blue Train · John Coltrane · "))
+        #expect(ListeningLabels.caption(for: ListeningStats.Leader(id: "2", name: "Solo", plays: 1)).components(separatedBy: " · ").count == 2)
+    }
+
     @Test("Averages and streaks appear only when there is something to say")
     func optionalLabels() {
         var stats = ListeningStats()

@@ -53,7 +53,7 @@ struct StatisticsScreen: View {
     private func content(_ stats: ListeningStats) -> some View {
         ListeningHero(
             stats: stats, covers: session.covers,
-            numberSize: isWide ? ListeningHero.regularSize : ListeningHero.compactSize
+            textSize: isWide ? ListeningHero.regularSize : ListeningHero.compactSize
         )
         ListeningFigures(stats: stats, columns: isWide ? Self.wideFigureColumns : Self.figureColumns)
         ListeningTimelineCard(stats: stats)

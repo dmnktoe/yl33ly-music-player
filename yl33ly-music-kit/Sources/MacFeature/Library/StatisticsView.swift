@@ -68,7 +68,7 @@ struct StatisticsView: View {
 
     @ViewBuilder
     private func content(_ stats: ListeningStats) -> some View {
-        ListeningHero(stats: stats, covers: session.covers, numberSize: ListeningHero.regularSize)
+        ListeningHero(stats: stats, covers: session.covers, textSize: ListeningHero.regularSize)
         ListeningFigures(stats: stats, columns: Self.figureColumns)
         ListeningTimelineCard(stats: stats)
         if !stats.artists.isEmpty {

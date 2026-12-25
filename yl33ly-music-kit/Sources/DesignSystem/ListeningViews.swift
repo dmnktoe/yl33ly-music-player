@@ -44,73 +44,136 @@ public struct ListeningCard<Content: View>: View {
 public struct ListeningHero: View {
     let stats: ListeningStats
     let covers: CoverArtCache
-    let numberSize: CGFloat
+    let textSize: CGFloat
 
-    public init(stats: ListeningStats, covers: CoverArtCache, numberSize: CGFloat) {
+    @State private var turn = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(stats: ListeningStats, covers: CoverArtCache, textSize: CGFloat) {
         self.stats = stats
         self.covers = covers
-        self.numberSize = numberSize
+        self.textSize = textSize
     }
 
+    private var shown: Int { stats.albums.indices.contains(turn) ? turn : 0 }
+
     public var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("Listening Time", bundle: .module)
-                .font(.headline)
-                .foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: numberSize * Self.partGap) {
-                ForEach(Formats.durationParts(seconds: stats.seconds), id: \.unit) { part in
-                    HStack(alignment: .firstTextBaseline, spacing: numberSize * Self.unitGap) {
-                        Text(verbatim: part.value)
-                            .font(.system(size: numberSize, weight: .bold))
-                            .tracking(-numberSize * Self.tightening)
-                            .contentTransition(.numericText())
-                        Text(verbatim: part.unit)
-                            .font(.system(size: numberSize * Self.unitScale, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                    }
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            headline
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                if stats.albums.indices.contains(shown) {
+                    Text(verbatim: ListeningLabels.caption(for: stats.albums[shown]))
+                        .contentTransition(.opacity)
+                        .accessibilityHidden(true)
+                }
+                if let trend = ListeningLabels.trend(stats) {
+                    Label(trend.text, systemImage: trend.systemImage)
                 }
             }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(.secondary)
             .lineLimit(1)
-            .minimumScaleFactor(Self.shrink)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Formats.totalDuration(seconds: stats.seconds))
-            if let trend = ListeningLabels.trend(stats) {
-                Label(trend.text, systemImage: trend.systemImage)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-            }
         }
         .padding(Spacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { backdrop }
         .clipShape(.rect(cornerRadius: Radius.artwork))
         .animation(Motion.standard, value: stats.seconds)
-    }
-
-    @ViewBuilder
-    private var backdrop: some View {
-        if let id = stats.albums.first?.coverArt {
-            Color.clear
-                .overlay {
-                    CoverView(id: id, size: .grid, covers: covers)
-                        .aspectRatio(1, contentMode: .fill)
-                        .blur(radius: Self.blur)
+        .task(id: reduceMotion ? [] : stats.albums.map(\.id)) {
+            turn = 0
+            guard !reduceMotion, stats.albums.count > 1 else { return }
+            while true {
+                try? await Task.sleep(for: Self.dwell)
+                guard !Task.isCancelled else { return }
+                withAnimation(Motion.standard) {
+                    turn = (turn + 1) % stats.albums.count
                 }
-                .clipped()
-                .overlay(.thinMaterial)
-                .accessibilityHidden(true)
-        } else {
-            Rectangle().fill(.quinary)
+            }
         }
     }
 
-    public static let regularSize: CGFloat = 76
-    public static let compactSize: CGFloat = 58
-    private static let unitScale: CGFloat = 0.4
-    private static let partGap: CGFloat = 0.18
-    private static let unitGap: CGFloat = 0.06
+    private var headline: some View {
+        SentenceFlow(spacing: textSize * Self.wordGap, lineSpacing: -textSize * Self.lineOverlap) {
+            ForEach(Array(ListeningLabels.headline().enumerated()), id: \.offset) { _, piece in
+                switch piece.content {
+                case .word(let word):
+                    Text(verbatim: word)
+                        .foregroundStyle(.secondary)
+                        .sentenceAttached(piece.isAttached)
+                case .time:
+                    ForEach(Array(Formats.durationParts(seconds: stats.seconds).enumerated()), id: \.element.unit) { index, part in
+                        Text(verbatim: "\(part.value) \(part.unit)")
+                            .contentTransition(.numericText())
+                            .sentenceAttached(index == 0 && piece.isAttached)
+                    }
+                case .cover:
+                    chip
+                        .sentenceAttached(piece.isAttached)
+                }
+            }
+        }
+        .font(.system(size: textSize, weight: .bold))
+        .tracking(-textSize * Self.tightening)
+        .lineLimit(1)
+        .minimumScaleFactor(Self.shrink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Listening Time", bundle: .module))
+        .accessibilityValue(Formats.totalDuration(seconds: stats.seconds))
+    }
+
+    private var chip: some View {
+        let side = textSize * Self.chipScale
+        let shape = RoundedRectangle(cornerRadius: side * Self.chipRounding, style: .continuous)
+        let ids: [String?] = stats.albums.isEmpty ? [nil] : stats.albums.map(\.coverArt)
+        return ZStack {
+            ForEach(Array(ids.enumerated()), id: \.offset) { index, id in
+                CoverView(id: id, size: .grid, covers: covers)
+                    .clipShape(shape)
+                    .overlay { shape.strokeBorder(.white.opacity(Self.edgeOpacity), lineWidth: Stroke.hairline) }
+                    .blur(radius: index == shown ? 0 : side * Self.chipBlur)
+                    .scaleEffect(index == shown ? 1 : Self.chipShrink)
+                    .opacity(index == shown ? 1 : 0)
+            }
+        }
+        .frame(width: side, height: side)
+        .elevation(.tile)
+        .accessibilityHidden(true)
+    }
+
+    private var backdrop: some View {
+        ZStack {
+            Rectangle().fill(.quinary)
+            ForEach(Array(stats.albums.enumerated()), id: \.offset) { index, album in
+                if let id = album.coverArt {
+                    Color.clear
+                        .overlay {
+                            CoverView(id: id, size: .grid, covers: covers)
+                                .aspectRatio(1, contentMode: .fill)
+                                .blur(radius: Self.blur)
+                        }
+                        .clipped()
+                        .opacity(index == shown ? 1 : 0)
+                }
+            }
+            if stats.albums.contains(where: { $0.coverArt != nil }) {
+                Rectangle().fill(.thinMaterial)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    public static let regularSize: CGFloat = 56
+    public static let compactSize: CGFloat = 40
+    private static let dwell: Duration = .seconds(2.4)
+    private static let wordGap: CGFloat = 0.24
+    private static let lineOverlap: CGFloat = 0.1
     private static let tightening: CGFloat = 0.03
     private static let shrink: CGFloat = 0.5
+    private static let chipScale: CGFloat = 0.94
+    private static let chipRounding: CGFloat = 0.22
+    private static let chipBlur: CGFloat = 0.18
+    private static let chipShrink: CGFloat = 0.7
+    private static let edgeOpacity = 0.14
     private static let blur: CGFloat = 48
 }
 
