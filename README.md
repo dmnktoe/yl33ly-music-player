@@ -16,7 +16,7 @@ your own library on the device: instant, offline, gapless.
 
 [![ci](https://img.shields.io/github/actions/workflow/status/dmnktoe/yl33ly-music-player/ci.yml?branch=main&logo=github&logoColor=fff&label=ci&labelColor=000&style=plastic)](https://github.com/dmnktoe/yl33ly-music-player/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/dmnktoe/yl33ly-music-player?logo=semanticrelease&logoColor=fff&label=release&labelColor=000&color=0066cc&style=plastic)](https://github.com/dmnktoe/yl33ly-music-player/releases/latest)
-[![translations](https://img.shields.io/badge/translations-crowdin-fff?logo=crowdin&logoColor=fff&labelColor=000&style=plastic)](https://crowdin.com/project/yl33ly-music-player)<br>
+[![translations](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fbadges.crowdin.net%2Fyl33ly-music-player%2Flocalized.svg&query=(%2F%2F*%5Blocal-name()%3D'text'%5D)%5Blast()%5D&label=translations&logo=crowdin&logoColor=fff&labelColor=000&color=fff&style=plastic)](https://crowdin.com/project/yl33ly-music-player)<br>
 [![swift](https://img.shields.io/badge/swift-6.2-f05138?logo=swift&logoColor=fff&labelColor=000&style=plastic)](yl33ly-music-kit/Package.swift)
 [![xcode](https://img.shields.io/badge/xcode-27-fff?logo=xcode&logoColor=fff&labelColor=000&style=plastic)](#building)
 [![macos](https://img.shields.io/badge/macos-27-fff?logo=apple&logoColor=fff&labelColor=000&style=plastic)](#building)
