@@ -4665,6 +4665,7 @@
         }
       }
     },
+    "New version available (%@)" : {},
     "New songs on the server appear here after the next sync." : {
       "localizations" : {
         "de" : {
@@ -8145,6 +8146,7 @@
         }
       }
     },
+    "Update Available" : {},
     "Updated %@" : {
       "localizations" : {
         "de" : {
