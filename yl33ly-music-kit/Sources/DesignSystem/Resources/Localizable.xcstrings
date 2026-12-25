@@ -62,10 +62,26 @@
       }
     },
     "%@ with %@, %@ and %@ on repeat." : {
-      "comment" : "A headline. The first placeholder is a listening time such as 4 hours 12 minutes, the second is an album cover, the third is the name of the most played artist, the fourth is the title of the most played song."
+      "comment" : "A headline. The first placeholder is a listening time such as 4 hours 12 minutes, the second is an album cover, the third is the name of the most played artist, the fourth is the title of the most played song.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mit %@, %@ und %@ in Dauerschleife."
+          }
+        }
+      }
     },
     "%@ with %@ on repeat." : {
-      "comment" : "A headline. The first placeholder is a listening time such as 4 hours 12 minutes, the second is an album cover."
+      "comment" : "A headline. The first placeholder is a listening time such as 4 hours 12 minutes, the second is an album cover.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mit %@ in Dauerschleife."
+          }
+        }
+      }
     },
     "1 play" : {
       "localizations" : {
