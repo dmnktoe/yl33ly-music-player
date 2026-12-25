@@ -7,7 +7,7 @@ struct StreamingQualitySection: View {
 
     var body: some View {
         Section {
-            Picker("Streaming quality", selection: $quality) {
+            Picker("Streaming Quality", selection: $quality) {
                 ForEach(StreamingQuality.allCases) { option in
                     Text(option.title).tag(option.rawValue)
                 }

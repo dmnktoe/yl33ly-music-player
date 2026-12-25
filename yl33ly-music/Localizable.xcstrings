@@ -991,6 +991,7 @@
         }
       }
     },
+    "Always Show the Track Time in the Toolbar" : {},
     "Always show the track time in the toolbar" : {
       "localizations" : {
         "de" : {
@@ -1261,6 +1262,7 @@
         }
       }
     },
+    "Colour Album and Playlist Headers" : {},
     "Colour album and playlist headers" : {
       "localizations" : {
         "de" : {
@@ -1271,6 +1273,7 @@
         }
       }
     },
+    "Colour the Player in the Toolbar" : {},
     "Colour the player in the toolbar" : {
       "localizations" : {
         "de" : {
@@ -2224,6 +2227,7 @@
         }
       }
     },
+    "Show a Header Above Playlists" : {},
     "Show a header above playlists" : {
       "localizations" : {
         "de" : {
@@ -2234,6 +2238,7 @@
         }
       }
     },
+    "Show Artists with Only Guest Appearances" : {},
     "Show artists with only guest appearances" : {
       "localizations" : {
         "de" : {
@@ -2484,6 +2489,7 @@
         }
       }
     },
+    "Automatically Check for Updates" : {},
     "Automatically check for updates" : {
       "localizations" : {
         "de" : {
@@ -2664,6 +2670,7 @@
         }
       }
     },
+    "Check for Changes When Switching to yl33ly Music" : {},
     "Check for changes when switching to yl33ly Music" : {
       "localizations" : {
         "de" : {
@@ -5026,6 +5033,7 @@
         }
       }
     },
+    "Notify Me About Problems in the Background" : {},
     "Notify me about problems in the background" : {
       "localizations" : {
         "de" : {
@@ -6266,6 +6274,7 @@
         }
       }
     },
+    "Show a Notification When the Song Changes" : {},
     "Show a notification when the song changes" : {
       "localizations" : {
         "de" : {
@@ -6346,6 +6355,7 @@
         }
       }
     },
+    "Show in Menu Bar" : {},
     "Show in menu bar" : {
       "localizations" : {
         "de" : {
@@ -8187,6 +8197,7 @@
         }
       }
     },
+    "Use Pure Black in Dark Mode" : {},
     "Use pure black in Dark Mode" : {
       "localizations" : {
         "de" : {
