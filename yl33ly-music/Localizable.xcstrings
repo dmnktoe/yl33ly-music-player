@@ -991,6 +991,16 @@
         }
       }
     },
+    "Always show the track time in the toolbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titelzeit in der Symbolleiste immer anzeigen"
+          }
+        }
+      }
+    },
     "An administrator can add internet radio stations in Navidrome’s web interface." : {
       "localizations" : {
         "de" : {
@@ -5197,6 +5207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Andere"
+          }
+        }
+      }
+    },
+    "Otherwise the elapsed and the remaining time appear while the pointer is over the player." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonst erscheinen die verstrichene und die verbleibende Zeit, solange der Zeiger über dem Player ist."
           }
         }
       }

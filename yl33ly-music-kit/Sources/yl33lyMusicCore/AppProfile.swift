@@ -86,6 +86,7 @@ public enum SettingsKey {
     public static let appearance = "appearance"
     public static let pureBlack = "pureBlack"
     public static let toolbarCoverColors = "toolbarCoverColors"
+    public static let toolbarShowsTimes = "toolbarShowsTimes"
     public static let headerCoverColors = "headerCoverColors"
     public static let statisticsPeriod = "statisticsPeriod"
     public static let madeForYouPlaylists = "madeForYouPlaylists"
