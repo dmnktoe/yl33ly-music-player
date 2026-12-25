@@ -41,25 +41,19 @@ on the mac a full library manager: home page, track table, column browser, album
   </tr>
   <tr>
     <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-home-dark.png"><img src="docs/mac-home-light.png" alt="the home page on the mac"></picture></td>
-    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-grid-dark.png"><img src="docs/mac-grid-light.png" alt="the album grid on the mac"></picture></td>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-statistics-dark.png"><img src="docs/mac-statistics-light.png" alt="the listening statistics on the mac"></picture></td>
   </tr>
   <tr>
     <td align="center">home</td>
-    <td align="center">album grid</td>
+    <td align="center">statistics</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-songs-dark.png"><img src="docs/mac-songs-light.png" alt="the song list on the mac"></picture></td>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-songs-dark.png"><img src="docs/mac-songs-light.png" alt="the song list with the column browser on the mac"></picture></td>
     <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-coverflow-dark.png"><img src="docs/mac-coverflow-light.png" alt="cover flow on the mac"></picture></td>
   </tr>
   <tr>
-    <td align="center">songs</td>
+    <td align="center">songs with the column browser</td>
     <td align="center">cover flow</td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-statistics-dark.png"><img src="docs/mac-statistics-light.png" alt="the listening statistics on the mac"></picture></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2">statistics</td>
   </tr>
 </table>
 
@@ -78,6 +72,24 @@ on the mac a full library manager: home page, track table, column browser, album
     <td align="center">artist</td>
     <td align="center">album</td>
     <td align="center">now playing</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <th colspan="4">◌ ◎ ◌ apple watch ◌ ◎ ◌</th>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="docs/watch-player.png" alt="now playing on the apple watch"></td>
+    <td align="center" width="25%"><img src="docs/watch-library.png" alt="the library on the apple watch"></td>
+    <td align="center" width="25%"><img src="docs/watch-lists.png" alt="the smart lists on the apple watch"></td>
+    <td align="center" width="25%"><img src="docs/watch-favorites.png" alt="the favorites on the apple watch"></td>
+  </tr>
+  <tr>
+    <td align="center">now playing</td>
+    <td align="center">library</td>
+    <td align="center">lists</td>
+    <td align="center">favorites</td>
   </tr>
 </table>
 
