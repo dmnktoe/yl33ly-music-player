@@ -10,6 +10,7 @@ struct StatisticsView: View {
     let pages: LibraryPageStack
 
     @AppStorage(SettingsKey.statisticsPeriod, store: AppProfile.defaults) private var period = ListeningPeriod.month
+    @State private var contentWidth: CGFloat?
 
     private var history: ListeningHistory { session.listening }
     private var isReady: Bool { history.status == .ready && session.content.isLoaded }
@@ -24,8 +25,21 @@ struct StatisticsView: View {
                     }
                 }
                 .padding(PageHeadline.pageInset)
+                .animation(Motion.standard, value: history.stats)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
             }
             .overlay { placeholder }
+            .overlay(alignment: .topLeading) {
+                HStack(spacing: Spacing.m) {
+                    if history.isRefreshing, history.status == .ready {
+                        ProgressView()
+                            .controlSize(.small)
+                    }
+                    periodPicker
+                }
+                .padding(PageHeadline.pageInset)
+                .frame(width: contentWidth, alignment: .trailing)
+            }
             StatusBar(text: status)
         }
         .task(id: Inputs(period: period, revision: session.content.revision)) { await history.show(period) }
@@ -42,20 +56,22 @@ struct StatisticsView: View {
     private var header: some View {
         HStack(spacing: Spacing.m) {
             PageHeadline(title: String(localized: "Statistics"))
-            if history.isRefreshing, history.status == .ready {
-                ProgressView()
-                    .controlSize(.small)
-            }
-            Picker("Period", selection: $period) {
-                ForEach(ListeningPeriod.allCases) { period in
-                    Text(verbatim: ListeningLabels.title(period)).tag(period)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
         }
         .padding(.bottom, Spacing.s)
+    }
+
+    private var periodPicker: some View {
+        Picker("Period", selection: $period) {
+            ForEach(ListeningPeriod.allCases) { period in
+                Text(verbatim: ListeningLabels.title(period)).tag(period)
+            }
+        }
+        .pickerStyle(.tabs)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .labelsHidden()
+        .fixedSize()
+        .glassEffect(in: .capsule)
     }
 
     private var status: String {
@@ -68,7 +84,13 @@ struct StatisticsView: View {
 
     @ViewBuilder
     private func content(_ stats: ListeningStats) -> some View {
-        ListeningHero(stats: stats, covers: session.covers, textSize: ListeningHero.regularSize)
+        ListeningHero(stats: stats, covers: session.covers, textSize: ListeningHero.regularSize) {
+            pages.open(.artist($0.id))
+        } playTrack: { track in
+            session.playback.play(
+                trackIDs: stats.tracks.map(\.id), startAt: stats.tracks.firstIndex { $0.id == track.id } ?? 0
+            )
+        }
         ListeningFigures(stats: stats, columns: Self.figureColumns)
         ListeningTimelineCard(stats: stats)
         if !stats.artists.isEmpty {

@@ -16,15 +16,6 @@ public struct ListeningTrend: Sendable, Equatable {
         self.direction = direction
         self.text = text
     }
-
-    public var systemImage: String {
-        switch direction {
-        case .up: "arrow.up.right"
-        case .down: "arrow.down.right"
-        case .level: "equal"
-        case .start: "calendar"
-        }
-    }
 }
 
 public struct ListeningHeadlinePiece: Sendable, Equatable {
@@ -32,6 +23,8 @@ public struct ListeningHeadlinePiece: Sendable, Equatable {
         case word(String)
         case time
         case cover
+        case artist
+        case track
     }
 
     public var content: Content
@@ -80,6 +73,11 @@ public enum ListeningLabels {
         }
     }
 
+    static func summary(_ stats: ListeningStats) -> String? {
+        let parts = [average(stats), trend(stats)?.text].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     public static func playsPerDay(_ stats: ListeningStats) -> String? {
         guard stats.activeDays > 0 else { return nil }
         let plays = (stats.plays / stats.activeDays).formatted()
@@ -102,11 +100,21 @@ public enum ListeningLabels {
         return nil
     }
 
-    static func headline() -> [ListeningHeadlinePiece] {
-        headline(
+    static func headline(namesLeaders: Bool) -> [ListeningHeadlinePiece] {
+        guard namesLeaders else {
+            return headline(
+                from: String(
+                    localized: "\(String(timeMark)) with \(String(coverMark)) on repeat.", bundle: .module,
+                    comment: "A headline. The first placeholder is a listening time such as 4 hours 12 minutes, the second is an album cover."
+                )
+            )
+        }
+        return headline(
             from: String(
-                localized: "\(String(timeMark)) with \(String(coverMark)) on repeat.", bundle: .module,
-                comment: "A headline. The first placeholder is a listening time such as 4 h 12 min, the second is an album cover."
+                localized: """
+                \(String(timeMark)) with \(String(coverMark)), \(String(artistMark)) and \(String(trackMark)) on repeat.
+                """, bundle: .module,
+                comment: "A headline. The first placeholder is a listening time such as 4 hours 12 minutes, the second is an album cover, the third is the name of the most played artist, the fourth is the title of the most played song."
             )
         )
     }
@@ -120,6 +128,8 @@ public enum ListeningLabels {
             let mark: ListeningHeadlinePiece.Content? = switch character {
             case timeMark: .time
             case coverMark: .cover
+            case artistMark: .artist
+            case trackMark: .track
             default: nil
             }
             if mark == nil, !character.isWhitespace {
@@ -145,9 +155,18 @@ public enum ListeningLabels {
         return pieces
     }
 
-    static func caption(for album: ListeningStats.Leader) -> String {
-        let name = album.name.isEmpty ? String(localized: "Unknown Album", bundle: .module) : album.name
-        return [name, album.detail, Formats.playCount(album.plays)].filter { !$0.isEmpty }.joined(separator: " · ")
+    static func reel(_ parts: [String], stepsLeft: Int) -> [String] {
+        parts.map { part in
+            String(part.map { character in
+                guard character.isASCIIDigit, let digit = character.wholeNumberValue else { return character }
+                return Character(String((digit + 10 - stepsLeft % 10) % 10))
+            })
+        }
+    }
+
+    static func another(than current: Int, of count: Int) -> Int {
+        guard count > 1 else { return 0 }
+        return (current + Int.random(in: 1..<count)) % count
     }
 
     static func caption(for bucket: ListeningStats.Bucket, granularity: ListeningStats.Granularity) -> String {
@@ -169,5 +188,11 @@ public enum ListeningLabels {
 
     static let timeMark: Character = "\u{E000}"
     static let coverMark: Character = "\u{E001}"
+    static let artistMark: Character = "\u{E002}"
+    static let trackMark: Character = "\u{E003}"
     private static let noticeableChange = 0.005
+}
+
+private extension Character {
+    var isASCIIDigit: Bool { isASCII && isNumber }
 }
