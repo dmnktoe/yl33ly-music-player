@@ -79,8 +79,8 @@ public final class ProgressiveDownload: NSObject, AudioByteSource, URLSessionDat
         condition.lock()
         defer { condition.unlock() }
         while true {
-            if let failure { throw failure }
             if let expected { return expected }
+            if let failure { throw failure }
             if isFinished { return received }
             condition.wait()
         }

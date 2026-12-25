@@ -352,6 +352,38 @@ struct MixdownTests {
         #expect(result.didEnd)
     }
 
+    @Test("If a song breaks off, what was decoded still plays before the failure is reported", arguments: [44_100.0, 48_000.0])
+    func brokenOff(rate: Double) async throws {
+        let (decoded, rendered, failures) = try await onThread {
+            let data = try Fixture.data("long.flac")
+            let source = TrickleSource(data: data, initiallyAvailable: data.count / 2)
+            let deck = Deck(token: 1, source: source, fileExtension: "flac", lookahead: 600, wake: {})
+            deck.start()
+            let deadline = Date().addingTimeInterval(10)
+            while source.highestRequestedByte <= Int64(source.availableBytes), Date() < deadline {
+                Thread.sleep(forTimeInterval: 0.002)
+            }
+            Thread.sleep(forTimeInterval: 0.1)
+            source.cancel()
+            try waitDecoded(deck)
+            let decoded = deck.status().bufferedFrames
+            let mixdown = Mixdown(format: streamFormat(rate))
+            mixdown.reset(main: deck)
+            var rendered = 0
+            var failures: [Int] = []
+            while failures.isEmpty, Date() < deadline {
+                let output = mixdown.render(frames: 4_096)
+                #expect(output.interruption == nil || output.buffer == nil)
+                rendered += Int(output.buffer?.frameLength ?? 0)
+                failures += output.failures.map(\.token) + [output.interruption?.token].compactMap(\.self)
+            }
+            return (decoded, rendered, failures)
+        }
+        #expect(failures == [1])
+        #expect(decoded > 44_100)
+        #expect(abs(Double(rendered) - Double(decoded) * rate / 44_100) < 2_048)
+    }
+
     @Test("Starts in the middle of a song and reports the position")
     func startsAtPosition() async throws {
         let result = try await onThread {
