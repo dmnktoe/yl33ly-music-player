@@ -716,14 +716,12 @@ h1 {
 .explorer__list {
   display: grid;
   gap: var(--spacing-m);
-  justify-items: start;
 }
 
 .explorer__item {
   display: grid;
   grid-template-rows: auto 0fr;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
   padding: 0.9rem var(--spacing-xl);
   border: 0;
   border-radius: var(--radius-gallery);
@@ -965,11 +963,27 @@ h1 {
 }
 
 .pairs__media {
-  display: flex;
+  position: relative;
   align-self: end;
+  height: clamp(20rem, 40vw, 30rem);
+}
+
+.pairs__frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
   justify-content: center;
   gap: 5%;
-  height: clamp(20rem, 40vw, 30rem);
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.5s;
+}
+
+.pairs__frame.is-current {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
 }
 
 .pairs__media img {
@@ -981,6 +995,45 @@ h1 {
   flex: none;
   height: 118%;
   max-width: none;
+}
+
+.pairs__phone + .pairs__phone {
+  margin-top: 12%;
+}
+
+.pairs__media .pairs__window {
+  position: absolute;
+  top: 2%;
+  left: 0;
+  width: auto;
+  height: 86%;
+  max-width: none;
+}
+
+.pairs__phone--front {
+  position: absolute;
+  top: 22%;
+  right: 0;
+  height: 100%;
+}
+
+.pairs__widgets {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4%;
+  height: 94%;
+  aspect-ratio: 5 / 8;
+}
+
+.pairs__widgets img {
+  width: 100%;
+  height: auto;
+  border-radius: 11.5% / 11%;
+}
+
+.pairs__widgets img:first-child {
+  border-radius: 11.5% / 24.8%;
 }
 
 .pairs__watches {
@@ -1258,6 +1311,12 @@ h1 {
 
 .marquee__row {
   translate: calc((0.5 - var(--v, 0.5)) * 18rem) 0;
+}
+
+@media (max-width: 64rem) {
+  .pairs__frame--phones .pairs__phone {
+    height: 92%;
+  }
 }
 
 @media (max-width: 52rem) {

@@ -255,6 +255,17 @@ function wireExplorer(explorer) {
   }
 }
 
+function wirePairs(pairs) {
+  const items = [...pairs.querySelectorAll("details")];
+  const frames = [...pairs.querySelectorAll(".pairs__frame")];
+  items.forEach((item, position) => {
+    item.addEventListener("toggle", () => {
+      if (!item.open) return;
+      frames.forEach((frame, index) => frame.classList.toggle("is-current", index === position));
+    });
+  });
+}
+
 function runMarquee(marquee) {
   if (reducedMotion.matches) return;
   const row = marquee.querySelector(".marquee__row");
@@ -386,6 +397,7 @@ trackScroll();
 document.querySelectorAll("[data-gallery]").forEach(wireGallery);
 document.querySelectorAll("[data-rail]").forEach(wireRail);
 document.querySelectorAll("[data-explorer]").forEach(wireExplorer);
+document.querySelectorAll("[data-pairs]").forEach(wirePairs);
 document.querySelectorAll("[data-marquee]").forEach(runMarquee);
 document.querySelectorAll("[data-wall]").forEach(runWall);
 document.querySelectorAll("[data-spectrum]").forEach(startSpectrum);
