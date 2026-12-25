@@ -1,0 +1,26 @@
+preserve_hierarchy: true
+pull_request_title: "chore: update translations"
+commit_message: "chore: update translations in %original_file_name%"
+append_commit_message: false
+files:
+  - source: /yl33ly-music/Localizable.xcstrings
+    translation: /yl33ly-music/Localizable.xcstrings
+    multilingual: true
+  - source: /yl33ly-music/InfoPlist.xcstrings
+    translation: /yl33ly-music/InfoPlist.xcstrings
+    multilingual: true
+  - source: /yl33ly-music-kit/Sources/AudioEngine/Resources/Localizable.xcstrings
+    translation: /yl33ly-music-kit/Sources/AudioEngine/Resources/Localizable.xcstrings
+    multilingual: true
+  - source: /yl33ly-music-kit/Sources/DesignSystem/Resources/Localizable.xcstrings
+    translation: /yl33ly-music-kit/Sources/DesignSystem/Resources/Localizable.xcstrings
+    multilingual: true
+  - source: /yl33ly-music-kit/Sources/NavidromeKit/Resources/Localizable.xcstrings
+    translation: /yl33ly-music-kit/Sources/NavidromeKit/Resources/Localizable.xcstrings
+    multilingual: true
+  - source: /yl33ly-music-kit/Sources/WatchFeature/Resources/Localizable.xcstrings
+    translation: /yl33ly-music-kit/Sources/WatchFeature/Resources/Localizable.xcstrings
+    multilingual: true
+  - source: /yl33ly-music-kit/Sources/WidgetFeature/Resources/Localizable.xcstrings
+    translation: /yl33ly-music-kit/Sources/WidgetFeature/Resources/Localizable.xcstrings
+    multilingual: true
