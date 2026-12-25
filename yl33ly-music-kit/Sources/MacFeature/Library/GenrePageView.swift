@@ -47,7 +47,7 @@ struct GenrePageView: View {
             GenreArtworkView(genre: genre)
                 .frame(width: PlaylistHeader.artworkSide)
                 .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
-                .elevation(.artwork)
+                .elevation(.tile)
                 .frame(height: PlaylistHeader.artworkSide, alignment: .bottom)
             PlaylistHeaderText(
                 kicker: String(localized: "Genre"), title: genre, details: summary.isReady ? counts : " ",

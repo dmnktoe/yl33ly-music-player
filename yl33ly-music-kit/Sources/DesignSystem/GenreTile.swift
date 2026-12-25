@@ -103,61 +103,61 @@ struct GenrePaint {
     init(style: GenreStyle, scheme: ColorScheme) {
         if scheme == .dark {
             ground = style.color(shift: 0, saturation: 0.75, brightness: 0.045)
-            haze = style.color(shift: 0.02, saturation: 0.9, brightness: 0.5)
-            glow = style.color(shift: 0.04, saturation: 0.72, brightness: 0.78)
+            haze = style.color(shift: 0.02, saturation: 0.75, brightness: 0.3)
+            glow = style.color(shift: 0.04, saturation: 0.62, brightness: 0.4)
             front = [
-                .init(color: style.color(shift: 0.06, saturation: 0.2, brightness: 1), location: 0),
-                .init(color: style.color(shift: 0.03, saturation: 0.68, brightness: 1), location: 0.14),
-                .init(color: style.color(shift: 0, saturation: 0.88, brightness: 0.9), location: 0.48),
-                .init(color: style.color(shift: -0.03, saturation: 0.95, brightness: 0.58), location: 1)
+                .init(color: style.color(shift: 0.06, saturation: 0.3, brightness: 0.8), location: 0),
+                .init(color: style.color(shift: 0.03, saturation: 0.56, brightness: 0.7), location: 0.14),
+                .init(color: style.color(shift: 0, saturation: 0.7, brightness: 0.55), location: 0.48),
+                .init(color: style.color(shift: -0.03, saturation: 0.78, brightness: 0.34), location: 1)
             ]
             frontBloom = [
-                style.color(shift: 0.07, saturation: 0.6, brightness: 1),
-                style.color(shift: 0.05, saturation: 0.85, brightness: 0.95)
+                style.color(shift: 0.07, saturation: 0.55, brightness: 0.65),
+                style.color(shift: 0.05, saturation: 0.7, brightness: 0.55)
             ]
             back = [
-                .init(color: style.color(shift: 0.1, saturation: 0.18, brightness: 1), location: 0),
-                .init(color: style.color(shift: 0.09, saturation: 0.6, brightness: 1), location: 0.22),
-                .init(color: style.color(shift: 0.07, saturation: 0.86, brightness: 0.9), location: 1)
+                .init(color: style.color(shift: 0.1, saturation: 0.3, brightness: 0.55), location: 0),
+                .init(color: style.color(shift: 0.09, saturation: 0.5, brightness: 0.48), location: 0.22),
+                .init(color: style.color(shift: 0.07, saturation: 0.7, brightness: 0.4), location: 1)
             ]
             backBloom = [
-                style.color(shift: 0.1, saturation: 0.5, brightness: 1),
-                style.color(shift: 0.08, saturation: 0.8, brightness: 0.9)
+                style.color(shift: 0.1, saturation: 0.45, brightness: 0.45),
+                style.color(shift: 0.08, saturation: 0.65, brightness: 0.38)
             ]
             shadow = ground.opacity(0.85)
-            sheen = .white.opacity(0.36)
+            sheen = .white.opacity(0.16)
             floor = ground.opacity(0.4)
             rim = [
-                style.color(shift: 0.05, saturation: 0.4, brightness: 1).opacity(0.9),
-                style.color(shift: 0, saturation: 0.88, brightness: 0.9).opacity(0.3),
-                style.color(shift: 0.04, saturation: 0.72, brightness: 0.9).opacity(0.7)
+                style.color(shift: 0.05, saturation: 0.4, brightness: 1).opacity(0.35),
+                style.color(shift: 0, saturation: 0.88, brightness: 0.9).opacity(0.15),
+                style.color(shift: 0.04, saturation: 0.72, brightness: 0.9).opacity(0.3)
             ]
             title = .white
             titleShade = .black.opacity(0.45)
         } else {
             ground = style.color(shift: 0, saturation: 0.07, brightness: 0.985)
-            haze = style.color(shift: 0.02, saturation: 0.42, brightness: 1)
-            glow = style.color(shift: 0.04, saturation: 0.32, brightness: 1)
+            haze = style.color(shift: 0.02, saturation: 0.24, brightness: 1)
+            glow = style.color(shift: 0.04, saturation: 0.2, brightness: 1)
             front = [
                 .init(color: style.color(shift: 0.06, saturation: 0.22, brightness: 1), location: 0),
-                .init(color: style.color(shift: 0.03, saturation: 0.58, brightness: 1), location: 0.14),
-                .init(color: style.color(shift: 0, saturation: 0.8, brightness: 0.96), location: 0.48),
-                .init(color: style.color(shift: -0.03, saturation: 0.88, brightness: 0.74), location: 1)
+                .init(color: style.color(shift: 0.03, saturation: 0.36, brightness: 1), location: 0.14),
+                .init(color: style.color(shift: 0, saturation: 0.48, brightness: 0.95), location: 0.48),
+                .init(color: style.color(shift: -0.03, saturation: 0.55, brightness: 0.84), location: 1)
             ]
             frontBloom = [
                 style.color(shift: 0.07, saturation: 0.42, brightness: 1),
-                style.color(shift: 0.05, saturation: 0.6, brightness: 1)
+                style.color(shift: 0.05, saturation: 0.38, brightness: 1)
             ]
             back = [
                 .init(color: style.color(shift: 0.1, saturation: 0.16, brightness: 1), location: 0),
-                .init(color: style.color(shift: 0.09, saturation: 0.42, brightness: 1), location: 0.22),
-                .init(color: style.color(shift: 0.07, saturation: 0.64, brightness: 0.98), location: 1)
+                .init(color: style.color(shift: 0.09, saturation: 0.24, brightness: 1), location: 0.22),
+                .init(color: style.color(shift: 0.07, saturation: 0.36, brightness: 0.98), location: 1)
             ]
             backBloom = [
                 style.color(shift: 0.1, saturation: 0.32, brightness: 1),
-                style.color(shift: 0.08, saturation: 0.5, brightness: 1)
+                style.color(shift: 0.08, saturation: 0.3, brightness: 1)
             ]
-            shadow = style.color(shift: -0.03, saturation: 0.7, brightness: 0.45).opacity(0.32)
+            shadow = style.color(shift: -0.03, saturation: 0.7, brightness: 0.45).opacity(0.18)
             sheen = .white.opacity(0.7)
             floor = ground.opacity(0.5)
             rim = [
@@ -209,11 +209,11 @@ private struct GenreArtwork: View {
     }
 
     private static let lead = Glyph(
-        share: 1.04, anchor: UnitPoint(x: 0.64, y: 0.48), tilt: .degrees(-12), focus: .topTrailing, fade: .bottomLeading,
+        share: 0.84, anchor: UnitPoint(x: 0.7, y: 0.44), tilt: .degrees(-12), focus: .topTrailing, fade: .bottomLeading,
         reach: 0.5, bloom: 0.07, shadow: 0.075
     )
     private static let accent = Glyph(
-        share: 0.62, anchor: UnitPoint(x: 0.3, y: 0.33), tilt: .degrees(12), focus: .bottomTrailing, fade: .topLeading,
+        share: 0.5, anchor: UnitPoint(x: 0.34, y: 0.32), tilt: .degrees(12), focus: .bottomTrailing, fade: .topLeading,
         reach: 0.34, bloom: 0.09, shadow: 0
     )
     private static let focusFalloff: CGFloat = 0.36
@@ -249,7 +249,7 @@ private struct GenreArtwork: View {
                 RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
                     .strokeBorder(
                         LinearGradient(colors: paint.rim, startPoint: .topLeading, endPoint: .bottomTrailing),
-                        lineWidth: Stroke.hairline * 3
+                        lineWidth: Stroke.hairline * 2
                     )
             }
         }
