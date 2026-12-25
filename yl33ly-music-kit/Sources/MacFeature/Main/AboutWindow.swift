@@ -77,7 +77,7 @@ struct AboutWindow: View {
                 Label("What’s New", systemImage: "sparkles")
                     .frame(width: Self.linkGlyphWidth)
             }
-            Link(destination: Self.repositoryURL) {
+            Link(destination: AppProfile.repositoryURL) {
                 Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
                     .frame(width: Self.linkGlyphWidth)
             }
@@ -96,7 +96,6 @@ struct AboutWindow: View {
     }
 
     private static let websiteURL = URL(string: "https://httpjpg.com")!
-    private static let repositoryURL = URL(string: "https://github.com/dmnktoe/yl33ly-music-player")!
     private static let width: CGFloat = 320
     private static let iconSide: CGFloat = 128
     private static let linkGlyphWidth: CGFloat = 22

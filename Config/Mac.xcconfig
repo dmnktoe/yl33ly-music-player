@@ -1,6 +1,5 @@
 #include "Shared.xcconfig"
 
-// AppKit draws white text in emphasized selections in both appearances.
 ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = MacSelectionColor
 
 CODE_SIGN_IDENTITY = -

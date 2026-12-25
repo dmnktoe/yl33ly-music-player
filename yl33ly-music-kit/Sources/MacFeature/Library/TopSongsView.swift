@@ -18,7 +18,6 @@ struct TopSongsView: View {
 
     var body: some View {
         let ranked = smartLists.trackIDs[.mostPlayed] ?? []
-        // Detail pages cover the chart without removing it from the view hierarchy.
         let keepOrder = pages.currentEntry == nil && !playback.isShuffled
             && playback.isPlaying(fromAnyOrderOf: ranked)
         let rows = session.content.rows(for: keepOrder ? (visibleOrder ?? ranked) : ranked)

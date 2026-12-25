@@ -224,6 +224,29 @@ struct MixdownTests {
         #expect(abs(middle - before) < before * 0.15)
     }
 
+    @Test("Crossfade into a song with a different sample rate keeps both lengths and the fade's place")
+    func crossfadeAcrossFormats() async throws {
+        let result = try await onThread {
+            let a = try makeDeck("gap-a.flac", token: 1)
+            let b = try makeDeck("gap-b-48k.flac", token: 2)
+            try waitDecoded(a, b)
+            let mixdown = Mixdown(format: streamFormat(44_100))
+            mixdown.reset(main: a, next: (b, .crossfade(1)))
+            return try renderAll(mixdown)
+        }
+        let first = try reference("gap-a.flac")
+        let fade = 44_100
+        let start = half - fade
+        #expect(abs(result.left.count - (2 * half - fade)) <= 64)
+        #expect(result.marks.map(\.token) == [1, 2])
+        #expect(result.marks.last?.frame == start)
+        #expect(result.marks.last?.position == 0)
+        #expect(Array(result.left[..<start]) == Array(first[..<start]))
+        #expect(rms(result.left[(half + 4_000)..<(half + 40_000)]) > 0.01)
+        #expect(Set(result.retired) == [1, 2])
+        #expect(result.didEnd)
+    }
+
     @Test("If a song is shorter than the fade, nothing is cut off")
     func crossfadeWithShortTracks() async throws {
         let short = try await onThread {

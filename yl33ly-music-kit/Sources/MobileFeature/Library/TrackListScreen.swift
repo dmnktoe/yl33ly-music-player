@@ -52,7 +52,7 @@ struct TrackListScreen: View {
     let title: String
     let source: Source
 
-    @AppStorage("mobileTrackOrder") private var storedOrder = Order.title.rawValue
+    @AppStorage(SettingsKey.mobileTrackOrder) private var storedOrder = Order.title.rawValue
     @State private var rows: [TrackRow] = []
     @State private var sections: [LetterSection<TrackRow>] = []
     @State private var isReady = false

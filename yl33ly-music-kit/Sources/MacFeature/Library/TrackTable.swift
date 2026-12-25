@@ -3,7 +3,6 @@ import AppKit
 import DesignSystem
 import LibraryStore
 import yl33lyMusicCore
-import yl33lyMusicCore
 import SwiftUI
 import Tokens
 
@@ -327,7 +326,6 @@ struct TrackTable: NSViewRepresentable {
         }
         playing.isHidden = false
         playing.width = Self.playingWidth
-        // Migrate saved widths for the compact leading number columns without changing other columns.
         if let position = table.tableColumn(withIdentifier: Self.positionColumn) {
             position.width = min(position.width, isAlbumDetail ? Self.albumPositionWidth : Self.playlistPositionWidth)
         }
@@ -386,8 +384,6 @@ struct TrackTable: NSViewRepresentable {
 
         let scroll = TrackScrollView()
         if playlist != nil {
-            // The playlist header and status bar already occupy their own layout space.
-            // Do not let AppKit apply the surrounding SwiftUI safe-area insets again.
             scroll.automaticallyAdjustsContentInsets = false
             scroll.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         }
@@ -1279,7 +1275,6 @@ struct TrackTable: NSViewRepresentable {
         }
     }
 }
-/// A fixed-width, nonanimated status glyph, independent of title and number cells.
 private final class PlaybackStatusCell: NSTableCellView {
     static let identifier = NSUserInterfaceItemIdentifier("playbackStatus")
     private let glyph = NSImageView()
