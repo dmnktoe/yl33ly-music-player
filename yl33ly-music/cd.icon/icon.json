@@ -1,100 +1,120 @@
 {
-  "features": [
+  "features" : [
     "refractivity"
   ],
-  "fill-specializations": [
+  "fill-specializations" : [
     {
-      "value": {
-        "linear-gradient": [
+      "value" : {
+        "linear-gradient" : [
           "srgb:1.00000,1.00000,1.00000,1.00000",
           "srgb:0.92549,0.92941,0.94902,1.00000"
         ]
       }
     },
     {
-      "appearance": "dark",
-      "value": {
-        "linear-gradient": [
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
           "srgb:0.14118,0.14118,0.15686,1.00000",
           "srgb:0.04314,0.04314,0.05490,1.00000"
         ]
       }
     }
   ],
-  "groups": [
+  "groups" : [
     {
-      "name": "Light",
-      "layers": [
+      "blur-material" : 0,
+      "layers" : [
         {
-          "name": "Light",
-          "image-name": "DiscLight.png",
-          "glass": true
+          "glass" : true,
+          "image-name-specializations" : [
+            {
+              "value" : "FrontLight.png"
+            },
+            {
+              "appearance" : "dark",
+              "value" : "FrontDark.png"
+            },
+            {
+              "appearance" : "tinted",
+              "value" : "FrontDark.png"
+            }
+          ],
+          "name" : "Front",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         }
       ],
-      "blur-material": 0.2,
-      "specular": true,
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.9
+      "name" : "Front",
+      "refractivity" : {
+        "depth" : 0.5,
+        "enabled" : false,
+        "strength" : 0.40000000000000002
       },
-      "translucency": {
-        "enabled": false,
-        "value": 0
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.59999999999999998
       },
-      "refractivity": {
-        "enabled": true,
-        "depth": 0.5,
-        "strength": 0.4
-      },
-      "hidden-specializations": [
-        {
-          "value": false
-        },
-        {
-          "appearance": "dark",
-          "value": true
-        }
-      ]
+      "specular" : true,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
     },
     {
-      "name": "Dark",
-      "layers": [
+      "blur-material" : 0,
+      "layers" : [
         {
-          "name": "Dark",
-          "image-name": "DiscDark.png",
-          "glass": true
+          "glass" : true,
+          "image-name-specializations" : [
+            {
+              "value" : "BackLight.png"
+            },
+            {
+              "appearance" : "dark",
+              "value" : "BackDark.png"
+            },
+            {
+              "appearance" : "tinted",
+              "value" : "BackDark.png"
+            }
+          ],
+          "name" : "Back",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         }
       ],
-      "blur-material": 0.2,
-      "specular": true,
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.6
+      "name" : "Back",
+      "refractivity" : {
+        "depth" : 0.5,
+        "enabled" : false,
+        "strength" : 0.40000000000000002
       },
-      "translucency": {
-        "enabled": false,
-        "value": 0
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
       },
-      "refractivity": {
-        "enabled": true,
-        "depth": 0.5,
-        "strength": 0.4
-      },
-      "hidden-specializations": [
-        {
-          "value": true
-        },
-        {
-          "appearance": "dark",
-          "value": false
-        }
-      ]
+      "specular" : true,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
     }
   ],
-  "supported-platforms": {
-    "circles": [
+  "supported-platforms" : {
+    "circles" : [
       "watchOS"
     ],
-    "squares": "shared"
+    "squares" : "shared"
   }
 }

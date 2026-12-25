@@ -55,6 +55,12 @@ on the mac a full library manager: home page, track table, column browser, album
     <td align="center">songs</td>
     <td align="center">cover flow</td>
   </tr>
+  <tr>
+    <td align="center" colspan="2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-statistics-dark.png"><img src="docs/mac-statistics-light.png" alt="the listening statistics on the mac"></picture></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">statistics</td>
+  </tr>
 </table>
 
 <table>
