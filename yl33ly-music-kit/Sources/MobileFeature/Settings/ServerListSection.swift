@@ -1,6 +1,7 @@
 #if os(iOS)
 import yl33lyMusicCore
 import SwiftUI
+import Tokens
 
 @Observable
 final class ServerManagement {
@@ -116,6 +117,7 @@ private struct AddServerSheet: View {
                     }
                 }
         }
+        .tint(Palette.accent)
     }
 }
 

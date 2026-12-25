@@ -61,6 +61,7 @@ struct SettingsScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .tint(Palette.control)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text("Search Settings"))
         .navigationTitle("More")
         .navigationBarTitleDisplayMode(.large)
@@ -176,13 +177,18 @@ struct SettingsScreen: View {
             LabeledContent {
                 if let value { Text(verbatim: value) }
             } label: {
-                SettingsRowLabel(title: page.title, systemImage: page.systemImage, color: page.color)
+                SettingsRowLabel(title: page.title, systemImage: page.systemImage, color: page.color, glyph: page.glyph)
             }
         }
     }
 
-    @ViewBuilder
     private func destination(_ target: SettingsPage) -> some View {
+        content(of: target)
+            .tint(Palette.control)
+    }
+
+    @ViewBuilder
+    private func content(of target: SettingsPage) -> some View {
         switch target {
         case .server:
             Form {
@@ -296,7 +302,7 @@ struct SettingsScreen: View {
     }
 
     private var statusColor: Color {
-        app.isSynchronizing ? .accentColor : app.connection.statusColor
+        app.isSynchronizing ? Palette.control : app.connection.statusColor
     }
 
     private var status: String {
@@ -419,6 +425,10 @@ private enum SettingsPage: CaseIterable, Identifiable {
         }
     }
 
+    var glyph: Color {
+        self == .playback ? Palette.onAccent : .white
+    }
+
     func matches(_ query: String) -> Bool {
         ([title] + keywords).contains { $0.localizedStandardContains(query.trimmingCharacters(in: .whitespaces)) }
     }
@@ -452,12 +462,13 @@ struct SettingsRowLabel: View {
     let title: String
     let systemImage: String
     let color: Color
+    var glyph = Color.white
 
     var body: some View {
         Label {
             Text(verbatim: title)
         } icon: {
-            SettingsIcon(systemImage: systemImage, color: color)
+            SettingsIcon(systemImage: systemImage, color: color, glyph: glyph)
         }
     }
 }
@@ -465,13 +476,14 @@ struct SettingsRowLabel: View {
 struct SettingsIcon: View {
     let systemImage: String
     let color: Color
+    var glyph = Color.white
 
     var body: some View {
         Image(systemName: systemImage)
             .symbolVariant(.fill)
             .font(.system(size: Self.glyph, weight: .medium))
             .imageScale(.medium)
-            .foregroundStyle(.white)
+            .foregroundStyle(glyph)
             .frame(width: Self.side, height: Self.side)
             .background(color, in: .rect(cornerRadius: Self.radius, style: .continuous))
             .accessibilityHidden(true)
