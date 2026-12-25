@@ -192,14 +192,7 @@
       }
     },
     "Genres" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genres"
-          }
-        }
-      }
+
     },
     "Go to Artist" : {
       "localizations" : {
@@ -292,14 +285,7 @@
       }
     },
     "Pause" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause"
-          }
-        }
-      }
+
     },
     "Play" : {
       "localizations" : {
