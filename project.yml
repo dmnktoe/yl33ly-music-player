@@ -70,6 +70,10 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: dev.yl33ly.Music.quick.search
+            UIApplicationShortcutItemTitle: Search
+            UIApplicationShortcutItemIconSymbolName: magnifyingglass
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
         UTExportedTypeDeclarations:
