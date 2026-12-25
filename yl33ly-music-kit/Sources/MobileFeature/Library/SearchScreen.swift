@@ -50,9 +50,9 @@ struct SearchScreen: View {
                         .font(.title2.bold())
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.m), GridItem(.flexible(), spacing: Spacing.m)], spacing: Spacing.m) {
-                    ForEach(Array(genres.enumerated()), id: \.element.id) { index, genre in
+                    ForEach(genres) { genre in
                         NavigationLink(value: MobileRoute.genre(genre.name)) {
-                            GenreTileView(genre: genre, color: GenreTileView.color(at: index), covers: session.covers)
+                            GenreTileView(genre: genre)
                         }
                         .buttonStyle(.plain)
                     }

@@ -31,9 +31,9 @@ struct GenreTilesView: View {
                     VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
                         PageHeadline(title: String(localized: "Genres"))
                         LazyVGrid(columns: Self.columns, spacing: Spacing.xl) {
-                            ForEach(Array(tiles.enumerated()), id: \.element.id) { index, tile in
+                            ForEach(tiles) { tile in
                                 GenreTileButton(
-                                    tile: tile, color: GenreTileView.color(at: index), covers: session.covers,
+                                    tile: tile,
                                     open: { open(tile.name) },
                                     play: { PagePlayback.play(GenrePageView.trackIDs(of: tile.name, in: content.tracks), with: session.playback) }
                                 )
@@ -94,8 +94,6 @@ struct GenreTilesView: View {
 
 private struct GenreTileButton: View {
     let tile: GenreTile
-    let color: Color
-    let covers: CoverArtCache
     let open: () -> Void
     let play: () -> Void
 
@@ -105,7 +103,7 @@ private struct GenreTileButton: View {
 
     var body: some View {
         Button(action: open) {
-            GenreTileView(genre: tile, color: color, covers: covers)
+            GenreTileView(genre: tile)
                 .elevation(.tile)
         }
         .buttonStyle(.plain)
