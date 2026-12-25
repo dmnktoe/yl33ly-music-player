@@ -119,6 +119,7 @@ private struct AppearanceSettings: View {
     @AppStorage(SettingsKey.pureBlack, store: AppProfile.defaults) private var pureBlack = false
     @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var toolbarCoverColors = true
     @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var headerCoverColors = true
+    @AppStorage(SettingsKey.toolbarShowsTimes, store: AppProfile.defaults) private var toolbarShowsTimes = false
 
     var body: some View {
         Form {
@@ -135,6 +136,12 @@ private struct AppearanceSettings: View {
                 Text("Cover Colours")
             } footer: {
                 Text("The toolbar takes its colours from the cover of the current song. Headers take theirs from the cover of the album or playlist, for the background and the Play button.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section {
+                Toggle("Always show the track time in the toolbar", isOn: $toolbarShowsTimes)
+            } footer: {
+                Text("Otherwise the elapsed and the remaining time appear while the pointer is over the player.")
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {

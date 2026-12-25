@@ -337,6 +337,9 @@ private struct TrackDisplay: View {
     @Environment(\.colorSchemeContrast) private var contrast
 
     @AppStorage(SettingsKey.showsRemainingTime) private var showsRemaining = true
+    @AppStorage(SettingsKey.toolbarShowsTimes, store: AppProfile.defaults) private var alwaysShowsTimes = false
+
+    private var showsTimes: Bool { (isHovered || alwaysShowsTimes) && timeWidth == NowPlayingDisplay.timeWidth }
 
     private static let levelWidth: CGFloat = 12
     private static let levelHeight: CGFloat = 10
@@ -470,8 +473,8 @@ private struct TrackDisplay: View {
             .lineLimit(1)
             .frame(width: timeWidth, alignment: .leading)
             .clipped()
-            .opacity(isHovered && timeWidth == NowPlayingDisplay.timeWidth ? 1 : 0)
-            .animation(motion ? Motion.quick : nil, value: isHovered)
+            .opacity(showsTimes ? 1 : 0)
+            .animation(motion ? Motion.quick : nil, value: showsTimes)
             .accessibilityHidden(true)
     }
 
@@ -489,10 +492,10 @@ private struct TrackDisplay: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .opacity(isHovered && timeWidth == NowPlayingDisplay.timeWidth ? 1 : 0)
-        .allowsHitTesting(isHovered && timeWidth == NowPlayingDisplay.timeWidth)
+        .opacity(showsTimes ? 1 : 0)
+        .allowsHitTesting(showsTimes)
         .accessibilityHidden(timeWidth < NowPlayingDisplay.timeWidth)
-        .animation(motion ? Motion.quick : nil, value: isHovered)
+        .animation(motion ? Motion.quick : nil, value: showsTimes)
         .help("Click to switch between remaining time and total duration")
         .accessibilityLabel(timeLabel(trailing))
     }
