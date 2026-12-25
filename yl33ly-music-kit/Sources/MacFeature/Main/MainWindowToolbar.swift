@@ -254,7 +254,7 @@ struct VolumeSlider: View {
     private var track: some View {
         let isActive = isHovered || isDragging
         let knob = ScrubberControl.knobSize
-        let height = isActive ? ScrubberControl.activeHeight : ScrubberControl.restingHeight
+        let thickness = isActive ? ScrubberControl.activeHeight : ScrubberControl.restingHeight
         return GeometryReader { proxy in
             let length = max(1, proxy.size.width - knob)
             let setLevel: (CGPoint) -> Void = { point in
@@ -264,10 +264,10 @@ struct VolumeSlider: View {
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(Palette.selectedFill)
-                    .frame(width: length, height: height)
+                    .frame(width: length, height: thickness)
                 Capsule()
                     .fill(Color.primary.opacity(Self.fillOpacity))
-                    .frame(width: length * level, height: height)
+                    .frame(width: length * level, height: thickness)
                 Circle()
                     .fill(.white)
                     .overlay { Circle().strokeBorder(.black.opacity(0.14), lineWidth: Stroke.hairline) }
