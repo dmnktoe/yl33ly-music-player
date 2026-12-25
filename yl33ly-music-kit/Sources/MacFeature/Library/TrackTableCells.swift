@@ -323,6 +323,7 @@ final class CompactTrackCell: NSTableCellView {
             .albumNavigation(content.openAlbum)
             .rowSelection(emphasized)
             .id(content.track.id)
+            .font(content.isCurrent ? .body.bold() : nil)
             .environment(\.backgroundProminence, emphasized ? .increased : .standard)
             .environment(\.trackLabelStyle, TrackLabelStyle(subtitle: content.subtitle, showsDuration: false, showsFavorite: false))
         )
