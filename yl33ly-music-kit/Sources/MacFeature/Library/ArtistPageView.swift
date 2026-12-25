@@ -361,6 +361,7 @@ struct ArtistPageView: View {
                         .controlSize(.large)
                         .frame(width: (Self.buttonsWidth - Spacing.m) / 2)
                         .tint(Color.primary)
+                        .pointerStyle(page.trackIDs.isEmpty ? .default : .link)
                         .disabled(page.trackIDs.isEmpty)
                         .help("Start Endless Mix")
                     }
