@@ -316,7 +316,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpreten"
+            "value" : "Künstler"
           }
         },
         "es" : {
@@ -492,7 +492,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interpret anzeigen"
+            "value" : "Künstler anzeigen"
           }
         },
         "es" : {
@@ -707,6 +707,9 @@
         }
       }
     },
+    "Show Album" : {
+
+    },
     "Shuffle" : {
       "localizations" : {
         "de" : {
@@ -778,7 +781,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Top-Interpreten"
+            "value" : "Top-Künstler"
           }
         },
         "es" : {
@@ -844,7 +847,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unbekannter Interpret"
+            "value" : "Unbekannter Künstler"
           }
         },
         "es" : {
