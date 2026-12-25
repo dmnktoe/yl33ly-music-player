@@ -12,12 +12,12 @@ struct PlaylistHeader: View {
     let session: AppModel.Session
 
     @State private var artworkAccent = HeaderAccentState()
+    @State private var washes: [Color] = []
     @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
 
     static let artworkSide: CGFloat = 188
     static let buttonsWidth: CGFloat = 280
     static let titleTracking: CGFloat = -0.4
-    static let washOpacity = 0.22
     static let height = artworkSide + DetailHeaderInsets.top + DetailHeaderInsets.bottom
     private static let sampledRows = 60
 
@@ -38,6 +38,7 @@ struct PlaylistHeader: View {
         let covers = coverIDs
         let accent = usesCoverColors ? artworkAccent.value(for: covers.first, covers: session.covers) : nil
         let accentColor = HeaderAccents.color(accent)
+        let washes = HeaderAccents.cachedWashes(of: covers, covers: session.covers) ?? washes
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
             PlaylistArtwork(coverIDs: covers, covers: session.covers)
                 .frame(width: Self.artworkSide, height: Self.artworkSide)
@@ -52,16 +53,23 @@ struct PlaylistHeader: View {
         .modifier(DetailHeaderInsets())
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            LinearGradient(
-                colors: [HeaderAccents.wash(accent).opacity(Self.washOpacity), .clear],
-                startPoint: .top, endPoint: .bottom
-            )
-            .animation(Motion.quick, value: accent)
+            ZStack {
+                if usesCoverColors, let wash = washes.first {
+                    TintMesh(wash, second: washes.dropFirst().first)
+                        .transition(.opacity)
+                }
+            }
+            .animation(Motion.quick, value: washes)
         }
         .task(id: covers.first) {
             let resolved = await HeaderAccents.accent(of: covers.first, covers: session.covers)
             guard !Task.isCancelled else { return }
             artworkAccent.update(resolved, for: covers.first)
+        }
+        .task(id: covers) {
+            let resolved = await HeaderAccents.washes(of: covers, covers: session.covers)
+            guard !Task.isCancelled else { return }
+            self.washes = resolved
         }
     }
 }
@@ -145,7 +153,13 @@ enum HeaderAccents {
         let coverID: String
     }
 
+    private struct WashKey: Hashable {
+        let cache: ObjectIdentifier
+        let coverIDs: [String]
+    }
+
     private static var known: [Key: CoverAccent] = [:]
+    private static var knownWashes: [WashKey: [Color]] = [:]
     private static var pending: [Key: Task<CoverAccent?, Never>] = [:]
 
     static func color(_ accent: CoverAccent?) -> Color {
@@ -153,9 +167,35 @@ enum HeaderAccents {
         return .primary
     }
 
-    static func wash(_ accent: CoverAccent?) -> Color {
-        if case .color(_, let wash) = accent { return wash }
-        return .clear
+    static func cachedWashes(of coverIDs: [String], covers: CoverArtCache) -> [Color]? {
+        knownWashes[WashKey(cache: ObjectIdentifier(covers), coverIDs: coverIDs)]
+    }
+
+    static func washes(of coverIDs: [String], covers: CoverArtCache) async -> [Color] {
+        if let washes = cachedWashes(of: coverIDs, covers: covers) { return washes }
+        let size: CoverSize = coverIDs.count == 4 ? .grid : .large
+        let unique = Set(coverIDs)
+        let images = await withTaskGroup(of: CGImage?.self) { group in
+            for id in unique {
+                group.addTask { await image(of: id, size: size, covers: covers) }
+            }
+            var images: [CGImage] = []
+            for await image in group {
+                if let image { images.append(image) }
+            }
+            return images
+        }
+        let washes = await CoverAccent.washes(from: images)
+        if images.count == unique.count {
+            if knownWashes.count >= 256, let oldest = knownWashes.keys.first { knownWashes.removeValue(forKey: oldest) }
+            knownWashes[WashKey(cache: ObjectIdentifier(covers), coverIDs: coverIDs)] = washes
+        }
+        return washes
+    }
+
+    private static func image(of coverID: String, size: CoverSize, covers: CoverArtCache) async -> CGImage? {
+        if let cached = covers.cachedImage(id: coverID, size: size) { return cached }
+        return try? await covers.image(id: coverID, size: size)
     }
 
     static func cached(_ id: String?, covers: CoverArtCache) -> CoverAccent? {
@@ -169,9 +209,7 @@ enum HeaderAccents {
         if let accent = known[key] { return accent }
         if let task = pending[key] { return await task.value }
         let task = Task {
-            let cached = covers.cachedImage(id: coverID, size: .large)
-            let image = if let cached { cached } else { try? await covers.image(id: coverID, size: .large) }
-            guard let image else { return nil as CoverAccent? }
+            guard let image = await image(of: coverID, size: .large, covers: covers) else { return nil as CoverAccent? }
             return await CoverAccent.extract(from: image)
         }
         pending[key] = task

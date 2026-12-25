@@ -23,8 +23,8 @@ public struct TintGradient: View {
     private var isLight: Bool { colorScheme == .light }
     private var base: Color { isLight ? .white : .black }
 
-    private static let darkLeading = 0.5
-    private static let darkTrailing = 0.0
-    private static let lightLeading = 0.7
-    private static let lightTrailing = 0.1
+    private static let darkLeading = 0.78
+    private static let darkTrailing = 0.51
+    private static let lightLeading = 0.84
+    private static let lightTrailing = 0.46
 }

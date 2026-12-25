@@ -88,7 +88,7 @@ struct FavoritesView: View {
         .modifier(DetailHeaderInsets())
         .frame(height: Self.height)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { TintGradient(Palette.favorite) }
+        .background { TintMesh(Palette.favorite) }
     }
 
     private func play(from row: TrackRow) {
