@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ececed">
+  <title>yl33ly Music, a native Navidrome client for Mac, iPhone, iPad and Apple Watch</title>
+  <meta name="description" content="A native Navidrome client in the spirit of iTunes. Your own library on the device: instant, offline, gapless.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="yl33ly Music">
+  <meta property="og:description" content="A native Navidrome client for Mac, iPhone, iPad and Apple Watch. Your own library on the device: instant, offline, gapless.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/dmnktoe/yl33ly-music-player/main/docs/mac-home-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="landing.css">
+  <script src="landing.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="bar__brand" href="#top">
+      <img src="icon.png" width="30" height="30" alt="">
+      <span>yl33ly Music</span>
+    </a>
+    <nav class="bar__nav" aria-label="Sections">
+      <a href="#screens">Screens</a>
+      <a href="#features">Features</a>
+      <a href="#build">Build</a>
+      <a href="#code">Code</a>
+    </nav>
+    <a class="bar__source" href="https://github.com/dmnktoe/yl33ly-music-player">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </header>
+
+  <main id="main" class="page">
+    <section class="hero" id="top">
+      <canvas class="hero__spectrum" aria-hidden="true"></canvas>
+      <div class="hero__copy">
+        <h1>Your own music library, on the device.</h1>
+        <p class="hero__lede">A native <a href="https://www.navidrome.org">Navidrome</a> client in the spirit of iTunes, for Mac, iPhone, iPad and Apple Watch. Browsing, sorting and searching stay instant, even when the server is gone.</p>
+        <div class="hero__actions">
+          <a class="magic" data-download href="https://github.com/dmnktoe/yl33ly-music-player/releases/latest">
+            <span class="magic__glow" aria-hidden="true"></span>
+            <span class="magic__label">Download for Mac</span>
+          </a>
+        </div>
+        <p class="hero__note">
+          <span class="key" data-version hidden></span>
+          Free and open source. Needs macOS 27 and a Navidrome server.
+        </p>
+      </div>
+    </section>
+
+    <section class="screens" id="screens">
+      <div class="deck">
+        <div class="deck__bar">
+          <div class="tabs" role="tablist" aria-label="Mac views">
+            <button class="tabs__tab" role="tab" id="tab-home" aria-controls="mac-panel" aria-selected="true" data-view="home" data-alt="The home page on the Mac">Home</button>
+            <button class="tabs__tab" role="tab" id="tab-grid" aria-controls="mac-panel" aria-selected="false" tabindex="-1" data-view="grid" data-alt="The album grid on the Mac">Album grid</button>
+            <button class="tabs__tab" role="tab" id="tab-songs" aria-controls="mac-panel" aria-selected="false" tabindex="-1" data-view="songs" data-alt="The song list on the Mac">Songs</button>
+            <button class="tabs__tab" role="tab" id="tab-coverflow" aria-controls="mac-panel" aria-selected="false" tabindex="-1" data-view="coverflow" data-alt="Cover Flow on the Mac">Cover Flow</button>
+          </div>
+          <fieldset class="switch">
+            <legend class="visually-hidden">Appearance of the screenshots</legend>
+            <label><input type="radio" name="appearance" value="light" checked><span>Light</span></label>
+            <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+          </fieldset>
+        </div>
+        <div class="deck__stage" role="tabpanel" id="mac-panel" aria-labelledby="tab-home">
+          <img data-shot="mac" data-view="home" src="mac-home-light.png" width="1600" height="950" alt="The home page on the Mac">
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="split__copy">
+          <h2>The same library in your pocket.</h2>
+          <div>
+            <p>On iPhone and iPad a player with the artwork behind everything, and a queue it shares with the Mac. On Apple Watch the library and the controls for what the iPhone plays.</p>
+            <p class="aside">The iPhone, iPad and Apple Watch apps are not part of a release yet. You can <a href="#build">build them from source</a>.</p>
+          </div>
+        </div>
+        <ul class="phones" aria-label="Screens on the iPhone">
+          <li><figure class="phone"><img data-shot="ios" data-view="home" src="ios-home-light.png" width="540" height="1174" loading="lazy" alt="The home page on the iPhone"><figcaption>Home</figcaption></figure></li>
+          <li><figure class="phone"><img data-shot="ios" data-view="artist" src="ios-artist-light.png" width="540" height="1174" loading="lazy" alt="An artist on the iPhone"><figcaption>Artist</figcaption></figure></li>
+          <li><figure class="phone"><img data-shot="ios" data-view="album" src="ios-album-light.png" width="540" height="1174" loading="lazy" alt="An album on the iPhone"><figcaption>Album</figcaption></figure></li>
+          <li><figure class="phone"><img data-shot="ios" data-view="player" src="ios-player-light.png" width="540" height="1174" loading="lazy" alt="The full player on the iPhone"><figcaption>Now Playing</figcaption></figure></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <h2>What it does</h2>
+      <div class="slab">
+        <article class="row">
+          <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5v14M9.5 5v14M14 6l4.5 12.5"/></svg></span>
+          <div class="row__head">
+            <h3>Library</h3>
+            <p>A local mirror that syncs in the background.</p>
+          </div>
+          <ul class="chips">
+            <li>search that ignores case and accents</li>
+            <li>ratings</li>
+            <li>favourites</li>
+            <li>playlists</li>
+            <li>smart playlists with rules</li>
+            <li>several servers</li>
+            <li>offline downloads</li>
+            <li>listening statistics from the server's play history</li>
+            <li>undo</li>
+          </ul>
+        </article>
+        <article class="row">
+          <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg></span>
+          <div class="row__head">
+            <h3>Home</h3>
+            <p>A start page made from your own collection.</p>
+          </div>
+          <ul class="chips">
+            <li>mix of the day</li>
+            <li>mixes from your server</li>
+            <li>decades</li>
+            <li>new and upcoming releases</li>
+            <li>artists you don't have yet</li>
+          </ul>
+        </article>
+        <article class="row">
+          <span class="orb orb--solid" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+          <div class="row__head">
+            <h3>Playback</h3>
+            <p>Audio streams through its own engine.</p>
+          </div>
+          <ul class="chips">
+            <li>gapless</li>
+            <li>crossfade</li>
+            <li>ReplayGain</li>
+            <li>ten-band equalizer</li>
+            <li>queue shared with the server</li>
+            <li>lyrics</li>
+            <li>internet radio</li>
+            <li>endless mix with similar songs</li>
+            <li>scrobbling to Navidrome</li>
+          </ul>
+        </article>
+        <article class="row">
+          <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg></span>
+          <div class="row__head">
+            <h3>Mac</h3>
+            <p>A full library manager.</p>
+          </div>
+          <ul class="chips">
+            <li>track table</li>
+            <li>column browser</li>
+            <li>album grid</li>
+            <li>Cover Flow</li>
+            <li>mini player</li>
+            <li>menu bar player</li>
+            <li>Get Info</li>
+            <li>duplicate and gap checks</li>
+            <li>a shortcut for everything</li>
+            <li>updates through Sparkle</li>
+          </ul>
+        </article>
+        <article class="row">
+          <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17" rx="2.5"/><path d="M11 6.5h2"/></svg></span>
+          <div class="row__head">
+            <h3>iPhone and iPad</h3>
+            <p>A player with the artwork behind everything. Not part of a release yet.</p>
+          </div>
+          <ul class="chips">
+            <li>tabs and home sections you arrange yourself</li>
+            <li>full player</li>
+            <li>a queue you can reorder</li>
+            <li>background audio</li>
+            <li>AirPlay</li>
+            <li>Home Screen quick actions</li>
+            <li>Now Playing and Most Played widgets</li>
+            <li>a remote for the Mac in the same network</li>
+          </ul>
+        </article>
+        <article class="row">
+          <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7 9.6 3.5h4.8L15 7M9 17l.6 3.5h4.8L15 17"/></svg></span>
+          <div class="row__head">
+            <h3>Apple Watch</h3>
+            <p>The music plays on the iPhone. Not part of a release yet.</p>
+          </div>
+          <ul class="chips">
+            <li>Now Playing with artwork</li>
+            <li>the queue</li>
+            <li>shuffle and repeat</li>
+            <li>favourites</li>
+            <li>iPhone volume on the Digital Crown</li>
+            <li>albums, mixes, playlists and radio</li>
+            <li>complications</li>
+            <li>a Smart Stack widget</li>
+          </ul>
+        </article>
+        <article class="row">
+          <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.3 3.5 5 3.5 8s-1.1 5.7-3.5 8c-2.4-2.3-3.5-5-3.5-8s1.1-5.7 3.5-8z"/></svg></span>
+          <div class="row__head">
+            <h3>Outside services</h3>
+            <p>Each one has its own switch.</p>
+          </div>
+          <ul class="chips">
+            <li>missing album tracks and artist details from MusicBrainz</li>
+            <li>pictures of suggested artists from Wikimedia Commons</li>
+            <li>similar artists from ListenBrainz, off until you turn it on</li>
+            <li>station icons</li>
+          </ul>
+        </article>
+      </div>
+      <p class="aside">English, with a German translation. More languages are welcome on <a href="https://crowdin.com/project/yl33ly-music-player">Crowdin</a>.</p>
+    </section>
+
+    <section class="build" id="build">
+      <div class="build__copy">
+        <h2>Build it yourself</h2>
+        <p>You need Xcode 27 and <a href="https://github.com/yonaskolb/XcodeGen">XcodeGen</a>. The Xcode project is generated from <code>project.yml</code> and not checked in.</p>
+        <dl class="schemes">
+          <div><dt><code>yl33ly-music-mac</code></dt><dd>the Mac app</dd></div>
+          <div><dt><code>yl33ly-music</code></dt><dd>iPhone and iPad, with the watch app inside</dd></div>
+          <div><dt><code>yl33ly-music-watch</code></dt><dd>the watch app alone</dd></div>
+        </dl>
+      </div>
+      <div class="well">
+        <pre id="build-commands"><code>brew install xcodegen
+scripts/generate.sh
+open yl33ly-music.xcodeproj</code></pre>
+        <div class="well__foot">
+          <p>The tests need no network: <code>scripts/test.sh</code></p>
+          <button class="send" type="button" data-copy="build-commands"><span data-copy-label>Copy commands</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="code" id="code">
+      <div class="code__copy">
+        <h2>How the code is laid out</h2>
+        <p>The app folders hold an entry point and resources. All real code lives in the local Swift package <code>yl33ly-music-kit</code>, in modules that depend on each other in one direction: each sheet rests on the ones below it.</p>
+        <p class="aside">Conventions are in <a href="https://github.com/dmnktoe/yl33ly-music-player/blob/main/CLAUDE.md">CLAUDE.md</a>.</p>
+      </div>
+      <ol class="sheets">
+        <li><code>MacFeature</code> <code>MobileFeature</code> <code>WidgetFeature</code> <code>WatchFeature</code><span>the Mac app, the iOS app, the widgets and the watch app</span></li>
+        <li><code>WatchLink</code> <code>NowPlayingShare</code><span>what the iPhone exchanges with the watch and with its widgets</span></li>
+        <li><code>RemoteLink</code><span>what the Mac and the iPhone exchange in the local network when one controls the other</span></li>
+        <li><code>yl33lyMusicCore</code><span>app state both apps share: session, library in memory, playback, playlists</span></li>
+        <li><code>DesignSystem</code> <code>Tokens</code><span>shared views and their spacing, sizes and timings</span></li>
+        <li><code>LibraryStore</code><span>the SwiftData mirror, sync, cover cache, sorting and filtering, edits, downloads</span></li>
+        <li><code>AudioEngine</code><span>progressive download, decoding, gapless mixdown, crossfade, the player on AVAudioEngine</span></li>
+        <li><code>NavidromeKit</code><span>the Subsonic and OpenSubsonic client</span></li>
+      </ol>
+    </section>
+
+    <footer class="foot">
+      <div class="foot__lead">
+        <img src="icon.png" width="140" height="140" loading="lazy" alt="">
+        <p class="foot__sign">･ﾟ⋆ ♪ ♫ ･ﾟ⋆</p>
+      </div>
+      <nav class="foot__links" aria-label="Project">
+        <a class="pill" data-download href="https://github.com/dmnktoe/yl33ly-music-player/releases/latest">Download for Mac</a>
+        <a class="pill" href="https://github.com/dmnktoe/yl33ly-music-player">Source on GitHub</a>
+        <a class="pill" href="https://github.com/dmnktoe/yl33ly-music-player/blob/main/CHANGELOG.md">Changelog</a>
+        <a class="pill" href="https://crowdin.com/project/yl33ly-music-player">Translate</a>
+      </nav>
+      <p class="foot__legal">Made by Domenik Töfflinger, <a href="https://github.com/dmnktoe">@dmnktoe</a>. Released under the <a href="https://github.com/dmnktoe/yl33ly-music-player/blob/main/LICENSE">MIT license</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>
