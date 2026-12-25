@@ -207,7 +207,7 @@ final class TrackTableView: NSTableView {
     }
 
     override func validateProposedFirstResponder(_ responder: NSResponder, for event: NSEvent?) -> Bool {
-        if responder is RatingIndicator || responder is FavoriteControl {
+        if responder is RatingIndicator || responder is FavoriteControl || responder is PlayControl {
             return true
         }
         if let links = responder as? LinksField, let event {
@@ -726,6 +726,10 @@ final class FavoriteControl: NSControl {
     override func mouseEntered(with event: NSEvent) { isHovering = true }
     override func mouseExited(with event: NSEvent) { isHovering = false }
 
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .pointingHand)
+    }
+
     override func viewDidMoveToSuperview() {
         super.viewDidMoveToSuperview()
         isHovering = false
@@ -735,6 +739,97 @@ final class FavoriteControl: NSControl {
 
     override func accessibilityPerformPress() -> Bool {
         toggle()
+        return true
+    }
+}
+
+final class PlayCell: NSTableCellView {
+    static let identifier = NSUserInterfaceItemIdentifier("play")
+    let control = PlayControl()
+
+    init() {
+        super.init(frame: .zero)
+        identifier = Self.identifier
+        control.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(control)
+        NSLayoutConstraint.activate([
+            control.centerXAnchor.constraint(equalTo: centerXAnchor),
+            control.centerYAnchor.constraint(equalTo: centerYAnchor),
+            control.widthAnchor.constraint(equalToConstant: 18),
+            control.heightAnchor.constraint(equalToConstant: 18),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("Created in code only")
+    }
+
+    override var backgroundStyle: NSView.BackgroundStyle {
+        didSet { control.isEmphasized = backgroundStyle == .emphasized }
+    }
+}
+
+final class PlayControl: NSControl {
+    var onPlay: (() -> Void)?
+    var isEmphasized = false {
+        didSet { if isEmphasized != oldValue { needsDisplay = true } }
+    }
+    var isRowHovered = false {
+        didSet { if isRowHovered != oldValue { needsDisplay = true } }
+    }
+    private var isHovering = false {
+        didSet { if isHovering != oldValue { needsDisplay = true } }
+    }
+
+    init() {
+        super.init(frame: .zero)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.button)
+        setAccessibilityLabel(String(localized: "Play"))
+        toolTip = String(localized: "Play")
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("Created in code only")
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard isHovering || isRowHovered else { return }
+        let color: NSColor = isEmphasized ? .alternateSelectedControlTextColor : isHovering ? .labelColor : .secondaryLabelColor
+        drawSymbol("play.fill", pointSize: 10, color: color, in: bounds)
+    }
+
+    override func mouseDown(with event: NSEvent) {}
+
+    override func mouseUp(with event: NSEvent) {
+        guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
+        onPlay?()
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(
+            rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self
+        ))
+    }
+
+    override func mouseEntered(with event: NSEvent) { isHovering = true }
+    override func mouseExited(with event: NSEvent) { isHovering = false }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    override func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+        isHovering = false
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        onPlay?()
         return true
     }
 }

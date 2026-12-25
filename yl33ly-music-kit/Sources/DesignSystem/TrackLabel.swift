@@ -69,16 +69,21 @@ public struct TrackLabel<Accessory: View>: View {
                     CoverView(id: track.coverArt, size: .thumbnail, covers: covers)
                         .frame(width: style.artworkSide, height: style.artworkSide)
                         .overlay {
-                            if let play, isHovering || isCurrent {
+                            if let play {
                                 Button(action: play) {
                                     Image(systemName: playbackSymbol)
                                         .font(.body.weight(.semibold))
                                         .foregroundStyle(.white)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                                         .background(.black.opacity(0.4))
+                                        .opacity(isHovering || isCurrent ? 1 : 0)
                                         .contentShape(.rect)
                                 }
                                 .buttonStyle(.plain)
+                                .onHover { isHovering = $0 }
+                                #if os(macOS)
+                                .pointerStyle(.link)
+                                #endif
                                 .accessibilityLabel(isCurrent && isPlaying ? Text("Pause", bundle: .module) : Text("Play", bundle: .module))
                             }
                         }
@@ -136,7 +141,6 @@ public struct TrackLabel<Accessory: View>: View {
             }
         }
         .padding(.vertical, style.verticalPadding)
-        .onHover { isHovering = $0 }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
