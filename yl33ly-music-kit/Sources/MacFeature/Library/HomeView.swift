@@ -211,7 +211,7 @@ struct HomeView: View {
         if isPlaceholder {
             CoverHeroCard(
                 eyebrow: String(localized: "Continue Listening"), title: Self.placeholderAlbum, subtitle: Self.placeholderArtist,
-                coverID: nil, covers: session.covers
+                coverID: nil, covers: session.covers, isGlass: true
             )
         } else if let album = home.played.first {
             CoverHeroCard(
@@ -220,6 +220,7 @@ struct HomeView: View {
                 subtitle: album.artist, coverID: album.coverArt, covers: session.covers,
                 openTitle: { pages.open(.album(album.id)) },
                 openSubtitle: { pages.open(.artist(album.artistKey)) },
+                isGlass: true,
                 isPlaying: playback.isPlaying(albumID: album.id),
                 play: { playback.continueListening(to: album.id) }
             )
