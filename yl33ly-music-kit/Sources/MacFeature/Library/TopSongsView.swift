@@ -113,6 +113,7 @@ private struct TopSongsHeader: View {
     let session: AppModel.Session
 
     @State private var artworkAccent = HeaderAccentState()
+    @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
 
     private var playback: Playback { session.playback }
     private var leader: TrackRow { rows[0] }
@@ -122,7 +123,9 @@ private struct TopSongsHeader: View {
         CompilationMosaic.tiles(PlaylistArtwork.coverIDs(of: rows.prefix(Self.sampledRows)))
     }
 
-    private var coverAccent: CoverAccent? { artworkAccent.value(for: leader.coverArt, covers: session.covers) }
+    private var coverAccent: CoverAccent? {
+        usesCoverColors ? artworkAccent.value(for: leader.coverArt, covers: session.covers) : nil
+    }
 
     private var accentColor: Color { HeaderAccents.color(coverAccent) }
 
