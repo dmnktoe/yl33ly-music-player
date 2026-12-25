@@ -141,7 +141,7 @@ struct FavoritesScreen: View {
         .padding(.bottom, Spacing.xl)
         .background {
             VStack(spacing: 0) {
-                FavoritesBackdrop.night.frame(height: Self.backdropReach)
+                Palette.favoritesNight.frame(height: Self.backdropReach)
                 FavoritesBackdrop(glowCenter: .bottom, glowRadius: Self.glowRadius)
             }
             .padding(.top, -Self.backdropReach)

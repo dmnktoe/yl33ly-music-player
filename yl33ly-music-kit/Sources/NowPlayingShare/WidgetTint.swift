@@ -11,9 +11,9 @@ public struct WidgetTint: Codable, Sendable, Hashable {
         self.blue = blue
     }
 
-    public static let brandTop = WidgetTint(red: 0.48627, green: 0.52549, blue: 1.00000)
-    public static let brandBottom = WidgetTint(red: 0.20392, green: 0.23529, blue: 0.83922)
-    public static let brand = WidgetTint(red: 0.34510, green: 0.38039, blue: 0.91961)
+    public static let brandTop = WidgetTint(red: 0.32157, green: 0.32157, blue: 0.34118)
+    public static let brandBottom = WidgetTint(red: 0.07843, green: 0.07843, blue: 0.08627)
+    public static let brand = WidgetTint(red: 0.17255, green: 0.17255, blue: 0.18039)
 
     public static let maximumSaturation = 0.55
     public static let maximumBrightness = 0.5

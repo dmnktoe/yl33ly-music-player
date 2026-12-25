@@ -3,6 +3,7 @@ import AppKit
 import LibraryStore
 import yl33lyMusicCore
 import SwiftUI
+import Tokens
 
 enum RowDensity: String, CaseIterable, Identifiable {
     case compact
@@ -233,6 +234,7 @@ struct ViewOptionsView: View {
                 }
             }
             .toggleStyle(.switch)
+            .tint(Palette.control)
             .controlSize(.small)
             .padding(12)
             .background(.fill.quaternary, in: .rect(cornerRadius: 12))

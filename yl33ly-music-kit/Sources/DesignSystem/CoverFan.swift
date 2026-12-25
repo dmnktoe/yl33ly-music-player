@@ -232,9 +232,9 @@ public struct CoverMedal: View {
 
     private var metal: Color {
         switch kind {
-        case .rank(1): Color(red: 0.95, green: 0.7, blue: 0.16)
-        case .rank(2): Color(red: 0.6, green: 0.65, blue: 0.73)
-        case .rank: Color(red: 0.78, green: 0.47, blue: 0.27)
+        case .rank(1): Palette.rankGold
+        case .rank(2): Palette.rankSilver
+        case .rank: Palette.rankBronze
         case .symbol(_, let color): color
         }
     }
