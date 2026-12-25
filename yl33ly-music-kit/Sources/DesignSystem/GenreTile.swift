@@ -85,16 +85,17 @@ private struct GenreArtwork: View {
         let anchor: UnitPoint
         let tilt: Angle
         let softness: CGFloat
+        let strength: Double
     }
 
-    private static let lead = Glyph(share: 1.02, anchor: UnitPoint(x: 0.7, y: 0.46), tilt: .degrees(-10), softness: 0.012)
-    private static let accent = Glyph(share: 0.58, anchor: UnitPoint(x: 0.36, y: 0.3), tilt: .degrees(14), softness: 0.03)
+    private static let lead = Glyph(share: 1.02, anchor: UnitPoint(x: 0.7, y: 0.46), tilt: .degrees(-10), softness: 0.008, strength: 1)
+    private static let accent = Glyph(share: 0.58, anchor: UnitPoint(x: 0.36, y: 0.3), tilt: .degrees(14), softness: 0.03, strength: 0.8)
     private static let haloShare: CGFloat = 0.14
-    private static let haloStrength = 0.85
+    private static let haloStrength = 0.6
     private static let sheenShare: CGFloat = 0.035
-    private static let sheenStrength = 0.55
+    private static let sheenStrength = 0.4
     private static let glowShare: CGFloat = 0.75
-    private static let glowStrength = 0.5
+    private static let glowStrength = 0.3
 
     var body: some View {
         GeometryReader { proxy in
@@ -102,15 +103,15 @@ private struct GenreArtwork: View {
             ZStack {
                 LinearGradient(
                     stops: [
-                        .init(color: style.tint, location: 0),
-                        .init(color: style.night, location: 0.42),
-                        .init(color: style.depth, location: 0.74),
-                        .init(color: style.tint, location: 1)
+                        .init(color: style.ember, location: 0),
+                        .init(color: style.night, location: 0.34),
+                        .init(color: style.night, location: 0.68),
+                        .init(color: style.dusk, location: 1)
                     ],
                     startPoint: .topLeading, endPoint: .bottomTrailing
                 )
                 RadialGradient(
-                    colors: [style.highlight.opacity(Self.glowStrength), .clear],
+                    colors: [style.tint.opacity(Self.glowStrength), .clear],
                     center: Self.lead.anchor, startRadius: 0, endRadius: side * Self.glowShare
                 )
                 .blendMode(.plusLighter)
@@ -130,7 +131,7 @@ private struct GenreArtwork: View {
             .frame(width: side, height: side)
         return ZStack {
             symbol
-                .foregroundStyle(colors[0])
+                .foregroundStyle(style.tint)
                 .blur(radius: side * Self.haloShare)
                 .opacity(Self.haloStrength)
             symbol
@@ -139,6 +140,7 @@ private struct GenreArtwork: View {
                         .shadow(.inner(color: .white.opacity(Self.sheenStrength), radius: sheen, x: sheen, y: sheen))
                 )
                 .blur(radius: side * layout.softness)
+                .opacity(layout.strength)
         }
         .rotationEffect(layout.tilt)
         .position(x: size.width * layout.anchor.x, y: size.height * layout.anchor.y)
@@ -146,11 +148,13 @@ private struct GenreArtwork: View {
 }
 
 extension GenreStyle {
-    var tint: Color { color(shift: 0, saturation: 0.86, brightness: 0.96) }
-    var highlight: Color { color(shift: 0.07, saturation: 0.5, brightness: 1) }
-    var spark: Color { color(shift: 0.1, saturation: 0.22, brightness: 1) }
-    var depth: Color { color(shift: -0.03, saturation: 0.95, brightness: 0.55) }
-    var night: Color { color(shift: 0, saturation: 0.75, brightness: 0.1) }
+    var tint: Color { color(shift: 0, saturation: 0.86, brightness: 0.92) }
+    var highlight: Color { color(shift: 0.07, saturation: 0.6, brightness: 1) }
+    var spark: Color { color(shift: 0.1, saturation: 0.35, brightness: 1) }
+    var depth: Color { color(shift: -0.03, saturation: 0.95, brightness: 0.5) }
+    var ember: Color { color(shift: 0, saturation: 0.9, brightness: 0.66) }
+    var dusk: Color { color(shift: -0.03, saturation: 0.95, brightness: 0.42) }
+    var night: Color { color(shift: 0, saturation: 0.8, brightness: 0.07) }
 
     private func color(shift: Double, saturation: Double, brightness: Double) -> Color {
         Color(hue: Self.wrapped(hue + shift), saturation: saturation, brightness: brightness)
