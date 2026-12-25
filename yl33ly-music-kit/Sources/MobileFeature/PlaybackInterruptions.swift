@@ -4,6 +4,8 @@ import Foundation
 import yl33lyMusicCore
 
 final class PlaybackInterruptions {
+    static let shared = PlaybackInterruptions()
+
     private var observers: [any NSObjectProtocol] = []
     private var playback: () -> Playback? = { nil }
     private var resumesAfterInterruption = false
