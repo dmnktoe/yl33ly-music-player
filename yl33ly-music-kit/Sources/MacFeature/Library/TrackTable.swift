@@ -99,6 +99,12 @@ struct TrackTable: NSViewRepresentable {
         let missing: [ReleaseTrack]
         let placements: [TrackRow.ID: ReleaseTrack]
         let showsArtist: Bool
+
+        func discHeaderCount(for rows: [TrackRow]) -> Int {
+            var discs = Set(missing.map(\.disc))
+            for row in rows { discs.insert(placements[row.id]?.disc ?? max(1, row.discNumber)) }
+            return discs.count > 1 ? discs.count : 0
+        }
     }
 
     struct Artwork {
@@ -387,7 +393,7 @@ struct TrackTable: NSViewRepresentable {
     func sizeThatFits(_ proposal: ProposedViewSize, nsView scroll: NSScrollView, context: Context) -> CGSize? {
         guard let albumDetail, let width = proposal.width,
               let table = scroll.documentView as? NSTableView else { return nil }
-        let count = rows.count + albumDetail.missing.count
+        let count = rows.count + albumDetail.missing.count + albumDetail.discHeaderCount(for: rows)
         let height = CGFloat(count) * (appearance.rowHeight + table.intercellSpacing.height)
         return CGSize(width: width, height: ceil(height + (table.headerView?.frame.height ?? 0) + 2))
     }
@@ -403,7 +409,7 @@ struct TrackTable: NSViewRepresentable {
         private var parent: TrackTable
         private var rows: [TrackRow] = []
         private var missingByRow: [Int: ReleaseTrack] = [:]
-        private var showsDiscNumber = false
+        private var discByRow: [Int: Int] = [:]
         private var keys: [String]?
         private var numbers: [Int] = []
         private struct TrackReorder {
@@ -603,21 +609,25 @@ struct TrackTable: NSViewRepresentable {
 
         private func rebuildAlbumRows(_ detail: AlbumDetail) {
             let order = AlbumListEntry.arrange(rows, missing: detail.missing, placements: detail.placements)
-            showsDiscNumber = Set(order.map(\.disc)).count > 1
-            display = order.map { $0.index ?? -1 }
+            let hasDiscs = Set(order.map(\.disc)).count > 1
+            var display = [Int]()
+            display.reserveCapacity(order.count)
             tableRows = Array(repeating: 0, count: rows.count)
             missingByRow = [:]
-            for (row, entry) in order.enumerated() {
-                if let missing = entry.missing {
-                    missingByRow[row] = missing
-                } else if let index = entry.index {
-                    tableRows[index] = row
+            discByRow = [:]
+            for (position, entry) in order.enumerated() {
+                if hasDiscs, position == 0 || order[position - 1].disc != entry.disc {
+                    discByRow[display.count] = entry.disc
+                    display.append(-1)
                 }
+                if let missing = entry.missing {
+                    missingByRow[display.count] = missing
+                } else if let index = entry.index {
+                    tableRows[index] = display.count
+                }
+                display.append(entry.index ?? -1)
             }
-        }
-
-        private func albumNumber(disc: Int, number: String) -> String {
-            showsDiscNumber ? "\(disc).\(number)" : number
+            self.display = display
         }
 
         private func rebuildGroups() -> [AlbumGroup] {
@@ -815,6 +825,16 @@ struct TrackTable: NSViewRepresentable {
 
         func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
             guard let tableColumn, tableColumn.identifier != Artwork.column else { return nil }
+            if let disc = discByRow[row] {
+                guard TrackSortField(rawValue: tableColumn.identifier.rawValue) == .title else { return nil }
+                let cell = tableView.makeView(withIdentifier: TextCell.identifier, owner: nil) as? TextCell ?? TextCell()
+                cell.label.stringValue = String(localized: "Disc \(disc)")
+                cell.label.alignment = .left
+                cell.label.font = playingFont
+                cell.textColor = .secondaryLabelColor
+                cell.setIcon(nil, label: nil)
+                return cell
+            }
             if let missing = missingByRow[row] {
                 let identifier = tableColumn.identifier.rawValue
                 let field = TrackSortField(rawValue: identifier)
@@ -828,7 +848,7 @@ struct TrackTable: NSViewRepresentable {
                     title = Formats.trackTime(seconds: duration)
                 default:
                     guard tableColumn.identifier == TrackTable.positionColumn else { return nil }
-                    title = albumNumber(disc: missing.disc, number: missing.number)
+                    title = missing.number
                 }
                 let cell = tableView.makeView(withIdentifier: TextCell.identifier, owner: nil) as? TextCell ?? TextCell()
                 cell.label.stringValue = title
@@ -866,10 +886,8 @@ struct TrackTable: NSViewRepresentable {
                 let cell = tableView.makeView(withIdentifier: TextCell.identifier, owner: nil) as? TextCell ?? TextCell()
                 if let detail = parent.albumDetail {
                     let track = rows[index]
-                    let placement = detail.placements[track.id]
-                    let disc = placement?.disc ?? max(1, track.discNumber)
-                    let number = placement?.number ?? (track.trackNumber > 0 ? String(track.trackNumber) : "–")
-                    cell.label.stringValue = albumNumber(disc: disc, number: number)
+                    let number = track.trackNumber > 0 ? String(track.trackNumber) : "–"
+                    cell.label.stringValue = detail.placements[track.id]?.number ?? number
                 } else {
                     cell.label.stringValue = index < numbers.count ? String(numbers[index]) : ""
                 }
