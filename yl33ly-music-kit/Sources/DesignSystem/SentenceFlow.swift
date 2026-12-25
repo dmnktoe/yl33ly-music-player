@@ -56,7 +56,7 @@ struct SentenceFlow: Layout {
         var rows: [[Run]] = []
         var used: CGFloat = 0
         for run in runs {
-            if let last = rows.indices.last, used + spacing + run.width <= width {
+            if let last = rows.indices.last, used + spacing + run.width <= width + Self.slack {
                 rows[last].append(run)
                 used += spacing + run.width
             } else {
@@ -66,6 +66,8 @@ struct SentenceFlow: Layout {
         }
         return rows
     }
+
+    private static let slack: CGFloat = 0.5
 
     private func width(of row: [Run]) -> CGFloat {
         row.reduce(0) { $0 + $1.width } + spacing * CGFloat(max(row.count - 1, 0))
