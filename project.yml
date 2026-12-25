@@ -193,7 +193,6 @@ targets:
     settings:
       base:
         PRODUCT_NAME: "yl33ly Music"
-        CODE_SIGN_IDENTITY: "-"
     info:
       path: yl33ly-music-mac/Info.plist
       properties:

@@ -19,7 +19,7 @@ A native client for [Navidrome](https://www.navidrome.org) (Subsonic / OpenSubso
 
 | Command | Purpose |
 | --- | --- |
-| `scripts/generate.sh` | generate `yl33ly-music.xcodeproj`; needs XcodeGen |
+| `scripts/generate.sh` | generate `yl33ly-music.xcodeproj`; needs XcodeGen. With `YL33LY_MUSIC_DEVELOPMENT_TEAM` set to a team id, Debug builds of the Mac app are signed with that team's Apple Development certificate |
 | `scripts/test.sh` | run the kit tests; extra arguments go to `swift test` |
 
 The schemes are `yl33ly-music-mac` (Mac), `yl33ly-music` (iPhone, iPad and widgets, with the watch app embedded) and `yl33ly-music-watch` (the watch app and its complications alone); `.github/workflows/ci.yml` has the full `xcodebuild` calls. Building and testing need a Mac. Without one, leave both to CI and say what you couldn't verify.

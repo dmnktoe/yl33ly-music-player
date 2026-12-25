@@ -99,6 +99,12 @@ scripts/generate.sh
 open yl33ly-music.xcodeproj
 ```
 
+debug builds of the mac app are signed to run locally, so the keychain asks for your password again after every build. to sign them with your apple development certificate instead, set `YL33LY_MUSIC_DEVELOPMENT_TEAM` to your team id before you generate the project:
+
+```bash
+YL33LY_MUSIC_DEVELOPMENT_TEAM=ABCDE12345 scripts/generate.sh
+```
+
 the schemes are `yl33ly-music-mac` (macos), `yl33ly-music` (iphone and ipad, with the watch app inside) and `yl33ly-music-watch` (the watch app alone). the tests need no network:
 
 ```bash
