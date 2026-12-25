@@ -40,6 +40,7 @@ struct MusicView: View {
     @AppStorage(SettingsKey.trackSortField) private var sortField = TrackSortField.albumArtist
     @State private var browserSelection = BrowserSelection()
     @State private var browserMounted = false
+    @State private var scrollMemory = TrackScrollMemory()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var content: LibraryContent { session.content }
@@ -84,7 +85,7 @@ struct MusicView: View {
                 .animation(reduceMotion ? nil : Motion.standard, value: showBrowser)
                 TrackListView(
                     content: content, playback: session.playback, playlists: session.playlists, filter: filter,
-                    onReveal: reveal, covers: artwork ? session.covers : nil
+                    onReveal: reveal, covers: artwork ? session.covers : nil, scrollMemory: scrollMemory
                 )
                 .id(artwork)
                 .environment(\.offersColumnBrowser, true)

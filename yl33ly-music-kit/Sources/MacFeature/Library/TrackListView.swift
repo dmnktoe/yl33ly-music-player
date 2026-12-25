@@ -12,6 +12,7 @@ struct TrackListView: View {
     let filter: TrackFilter
     let onReveal: (BrowserSelection) -> Void
     var covers: CoverArtCache?
+    var scrollMemory: TrackScrollMemory?
     private var displaySettings: TrackDisplaySettings
 
     @Environment(AppModel.self) private var app
@@ -29,7 +30,8 @@ struct TrackListView: View {
 
     init(
         content: LibraryContent, playback: Playback, playlists: PlaylistsModel, filter: TrackFilter,
-        section: BrowseSection? = nil, onReveal: @escaping (BrowserSelection) -> Void, covers: CoverArtCache? = nil
+        section: BrowseSection? = nil, onReveal: @escaping (BrowserSelection) -> Void, covers: CoverArtCache? = nil,
+        scrollMemory: TrackScrollMemory? = nil
     ) {
         self.content = content
         self.playback = playback
@@ -37,6 +39,7 @@ struct TrackListView: View {
         self.filter = filter
         self.onReveal = onReveal
         self.covers = covers
+        self.scrollMemory = scrollMemory
         displaySettings = TrackDisplaySettings(section: section?.albumDisplaySection)
         _sortField = AppStorage(wrappedValue: .albumArtist, section?.sortFieldKey ?? SettingsKey.trackSortField)
         _sortAscending = AppStorage(wrappedValue: true, section?.sortAscendingKey ?? SettingsKey.trackSortAscending)
@@ -96,7 +99,7 @@ struct TrackListView: View {
                     onRate: { rate($0, clicked: $1) }, onStar: { star($0, clicked: $1) },
                     nowPlaying: playback.track.map { NowPlayingMark(id: $0.id, isPlaying: playback.isPlaying) },
                     actions: actions, artwork: covers.map { TrackTable.Artwork(covers: $0, albumTrackIDs: playback.albumTrackIDs) },
-                    downloads: app.session?.downloads, displaySettings: displaySettings
+                    downloads: app.session?.downloads, displaySettings: displaySettings, scrollMemory: scrollMemory
                 )
             }
         }
