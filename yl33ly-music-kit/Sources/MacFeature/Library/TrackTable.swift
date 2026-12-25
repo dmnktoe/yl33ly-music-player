@@ -7,6 +7,15 @@ import yl33lyMusicCore
 import SwiftUI
 import Tokens
 
+final class TrackScrollMemory {
+    struct Anchor {
+        let trackID: TrackRow.ID
+        let offset: CGFloat
+    }
+
+    var anchor: Anchor?
+}
+
 struct TrackColumn {
     enum Kind {
         case text
@@ -154,6 +163,7 @@ struct TrackTable: NSViewRepresentable {
     var ownColumns: OwnColumns?
 
     var displaySettings = TrackDisplaySettings()
+    var scrollMemory: TrackScrollMemory?
 
     @AppStorage(SettingsKey.albumListCoverSize) private var coverSize = CoverSizes.listStandard
     @AppStorage(SettingsKey.pureBlack) private var pureBlack = false
@@ -433,8 +443,11 @@ struct TrackTable: NSViewRepresentable {
         private var numberFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
         private static let kinds = Dictionary(uniqueKeysWithValues: TrackColumn.all.map { ($0.field, $0.kind) })
 
+        private var pendingAnchor: TrackScrollMemory.Anchor?
+
         init(_ parent: TrackTable) {
             self.parent = parent
+            pendingAnchor = parent.scrollMemory?.anchor
         }
 
         // MARK: - Syncing with SwiftUI
@@ -485,6 +498,7 @@ struct TrackTable: NSViewRepresentable {
                 if initialPlaylistLoad {
                     hasPresentedPlaylistRows = true
                 } else if let anchor, !layoutChanged { restore(anchor, in: table) }
+                restorePendingAnchor(in: table)
             } else {
                 if appearanceChanged { refreshArtworkEdge(in: table) }
                 if selectedIDs(in: table) != parent.selection {
@@ -557,6 +571,22 @@ struct TrackTable: NSViewRepresentable {
             guard anchor.track < rows.count else { return }
             let rect = table.rect(ofRow: tableRow(ofTrack: anchor.track))
             table.scroll(NSPoint(x: table.visibleRect.minX, y: rect.minY - anchor.offset))
+        }
+
+        private func restorePendingAnchor(in table: NSTableView) {
+            guard let pending = pendingAnchor, !rows.isEmpty else { return }
+            guard let index = rows.firstIndex(where: { $0.id == pending.trackID }) else {
+                pendingAnchor = nil
+                return
+            }
+            restore((index, pending.offset), in: table)
+            if hasFittedColumns { pendingAnchor = nil }
+        }
+
+        @objc private func rememberScroll() {
+            guard pendingAnchor == nil, let memory = parent.scrollMemory, let table, table.window != nil,
+                  let anchor = scrollAnchor(in: table), anchor.track < rows.count else { return }
+            memory.anchor = TrackScrollMemory.Anchor(trackID: rows[anchor.track].id, offset: anchor.offset)
         }
 
         private func reloadTitles(of ids: [String?], includingPlayingIndicator: Bool = false) {
@@ -669,6 +699,7 @@ struct TrackTable: NSViewRepresentable {
                 table.fitColumns()
                 clip.scroll(to: NSPoint(x: 0, y: clip.bounds.minY))
                 table.enclosingScrollView?.reflectScrolledClipView(clip)
+                restorePendingAnchor(in: table)
                 return
             }
             table.trimOverflow()
@@ -681,6 +712,10 @@ struct TrackTable: NSViewRepresentable {
             table.postsFrameChangedNotifications = true
             center.addObserver(self, selector: #selector(trimColumns), name: NSView.frameDidChangeNotification, object: scroll.contentView)
             center.addObserver(self, selector: #selector(trimColumns), name: NSView.frameDidChangeNotification, object: table)
+            if parent.scrollMemory != nil {
+                scroll.contentView.postsBoundsChangedNotifications = true
+                center.addObserver(self, selector: #selector(rememberScroll), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
+            }
             guard overlay != nil else { return }
             scroll.contentView.postsBoundsChangedNotifications = true
             center.addObserver(self, selector: #selector(layoutArtwork), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
