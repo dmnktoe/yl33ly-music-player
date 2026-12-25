@@ -94,9 +94,9 @@ nonisolated enum WidgetArtwork {
         }
         let dominant = buckets.max { $0.weight < $1.weight }
         if let dominant, dominant.weight >= minimumWeight * Double(side * side) {
-            return dominant.color?.legible
+            return dominant.color
         }
-        return average.color.map { WidgetTint(hue: 0, saturation: 0, brightness: $0.hsb.brightness).legible }
+        return average.color.map { WidgetTint(hue: 0, saturation: 0, brightness: $0.hsb.brightness) }
     }
 
     private struct Bucket {

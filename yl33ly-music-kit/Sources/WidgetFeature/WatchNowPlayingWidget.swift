@@ -61,7 +61,7 @@ struct WatchNowPlayingWidgetView: View {
         content
             .widgetURL(WidgetLink.nowPlaying.url)
             .containerBackground(for: .widget) {
-                WidgetBackground(tint: entry.snapshot?.tint)
+                WidgetBackground(tint: entry.snapshot?.tint, adaptsInk: false)
             }
     }
 
