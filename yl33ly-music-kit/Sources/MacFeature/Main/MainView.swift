@@ -37,6 +37,7 @@ struct RootView: View {
                 openWindow(id: "mini")
             }
         }
+        .whatsNewSheet(stage: app.stage)
         .background(WindowVisibility { isOpen, _ in WindowState.shared.mainIsOpen = isOpen })
         .modifier(PureBlackBackdrop())
         .onChange(of: app.session?.account) { undoManager?.removeAllActions() }
