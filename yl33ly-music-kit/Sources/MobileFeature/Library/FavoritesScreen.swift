@@ -137,7 +137,7 @@ struct FavoritesScreen: View {
                 guard let start = ids.firstIndex(of: cards[index].id) else { return }
                 playback.play(trackIDs: ids, startAt: start)
             }
-            FavoritesHeadline(summary: summary, count: rows.count, alignment: .center, showsEyebrow: false)
+            FavoritesHeadline(summary: summary, alignment: .center)
                 .padding(.horizontal, Self.margin)
             PlayShuffleButtons(
                 emphasis: .tinted(Palette.favorite),
