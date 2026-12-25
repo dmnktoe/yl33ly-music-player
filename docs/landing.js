@@ -7,7 +7,7 @@ function startSpectrum(canvas) {
   const bands = 31;
   const rows = 8;
   const title = canvas.parentElement.querySelector("h1");
-  const tints = ["teal", "blue", "indigo", "purple", "pink", "red", "orange"];
+  const tints = ["blue", "indigo", "purple", "pink", "orange"];
   const style = getComputedStyle(document.documentElement);
   const hues = tints.map((tint) => style.getPropertyValue(`--tint-${tint}`).trim());
   const seeds = new Map();
@@ -55,7 +55,7 @@ function startSpectrum(canvas) {
     const ceiling = title.getBoundingClientRect().top - canvas.getBoundingClientRect().top;
     const baseline = Math.floor((ceiling - step * 1.4) / step);
 
-    context.fillStyle = "rgba(17, 17, 18, 0.1)";
+    context.fillStyle = "rgba(17, 17, 18, 0.08)";
     for (let column = 0; column < columns; column += 1) {
       for (let row = 2; row < fieldRows; row += 1) {
         const edge = Math.min(column, columns - 1 - column) / 6;
@@ -75,10 +75,10 @@ function startSpectrum(canvas) {
       for (let dot = 0; dot < lit; dot += 1) {
         const peak = dot === lit - 1;
         if (!peak && seed(column, dot + 50) > 0.8) continue;
-        context.globalAlpha = peak ? 1 : 0.32 + 0.55 * (dot / rows);
+        context.globalAlpha = peak ? 0.75 : 0.18 + 0.4 * (dot / rows);
         context.fillStyle = hue;
         context.beginPath();
-        context.arc(offset + column * step, (baseline - dot) * step, peak ? 1.9 : 1.6, 0, Math.PI * 2);
+        context.arc(offset + column * step, (baseline - dot) * step, peak ? 1.5 : 1.3, 0, Math.PI * 2);
         context.fill();
       }
     }
