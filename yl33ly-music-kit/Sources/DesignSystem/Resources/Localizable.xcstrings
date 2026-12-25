@@ -62,15 +62,7 @@
       }
     },
     "%@ with %@ on repeat." : {
-      "comment" : "A headline. The first placeholder is a listening time such as 4 h 12 min, the second is an album cover.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ mit %2$@ in Dauerschleife."
-          }
-        }
-      }
+      "comment" : "A headline. The first placeholder is a listening time such as 4 h 12 min, the second is an album cover."
     },
     "1 play" : {
       "localizations" : {
