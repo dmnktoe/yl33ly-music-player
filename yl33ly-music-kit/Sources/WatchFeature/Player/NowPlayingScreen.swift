@@ -17,7 +17,7 @@ struct NowPlayingScreen: View {
                     TransportControls(player: player)
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, Spacing.xs)
+                .padding(.horizontal, Spacing.s)
             } else {
                 idle
             }
@@ -34,7 +34,9 @@ struct NowPlayingScreen: View {
                             navigator.open(.stations)
                         } label: {
                             Image(systemName: "dot.radiowaves.left.and.right")
+                                .foregroundStyle(.primary)
                         }
+                        .tint(.clear)
                         .accessibilityLabel(Text(WatchCopy.radio))
                     } else {
                         FavoriteButton(item: item)
@@ -43,7 +45,9 @@ struct NowPlayingScreen: View {
                             navigator.open(.queue)
                         } label: {
                             Image(systemName: "list.bullet")
+                                .foregroundStyle(.primary)
                         }
+                        .tint(.clear)
                         .accessibilityLabel(Text(WatchCopy.upNext))
                     }
                 }
@@ -97,8 +101,8 @@ struct NowPlayingScreen: View {
     }
 
     private static let cover: CGFloat = 40
-    private static let volume: CGFloat = 30
-    private static let titleScale: CGFloat = 0.85
+    private static let volume: CGFloat = 46
+    private static let titleScale: CGFloat = 0.8
 }
 
 struct LiveBadge: View {
@@ -137,6 +141,7 @@ private struct FavoriteButton: View {
                 .foregroundStyle(item.isStarred ? AnyShapeStyle(Palette.favorite) : AnyShapeStyle(.primary))
                 .symbolEffect(.bounce, value: item.isStarred)
         }
+        .tint(.clear)
         .accessibilityLabel(Text(item.isStarred ? WatchCopy.removeFromFavorites : WatchCopy.addToFavorites))
     }
 }

@@ -177,7 +177,7 @@ struct SettingsScreen: View {
             LabeledContent {
                 if let value { Text(verbatim: value) }
             } label: {
-                SettingsRowLabel(title: page.title, systemImage: page.systemImage, color: page.color, glyph: page.glyph)
+                SettingsRowLabel(title: page.title, systemImage: page.systemImage, color: page.color)
             }
         }
     }
@@ -415,7 +415,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         switch self {
         case .server: .indigo
         case .display: .blue
-        case .playback: Palette.accent
+        case .playback: .pink
         case .equalizer: .orange
         case .downloads: .teal
         case .sync: .green
@@ -423,10 +423,6 @@ private enum SettingsPage: CaseIterable, Identifiable {
         case .storage: .gray
         case .about: .gray
         }
-    }
-
-    var glyph: Color {
-        self == .playback ? Palette.onAccent : .white
     }
 
     func matches(_ query: String) -> Bool {
@@ -462,13 +458,12 @@ struct SettingsRowLabel: View {
     let title: String
     let systemImage: String
     let color: Color
-    var glyph = Color.white
 
     var body: some View {
         Label {
             Text(verbatim: title)
         } icon: {
-            SettingsIcon(systemImage: systemImage, color: color, glyph: glyph)
+            SettingsIcon(systemImage: systemImage, color: color)
         }
     }
 }
@@ -476,14 +471,13 @@ struct SettingsRowLabel: View {
 struct SettingsIcon: View {
     let systemImage: String
     let color: Color
-    var glyph = Color.white
 
     var body: some View {
         Image(systemName: systemImage)
             .symbolVariant(.fill)
             .font(.system(size: Self.glyph, weight: .medium))
             .imageScale(.medium)
-            .foregroundStyle(glyph)
+            .foregroundStyle(.white)
             .frame(width: Self.side, height: Self.side)
             .background(color, in: .rect(cornerRadius: Self.radius, style: .continuous))
             .accessibilityHidden(true)
