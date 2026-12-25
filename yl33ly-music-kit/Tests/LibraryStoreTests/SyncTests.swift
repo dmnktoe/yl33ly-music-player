@@ -320,6 +320,22 @@ struct SyncTests {
 
     // MARK: - Errors, cancellation, concurrency
 
+    @Test("A first sync that stops halfway leaves songs behind but doesn't count as a whole library")
+    func interruptedFirstSyncIsIncomplete() async throws {
+        let harness = try Harness(pageSize: 4)
+        #expect(try await harness.library.hasFinishedFullSync() == false)
+
+        harness.server.fail("search3", onCall: 2)
+        await #expect(throws: NavidromeError.self) { try await harness.sync() }
+        let partial = try harness.tracks().count
+        #expect(partial > 0 && partial < 10)
+        #expect(try await harness.library.hasFinishedFullSync() == false)
+
+        try await harness.sync()
+        #expect(try harness.tracks().count == 10)
+        #expect(try await harness.library.hasFinishedFullSync())
+    }
+
     @Test("If loading fails, the previous state stays fully intact and the next attempt catches up")
     func failureKeepsOldData() async throws {
         let harness = try Harness(pageSize: 4)

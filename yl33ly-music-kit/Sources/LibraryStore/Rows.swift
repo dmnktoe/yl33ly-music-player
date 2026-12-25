@@ -278,6 +278,10 @@ struct LibraryReader: Sendable {
         }
     }
 
+    func hasFinishedFullSync() throws -> Bool {
+        try makeContext().fetch(FetchDescriptor<LibraryState>()).first?.lastFullSync != nil
+    }
+
     func artistCovers() throws -> ArtistCovers {
         var descriptor = FetchDescriptor<LibraryArtist>()
         descriptor.propertiesToFetch = [\.id, \.coverArt]
@@ -353,6 +357,11 @@ extension Library {
     @concurrent
     public func artistCovers() async throws -> ArtistCovers {
         try reader.artistCovers()
+    }
+
+    @concurrent
+    public func hasFinishedFullSync() async throws -> Bool {
+        try reader.hasFinishedFullSync()
     }
 }
 
