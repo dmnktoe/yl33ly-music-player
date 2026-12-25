@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.17.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.16.0...v1.17.0) (2026-12-25)
+
+
+### What’s New
+
+* **ios:** give the widgets a plain white or dark surface when idle and livelier cover colours with readable text while playing ([#400](https://github.com/dmnktoe/yl33ly-music-player/issues/400)) ([b4fcbdd](https://github.com/dmnktoe/yl33ly-music-player/commit/b4fcbddec6131c37ff51b2314cb2cd99de88180b))
+* **macos:** group the songs of an album under a heading for each disc ([#395](https://github.com/dmnktoe/yl33ly-music-player/issues/395)) ([75191a7](https://github.com/dmnktoe/yl33ly-music-player/commit/75191a7e7b2a25f2696fd3ba6dfeecff618d59f2))
+
+
+### Fixes
+
+* **ios:** show Settings controls in blue, colour the Playback row and keep symbols visible on the neutral accent on the watch ([#394](https://github.com/dmnktoe/yl33ly-music-player/issues/394)) ([12b4e98](https://github.com/dmnktoe/yl33ly-music-player/commit/12b4e987df29e9f2ee164066b538c5e3535c38b0))
+* **macos:** keep the scroll position in Tracks when switching between Song List and Album List ([#399](https://github.com/dmnktoe/yl33ly-music-player/issues/399)) ([475af75](https://github.com/dmnktoe/yl33ly-music-player/commit/475af75eb280dd6ede84b0e62ec792d5187017f5))
+* **macos:** keep your place in Albums, Compilations, Artists and Genres when you change the view ([#401](https://github.com/dmnktoe/yl33ly-music-player/issues/401)) ([3026d4c](https://github.com/dmnktoe/yl33ly-music-player/commit/3026d4cdf88401c4a7971aa590a53990f6d309d8))
+* **macos:** show the link pointer over the Random Songs buttons, Missing Tracks and Endless Mix ([#403](https://github.com/dmnktoe/yl33ly-music-player/issues/403)) ([b199e6a](https://github.com/dmnktoe/yl33ly-music-player/commit/b199e6a882b98c5e08980239af8869924fbff677))
+* show cover colours without a grey veil in headers, the toolbar and the Play button ([#397](https://github.com/dmnktoe/yl33ly-music-player/issues/397)) ([bb40bcd](https://github.com/dmnktoe/yl33ly-music-player/commit/bb40bcd6f320efdf0ad3247fe150c9772f45e605))
+* show Shuffle in black or white next to the coloured Play button ([#404](https://github.com/dmnktoe/yl33ly-music-player/issues/404)) ([e3cc647](https://github.com/dmnktoe/yl33ly-music-player/commit/e3cc647f1a799f6a6c815afd8028a1a403da3e07))
+
 ## [1.16.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.15.0...v1.16.0) (2026-12-25)
 
 
