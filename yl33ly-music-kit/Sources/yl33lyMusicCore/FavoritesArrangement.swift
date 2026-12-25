@@ -26,11 +26,12 @@ public nonisolated struct FavoritesArrangement: Sendable {
 
     public var rows: [TrackRow] = []
     public var coverIDs: [String] = []
-    public var leaders: [TrackRow] = []
     public var artists: [Artist] = []
     public var duration = 0
 
     public init() {}
+
+    public var cover: TrackRow? { rows.first { $0.coverArt != nil } ?? rows.first }
 
     @concurrent
     public static func arrange(_ tracks: [TrackRow], order: Order) async -> FavoritesArrangement {
@@ -63,7 +64,6 @@ public nonisolated struct FavoritesArrangement: Sendable {
         for row in arrangement.rows {
             guard let cover = row.coverArt, seenCovers.insert(cover).inserted else { continue }
             arrangement.coverIDs.append(cover)
-            if arrangement.leaders.count < leaderLimit { arrangement.leaders.append(row) }
             if arrangement.coverIDs.count == coverLimit { break }
         }
 
@@ -85,6 +85,5 @@ public nonisolated struct FavoritesArrangement: Sendable {
     }
 
     private static let coverLimit = 12
-    private static let leaderLimit = 5
     private static let artistLimit = 12
 }

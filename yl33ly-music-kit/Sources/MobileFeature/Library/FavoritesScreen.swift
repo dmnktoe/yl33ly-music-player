@@ -127,15 +127,13 @@ struct FavoritesScreen: View {
     private var hero: some View {
         let ids = rows.map(\.id)
         let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
-        let cards = arrangement.leaders.map { row in
-            FavoritesFan.Card(id: row.id, coverID: row.coverArt, label: "\(row.title), \(row.artist)")
-        }
         return VStack(spacing: Spacing.xl) {
-            FavoritesFan(
-                cards: cards, covers: session.covers, side: sizeClass == .compact ? Self.fanSide : Self.fanSideRegular
-            ) { index in
-                guard let start = ids.firstIndex(of: cards[index].id) else { return }
-                playback.play(trackIDs: ids, startAt: start)
+            if let song = arrangement.cover {
+                FavoritesCover(
+                    coverID: song.coverArt, covers: session.covers,
+                    side: sizeClass == .compact ? Self.coverSide : Self.coverSideRegular,
+                    label: "\(song.title), \(song.artist)"
+                ) { playback.play(trackIDs: ids, startAt: ids.firstIndex(of: song.id) ?? 0) }
             }
             FavoritesHeadline(summary: summary, alignment: .center)
                 .padding(.horizontal, Self.margin)
@@ -167,8 +165,8 @@ struct FavoritesScreen: View {
     private static let margin: CGFloat = Spacing.l + Spacing.xs
     private static let buttonsMaxWidth: CGFloat = 520
     private static let minimumArtists = TopArtistsShelf.minimum
-    private static let fanSide: CGFloat = 172
-    private static let fanSideRegular: CGFloat = 196
+    private static let coverSide: CGFloat = 208
+    private static let coverSideRegular: CGFloat = 232
 }
 
 // MARK: - Navigation Bar
