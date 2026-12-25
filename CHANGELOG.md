@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.22.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.21.0...v1.22.0) (2026-12-25)
+
+
+### What’s New
+
+* give the app a new icon with two glossy threes ([#480](https://github.com/dmnktoe/yl33ly-music-player/issues/480)) ([42bb49e](https://github.com/dmnktoe/yl33ly-music-player/commit/42bb49e4c1acff6711af860f28547e343e13d29a))
+* tell your listening in one sentence in Statistics ([#481](https://github.com/dmnktoe/yl33ly-music-player/issues/481)) ([ba1ccbd](https://github.com/dmnktoe/yl33ly-music-player/commit/ba1ccbd76681391acd5def1ae3c29ec583e8c987))
+
+
+### Fixes
+
+* **macos:** show the selection at the top when changing how a view is shown ([#482](https://github.com/dmnktoe/yl33ly-music-player/issues/482)) ([0838abc](https://github.com/dmnktoe/yl33ly-music-player/commit/0838abc93c0e5a14e033052b56abdad5f1da3c1a))
+
 ## [1.21.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.20.2...v1.21.0) (2026-12-25)
 
 
