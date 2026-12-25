@@ -3,24 +3,6 @@
   "strings" : {
     "%lld songs" : {
       "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld song"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld songs"
-                }
-              }
-            }
-          }
-        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -34,6 +16,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld Titel"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld song"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld songs"
                 }
               }
             }
@@ -102,14 +102,7 @@
       }
     },
     "Live" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live"
-          }
-        }
-      }
+
     },
     "Made for You" : {
       "localizations" : {
@@ -212,14 +205,7 @@
       }
     },
     "Pause" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause"
-          }
-        }
-      }
+
     },
     "Play" : {
       "localizations" : {
@@ -232,14 +218,7 @@
       }
     },
     "Playlists" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Playlists"
-          }
-        }
-      }
+
     },
     "Previous" : {
       "localizations" : {
@@ -262,14 +241,7 @@
       }
     },
     "Radio" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Radio"
-          }
-        }
-      }
+
     },
     "Recently Added" : {
       "localizations" : {
