@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.2](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.20.1...v1.20.2) (2026-12-25)
+
+
+### Fixes
+
+* keep a password typed into the server address out of the stored settings ([#431](https://github.com/dmnktoe/yl33ly-music-player/issues/431)) ([424db81](https://github.com/dmnktoe/yl33ly-music-player/commit/424db812b4a6b538d1b9c36831db20644dea0e3f))
+* keep file paths and titles from server error messages out of the system log ([#432](https://github.com/dmnktoe/yl33ly-music-player/issues/432)) ([14f4369](https://github.com/dmnktoe/yl33ly-music-player/commit/14f4369b09f905379b934c9e44cc2e82034b6658))
+* keep plays queued for the server when a sign-in page or proxy answers instead of it ([#430](https://github.com/dmnktoe/yl33ly-music-player/issues/430)) ([ed4de83](https://github.com/dmnktoe/yl33ly-music-player/commit/ed4de8314b9989cef2d756bec45544e982e5ee65))
+* keep the whole saved queue when a library rebuild was interrupted ([#437](https://github.com/dmnktoe/yl33ly-music-player/issues/437)) ([5a5bb7f](https://github.com/dmnktoe/yl33ly-music-player/commit/5a5bb7f86f26bf7295b94e53026dfd45c256d40b))
+
 ## [1.20.1](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.20.0...v1.20.1) (2026-12-25)
 
 
