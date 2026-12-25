@@ -15,26 +15,79 @@ public struct WidgetTint: Codable, Sendable, Hashable {
     public static let brandBottom = WidgetTint(red: 0.07843, green: 0.07843, blue: 0.08627)
     public static let brand = WidgetTint(red: 0.17255, green: 0.17255, blue: 0.18039)
 
-    public static let maximumSaturation = 0.55
-    public static let maximumBrightness = 0.5
+    public static let neutralSaturation = 0.12
+    public static let minimumSaturation = 0.75
+    public static let deepSaturationGain = 0.05
+    public static let saturationBoost = 1.35
+    public static let saturationRescue = 2.5
+    public static let brightnessBoost = 1.6
+    public static let maximumBrightness = 0.95
     public static let minimumBrightness = 0.18
+    public static let lightMinimumBrightness = 0.8
     public static let gradientLift = 0.06
     public static let gradientDrop = -0.1
+    public static let surfaceDrop = -0.16
+    public static let gradientHold = 0.3
     public static let minimumContrast = 4.5
+    public static let darkInkBias = 1.6
     private static let brightnessStep = 0.02
 
-    public var legible: WidgetTint {
+    public var vivid: WidgetTint {
         let (hue, saturation, brightness) = hsb
-        var base = WidgetTint(
+        guard saturation >= Self.neutralSaturation else {
+            return WidgetTint(
+                hue: hue, saturation: saturation,
+                brightness: min(max(brightness, Self.minimumBrightness), Self.maximumBrightness)
+            )
+        }
+        let floor = min(Self.minimumSaturation, saturation * Self.saturationRescue)
+        return WidgetTint(
             hue: hue,
-            saturation: min(saturation, Self.maximumSaturation),
-            brightness: min(max(brightness, Self.minimumBrightness), Self.maximumBrightness)
+            saturation: min(max(saturation * Self.saturationBoost, floor), 1),
+            brightness: min(max(brightness * Self.brightnessBoost, Self.minimumBrightness), Self.maximumBrightness)
         )
-        while base.brightened(by: Self.gradientLift).contrastWithWhite < Self.minimumContrast, base.hsb.brightness > 0 {
+    }
+
+    public var light: WidgetTint {
+        let (hue, saturation, brightness) = vivid.hsb
+        return WidgetTint(hue: hue, saturation: saturation, brightness: max(brightness, Self.lightMinimumBrightness))
+    }
+
+    public var legible: WidgetTint {
+        let (hue, saturation, brightness) = vivid.hsb
+        let isNeutral = saturation < Self.neutralSaturation
+        var base = WidgetTint(
+            hue: isNeutral ? hue : Self.warmed(hue),
+            saturation: isNeutral ? saturation : min(saturation + Self.deepSaturationGain, 1),
+            brightness: brightness
+        )
+        while base.contrastWithWhite < Self.minimumContrast, base.hsb.brightness > 0 {
             base = base.brightened(by: -Self.brightnessStep)
         }
         return base
     }
+
+    public var prefersDarkInk: Bool {
+        let light = light
+        return light.contrastWithBlack >= light.contrastWithWhite * Self.darkInkBias
+    }
+
+    public var surface: WidgetTint {
+        prefersDarkInk ? light : legible
+    }
+
+    public static func warmed(_ hue: Double) -> Double {
+        switch hue {
+        case orange...yellow: orange + (hue - orange) * (amber - orange) / (yellow - orange)
+        case yellow...lime: amber + (hue - yellow) * (lime - amber) / (lime - yellow)
+        default: hue
+        }
+    }
+
+    private static let orange = 30.0 / 360
+    private static let amber = 40.0 / 360
+    private static let yellow = 60.0 / 360
+    private static let lime = 90.0 / 360
 
     public var luminance: Double {
         func linear(_ value: Double) -> Double {
@@ -45,6 +98,10 @@ public struct WidgetTint: Codable, Sendable, Hashable {
 
     public var contrastWithWhite: Double {
         1.05 / (luminance + 0.05)
+    }
+
+    public var contrastWithBlack: Double {
+        (luminance + 0.05) / 0.05
     }
 
     public func brightened(by amount: Double) -> WidgetTint {

@@ -12,32 +12,79 @@ extension Color {
 }
 
 extension WidgetTint {
-    var backgroundGradient: LinearGradient {
-        let base = legible
+    func backgroundGradient(adaptsInk: Bool) -> LinearGradient {
+        let base = adaptsInk ? surface : legible
         return LinearGradient(
-            colors: [Color(base.brightened(by: Self.gradientLift)), Color(base.brightened(by: Self.gradientDrop))],
-            startPoint: .top, endPoint: .bottom
-        )
-    }
-
-    static var brandGradient: LinearGradient {
-        LinearGradient(
-            colors: [Color(brand.brightened(by: gradientLift)), Color(brand.brightened(by: gradientDrop))],
+            stops: [
+                .init(color: Color(base), location: 0),
+                .init(color: Color(base), location: Self.gradientHold),
+                .init(color: Color(base.brightened(by: Self.surfaceDrop)), location: 1),
+            ],
             startPoint: .top, endPoint: .bottom
         )
     }
 }
 
+extension EnvironmentValues {
+    @Entry var widgetSurface: Color?
+}
+
+extension WidgetTint? {
+    var chromatic: WidgetTint? {
+        flatMap { $0.hsb.saturation < WidgetTint.neutralSaturation ? nil : $0 }
+    }
+}
+
 struct WidgetBackground: View {
     let tint: WidgetTint?
+    var adaptsInk = true
+
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        if let tint {
-            tint.backgroundGradient
+        if let tint = tint.chromatic {
+            tint.backgroundGradient(adaptsInk: adaptsInk)
         } else {
-            WidgetTint.brandGradient
+            LinearGradient(colors: colorScheme == .dark ? Self.dark : Self.light, startPoint: .top, endPoint: .bottom)
         }
     }
+
+    private static let light = [Color.white, Color(red: 0.949, green: 0.949, blue: 0.957)]
+    private static let dark = [Color(red: 0.11, green: 0.11, blue: 0.118), Color.black]
+}
+
+struct WidgetInk: ViewModifier {
+    let tint: WidgetTint?
+
+    @Environment(\.showsWidgetContainerBackground) private var showsBackground
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(Color.primary)
+            .environment(\.widgetSurface, surface)
+            .environment(\.colorScheme, scheme)
+    }
+
+    private var scheme: ColorScheme {
+        guard showsBackground else { return .dark }
+        guard let tint = tint.chromatic else { return colorScheme }
+        return tint.prefersDarkInk ? .light : .dark
+    }
+
+    private var surface: Color? {
+        guard showsBackground else { return .black }
+        return tint.chromatic.map { Color($0.surface) }
+    }
+}
+
+struct WidgetControlFill: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.colorScheme == .dark ? .white.opacity(Self.onDark) : .black.opacity(Self.onLight)
+    }
+
+    private static let onDark = 0.2
+    private static let onLight = 0.07
 }
 
 struct LogoMark: View {
@@ -110,10 +157,14 @@ struct WidgetCover: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
+        .shadow(color: .black.opacity(Self.shadowOpacity), radius: Self.shadowRadius, y: Self.shadowOffset)
         .accessibilityHidden(true)
     }
 
     private static let glyphShare: CGFloat = 0.4
+    private static let shadowOpacity = 0.18
+    private static let shadowRadius: CGFloat = 6
+    private static let shadowOffset: CGFloat = 3
 }
 
 struct LiveTag: View {
@@ -129,7 +180,7 @@ struct LiveTag: View {
         }
         .padding(.horizontal, Spacing.s)
         .padding(.vertical, Spacing.xxs)
-        .background(.white.opacity(WidgetText.controlFill), in: .capsule)
+        .background(WidgetControlFill(), in: .capsule)
         .widgetAccentable()
     }
 
@@ -141,15 +192,23 @@ struct WidgetCapsuleLabel: View {
     let title: String
     let systemImage: String
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.widgetSurface) private var surface
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         Label(title, systemImage: systemImage)
             .font(.caption.weight(.semibold))
             .labelStyle(.titleAndIcon)
             .lineLimit(1)
+            .foregroundStyle(isSolid ? label : Color.primary)
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, Spacing.xs + Spacing.xxs)
-            .background(.white.opacity(WidgetText.controlFill), in: .capsule)
+            .background(isSolid ? AnyShapeStyle(Color.primary) : AnyShapeStyle(WidgetControlFill()), in: .capsule)
     }
+
+    private var isSolid: Bool { renderingMode == .fullColor }
+    private var label: Color { surface ?? (colorScheme == .dark ? .black : .white) }
 }
 
 struct WidgetRoundLabel: View {
@@ -161,7 +220,7 @@ struct WidgetRoundLabel: View {
         Image(systemName: systemImage)
             .font(.system(size: diameter * Self.glyphShare, weight: .semibold))
             .frame(width: diameter, height: diameter)
-            .background(.white.opacity(WidgetText.controlFill), in: .circle)
+            .background(WidgetControlFill(), in: .circle)
             .accessibilityLabel(Text(title))
     }
 
@@ -169,10 +228,9 @@ struct WidgetRoundLabel: View {
 }
 
 enum WidgetText {
-    static let secondary = Color.white.opacity(0.72)
-    static let tertiary = Color.white.opacity(0.55)
-    static let controlFill = 0.2
-    static let separator = Color.white.opacity(0.16)
+    static let secondary = Color.primary.opacity(0.72)
+    static let tertiary = Color.primary.opacity(0.55)
+    static let separator = Color.primary.opacity(0.16)
 
     static var playTitle: String { String(localized: "Play", bundle: .module) }
     static var pauseTitle: String { String(localized: "Pause", bundle: .module) }

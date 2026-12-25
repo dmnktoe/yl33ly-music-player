@@ -137,7 +137,7 @@ struct MostPlayedWidgetView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .containerBackground(for: .widget) {
-            ChartsBackground()
+            WidgetBackground(tint: nil)
         }
     }
 
@@ -317,17 +317,6 @@ struct MostPlayedWidgetView: View {
     private static let subtitleShares: [CGFloat] = [0.26, 0.2, 0.3, 0.22, 0.18]
     private static let skeletonOpacity = 0.14
     private static let skeletonFadeDepth = 0.7
-}
-
-struct ChartsBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        LinearGradient(colors: colorScheme == .dark ? Self.dark : Self.light, startPoint: .top, endPoint: .bottom)
-    }
-
-    private static let light = [Color.white, Color(red: 0.949, green: 0.949, blue: 0.957)]
-    private static let dark = [Color(red: 0.11, green: 0.11, blue: 0.118), Color.black]
 }
 
 #Preview("Small", as: .systemSmall) {

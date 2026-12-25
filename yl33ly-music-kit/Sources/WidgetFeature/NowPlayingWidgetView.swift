@@ -18,7 +18,7 @@ struct NowPlayingWidgetView: View {
             default: small
             }
         }
-        .foregroundStyle(.white)
+        .modifier(WidgetInk(tint: entry.snapshot?.tint))
         .containerBackground(for: .widget) {
             WidgetBackground(tint: entry.snapshot?.tint)
         }
