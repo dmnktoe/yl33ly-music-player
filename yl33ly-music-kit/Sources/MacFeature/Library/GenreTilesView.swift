@@ -41,12 +41,12 @@ struct GenreTilesView: View {
                                 .measuresGridRow(rowMeasure, id: tile.id)
                             }
                         }
-                        .remembersFirstItem(
-                            in: scrollMemory,
-                            layout: .adaptiveGrid(minimum: Self.tileMinimum, spacing: Spacing.xl, row: rowMeasure),
-                            ids: tiles.map(\.id)
-                        )
                     }
+                    .remembersFirstItem(
+                        in: scrollMemory,
+                        layout: .adaptiveGrid(minimum: Self.tileMinimum, spacing: Spacing.xl, row: rowMeasure),
+                        ids: tiles.map(\.id)
+                    )
                     .padding(PageHeadline.pageInset)
                 }
             }

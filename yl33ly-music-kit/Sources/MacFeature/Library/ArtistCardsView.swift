@@ -48,12 +48,12 @@ struct ArtistCardsView: View {
                                 .measuresGridRow(rowMeasure, id: artist.id)
                             }
                         }
-                        .remembersFirstItem(
-                            in: scrollMemory,
-                            layout: .grid(columns: width > 0 ? columns.count : 0, spacing: Self.spacing, row: rowMeasure),
-                            ids: artists.map(\.id)
-                        )
                     }
+                    .remembersFirstItem(
+                        in: scrollMemory,
+                        layout: .grid(columns: width > 0 ? columns.count : 0, spacing: Self.spacing, row: rowMeasure),
+                        ids: artists.map(\.id)
+                    )
                     .padding(PageHeadline.pageInset)
                     .animation(.snappy(duration: 0.34), value: coverSize)
                     .opacity(width > 0 ? 1 : 0)
