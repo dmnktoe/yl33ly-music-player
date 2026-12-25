@@ -11,6 +11,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
+    public func applicationWillFinishLaunching(_ notification: Notification) {
+        AppAppearance.stored.apply()
+    }
+
     public func applicationDidFinishLaunching(_ notification: Notification) {
         HitchMonitor.startIfRequested()
         SpaceKeyGuard.install()

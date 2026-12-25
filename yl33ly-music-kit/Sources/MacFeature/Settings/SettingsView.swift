@@ -114,6 +114,7 @@ private struct GeneralSettings: View {
 private struct AppearanceSettings: View {
     @AppStorage(SettingsKey.showFeaturedOnlyArtists, store: AppProfile.defaults) private var showFeaturedOnlyArtists = true
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsPlaylistHeader = true
+    @AppStorage(SettingsKey.appearance, store: AppProfile.defaults) private var appearance = AppAppearance.system
     @AppStorage(SettingsKey.pureBlack, store: AppProfile.defaults) private var pureBlack = false
     @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var toolbarCoverColors = true
     @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var headerCoverColors = true
@@ -121,6 +122,8 @@ private struct AppearanceSettings: View {
     var body: some View {
         Form {
             Section {
+                AppearancePicker(selection: $appearance)
+                    .padding(.vertical, Spacing.s)
                 Toggle("Use pure black in Dark Mode", isOn: $pureBlack)
             }
             Section {
@@ -141,6 +144,7 @@ private struct AppearanceSettings: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: appearance) { appearance.apply() }
     }
 }
 
