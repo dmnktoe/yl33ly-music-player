@@ -55,7 +55,7 @@ enum WidgetCommands {
     static func loadedSession(_ app: AppModel) async -> AppModel.Session? {
         for _ in 0..<attempts {
             if let session = app.session, session.content.isLoaded { return session }
-            if app.stage == .needsSetup { return nil }
+            if app.stage != .ready { return nil }
             try? await Task.sleep(for: interval)
         }
         return nil

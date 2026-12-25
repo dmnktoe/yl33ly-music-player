@@ -83,7 +83,7 @@ final class WatchBridge {
     }
 
     private func publish(force: Bool = false) {
-        guard let observed, hasWatchApp else { return }
+        guard let observed, hasWatchApp, app?.stage != .launching else { return }
         loadStationsIfNeeded()
         let content = Content(account: observed.account, player: observed.player, library: library)
         guard force || content != sent else { return }
@@ -276,6 +276,7 @@ final class WatchBridge {
     private func reply(to request: WatchRequest) async -> WatchReply {
         guard let app else { return .failed(.unreachable) }
         await app.start()
+        guard app.stage != .launching else { return .failed(.unreachable) }
         guard let session = await WidgetCommands.loadedSession(app) else { return .failed(.notSignedIn) }
         switch request {
         case .cover(let id, let pixels):

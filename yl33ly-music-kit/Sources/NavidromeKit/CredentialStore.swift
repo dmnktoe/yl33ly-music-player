@@ -85,9 +85,15 @@ public struct KeychainCredentialStore: CredentialStore {
         guard status == errSecSuccess || status == errSecItemNotFound else { throw Self.error(for: status) }
     }
 
+    #if os(macOS)
+    private static let whenLocked = CredentialStoreError.accessDenied
+    #else
+    private static let whenLocked = CredentialStoreError.locked
+    #endif
+
     private static func error(for status: OSStatus) -> CredentialStoreError {
         switch status {
-        case errSecInteractionNotAllowed: .locked
+        case errSecInteractionNotAllowed: whenLocked
         case errSecUserCanceled, errSecAuthFailed: .accessDenied
         default: .unexpected(status: status)
         }

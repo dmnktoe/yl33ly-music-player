@@ -34,6 +34,7 @@ struct MobileRootView: View {
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             RemoteControl.shared.setForeground(phase != .background)
+            if phase == .active, app.stage == .launching { Task { await app.start() } }
             if phase == .active, syncOnActivate { app.refreshIfStale() }
             if phase == .background { BackgroundRefresh.schedule() }
         }
