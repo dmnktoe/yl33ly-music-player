@@ -284,7 +284,7 @@ public final class PlaylistsModel {
             do {
                 try await work()
             } catch {
-                Self.log.error("Edit failed: \(String(describing: error), privacy: .public)")
+                Self.log.error("Edit failed: \(NavidromeError.logDescription(of: error), privacy: .public)")
                 if let id { try? await library.refreshPlaylist(id: id, using: client) }
                 notices.post(.playlistEdit(failure, error))
             }

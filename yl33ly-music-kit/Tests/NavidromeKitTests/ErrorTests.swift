@@ -94,5 +94,22 @@ struct ErrorTests {
         let error = try await #require(throws: NavidromeError.self) { try await client.coverArt(id: "does-not-exist") }
         #expect(error == .api(SubsonicAPIError(code: 70, message: "Album not found")))
     }
-}
 
+    @Test("What goes into the log names the kind of error and leaves out what the server wrote")
+    func logDescription() {
+        let path = "open /music/Artist/Album/01 Title.flac: no such file or directory"
+        #expect(NavidromeError.api(SubsonicAPIError(code: 70, message: path)).logDescription == "api(70)")
+        #expect(NavidromeError.http(statusCode: 502).logDescription == "http(502)")
+        #expect(NavidromeError.transport(.timedOut).logDescription == "transport(-1001)")
+        #expect(NavidromeError.decoding(endpoint: "getAlbum", description: path).logDescription == "decoding(getAlbum)")
+        #expect(NavidromeError.missingPayload(endpoint: "getAlbum").logDescription == "missingPayload(getAlbum)")
+    }
+
+    @Test("Other errors are logged by domain and code, without their text")
+    func logDescriptionOfOtherErrors() {
+        let file = URL(filePath: "/music/Artist/Album/01 Title.flac")
+        let missing = CocoaError(.fileNoSuchFile, userInfo: [NSURLErrorKey: file])
+        #expect(NavidromeError.logDescription(of: missing) == "NSCocoaErrorDomain(4)")
+        #expect(NavidromeError.logDescription(of: NavidromeError.http(statusCode: 404)) == "http(404)")
+    }
+}

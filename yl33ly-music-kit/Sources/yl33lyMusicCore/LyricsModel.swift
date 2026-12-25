@@ -67,10 +67,10 @@ public final class LyricsModel {
         } catch is CancellationError {
             if trackID == id { state = .idle }
         } catch let error as NavidromeError where error.isConnectivityProblem {
-            Self.log.error("Lyrics not loaded: \(String(describing: error), privacy: .public)")
+            Self.log.error("Lyrics not loaded: \(NavidromeError.logDescription(of: error), privacy: .public)")
             if trackID == id { state = .unreachable }
         } catch {
-            Self.log.error("Lyrics not loaded: \(String(describing: error), privacy: .public)")
+            Self.log.error("Lyrics not loaded: \(NavidromeError.logDescription(of: error), privacy: .public)")
             if trackID == id { state = .notFound }
         }
     }

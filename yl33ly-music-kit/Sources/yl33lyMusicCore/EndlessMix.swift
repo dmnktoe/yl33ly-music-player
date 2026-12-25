@@ -89,7 +89,7 @@ extension AppModel.Session {
         } catch is CancellationError {
             return nil
         } catch {
-            endlessLog.error("Suggestions not loaded: \(String(describing: error), privacy: .public)")
+            endlessLog.error("Suggestions not loaded: \(NavidromeError.logDescription(of: error), privacy: .public)")
             return nil
         }
     }
