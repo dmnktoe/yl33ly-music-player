@@ -146,7 +146,7 @@ private struct SpotlightBackdrop: View {
     let accent: CoverAccent?
 
     var body: some View {
-        if case .color(let color) = accent {
+        if case .color(_, let color) = accent {
             LinearGradient(
                 colors: [color.opacity(Self.tint), color.opacity(0)],
                 startPoint: .top, endPoint: .bottom
@@ -155,6 +155,6 @@ private struct SpotlightBackdrop: View {
         }
     }
 
-    private static let tint = 0.16
+    private static let tint = 0.22
 }
 #endif

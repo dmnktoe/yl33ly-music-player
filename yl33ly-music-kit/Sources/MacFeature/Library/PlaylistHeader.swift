@@ -16,7 +16,7 @@ struct PlaylistHeader: View {
     static let artworkSide: CGFloat = 188
     static let buttonsWidth: CGFloat = 280
     static let titleTracking: CGFloat = -0.4
-    static let washOpacity = 0.16
+    static let washOpacity = 0.22
     static let height = artworkSide + DetailHeaderInsets.top + DetailHeaderInsets.bottom
     private static let sampledRows = 60
 
@@ -52,7 +52,7 @@ struct PlaylistHeader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             LinearGradient(
-                colors: [accentColor.opacity(accent == nil ? 0 : Self.washOpacity), .clear],
+                colors: [HeaderAccents.wash(accent).opacity(Self.washOpacity), .clear],
                 startPoint: .top, endPoint: .bottom
             )
             .animation(Motion.quick, value: accent)
@@ -148,8 +148,13 @@ enum HeaderAccents {
     private static var pending: [Key: Task<CoverAccent?, Never>] = [:]
 
     static func color(_ accent: CoverAccent?) -> Color {
-        if case .color(let color) = accent { return color }
+        if case .color(let color, _) = accent { return color }
         return .primary
+    }
+
+    static func wash(_ accent: CoverAccent?) -> Color {
+        if case .color(_, let wash) = accent { return wash }
+        return .clear
     }
 
     static func cached(_ id: String?, covers: CoverArtCache) -> CoverAccent? {

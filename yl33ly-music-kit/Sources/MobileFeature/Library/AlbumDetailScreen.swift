@@ -259,7 +259,7 @@ struct AlbumDetailScreen: View {
 
     private var accentColor: Color {
         switch coverAccent {
-        case .color(let color): color
+        case .color(let color, _): color
         case .monochrome: Color.primary
         case nil: Palette.accent
         }
