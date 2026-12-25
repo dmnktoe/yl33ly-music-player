@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.16.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.15.0...v1.16.0) (2026-12-25)
+
+
+### What’s New
+
+* continue the play queue and position from your other device ([#382](https://github.com/dmnktoe/yl33ly-music-player/issues/382)) ([5868c2b](https://github.com/dmnktoe/yl33ly-music-player/commit/5868c2bdfaa152c92e46374a314eec928c722354))
+* **macos:** add an Appearance tab in Settings with a pure black option for Dark Mode ([#388](https://github.com/dmnktoe/yl33ly-music-player/issues/388)) ([b33bf45](https://github.com/dmnktoe/yl33ly-music-player/commit/b33bf457802c4a1c2463a174db5a580212b9ba56))
+* **macos:** play a track from its cover or from a hover button in track lists ([#391](https://github.com/dmnktoe/yl33ly-music-player/issues/391)) ([3af4988](https://github.com/dmnktoe/yl33ly-music-player/commit/3af4988688c111590ea683eaaff33527c1d09161))
+* **macos:** reorder Home sections by dragging anywhere on a row, with handles and switches ([#392](https://github.com/dmnktoe/yl33ly-music-player/issues/392)) ([1bca809](https://github.com/dmnktoe/yl33ly-music-player/commit/1bca809a296a46731a956a961b0ba7bc5d3a7037))
+* make the accent black and white, favorites green and controls blue ([#387](https://github.com/dmnktoe/yl33ly-music-player/issues/387)) ([d3396b3](https://github.com/dmnktoe/yl33ly-music-player/commit/d3396b37f5f5cc88d04561479336aa53cf20efb7))
+
+
+### Fixes
+
+* cut a long artist line at one place instead of squeezing every name ([#393](https://github.com/dmnktoe/yl33ly-music-player/issues/393)) ([197f008](https://github.com/dmnktoe/yl33ly-music-player/commit/197f008f473a25698310fdb1b6b485c4827f3926))
+* give the app icon a softer sheen, a lighter disc in light appearance, less glare in dark and a hub that stays clear at small sizes ([#385](https://github.com/dmnktoe/yl33ly-music-player/issues/385)) ([986640e](https://github.com/dmnktoe/yl33ly-music-player/commit/986640e805a76f74691bd0d863a2d6565a2dc504))
+* **macos:** scroll the artist line in the toolbar instead of cutting it off ([#383](https://github.com/dmnktoe/yl33ly-music-player/issues/383)) ([04a5912](https://github.com/dmnktoe/yl33ly-music-player/commit/04a5912ec9b043669b4aaf683e0f12dc75c9b2a1))
+* **macos:** soften resting sidebar icons and keep the bold title on the selected row ([#390](https://github.com/dmnktoe/yl33ly-music-player/issues/390)) ([37b1301](https://github.com/dmnktoe/yl33ly-music-player/commit/37b13016dabd1a670fc21263853e169bd0e1b257))
+
+
+### Faster
+
+* **macos:** scroll the toolbar title smoothly and fade it at the edges ([#389](https://github.com/dmnktoe/yl33ly-music-player/issues/389)) ([da5059f](https://github.com/dmnktoe/yl33ly-music-player/commit/da5059fe12066d24863d9980e8f7bb5c8270b75e))
+
 ## [1.15.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.14.0...v1.15.0) (2026-12-24)
 
 
