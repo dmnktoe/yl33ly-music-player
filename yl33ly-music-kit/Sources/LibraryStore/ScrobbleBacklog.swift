@@ -47,7 +47,7 @@ public actor ScrobbleBacklog {
             do {
                 try await client.scrobble(songID: entry.trackID, at: entry.playedAt, submission: true)
             } catch let error as NavidromeError {
-                if error.isConnectivityProblem || error.isAuthenticationFailure { return false }
+                guard Self.rejectsEntry(error) else { return false }
             } catch {
                 return false
             }
@@ -55,6 +55,11 @@ public actor ScrobbleBacklog {
             save()
         }
         return true
+    }
+
+    private static func rejectsEntry(_ error: NavidromeError) -> Bool {
+        guard case .api(let failure) = error else { return false }
+        return failure.kind == .notFound || failure.kind == .missingParameter
     }
 
     private func save() {
