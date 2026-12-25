@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.19.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.18.0...v1.19.0) (2026-12-25)
+
+
+### What’s New
+
+* control the Mac from iPhone and iPad in the same network ([#417](https://github.com/dmnktoe/yl33ly-music-player/issues/417)) ([c14df76](https://github.com/dmnktoe/yl33ly-music-player/commit/c14df7620f80387d1190d974549935ef3bc807ee))
+* **macos:** switch to the MiniPlayer from the sidebar, and keep the menu bar player steady while you change the volume ([#415](https://github.com/dmnktoe/yl33ly-music-player/issues/415)) ([aece3f7](https://github.com/dmnktoe/yl33ly-music-player/commit/aece3f7da5622056e9120cffb9cbb89614015811))
+* show what’s new after an update and read the release notes inside the apps ([#416](https://github.com/dmnktoe/yl33ly-music-player/issues/416)) ([627a3d2](https://github.com/dmnktoe/yl33ly-music-player/commit/627a3d2def4c7ba95951b1658977e87f3d318f2d))
+
+
+### Fixes
+
+* **macos:** keep Play in album, artist and playlist headers readable while the window is in the background ([#413](https://github.com/dmnktoe/yl33ly-music-player/issues/413)) ([96d10bb](https://github.com/dmnktoe/yl33ly-music-player/commit/96d10bb1b70e32b80819001407d3d78a66fcd761))
+
 ## [1.18.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.17.1...v1.18.0) (2026-12-25)
 
 
