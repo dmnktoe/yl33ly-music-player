@@ -191,7 +191,7 @@ struct NowPlayingSubtitle: View {
     private var hasArtist: Bool { !track.artistCredits.isEmpty || !track.artist.isEmpty }
 }
 
-private struct HoverLink: View {
+struct HoverLink: View {
     let title: String
     var systemImage: String?
     let hint: String
@@ -549,7 +549,7 @@ private struct RadioDisplay: View {
     }
 }
 
-private struct LiveTrack: View {
+struct LiveTrack: View {
     let status: RadioPlayer.Status
     let statusText: String
     let isLoading: Bool

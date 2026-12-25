@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import AudioEngine
 import DesignSystem
 import LibraryStore
 import yl33lyMusicCore
@@ -25,62 +26,41 @@ struct MiniPlayerView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.openWindow) private var openWindow
 
-    @AppStorage(SettingsKey.miniPlayerFloats) private var floats = true
-    @AppStorage(SettingsKey.showsRemainingTime) private var showsRemaining = true
-    @State private var tint = CoverTint()
+    @State private var tint = CoverTint(includesAmbience: true)
     @State private var isHovered = false
     @State private var titleBarHeight: CGFloat = 32
 
-    static let width: CGFloat = 388
-    static let height: CGFloat = 116
-    private static let cover: CGFloat = 92
+    static let width: CGFloat = 440
+    static let height: CGFloat = 136
+    private static let inset = Spacing.m
+    private static let cover = height - 2 * inset
 
     var body: some View {
         let session = app.session
-        let playback = session?.playback
-        let track = playback?.track
+        let track = session?.radio.station == nil ? session?.playback.track : nil
 
-        HStack(spacing: 12) {
+        HStack(spacing: Spacing.m) {
             cover(session: session, track: track)
-
-            VStack(alignment: .leading, spacing: 0) {
-                Text(track?.title ?? "yl33ly Music")
-                    .font(.system(size: 13, weight: .semibold))
-                    .lineLimit(1)
-                Group {
-                    if let track {
-                        NowPlayingSubtitle(track: track) { key in
-                            WindowState.shared.requestedPage = .artist(key)
-                            openWindow(id: "main")
-                        }
-                    } else {
-                        Text(session == nil ? String(localized: "Not Signed In") : String(localized: "Not Playing"))
-                    }
+            if let session {
+                MiniPlayerPanel(session: session, palette: tint.palette)
+            } else {
+                MiniPlayerHeading(title: "yl33ly Music", titleID: "", isScrolling: false) {
+                    Text("Not Signed In")
                 }
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .padding(.top, 1)
-
-                Spacer(minLength: 4)
-                progress(playback)
-                Spacer(minLength: 6)
-                controls(session: session, playback: playback)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(12)
+        .padding(Self.inset)
         .frame(width: Self.width, height: Self.height)
         .frame(width: Self.width, height: max(Self.height - titleBarHeight, 1), alignment: .bottom)
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { titleBarHeight = $0 }
-        .background { backdrop.ignoresSafeArea() }
+        .background { PlayerBackdrop(treatment: tint.treatment).ignoresSafeArea() }
         .onHover { isHovered = $0 }
         .background(MiniWindowSetup(showsClose: isHovered))
         .task(id: track?.coverArt) {
             guard let session else { return }
             await tint.update(coverID: track?.coverArt, covers: session.covers)
         }
-        .animation(.smooth(duration: 0.6), value: tint.palette)
         .background(WindowVisibility { isOpen, window in
             let state = WindowState.shared
             state.miniWindow = window
@@ -91,120 +71,19 @@ struct MiniPlayerView: View {
         })
     }
 
-    private var backdrop: some View {
-        ZStack {
-            Rectangle().fill(.regularMaterial)
-            LinearGradient(
-                colors: [
-                    tint.palette.accent.opacity(tint.palette.isColorful ? 0.26 : 0),
-                    tint.palette.base.opacity(tint.palette.isColorful ? 0.1 : 0),
-                ],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
-        }
-    }
-
     private func cover(session: AppModel.Session?, track: TrackRow?) -> some View {
         Button {
             showInMainWindow(session: session, track: track)
         } label: {
-            Group {
-                if let session {
-                    NowPlayingCover(id: track?.coverArt, covers: session.covers)
-                } else {
-                    Rectangle().fill(.quaternary)
-                }
-            }
-            .frame(width: Self.cover, height: Self.cover)
-            .saturation(session?.playback.isPlaying == false && track != nil ? 0.55 : 1)
-            .clipShape(.rect(cornerRadius: 10))
-            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.14), lineWidth: Stroke.hairline) }
-            .elevation(.tile)
-            .animation(.smooth(duration: 0.6), value: session?.playback.isPlaying)
+            PlayerArtwork(session: session, radius: Radius.tile)
+                .frame(width: Self.cover, height: Self.cover)
         }
         .buttonStyle(.plain)
+        .allowsWindowActivationEvents(true)
         .help(track.map { String(localized: "Show \($0.album) in the main window") } ?? String(localized: "Show main window"))
         .accessibilityLabel(
             track.map { String(localized: "Artwork of \($0.album). Show in the main window") } ?? String(localized: "Show main window")
         )
-    }
-
-    private func progress(_ playback: Playback?) -> some View {
-        TimelineView(.animation(minimumInterval: 0.25, paused: playback?.isPositionRunning != true)) { context in
-            progress(playback, at: playback?.position(at: context.date) ?? 0)
-        }
-    }
-
-    @ViewBuilder
-    private func progress(_ playback: Playback?, at position: TimeInterval) -> some View {
-        let duration = playback?.duration ?? 0
-        HStack(spacing: 6) {
-            Text(Formats.trackTime(seconds: Int(position)))
-                .frame(minWidth: 28, alignment: .trailing)
-                .accessibilityHidden(true)
-            Scrubber(position: position, duration: duration, downloaded: playback?.downloaded, ink: .labelColor) {
-                playback?.seek(to: $0)
-            }
-            .disabled(playback?.track == nil)
-            Button {
-                showsRemaining.toggle()
-            } label: {
-                Text(showsRemaining
-                    ? "-" + Formats.trackTime(seconds: Int(max(duration - position, 0)))
-                    : Formats.trackTime(seconds: Int(duration)))
-                    .frame(minWidth: 32, alignment: .leading)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .help(showsRemaining ? String(localized: "Show total duration") : String(localized: "Show remaining time"))
-            .accessibilityLabel(showsRemaining ? String(localized: "Remaining time") : String(localized: "Total duration"))
-        }
-        .font(.system(size: 10).monospacedDigit())
-        .foregroundStyle(.secondary)
-    }
-
-    private func controls(session: AppModel.Session?, playback: Playback?) -> some View {
-        let hasTrack = playback?.track != nil
-        return HStack(spacing: 2) {
-            MiniButton(String(localized: "Previous"), systemImage: "backward.fill") { playback?.previous() }
-                .disabled(!hasTrack)
-            MiniButton(
-                playback?.isPlaying == true ? String(localized: "Pause") : String(localized: "Play"),
-                systemImage: playback?.isPlaying == true ? "pause.fill" : "play.fill",
-                diameter: 32, symbolSize: 17
-            ) {
-                playback?.togglePlayPause()
-            }
-            .disabled(playback == nil)
-            MiniButton(String(localized: "Next"), systemImage: "forward.fill") { playback?.next() }
-                .disabled(!hasTrack)
-
-            Spacer(minLength: 6)
-
-            Image(systemName: "speaker.wave.2.fill")
-                .font(.system(size: 9))
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            Slider(value: Binding(get: { playback?.volume ?? 0 }, set: { playback?.setVolume($0) })) {
-                Text("Volume")
-            }
-            .labelsHidden()
-            .controlSize(.mini)
-            .frame(width: 62)
-            .disabled(playback == nil)
-            .padding(.trailing, 4)
-
-            MiniButton(
-                floats ? String(localized: "Don’t Keep on Top") : String(localized: "Keep on Top"),
-                systemImage: floats ? "pin.fill" : "pin", diameter: 24, symbolSize: 11
-            ) {
-                floats.toggle()
-            }
-            MiniButton(String(localized: "Switch to Main Window"), systemImage: "macwindow", diameter: 24, symbolSize: 12) {
-                openWindow(id: "main")
-                WindowState.shared.closeMiniPlayer()
-            }
-        }
     }
 
     private func showInMainWindow(session: AppModel.Session?, track: TrackRow?) {
@@ -216,43 +95,193 @@ struct MiniPlayerView: View {
     }
 }
 
-private struct MiniButton: View {
-    let title: String
-    let systemImage: String
-    var diameter: CGFloat = 28
-    var symbolSize: CGFloat = 12
-    let action: () -> Void
+private struct MiniPlayerPanel: View {
+    let session: AppModel.Session
+    let palette: CoverPalette
 
-    @Environment(\.isEnabled) private var isEnabled
-    @State private var isHovered = false
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
+    @AppStorage(SettingsKey.miniPlayerFloats) private var floats = true
+    @State private var showsLoading = false
+    @State private var showsQueue = false
 
-    init(
-        _ title: String, systemImage: String, diameter: CGFloat = 28, symbolSize: CGFloat = 12,
-        action: @escaping () -> Void
-    ) {
-        self.title = title
-        self.systemImage = systemImage
-        self.diameter = diameter
-        self.symbolSize = symbolSize
-        self.action = action
-    }
+    private var playback: Playback { session.playback }
+    private var radio: RadioPlayer { session.radio }
+    private var isRadio: Bool { radio.station != nil }
+
+    private static let volumeWidth: CGFloat = 64
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: symbolSize, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: diameter, height: diameter)
-                .background(isHovered && isEnabled ? Palette.hoverFill : .clear, in: .circle)
-                .contentShape(.circle)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: Spacing.xs) {
+                heading
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !isRadio, let track = playback.track {
+                    PlayerFavoriteButton(session: session, track: track)
+                }
+            }
+            Spacer(minLength: Spacing.xs)
+            if isRadio {
+                PlayerLiveLine(radio: radio, isLoading: showsLoading)
+            } else {
+                PlayerTimeline(playback: playback, palette: palette, isLoading: showsLoading)
+            }
+            Spacer(minLength: Spacing.xs)
+            controls
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .modifier(PlayerLoading(isLoading: session.isLoadingPlayback, isShown: $showsLoading))
+    }
+
+    @ViewBuilder
+    private var heading: some View {
+        if let station = radio.station {
+            MiniPlayerHeading(title: station.name, titleID: station.id, isScrolling: radio.isPlaying) {
+                Text(radio.streamTitle ?? radio.statusText)
+            }
+        } else if let track = playback.track {
+            MiniPlayerHeading(title: track.title, titleID: track.id, isScrolling: playback.isPlaying) {
+                NowPlayingSubtitle(
+                    track: track,
+                    openArtist: { show(.artist($0)) },
+                    openAlbum: { show(.album($0)) }
+                )
+            }
+        } else {
+            MiniPlayerHeading(title: "yl33ly Music", titleID: "", isScrolling: false) {
+                Text("Not Playing")
+            }
+        }
+    }
+
+    private var controls: some View {
+        HStack(spacing: Spacing.xxs) {
+            PlayerTransport(session: session, metric: .compact)
+            Spacer(minLength: Spacing.s)
+            volume
+            PlayerSymbolButton(title: String(localized: "Up Next"), systemImage: "list.bullet", isOn: showsQueue) {
+                showsQueue.toggle()
+            }
+            .disabled(isRadio)
+            .popover(isPresented: $showsQueue, arrowEdge: .bottom) {
+                QueueList(session: session)
+            }
+            options
+            PlayerSymbolButton(title: String(localized: "Switch to Main Window"), systemImage: "macwindow") {
+                openWindow(id: "main")
+                WindowState.shared.closeMiniPlayer()
+            }
+        }
+    }
+
+    private var volume: some View {
+        HStack(spacing: Spacing.xs) {
+            Image(systemName: playback.volumeSymbol)
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+                .frame(width: PlayerToolbarMetrics.speakerWidth)
+                .accessibilityHidden(true)
+            Slider(value: Binding(get: { playback.volume }, set: { playback.setVolume($0) })) {
+                Text("Volume")
+            }
+            .labelsHidden()
+            .controlSize(.mini)
+            .frame(width: Self.volumeWidth)
+        }
+        .padding(.trailing, Spacing.xs)
+    }
+
+    private var options: some View {
+        let lyrics = LyricsWindowState.shared
+        return Menu {
+            Toggle("Shuffle", systemImage: "shuffle", isOn: Binding(
+                get: { playback.isShuffled },
+                set: { playback.setShuffled($0) }
+            ))
+            .disabled(isRadio)
+            Picker("Repeat", systemImage: "repeat", selection: Binding(
+                get: { playback.repeatMode },
+                set: { playback.setRepeatMode($0) }
+            )) {
+                Text("Off").tag(Playback.Queue.RepeatMode.off)
+                Text("All").tag(Playback.Queue.RepeatMode.all)
+                Text("One").tag(Playback.Queue.RepeatMode.one)
+            }
+            .disabled(isRadio)
+
+            Divider()
+
+            Button(lyrics.isOpen ? String(localized: "Hide Lyrics") : String(localized: "Show Lyrics"), systemImage: "quote.bubble") {
+                lyrics.toggle(open: openWindow, dismiss: dismissWindow)
+            }
+            Toggle("Keep on Top", systemImage: "pin", isOn: $floats)
+
+            if isRadio {
+                Divider()
+                Button("Stop", systemImage: "stop.fill") { radio.stop() }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: Self.optionsGlyph, weight: .semibold))
+                .frame(width: Self.optionsSide, height: Self.optionsSide)
+                .contentShape(.circle)
+                .modifier(ToolbarHover())
+        }
+        .menuStyle(.button)
         .buttonStyle(.plain)
-        .foregroundStyle(isEnabled ? .primary : .tertiary)
-        .onHover { isHovered = $0 }
-        .animation(.easeOut(duration: 0.15), value: isHovered)
-        .allowsWindowActivationEvents(true)
-        .help(title)
-        .accessibilityLabel(title)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(String(localized: "More"))
+        .accessibilityLabel(String(localized: "More"))
+    }
+
+    private static let optionsSide: CGFloat = 26
+    private static let optionsGlyph: CGFloat = 12
+
+    private func show(_ page: LibraryPage) {
+        WindowState.shared.requestedPage = page
+        openWindow(id: "main")
+    }
+}
+
+private struct MiniPlayerHeading<Subtitle: View>: View {
+    let title: String
+    let titleID: String
+    let isScrolling: Bool
+    let subtitle: Subtitle
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(title: String, titleID: String, isScrolling: Bool, @ViewBuilder subtitle: () -> Subtitle) {
+        self.title = title
+        self.titleID = titleID
+        self.isScrolling = isScrolling
+        self.subtitle = subtitle()
+    }
+
+    private static var titleFont: Font { .system(size: 14, weight: .semibold) }
+    private static var subtitleFont: Font { .system(size: 12) }
+    private static var titleHeight: CGFloat { 18 }
+    private static var shift: CGFloat { 4 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            ZStack {
+                ToolbarMarquee(text: title, font: Self.titleFont, isEnabled: isScrolling, alignment: .leading)
+                    .id(titleID)
+                    .transition(.asymmetric(
+                        insertion: .offset(y: Self.shift).combined(with: .opacity),
+                        removal: .offset(y: -Self.shift).combined(with: .opacity)
+                    ))
+            }
+            .frame(height: Self.titleHeight)
+            .clipped()
+            .animation(reduceMotion ? nil : Motion.standard, value: titleID)
+            subtitle
+                .font(Self.subtitleFont)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
     }
 }
 
