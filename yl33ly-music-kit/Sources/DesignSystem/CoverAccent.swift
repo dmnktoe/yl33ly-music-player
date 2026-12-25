@@ -7,7 +7,7 @@ import UIKit
 #endif
 
 public nonisolated enum CoverAccent: Equatable, Sendable {
-    case color(Color)
+    case color(Color, wash: Color)
     case monochrome
 
     @concurrent
@@ -32,11 +32,17 @@ public nonisolated enum CoverAccent: Equatable, Sendable {
         let (hue, saturation, brightness) = hsb(
             dominant.red / dominant.weight, dominant.green / dominant.weight, dominant.blue / dominant.weight
         )
-        return .color(readable(Shade(
-            hue: hue,
-            saturation: min(max(saturation, saturationRange.lowerBound), saturationRange.upperBound),
-            brightness: min(max(brightness, brightnessRange.lowerBound), brightnessRange.upperBound)
-        )))
+        return .color(
+            readable(Shade(
+                hue: hue,
+                saturation: min(max(saturation, saturationRange.lowerBound), saturationRange.upperBound),
+                brightness: min(max(brightness, brightnessRange.lowerBound), brightnessRange.upperBound)
+            )),
+            wash: Color(
+                hue: hue, saturation: min(max(saturation * washSaturationBoost, washMinimumSaturation), 1),
+                brightness: washBrightness
+            )
+        )
     }
 
     private struct Shade {
@@ -160,6 +166,9 @@ public nonisolated enum CoverAccent: Equatable, Sendable {
     private static let minimumChromaticShare: CGFloat = 0.02
     private static let saturationRange: ClosedRange<CGFloat> = 0.45...0.9
     private static let brightnessRange: ClosedRange<CGFloat> = 0.45...0.85
+    private static let washSaturationBoost: CGFloat = 1.3
+    private static let washMinimumSaturation: CGFloat = 0.75
+    private static let washBrightness: CGFloat = 0.92
     private static let minimumContrast: CGFloat = 4.5
     private static let darkBackgroundLuminance: CGFloat = 0.013
     private static var darkBackgroundMinimum: CGFloat { minimumContrast * (darkBackgroundLuminance + 0.05) - 0.05 }

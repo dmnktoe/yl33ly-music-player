@@ -66,9 +66,15 @@ nonisolated struct CoverPalette: Equatable, Sendable {
         return CoverPalette(colors: colors, base: base, isColorful: true)
     }
 
+    private static let saturationBoost = 1.25
+    private static let saturationRescue = 2.2
+    private static let minimumSaturation = 0.7
+    private static let minimumBrightness = 0.8
+
     private nonisolated static func glowing(_ r: Double, _ g: Double, _ b: Double) -> Color {
         let (hue, saturation, brightness) = hsb(r, g, b)
-        return Color(hue: hue, saturation: min(1, saturation * 1.1), brightness: max(0.75, brightness))
+        let vivid = max(saturation * saturationBoost, min(minimumSaturation, saturation * saturationRescue))
+        return Color(hue: hue, saturation: min(1, vivid), brightness: max(minimumBrightness, brightness))
     }
 
     private nonisolated static func hsb(_ r: Double, _ g: Double, _ b: Double) -> (Double, Double, Double) {
