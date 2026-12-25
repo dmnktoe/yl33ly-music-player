@@ -61,6 +61,26 @@
         }
       }
     },
+    "%@ less than before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ weniger als davor"
+          }
+        }
+      }
+    },
+    "%@ more than before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mehr als davor"
+          }
+        }
+      }
+    },
     "%@ of %@" : {
       "localizations" : {
         "de" : {
@@ -377,6 +397,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 Sender"
+          }
+        }
+      }
+    },
+    "12 Months" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 Monate"
+          }
+        }
+      }
+    },
+    "30 Days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 Tage"
+          }
+        }
+      }
+    },
+    "7 Days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 Tage"
           }
         }
       }
@@ -951,6 +1001,16 @@
         }
       }
     },
+    "All Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt"
+          }
+        }
+      }
+    },
     "All tracks from this edition are in your library." : {
       "localizations" : {
         "de" : {
@@ -1077,6 +1137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cover, Name, Wiedergeben und Zufällig über Playlists, intelligenten Playlists, Favoriten, Meistgespielt und dem Mix des Tages."
+          }
+        }
+      }
+    },
+    "As much as before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viel wie davor"
           }
         }
       }
@@ -1287,6 +1357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dunkel"
+          }
+        }
+      }
+    },
+    "Days With Music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit Musik"
           }
         }
       }
@@ -1651,12 +1731,32 @@
         }
       }
     },
+    "Listening Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hörzeit"
+          }
+        }
+      }
+    },
     "Local library" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lokale Mediathek"
+          }
+        }
+      }
+    },
+    "Longest streak: %@ days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste Serie: %@ Tage"
           }
         }
       }
@@ -1727,6 +1827,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weitere Tabs"
+          }
+        }
+      }
+    },
+    "Most plays: %@, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die meisten Wiedergaben: %@, %@"
           }
         }
       }
@@ -1881,6 +1991,16 @@
         }
       }
     },
+    "Nothing Played Yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts gehört"
+          }
+        }
+      }
+    },
     "Notifications" : {
       "localizations" : {
         "de" : {
@@ -1927,6 +2047,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Externe Dienste"
+          }
+        }
+      }
+    },
+    "Period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum"
           }
         }
       }
@@ -6641,6 +6771,16 @@
         }
       }
     },
+    "Since %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit %@"
+          }
+        }
+      }
+    },
     "Single" : {
       "localizations" : {
         "de" : {
@@ -7027,6 +7167,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sender nicht verfügbar"
+          }
+        }
+      }
+    },
+    "Statistics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik"
+          }
+        }
+      }
+    },
+    "Statistics need Navidrome 0.64 or later and an account that signs in with a password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Statistik braucht Navidrome 0.64 oder neuer und ein Konto, das sich mit Passwort anmeldet."
+          }
+        }
+      }
+    },
+    "Statistics Unavailable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik nicht verfügbar"
           }
         }
       }
@@ -7791,6 +7961,16 @@
         }
       }
     },
+    "Top Albums" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Alben"
+          }
+        }
+      }
+    },
     "Top Artists" : {
       "localizations" : {
         "de" : {
@@ -7827,6 +8007,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Top-Treffer"
+          }
+        }
+      }
+    },
+    "Top Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Titel"
           }
         }
       }
@@ -8231,6 +8421,16 @@
         }
       }
     },
+    "What you play in this period shows up here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du in diesem Zeitraum hörst, erscheint hier."
+          }
+        }
+      }
+    },
     "What’s New" : {
       "localizations" : {
         "de" : {
@@ -8267,6 +8467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spielt ein Mac, der mit demselben Konto angemeldet ist, Musik, zeigt der Player sie an und steuert sie. Die Wiedergabe kann zwischen dem Mac und diesem Gerät wechseln."
+          }
+        }
+      }
+    },
+    "When You Listen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann du hörst"
           }
         }
       }

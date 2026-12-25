@@ -110,6 +110,7 @@ extension SidebarItem {
         case .playlists: HistoryEntry(title: String(localized: "Playlists"), systemImage: "music.note.list")
         case .server: HistoryEntry(title: String(localized: "Server"), systemImage: "server.rack")
         case .radio: HistoryEntry(title: String(localized: "Radio"), systemImage: "dot.radiowaves.left.and.right")
+        case .statistics: HistoryEntry(title: String(localized: "Statistics"), systemImage: StatisticsView.systemImage)
         case .smart(let list): HistoryEntry(title: list.title, systemImage: list.systemImage)
         case .playlist(let id):
             HistoryEntry(
