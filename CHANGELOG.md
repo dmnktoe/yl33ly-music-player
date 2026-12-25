@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.1](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.20.0...v1.20.1) (2026-12-25)
+
+
+### Fixes
+
+* **ios:** stay signed in when the watch or a widget opens the app while the iPhone is locked ([#429](https://github.com/dmnktoe/yl33ly-music-player/issues/429)) ([74ae08d](https://github.com/dmnktoe/yl33ly-music-player/commit/74ae08d1a4834b7bbce2d2bef659684866cefdf0))
+
 ## [1.20.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.19.0...v1.20.0) (2026-12-25)
 
 
