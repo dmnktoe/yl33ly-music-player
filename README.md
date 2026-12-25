@@ -126,6 +126,20 @@ the app folders hold an entry point and resources. all real code lives in the lo
 | `AudioEngine` | progressive download, decoding, gapless mixdown, crossfade, the player on `AVAudioEngine` |
 | `NavidromeKit` | the subsonic and opensubsonic client |
 
+environment variables change how the project is generated, which tests run and what a debug build does. a release build of the app reads none of them:
+
+| variable | effect |
+|---|---|
+| `YL33LY_MUSIC_DEVELOPMENT_TEAM` | read by `scripts/generate.sh`: the team id whose apple development certificate signs debug builds of the mac app |
+| `YL33LY_MUSIC_AUDIO_DEVICE_TESTS` | `1` also runs the player tests, which need an audio output |
+| `YL33LY_MUSIC_PERF` | any value also runs the performance tests |
+| `YL33LY_MUSIC_PROFILE` | a name that gives the app its own settings and keychain entries, apart from the installed app |
+| `YL33LY_MUSIC_DEMO_TRACKS` | a number of made-up tracks the app shows instead of the server's library |
+| `YL33LY_MUSIC_ASSUME_PLAYABLE` | file extensions, separated by commas, that the app treats as playable |
+| `YL33LY_MUSIC_AUDIO_LOG` | `1` logs once a second what the player is doing |
+| `YL33LY_MUSIC_HITCH_LOG` | any value logs on the mac whenever the main thread is blocked for 100 ms or longer |
+| `NAVIDROME_TEST_URL`, `NAVIDROME_TEST_USER`, `NAVIDROME_TEST_PASSWORD` | fill in the sign-in form, when all three are set |
+
 ↳↳↳ conventions are in [claude.md](CLAUDE.md)
 
 ## ⇝license
