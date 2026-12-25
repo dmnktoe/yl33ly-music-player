@@ -6,7 +6,7 @@ import Testing
 
 @Suite("Scrobble backlog")
 struct ScrobbleBacklogTests {
-    private final class ScriptedServer: HTTPTransport {
+    final class ScriptedServer: HTTPTransport {
         enum Answer: Sendable {
             case accepted
             case signInPage
