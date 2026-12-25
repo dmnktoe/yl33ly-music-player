@@ -26,6 +26,7 @@ struct StorageScreen: View {
     var body: some View {
         Form {
             deviceSection
+            DownloadSettingsSection(downloads: downloads)
             serverSection
             coverCacheSection
             coverPrefetchSection

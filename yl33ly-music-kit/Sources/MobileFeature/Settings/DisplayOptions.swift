@@ -140,6 +140,14 @@ nonisolated enum Appearance: String, CaseIterable, Identifiable, Sendable {
 
     var id: Self { self }
 
+    var title: String {
+        switch self {
+        case .system: String(localized: "Automatic")
+        case .light: String(localized: "Light")
+        case .dark: String(localized: "Dark")
+        }
+    }
+
     var colorScheme: ColorScheme? {
         switch self {
         case .system: nil
