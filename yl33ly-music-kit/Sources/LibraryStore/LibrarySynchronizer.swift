@@ -299,6 +299,7 @@ actor LibrarySynchronizer {
         let remote = try await client.playlists()
         let known = try playlistVersions()
         var changes = SyncSummary.Changes()
+        var missing = Set<String>()
 
         for (index, playlist) in remote.enumerated() {
             try Task.checkCancellation()
@@ -309,9 +310,13 @@ actor LibrarySynchronizer {
                 && version?.changed == playlist.changed
                 && version?.songCount == playlist.songCount
             if !isUnchanged, !wasPlaylistEdited(playlist.id, since: editsAtStart) {
-                let detail = try await client.playlist(id: playlist.id)
-                if !wasPlaylistEdited(playlist.id, since: editsAtStart) {
-                    changes += try upsertPlaylist(detail)
+                do {
+                    let detail = try await client.playlist(id: playlist.id)
+                    if !wasPlaylistEdited(playlist.id, since: editsAtStart) {
+                        changes += try upsertPlaylist(detail)
+                    }
+                } catch NavidromeError.api(let failure) where failure.kind == .notFound {
+                    missing.insert(playlist.id)
                 }
             }
             progress?(SyncProgress(phase: .playlists, completed: index + 1, total: remote.count))
@@ -319,7 +324,7 @@ actor LibrarySynchronizer {
 
         let editedMeanwhile = playlistEdits.filter { $0.value > editsAtStart }.keys
         changes.removed = try removeStale(
-            LibraryPlaylist.self, id: \.id, keeping: Set(remote.map(\.id)).union(editedMeanwhile)
+            LibraryPlaylist.self, id: \.id, keeping: Set(remote.map(\.id)).subtracting(missing).union(editedMeanwhile)
         )
         return changes
     }

@@ -168,6 +168,26 @@ struct PlaylistTests {
         #expect(try playlist("p1", in: harness)?.trackIDs == ["t9", "t1"])
     }
 
+    @Test("A playlist another device deletes during a sync doesn't stop it")
+    func deletedElsewhereDuringSync() async throws {
+        let harness = try Harness()
+        harness.server.update { $0.playlists.append(FakePlaylist(id: "p2", name: "Second", trackIDs: ["t4"])) }
+        try await harness.sync()
+        let server = harness.server
+        server.rescan { library in
+            for index in library.playlists.indices { library.playlists[index].changed += 5 }
+            library.playlists[1].trackIDs = ["t5"]
+        }
+        server.whileAnswering("getPlaylists") {
+            server.update { library in library.playlists.removeAll { $0.id == "p1" } }
+        }
+        let summary = try await harness.sync()
+        #expect(summary.didSyncLibrary)
+        #expect(summary.playlists == .init(added: 0, updated: 1, removed: 1))
+        #expect(try harness.playlists().map(\.trackIDs) == [["t5"]])
+        #expect(try await !harness.sync().didSyncLibrary)
+    }
+
     @Test("A playlist deleted during a sync does not come back")
     func deleteDuringSync() async throws {
         let harness = try Harness()
