@@ -68,9 +68,9 @@ private extension MobileScreens {
     var app: XCUIApplication { XCUIApplication() }
 
     func launch() {
-        let app = app
-        app.launchEnvironment = XCUIApplication.screenshotEnvironment
-        app.launch()
+        let target = XCUIApplication()
+        target.launchEnvironment = XCUIApplication.screenshotEnvironment
+        target.launch()
     }
 
     func signIn() throws {
