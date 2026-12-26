@@ -18,10 +18,21 @@ actor LibrarySynchronizer {
     // MARK: - Process
 
     func run(client: SubsonicClient, mode: SyncMode, progress: SyncProgressHandler?) async throws -> SyncSummary {
+        let trackEditsAtStart = trackEditCount
+        do {
+            return try await synchronize(client: client, mode: mode, trackEditsAtStart: trackEditsAtStart, progress: progress)
+        } catch {
+            try? reapplyTrackEdits(since: trackEditsAtStart)
+            throw error
+        }
+    }
+
+    private func synchronize(
+        client: SubsonicClient, mode: SyncMode, trackEditsAtStart: Int, progress: SyncProgressHandler?
+    ) async throws -> SyncSummary {
         let clock = ContinuousClock()
         let started = clock.now
         var summary = SyncSummary()
-        let trackEditsAtStart = trackEditCount
 
         progress?(SyncProgress(phase: .checking))
         let server = try await client.ping()
