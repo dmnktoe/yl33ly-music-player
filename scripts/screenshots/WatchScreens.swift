@@ -1,7 +1,7 @@
 import XCTest
 
-@MainActor
 final class WatchScreens: XCTestCase {
+    @MainActor
     func testWatch() throws {
         continueAfterFailure = false
         let app = XCUIApplication()

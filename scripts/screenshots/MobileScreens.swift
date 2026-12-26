@@ -1,15 +1,11 @@
 import XCTest
 
-@MainActor
 final class MobileScreens: XCTestCase {
-    private var app = XCUIApplication()
-
-    override func setUp() async throws {
+    override func setUp() {
         continueAfterFailure = false
-        app = XCUIApplication()
-        app.launchEnvironment = XCUIApplication.screenshotEnvironment
     }
 
+    @MainActor
     func testPhone() throws {
         try signIn()
         app.tap("Play", in: .button)
@@ -36,6 +32,7 @@ final class MobileScreens: XCTestCase {
         try Camera.take("ios-player")
     }
 
+    @MainActor
     func testPad() throws {
         XCUIDevice.shared.orientation = .landscapeLeft
         try signIn()
@@ -48,6 +45,7 @@ final class MobileScreens: XCTestCase {
         try Camera.take("ipad-albums")
     }
 
+    @MainActor
     func testDuoOpen() throws {
         try signIn()
         try Camera.take("duo-home")
@@ -57,14 +55,26 @@ final class MobileScreens: XCTestCase {
         try Camera.take("duo-statistics")
     }
 
+    @MainActor
     func testDuoClosed() throws {
-        app.launch()
+        launch()
         waitForLibrary()
         try Camera.take("duo-closed")
     }
+}
 
-    private func signIn() throws {
+@MainActor
+private extension MobileScreens {
+    var app: XCUIApplication { XCUIApplication() }
+
+    func launch() {
+        let app = app
+        app.launchEnvironment = XCUIApplication.screenshotEnvironment
         app.launch()
+    }
+
+    func signIn() throws {
+        launch()
         let name = app.textFields["Name"]
         XCTAssertTrue(name.waitForExistence(timeout: 60), app.debugDescription)
         name.tap()
@@ -72,26 +82,26 @@ final class MobileScreens: XCTestCase {
         waitForLibrary()
     }
 
-    private func waitForLibrary() {
+    func waitForLibrary() {
         XCTAssertTrue(app.find("Recently Added").waitForExistence(timeout: 90), app.debugDescription)
         XCTAssertTrue(app.find("Golden Static").waitForExistence(timeout: 60), app.debugDescription)
         Camera.pause(12)
     }
 
-    private func openContinueListening() {
+    func openContinueListening() {
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Continue Listening")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 20), app.debugDescription)
         card.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
     }
 
-    private func song(_ title: String) -> XCUIElement {
+    func song(_ title: String) -> XCUIElement {
         let rows = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "Coral Arcade"))
             .containing(NSPredicate(format: "label CONTAINS %@", title))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
         return rows.firstMatch
     }
 
-    private func openPlayer(_ title: String) {
+    func openPlayer(_ title: String) {
         let titles = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title))
             .allElementsBoundByIndex.filter { $0.isHittable }
         titles.max { $0.frame.midY < $1.frame.midY }?.tap()
