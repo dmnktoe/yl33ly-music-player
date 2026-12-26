@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.1](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.24.0...v1.24.1) (2026-12-26)
+
+
+### Fixes
+
+* **macos:** keep the player in the toolbar neutral unless cover colours are turned on ([#554](https://github.com/dmnktoe/yl33ly-music-player/issues/554)) ([165b902](https://github.com/dmnktoe/yl33ly-music-player/commit/165b902c0c6fc6c1af9be7b49f4bba8ba4b03a80))
+
 ## [1.24.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.23.0...v1.24.0) (2026-12-26)
 
 
