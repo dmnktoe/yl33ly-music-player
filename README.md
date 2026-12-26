@@ -35,6 +35,9 @@ on the mac a full library manager: home page, track table, column browser, album
 
 ## ⇝screenshots
 
+<details>
+<summary>mac</summary>
+
 <table>
   <tr>
     <th colspan="2">✦ ✧ ⋆ mac ⋆ ✧ ✦</th>
@@ -57,6 +60,11 @@ on the mac a full library manager: home page, track table, column browser, album
   </tr>
 </table>
 
+</details>
+
+<details>
+<summary>iphone</summary>
+
 <table>
   <tr>
     <th colspan="4">♡ ♥ ♡ iphone ♡ ♥ ♡</th>
@@ -74,6 +82,11 @@ on the mac a full library manager: home page, track table, column browser, album
     <td align="center">now playing</td>
   </tr>
 </table>
+
+</details>
+
+<details>
+<summary>apple watch</summary>
 
 <table>
   <tr>
@@ -93,10 +106,15 @@ on the mac a full library manager: home page, track table, column browser, album
   </tr>
 </table>
 
+</details>
+
 <details>
-<summary>▸ ipad</summary>
+<summary>ipad</summary>
 
 <table>
+  <tr>
+    <th colspan="2">▫ ▪ ▫ ipad ▫ ▪ ▫</th>
+  </tr>
   <tr>
     <td align="center" colspan="2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ipad-home-dark.png"><img src="docs/ipad-home-light.png" alt="the home page on the ipad"></picture></td>
   </tr>
@@ -116,9 +134,12 @@ on the mac a full library manager: home page, track table, column browser, album
 </details>
 
 <details>
-<summary>▸ iphone duo</summary>
+<summary>iphone duo</summary>
 
 <table>
+  <tr>
+    <th colspan="3">◧ ◨ ◧ iphone duo ◧ ◨ ◧</th>
+  </tr>
   <tr>
     <td align="center" width="40%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-home-dark.png"><img src="docs/duo-home-light.png" alt="the home page on the open iphone duo"></picture></td>
     <td align="center" width="40%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-statistics-dark.png"><img src="docs/duo-statistics-light.png" alt="the listening statistics on the open iphone duo"></picture></td>
