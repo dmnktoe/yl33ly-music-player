@@ -4,10 +4,30 @@ import LibraryStore
 import yl33lyMusicCore
 import Tokens
 
+nonisolated struct DockControls: Equatable {
+    var isRadio: Bool
+    var isPlaying: Bool
+    var canSkip: Bool
+
+    static func make(
+        isRadio: Bool, isRadioPlaying: Bool, canSwitchStations: Bool, isLibraryPlaying: Bool, hasTrack: Bool
+    ) -> DockControls {
+        DockControls(
+            isRadio: isRadio, isPlaying: isRadio ? isRadioPlaying : isLibraryPlaying,
+            canSkip: isRadio ? canSwitchStations : hasTrack
+        )
+    }
+}
+
 enum DockMenu {
     static func make(session: AppModel.Session) -> NSMenu {
         let playback = session.playback
-        let track = session.radio.station == nil ? playback.track : nil
+        let radio = session.radio
+        let controls = DockControls.make(
+            isRadio: radio.isActive, isRadioPlaying: radio.isPlaying, canSwitchStations: radio.canSwitchStations,
+            isLibraryPlaying: playback.isPlaying, hasTrack: playback.track != nil
+        )
+        let track = controls.isRadio ? nil : playback.track
         let menu = NSMenu()
         menu.autoenablesItems = false
 
@@ -22,14 +42,20 @@ enum DockMenu {
             menu.addItem(.separator())
         }
 
-        let playTitle = playback.isPlaying ? String(localized: "Pause") : String(localized: "Play")
-        menu.addItem(ActionMenuItem(playTitle, systemImage: playback.isPlaying ? "pause.fill" : "play.fill") {
-            playback.togglePlayPause()
+        let playTitle = controls.isPlaying ? String(localized: "Pause") : String(localized: "Play")
+        menu.addItem(ActionMenuItem(playTitle, systemImage: controls.isPlaying ? "pause.fill" : "play.fill") {
+            session.togglePlayback()
         })
-        let next = ActionMenuItem(String(localized: "Next"), systemImage: "forward.fill") { playback.next() }
-        let previous = ActionMenuItem(String(localized: "Previous"), systemImage: "backward.fill") { playback.previous() }
-        next.isEnabled = playback.track != nil
-        previous.isEnabled = playback.track != nil
+        let nextTitle = controls.isRadio ? String(localized: "Next Station") : String(localized: "Next")
+        let next = ActionMenuItem(nextTitle, systemImage: "forward.fill") {
+            if radio.isActive { radio.playAdjacentStation(by: 1) } else { playback.next() }
+        }
+        let previousTitle = controls.isRadio ? String(localized: "Previous Station") : String(localized: "Previous")
+        let previous = ActionMenuItem(previousTitle, systemImage: "backward.fill") {
+            if radio.isActive { radio.playAdjacentStation(by: -1) } else { playback.previous() }
+        }
+        next.isEnabled = controls.canSkip
+        previous.isEnabled = controls.canSkip
         menu.addItem(next)
         menu.addItem(previous)
         menu.addItem(.separator())
