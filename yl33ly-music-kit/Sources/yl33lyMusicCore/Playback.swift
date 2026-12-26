@@ -915,14 +915,9 @@ public final class Playback {
         let threshold = row.duration > 0 ? min(Double(row.duration) / 2, 240) : 240
         guard listened >= .seconds(threshold) else { return }
         didSubmit = true
-        let (client, library, content, scrobbles, startedAt) = (client, library, content, scrobbles, startedAt)
-        content.recordPlay(trackID: row.id, at: startedAt)
+        let (client, content, scrobbles, startedAt) = (client, content, scrobbles, startedAt)
         Task {
-            do {
-                try await library.recordPlay(trackID: row.id, at: startedAt)
-            } catch {
-                Self.log.error("Play not counted: \(NavidromeError.logDescription(of: error), privacy: .public)")
-            }
+            await content.recordPlay(trackID: row.id, at: startedAt)
             guard AppProfile.demoTrackCount == nil else { return }
             let sent = await scrobbles.submit(trackID: row.id, playedAt: startedAt, using: client)
             if !sent { Self.log.info("Play queued, the server is currently unreachable") }
