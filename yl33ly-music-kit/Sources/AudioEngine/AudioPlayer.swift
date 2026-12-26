@@ -207,8 +207,8 @@ public actor AudioPlayer {
         continuation.yield(.changed)
     }
 
-    public func seek(to seconds: TimeInterval) {
-        guard let current else { return }
+    public func seek(to seconds: TimeInterval, token: Int) {
+        guard let current, current.token == token else { return }
         rebuild(current, at: max(0, seconds))
         continuation.yield(.changed)
     }
