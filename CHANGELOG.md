@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.23.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.22.0...v1.23.0) (2026-12-26)
+
+
+### What’s New
+
+* give albums, playlists and genres the same calm header ([#512](https://github.com/dmnktoe/yl33ly-music-player/issues/512)) ([a30c7eb](https://github.com/dmnktoe/yl33ly-music-player/commit/a30c7ebe9619f6260dfe35f73e100c3253be75cc))
+* give Songs You Love on Home a calmer look ([#496](https://github.com/dmnktoe/yl33ly-music-player/issues/496)) ([b0a8728](https://github.com/dmnktoe/yl33ly-music-player/commit/b0a87287df82913ec402610dcbc1c7496feed0b9))
+* **ios:** choose the app icon from earlier ones ([#489](https://github.com/dmnktoe/yl33ly-music-player/issues/489)) ([a35e1cb](https://github.com/dmnktoe/yl33ly-music-player/commit/a35e1cb4dbf1b5d5978d9ddef66914a91238e548))
+* **ios:** sort the settings like on the Mac ([#490](https://github.com/dmnktoe/yl33ly-music-player/issues/490)) ([d64d3d9](https://github.com/dmnktoe/yl33ly-music-player/commit/d64d3d92cac8e63ec91d715ed2798ef640a56feb))
+* link the names in Statistics and give the page the text sizes of Home ([#514](https://github.com/dmnktoe/yl33ly-music-player/issues/514)) ([6fc7f28](https://github.com/dmnktoe/yl33ly-music-player/commit/6fc7f28df5253742d3ad29dc3d95a552749cfe09))
+* **macos:** highlight the update button in the About window when there is a new version ([#492](https://github.com/dmnktoe/yl33ly-music-player/issues/492)) ([cb79f72](https://github.com/dmnktoe/yl33ly-music-player/commit/cb79f7273374ce8a81833e041728a033a83924fc))
+* **macos:** line up the server bar with Now Playing in the sidebar ([#488](https://github.com/dmnktoe/yl33ly-music-player/issues/488)) ([524b09c](https://github.com/dmnktoe/yl33ly-music-player/commit/524b09c6baffa0ee23743f3db837fae8105523ee))
+* **macos:** show when an iPhone or iPad is connected ([#511](https://github.com/dmnktoe/yl33ly-music-player/issues/511)) ([2048aa5](https://github.com/dmnktoe/yl33ly-music-player/commit/2048aa5f681e2a1c7874a3b95e2ff2e7324deb18))
+* **macos:** sort the settings and name them like on iPhone and iPad ([#495](https://github.com/dmnktoe/yl33ly-music-player/issues/495)) ([bda4202](https://github.com/dmnktoe/yl33ly-music-player/commit/bda4202c2fa6bb06dfee91cc411cc5f21ecc7245))
+* redraw the genre tiles with curved, layered symbols ([#500](https://github.com/dmnktoe/yl33ly-music-player/issues/500)) ([c81e114](https://github.com/dmnktoe/yl33ly-music-player/commit/c81e1148cb3ab75576e3546084da2503ed6679f0))
+* refresh Home, Favorites and Most Played with stepped covers and calmer cards ([#498](https://github.com/dmnktoe/yl33ly-music-player/issues/498)) ([93cb0d5](https://github.com/dmnktoe/yl33ly-music-player/commit/93cb0d57b659c976b31fe02909864494335f34a1))
+* show Continue Listening on Home as a Liquid Glass card ([#493](https://github.com/dmnktoe/yl33ly-music-player/issues/493)) ([b262c76](https://github.com/dmnktoe/yl33ly-music-player/commit/b262c76c1bc552247aaae72a2410f867e6886d7e))
+
+
+### Fixes
+
+* **ios:** show the widgets and the watch app in German, Spanish and French ([#506](https://github.com/dmnktoe/yl33ly-music-player/issues/506)) ([6db230c](https://github.com/dmnktoe/yl33ly-music-player/commit/6db230cd8f93e39b25b91ce69a46f9247d7e4790))
+* **macos:** give the cards in Statistics the same height ([#497](https://github.com/dmnktoe/yl33ly-music-player/issues/497)) ([871aee9](https://github.com/dmnktoe/yl33ly-music-player/commit/871aee9b973ed593d17965a82d3e6e735623dc9b))
+* **macos:** keep the Now Playing cover and Home still while the app starts ([#513](https://github.com/dmnktoe/yl33ly-music-player/issues/513)) ([4f2facb](https://github.com/dmnktoe/yl33ly-music-player/commit/4f2facb6e5a58f3b17a8185396737c904aefb18f))
+* make the remaining interface texts translatable ([#503](https://github.com/dmnktoe/yl33ly-music-player/issues/503)) ([d8471e9](https://github.com/dmnktoe/yl33ly-music-player/commit/d8471e953ba2ee88dc92c154eb58848e8e60ca44))
+* play the downloaded part of a song to its end when the connection is lost ([#507](https://github.com/dmnktoe/yl33ly-music-player/issues/507)) ([47cd322](https://github.com/dmnktoe/yl33ly-music-player/commit/47cd3221f07dbf4c1b9995d6603abb3b44eab5b7))
+* show Continue Listening on Home as one tinted glass surface ([#509](https://github.com/dmnktoe/yl33ly-music-player/issues/509)) ([295988a](https://github.com/dmnktoe/yl33ly-music-player/commit/295988ad4c87d1a9b7537f5c0c5c6a1ea60f442b))
+* show the app icon in graphite and silver without the glare in dark ([cc1c526](https://github.com/dmnktoe/yl33ly-music-player/commit/cc1c52661204b93ca98a1b9e411a2382b9d66c51))
+
 ## [1.22.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.21.0...v1.22.0) (2026-12-25)
 
 
