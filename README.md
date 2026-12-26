@@ -35,10 +35,10 @@ on the mac a full library manager: home page, track table, column browser, album
 
 ## ⇝screenshots
 
+<details>
+<summary>✦ ✧ ⋆ mac ⋆ ✧ ✦</summary>
+
 <table>
-  <tr>
-    <th colspan="2">✦ ✧ ⋆ mac ⋆ ✧ ✦</th>
-  </tr>
   <tr>
     <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-home-dark.png"><img src="docs/mac-home-light.png" alt="the home page on the mac"></picture></td>
     <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mac-statistics-dark.png"><img src="docs/mac-statistics-light.png" alt="the listening statistics on the mac"></picture></td>
@@ -57,10 +57,12 @@ on the mac a full library manager: home page, track table, column browser, album
   </tr>
 </table>
 
+</details>
+
+<details>
+<summary>♡ ♥ ♡ iphone ♡ ♥ ♡</summary>
+
 <table>
-  <tr>
-    <th colspan="4">♡ ♥ ♡ iphone ♡ ♥ ♡</th>
-  </tr>
   <tr>
     <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ios-home-dark.png"><img src="docs/ios-home-light.png" alt="the home page on the iphone"></picture></td>
     <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ios-artist-dark.png"><img src="docs/ios-artist-light.png" alt="an artist on the iphone"></picture></td>
@@ -75,10 +77,12 @@ on the mac a full library manager: home page, track table, column browser, album
   </tr>
 </table>
 
+</details>
+
+<details>
+<summary>◌ ◎ ◌ apple watch ◌ ◎ ◌</summary>
+
 <table>
-  <tr>
-    <th colspan="4">◌ ◎ ◌ apple watch ◌ ◎ ◌</th>
-  </tr>
   <tr>
     <td align="center" width="25%"><img src="docs/watch-player.png" alt="now playing on the apple watch"></td>
     <td align="center" width="25%"><img src="docs/watch-library.png" alt="the library on the apple watch"></td>
@@ -93,8 +97,10 @@ on the mac a full library manager: home page, track table, column browser, album
   </tr>
 </table>
 
+</details>
+
 <details>
-<summary>▸ ipad</summary>
+<summary>▫ ▪ ▫ ipad ▫ ▪ ▫</summary>
 
 <table>
   <tr>
@@ -116,7 +122,7 @@ on the mac a full library manager: home page, track table, column browser, album
 </details>
 
 <details>
-<summary>▸ iphone duo</summary>
+<summary>◧ ◨ iphone duo ◧ ◨</summary>
 
 <table>
   <tr>
