@@ -73,6 +73,7 @@ public enum SettingsKey {
     public static let whatsNewVersion = "whatsNewVersion"
     public static let resumePoint = "resumePoint"
     public static let syncedQueue = "syncedQueue"
+    static let lastCover = "lastCover"
     public static let coverCacheLimit = "coverCacheLimitMB"
 
     public static let defaultCoverCacheLimit = 1000

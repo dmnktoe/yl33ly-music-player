@@ -10,7 +10,6 @@ import Tokens
 struct Sidebar: View {
     let session: AppModel.Session
     let smartLists: SmartLists
-    let artwork: CoverTint
 
     @Environment(AppModel.self) private var app
     @Query(sort: [SortDescriptor(\LibraryPlaylist.sortName), SortDescriptor(\LibraryPlaylist.id)])
@@ -25,6 +24,7 @@ struct Sidebar: View {
     @AppStorage(SettingsKey.sidebarShowsMixes) private var showsMixes = true
     @AppStorage(SettingsKey.showMadeForYou, store: AppProfile.defaults) private var showsMadeForYou = true
     @Environment(\.undoManager) private var undoManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var model: PlaylistsModel { session.playlists }
 
@@ -41,12 +41,12 @@ struct Sidebar: View {
             libraryList
                 .frame(maxHeight: .infinity)
             VStack(spacing: 0) {
-                SidebarArtwork(session: session, smartLists: smartLists, artwork: artwork, isExpanded: $isArtworkExpanded)
+                SidebarNowPlaying(session: session, smartLists: smartLists, isExpanded: $isArtworkExpanded)
                 SidebarAccountBar(session: session, servers: servers)
             }
             .layoutPriority(1)
         }
-        .animation(SidebarArtwork.motion, value: isArtworkExpanded)
+        .animation(reduceMotion ? nil : Motion.standard, value: isArtworkExpanded)
         .smartPlaylistEditing(session: session)
         .serverManagement(servers)
         .onChange(of: summaries, initial: true) { _, new in
@@ -364,172 +364,6 @@ private struct PlaylistRow: View {
     }
 }
 
-private struct SidebarArtwork: View {
-    let session: AppModel.Session
-    let smartLists: SmartLists
-    let artwork: CoverTint
-    @Binding var isExpanded: Bool
-    @State private var width: CGFloat = 266
-    @Environment(\.openWindow) private var openWindow
-    @Environment(\.dismissWindow) private var dismissWindow
-
-    private static let headerHeight: CGFloat = 24
-    private static let miniPlayerSide: CGFloat = 20
-    private static let miniPlayerGlyph: CGFloat = 11
-    static let motion = Animation.smooth(duration: 0.38)
-
-    var body: some View {
-        let track = session.playback.track
-        ZStack(alignment: .bottom) {
-            if let track {
-                drawer(track)
-            }
-        }
-        .onAppear { artwork.wantsCover = true }
-        .onDisappear { artwork.wantsCover = false }
-    }
-
-    private func drawer(_ track: TrackRow) -> some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack(spacing: 0) {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 9, weight: .bold))
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .foregroundStyle(.secondary)
-                    Text("Now Playing")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
-                }
-                .padding(.leading, 12)
-                .frame(height: Self.headerHeight)
-                .contentShape(.rect)
-                .onTapGesture { isExpanded.toggle() }
-                .help(artworkToggleTitle)
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel(artworkToggleTitle)
-                .accessibilityAction { isExpanded.toggle() }
-
-                PlayerSymbolButton(
-                    title: String(localized: "Switch to MiniPlayer"), systemImage: "pip",
-                    side: Self.miniPlayerSide, glyph: Self.miniPlayerGlyph, tint: Color.secondary
-                ) {
-                    openWindow(id: "mini")
-                    dismissWindow(id: "main")
-                }
-                .padding(.trailing, Spacing.s)
-            }
-            .frame(height: Self.headerHeight)
-            .background(.bar, ignoresSafeAreaEdges: .bottom)
-
-            Button {
-                PlayingContext.open(in: session, smartLists: smartLists)
-            } label: {
-                NowPlayingCover(id: track.coverArt, covers: session.covers, tint: session.radio.station == nil ? artwork : nil)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: width)
-                    .clipped()
-            }
-            .buttonStyle(.plain)
-            .pointerStyle(.link)
-            .help("Show \(PlayingContext.current(in: session, smartLists: smartLists)?.title ?? track.album)")
-            .accessibilityLabel("Artwork of \(track.album). Show album")
-            .frame(height: isExpanded ? width : 0, alignment: .top)
-            .clipped()
-            .allowsHitTesting(isExpanded)
-            .accessibilityHidden(!isExpanded)
-        }
-        .frame(maxWidth: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .transition(.opacity)
-    }
-
-    private var artworkToggleTitle: String {
-        isExpanded ? String(localized: "Hide Artwork") : String(localized: "Show Artwork")
-    }
-}
-
-struct NowPlayingCover: View {
-    let id: String?
-    let covers: CoverArtCache
-    var tint: CoverTint?
-
-    private struct Request: Equatable {
-        let id: String?
-        let isMirrored: Bool
-    }
-
-    @State private var loaded: CoverTint.Cover?
-    @State private var order = 0
-
-    private static let blend = 0.55
-
-    private var shown: CoverTint.Cover? { tint.map(\.cover) ?? loaded }
-    private var blend: Double { tint == nil ? Self.blend : NowPlayingDisplay.fadeDuration }
-
-    var body: some View {
-        ZStack {
-            Rectangle().fill(.quaternary)
-                .background(.background)
-                .overlay {
-                    Image(systemName: "music.note")
-                        .font(.largeTitle)
-                        .foregroundStyle(.tertiary)
-                }
-            if let shown {
-                Image(decorative: shown.image, scale: 1)
-                    .resizable()
-                    .aspectRatio(1, contentMode: .fill)
-                    .id(shown.id)
-                    .zIndex(Double(shown.order))
-                    .transition(.asymmetric(
-                        insertion: CoverArrival.transition,
-                        removal: .opacity.animation(.linear(duration: 0.01).delay(blend))
-                    ))
-            }
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .animation(tint == nil ? nil : NowPlayingDisplay.coverFade, value: tint?.cover?.order)
-        .task(id: Request(id: id, isMirrored: tint != nil)) {
-            guard tint == nil else { return }
-            guard let id else {
-                withAnimation(.smooth(duration: 0.4)) { loaded = nil }
-                return
-            }
-            guard loaded?.id != id else { return }
-            let image: CGImage?
-            if let cached = covers.cachedImage(id: id, size: .large) {
-                image = cached
-            } else {
-                image = try? await covers.image(id: id, size: .large)
-            }
-            guard !Task.isCancelled else { return }
-            order += 1
-            withAnimation(.smooth(duration: Self.blend)) {
-                loaded = image.map { CoverTint.Cover(id: id, image: $0, order: order) }
-            }
-        }
-    }
-}
-
-struct CoverArrival: ViewModifier {
-    let progress: Double
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(progress)
-            .scaleEffect(1.12 - 0.12 * progress)
-            .blur(radius: 14 * (1 - progress))
-    }
-
-    static var transition: AnyTransition {
-        .modifier(active: CoverArrival(progress: 0), identity: CoverArrival(progress: 1))
-    }
-}
-
 extension Playback {
     func playShuffled(_ trackIDs: [String]) {
         setShuffled(true)
@@ -720,18 +554,26 @@ private struct SidebarAccountBar: View {
 
     private func serverLabel(showsStatus: Bool) -> some View {
         HStack(spacing: Spacing.xs) {
-            Text(verbatim: serverName)
-                .font(.system(size: 11, weight: .semibold))
             Circle()
                 .fill(app.connection.statusColor)
                 .frame(width: 6, height: 6)
-            if showsStatus {
+                .frame(width: 12)
+            Text(verbatim: serverName)
+                .font(.system(size: 11, weight: .semibold))
+            if showsStatus, needsAttention {
                 Text(statusText)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
         }
         .lineLimit(1)
+    }
+
+    private var needsAttention: Bool {
+        switch app.connection {
+        case .offline, .unauthorized: !app.isSynchronizing
+        case .online, .unknown: false
+        }
     }
 
     private var statusText: String {

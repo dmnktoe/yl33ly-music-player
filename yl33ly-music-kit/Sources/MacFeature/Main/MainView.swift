@@ -82,7 +82,7 @@ struct MainView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            Sidebar(session: session, smartLists: smartLists, artwork: artwork)
+            Sidebar(session: session, smartLists: smartLists)
                 .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 320)
         } detail: {
             LibraryPageHost(pages: pages, session: session, search: search) { detail }

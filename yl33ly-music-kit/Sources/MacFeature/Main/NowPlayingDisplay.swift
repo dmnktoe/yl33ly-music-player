@@ -45,7 +45,6 @@ struct NowPlayingDisplay: View {
     private struct ArtworkRequest: Equatable {
         let source: ObjectIdentifier
         let id: String?
-        let wantsCover: Bool
     }
 
     private var coverID: String? {
@@ -68,7 +67,7 @@ struct NowPlayingDisplay: View {
             }
             .glassEffect(.regular, in: .capsule)
             .onHover { isHovered = $0 }
-            .task(id: ArtworkRequest(source: ObjectIdentifier(session.covers), id: artworkID, wantsCover: tint.wantsCover)) {
+            .task(id: ArtworkRequest(source: ObjectIdentifier(session.covers), id: artworkID)) {
                 await tint.update(coverID: artworkID, covers: session.covers)
             }
             .task(id: isLoading) {
