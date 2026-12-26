@@ -16,7 +16,7 @@ struct PlaylistsOverview: View {
     private var playlists: PlaylistsModel { session.playlists }
 
     var body: some View {
-        LibraryScrollView {
+        LibraryScrollView(showsPersistentScroller: true) {
             VStack(alignment: .leading, spacing: Spacing.xxl) {
                 PageHeadline(title: String(localized: "Playlists"))
                 smartSection
