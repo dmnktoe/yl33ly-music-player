@@ -81,6 +81,24 @@ struct RemoteHostTests {
         listener.cancel()
     }
 
+    @Test("Connections that never finish the handshake leave room for a controller")
+    func keepsRoomForController() async throws {
+        let listener = try await serve()
+        let port = try #require(listener.port.flatMap(NWEndpoint.Port.init(rawValue:)))
+        let silent = (0..<12).map { _ in NWConnection(host: "127.0.0.1", port: port, using: .tcp) }
+        for connection in silent { connection.start(queue: .global()) }
+        try await Task.sleep(for: .milliseconds(300))
+
+        let client = RemoteChannel(connection: try connection(to: listener))
+        client.start()
+        await waitForGreeting(client)
+        #expect(host.hasController)
+
+        for connection in silent { connection.forceCancel() }
+        client.close()
+        listener.cancel()
+    }
+
     @Test("A device with another account's key never counts")
     func ignoresForeignKey() async throws {
         let listener = try await serve()
