@@ -14,7 +14,6 @@ struct LibraryHomeScreen: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var recent: [AlbumRow] = []
-    @State private var shuffles = 0
     @State private var played: [AlbumRow] = []
     @State private var spotlight: [SpotlightArtist] = []
     @State private var favorites = FavoritesArrangement()
@@ -84,18 +83,14 @@ struct LibraryHomeScreen: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    guard !content.tracks.isEmpty else { return }
-                    shuffles += 1
-                    session.playback.playShuffled(content.tracks.map(\.id))
-                } label: {
-                    ShuffleAllLabel(app: app, isLoading: isLoading)
+                if isLoading {
+                    ProgressView()
+                        .accessibilityLabel(Text("Syncing library"))
+                        .accessibilityValue(Text(verbatim: app.syncProgress?.label ?? ""))
                 }
-                .disabled(content.tracks.isEmpty && !isLoading)
                 LibraryMenu(session: session, editsHome: true)
             }
         }
-        .sensoryFeedback(.impact(weight: .medium), trigger: shuffles)
         .refreshable {
             await Task {
                 isPulling = true
@@ -259,7 +254,6 @@ struct LibraryHomeScreen: View {
                     }
                     .buttonStyle(.plain)
                     Spacer(minLength: Spacing.xs)
-                    RandomSongsPlayButton(playback: session.playback, trackIDs: ids)
                     Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(ids) }
                 }
                 .labelStyle(.iconOnly)
@@ -754,24 +748,6 @@ private enum SyncStatus: Equatable {
     case syncing, failed
 }
 
-private struct ShuffleAllLabel: View {
-    let app: AppModel
-    let isLoading: Bool
-
-    var body: some View {
-        ZStack {
-            if isLoading {
-                ProgressView()
-            } else {
-                Image(systemName: "play.fill")
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel(Text("Shuffle All"))
-        .accessibilityValue(Text(verbatim: isLoading ? app.syncProgress?.label ?? "" : ""))
-    }
-}
-
 private struct SyncBadge: View {
     let systemImage: String
     let tint: Color
@@ -1017,19 +993,6 @@ private struct RowStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(configuration.isPressed ? Color(.systemFill) : .clear)
-    }
-}
-
-private struct RandomSongsPlayButton: View {
-    let playback: Playback
-    let trackIDs: [String]
-
-    var body: some View {
-        Button {
-            playback.toggleInOrder(trackIDs)
-        } label: {
-            PlayPauseLabel(isPlaying: playback.isPlaying && playback.isPlaying(from: trackIDs))
-        }
     }
 }
 
