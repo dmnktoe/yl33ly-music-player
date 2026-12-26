@@ -1172,6 +1172,15 @@ struct TrackTable: NSViewRepresentable {
             return menu
         }
 
+        private func rowKey(_ row: Int) -> String {
+            keys?[row] ?? rows[row].id
+        }
+
+        private func currentRows(of keys: [String]) -> IndexSet {
+            let wanted = Set(keys)
+            return IndexSet(rows.indices.filter { wanted.contains(rowKey($0)) })
+        }
+
         func menuNeedsUpdate(_ menu: NSMenu) {
             if menu === headerMenu {
                 for item in menu.items {
@@ -1199,11 +1208,14 @@ struct TrackTable: NSViewRepresentable {
             let openPage = self.openPage
             let actions = parent.actions
             let playlists = parent.playlists
-            let targetRows = IndexSet(targetIndexes)
+            let targetKeys = targetIndexes.map(rowKey)
             let undoManager = table.undoManager
 
-            if targets.count == 1, let row = targetIndexes.first {
-                menu.addItem(ActionMenuItem(String(localized: "Play"), systemImage: TrackMenuIcon.play) { actions.play(row) })
+            if targets.count == 1 {
+                menu.addItem(ActionMenuItem(String(localized: "Play"), systemImage: TrackMenuIcon.play) { [weak self] in
+                    guard let self, let row = currentRows(of: targetKeys).first else { return }
+                    parent.actions.play(row)
+                })
             } else {
                 menu.addItem(ActionMenuItem(String(localized: "Play"), systemImage: TrackMenuIcon.play) { actions.playOnly(ids) })
             }
@@ -1292,8 +1304,12 @@ struct TrackTable: NSViewRepresentable {
             menu.addItem(ActionMenuItem(String(localized: "Export as Playlist…"), systemImage: TrackMenuIcon.export) { LibraryTools.shared.export(targets) })
 
             menu.addItem(.separator())
-            if let playlist = parent.playlist, playlist.canEdit {
-                menu.addItem(ActionMenuItem(String(localized: "Remove from Playlist"), systemImage: "minus.circle") { playlist.remove(targetRows) })
+            if parent.playlist?.canEdit == true {
+                menu.addItem(ActionMenuItem(String(localized: "Remove from Playlist"), systemImage: "minus.circle") { [weak self] in
+                    guard let self else { return }
+                    let current = currentRows(of: targetKeys)
+                    if !current.isEmpty { parent.playlist?.remove(current) }
+                })
             }
             menu.addItem(ActionMenuItem(String(localized: "Copy"), systemImage: "doc.on.doc") {
                 NSPasteboard.general.clearContents()
