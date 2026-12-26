@@ -1073,7 +1073,7 @@ h1 {
 }
 
 .bento {
-  --bento-blue: linear-gradient(160deg, #f4f8fd, #dfeaf7);
+  --bento-blue: linear-gradient(160deg, #dcebfc, #b3d1f3);
   --bento-graphite: linear-gradient(#242428, #0b0b0e);
   background: var(--canvas-parchment);
 }
@@ -1125,7 +1125,7 @@ h1 {
 }
 
 .bento__tile--blue .bento__caption p {
-  color: #55606e;
+  color: #3d4d61;
 }
 
 .bento__tile--dark .bento__caption p {
