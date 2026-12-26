@@ -226,8 +226,10 @@ final class Feeder: @unchecked Sendable {
             switch output.state {
             case .more:
                 isIdle = false
+                hasEnded = false
             case .starved:
                 isIdle = true
+                hasEnded = false
             case .ended:
                 isIdle = true
                 hasEnded = true
