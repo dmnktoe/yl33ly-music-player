@@ -33,7 +33,7 @@ final class RemoteControl {
     @ObservationIgnored private var browser: RemoteBrowser?
     @ObservationIgnored private var hosts: [RemoteBrowser.Host] = []
     @ObservationIgnored private var links: [String: RemoteDevice] = [:]
-    @ObservationIgnored private var attempts: [String: Int] = [:]
+    @ObservationIgnored private var retries: [String: RemoteRetry] = [:]
     @ObservationIgnored private var declined: Set<String> = []
 
     func start(app: AppModel) {
@@ -162,7 +162,7 @@ final class RemoteControl {
             }
             guard !Task.isCancelled else { return }
             reconcile([])
-            try? await Task.sleep(for: Self.retryDelay)
+            try? await Task.sleep(for: RemoteRetry.quickDelay)
         }
     }
 
@@ -175,7 +175,7 @@ final class RemoteControl {
         browser = nil
         key = nil
         hosts = []
-        attempts = [:]
+        retries = [:]
         let open = Array(links.values)
         links = [:]
         for device in open {
@@ -189,7 +189,7 @@ final class RemoteControl {
         let ids = Set(found.map(\.id))
         for (id, device) in links where !ids.contains(id) {
             links[id] = nil
-            attempts[id] = nil
+            retries[id] = nil
             if selectedID == id { selectedID = nil }
             device.close()
         }
@@ -211,7 +211,7 @@ final class RemoteControl {
 
     private func changed(_ device: RemoteDevice, wasPlaying: Bool) {
         guard links[device.id] === device else { return }
-        attempts[device.id] = nil
+        retries[device.id] = nil
         publish()
         guard selectedID == nil, device.player.isPlaying, !wasPlaying, !declined.contains(device.id),
               observed?.isLocalPlaying != true else { return }
@@ -223,14 +223,12 @@ final class RemoteControl {
         links[device.id] = nil
         publish()
         guard let host = hosts.first(where: { $0.id == device.id }) else { return }
-        let attempt = (attempts[host.id] ?? 0) + 1
-        attempts[host.id] = attempt
-        guard attempt <= Self.attemptLimit else {
-            if selectedID == host.id { selectedID = nil }
-            return
-        }
+        var retry = retries[host.id] ?? RemoteRetry()
+        let delay = retry.delayAfterFailure()
+        retries[host.id] = retry
+        if retry.isPersistent, selectedID == host.id { selectedID = nil }
         Task { [weak self] in
-            try? await Task.sleep(for: Self.retryDelay * attempt)
+            try? await Task.sleep(for: delay)
             guard let self, self.hosts.contains(host) else { return }
             connect(host)
         }
@@ -242,8 +240,6 @@ final class RemoteControl {
         if ready.map(\.id) != devices.map(\.id) { devices = ready }
     }
 
-    private static let retryDelay: Duration = .seconds(2)
-    private static let attemptLimit = 4
     private static let selectionGrace: Duration = .seconds(10)
 }
 #endif
