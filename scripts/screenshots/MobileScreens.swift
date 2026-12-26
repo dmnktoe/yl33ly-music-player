@@ -47,6 +47,7 @@ final class MobileScreens: XCTestCase {
 
     @MainActor
     func testDuoOpen() throws {
+        try setHinge(to: .pi)
         try signIn()
         try Camera.take("duo-home")
         app.tap("Library", in: .button)
@@ -57,6 +58,7 @@ final class MobileScreens: XCTestCase {
 
     @MainActor
     func testDuoClosed() throws {
+        try setHinge(to: 0)
         launch()
         waitForLibrary()
         try Camera.take("duo-closed")
@@ -67,15 +69,21 @@ final class MobileScreens: XCTestCase {
 private extension MobileScreens {
     var app: XCUIApplication { XCUIApplication() }
 
+    func setHinge(to angle: CGFloat) throws {
+        try XCTUnwrap(XCUIDevice.shared.hinge).angle = angle
+        Camera.pause(3)
+    }
+
     func launch() {
         let target = XCUIApplication()
         target.launchEnvironment = XCUIApplication.screenshotEnvironment
+        target.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         target.launch()
     }
 
     func signIn() throws {
         launch()
-        let name = app.textFields["Name"]
+        let name = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "Name (optional)")).firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 60), app.debugDescription)
         name.tap()
         name.typeText("yl33ly Music\n")

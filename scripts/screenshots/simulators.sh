@@ -24,6 +24,7 @@ statusbar() {
 }
 
 camera() {
+    display=(${3:+--display="$3"})
     while :; do
         for order in "$orders"/*.request; do
             [ -e "$order" ] || continue
@@ -35,7 +36,7 @@ camera() {
                 for mode in light dark; do
                     xcrun simctl ui "$1" appearance "$mode"
                     sleep 3
-                    xcrun simctl io "$1" screenshot --type=png --mask=alpha "$raw/$name-$mode.png"
+                    xcrun simctl io "$1" screenshot --type=png --mask=alpha ${display[@]+"${display[@]}"} "$raw/$name-$mode.png"
                 done
                 xcrun simctl ui "$1" appearance light
             fi
@@ -46,19 +47,21 @@ camera() {
 }
 
 run() {
-    camera "$1" "$4" &
+    camera "$1" "$4" "${5:-}" &
     watcher=$!
     status=0
     TEST_RUNNER_SCREENSHOTS="$orders" xcodebuild test-without-building -xctestrun "$2" -destination "id=$1" \
         -only-testing "$3" -resultBundlePath "$build/$(basename "$3").xcresult" || status=$?
     kill "$watcher"
-    [ "$status" = 0 ] || xcrun simctl io "$1" screenshot "$raw/failed-$(basename "$3").png"
+    [ "$status" = 0 ] || xcrun simctl io "$1" screenshot ${5:+--display="$5"} "$raw/failed-$(basename "$3").png"
     return "$status"
 }
 
 mobile=$(ls "$products"/yl33ly-music-screenshots_*.xctestrun)
 wrist=$(ls "$products"/yl33ly-music-watch-screenshots_*.xctestrun)
 failed=0
+duo_outer_display=1
+duo_inner_display=3
 
 phone_and_watch() {
     phone=$(create "iPhone 18 Pro")
@@ -87,7 +90,8 @@ duo() {
     duo=$(create "iPhone Duo")
     statusbar "$duo" 9:41
     xcrun simctl io "$duo" enumerate
-    run "$duo" "$mobile" yl33ly-music-screenshots/MobileScreens/testDuoOpen masked
+    run "$duo" "$mobile" yl33ly-music-screenshots/MobileScreens/testDuoOpen masked "$duo_inner_display" || return 1
+    run "$duo" "$mobile" yl33ly-music-screenshots/MobileScreens/testDuoClosed masked "$duo_outer_display"
 }
 
 for part in phone_and_watch pad duo; do
