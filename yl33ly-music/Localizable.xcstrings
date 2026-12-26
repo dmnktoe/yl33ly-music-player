@@ -2289,6 +2289,9 @@
         }
       }
     },
+    "An iPhone or iPad is connected and can control this Mac" : {
+
+    },
     "API Version" : {
       "localizations" : {
         "de" : {
@@ -3653,6 +3656,9 @@
           }
         }
       }
+    },
+    "iPhone or iPad Connected" : {
+
     },
     "ISRC" : {
       "localizations" : {
