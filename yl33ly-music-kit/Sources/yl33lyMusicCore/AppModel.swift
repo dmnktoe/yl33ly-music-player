@@ -269,8 +269,8 @@ public final class AppModel {
         guard let session else { return }
         session.radio.stop()
         session.playback.shutdown()
-        stopCoverPrefetch()
         await stopRefresh()
+        stopCoverPrefetch()
         session.newReleases.cancel()
         session.artistSuggestions.cancel()
         await session.downloads.shutdown()
@@ -423,7 +423,7 @@ public final class AppModel {
                 await session.content.reload()
             }
             session.playback.restoreQueue()
-            prefetchCovers()
+            if !Task.isCancelled { prefetchCovers() }
             session.downloads.libraryDidSync()
             await loadCapabilities(using: session.client)
             session.newReleases.checkIfDue()
