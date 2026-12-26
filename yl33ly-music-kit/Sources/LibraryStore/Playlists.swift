@@ -47,6 +47,11 @@ extension Library {
                 return current
             }
         }
+        if target.isEmpty {
+            let current = try await client.playlist(id: id).songs
+            if !current.isEmpty { try await client.updatePlaylist(id: id, removingIndexes: Array(current.indices)) }
+            return try await refreshPlaylist(id: id, using: client)
+        }
         let detail = try await client.replacePlaylistSongs(id: id, songIDs: target)
         try await synchronizer.storePlaylist(detail)
         return detail.songs.map(\.id)
