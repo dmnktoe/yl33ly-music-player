@@ -56,6 +56,10 @@ shoot() {
 }
 
 defaults write -g AppleShowScrollBars Always
+defaults write com.apple.universalaccess reduceTransparency -bool false
+killall universalaccessd || true
+sleep 3
+"$build/desktop" transparency
 settings home
 shoot home 40
 settings statistics

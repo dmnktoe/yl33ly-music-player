@@ -89,6 +89,8 @@ case "arrange":
     guard arguments.count == 6, let pid = pid_t(arguments[2]), let width = Double(arguments[3]),
           let height = Double(arguments[4]), let sidebar = Double(arguments[5]) else { fail("arrange pid width height sidebar") }
     arrange(pid: pid, width: width, height: height, sidebar: sidebar)
+case "transparency":
+    if NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency { fail("Transparency is still reduced") }
 default:
-    fail("display | arrange")
+    fail("display | arrange | transparency")
 }

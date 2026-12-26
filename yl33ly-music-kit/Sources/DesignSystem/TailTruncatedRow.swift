@@ -25,8 +25,8 @@ public struct TailTruncatedRow: Layout {
         var widths = ideals
         var remaining = available
         for index in ideals.indices {
-            if ideals[index] <= remaining {
-                remaining -= ideals[index]
+            if ideals[index] <= remaining + roundingSlack {
+                remaining = max(remaining - ideals[index], 0)
                 continue
             }
             for later in ideals.indices where later > index { widths[later] = 0 }
@@ -44,4 +44,5 @@ public struct TailTruncatedRow: Layout {
     }
 
     private static let minimumAspect: CGFloat = 1.5
+    private static let roundingSlack: CGFloat = 0.5
 }
