@@ -513,7 +513,7 @@ public struct ListeningArtists: View {
                         } label: {
                             ArtistChip(
                                 name: artist.name.isEmpty ? String(localized: "Unknown Artist", bundle: .module) : artist.name,
-                                detail: Formats.durationParts(seconds: artist.seconds, isCompact: true).joined(separator: " "),
+                                detail: Formats.shortDuration(seconds: artist.seconds),
                                 coverID: artistCovers.coverArt(artistKey: artist.id),
                                 covers: covers,
                                 side: side
@@ -668,18 +668,18 @@ public struct ListeningGenres: View {
     public var body: some View {
         let longest = max(genres.map(\.seconds).max() ?? 0, 1)
         ListeningCard(title: String(localized: "Genres", bundle: .module)) {
-            VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.l) {
                 ForEach(genres) { genre in
                     Button {
                         open(genre.id)
                     } label: {
-                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                        VStack(alignment: .leading, spacing: Spacing.s) {
                             HStack(spacing: Spacing.s) {
                                 Text(verbatim: genre.name)
                                     .underline(hovered == genre.id)
                                     .font(CardFont.title)
                                 Spacer(minLength: Spacing.s)
-                                Text(verbatim: Formats.totalDuration(seconds: genre.seconds))
+                                Text(verbatim: Formats.shortDuration(seconds: genre.seconds))
                                     .font(CardFont.detail)
                                     .monospacedDigit()
                                     .foregroundStyle(.secondary)
@@ -690,7 +690,7 @@ public struct ListeningGenres: View {
                                 Capsule()
                                     .fill(.quinary)
                                 Capsule()
-                                    .fill(Palette.accent.gradient)
+                                    .fill(Palette.accent)
                                     .frame(width: proxy.size.width * CGFloat(genre.seconds) / CGFloat(longest))
                             }
                             .frame(height: Self.thickness)
@@ -713,51 +713,51 @@ public struct ListeningGenres: View {
         }
     }
 
-    private static let thickness: CGFloat = 6
+    private static let thickness: CGFloat = 4
 }
 
 // MARK: - Clock
 
 public struct ListeningClock: View {
     let stats: ListeningStats
+    let hoursPerCell: Int
 
-    public init(stats: ListeningStats) {
+    public init(stats: ListeningStats, hoursPerCell: Int = 1) {
         self.stats = stats
+        self.hoursPerCell = hoursPerCell
     }
 
     public var body: some View {
         let calendar = Calendar.current
-        let peak = stats.busiestHour
+        let days = stats.hours(per: hoursPerCell)
+        let peak = days.reduce(0) { max($0, $1.max() ?? 0) }
         ListeningCard(title: String(localized: "When You Listen", bundle: .module)) {
-            Grid(horizontalSpacing: Spacing.xxs, verticalSpacing: Spacing.xxs) {
-                ForEach(stats.hours.indices, id: \.self) { day in
-                    GridRow {
-                        Text(verbatim: ListeningLabels.weekday(day, symbols: calendar.shortWeekdaySymbols, calendar: calendar))
-                            .font(CardFont.detail)
-                            .foregroundStyle(.secondary)
-                            .fixedSize()
-                            .gridColumnAlignment(.leading)
-                        ForEach(stats.hours[day].indices, id: \.self) { hour in
+            VStack(spacing: gap) {
+                ForEach(days.indices, id: \.self) { day in
+                    row {
+                        weekday(day, calendar: calendar)
+                    } cells: {
+                        ForEach(days[day].indices, id: \.self) { cell in
                             RoundedRectangle(cornerRadius: Self.cellRadius)
-                                .fill(Self.fill(stats.hours[day][hour], peak: peak))
-                                .frame(minHeight: Self.cell, idealHeight: Self.cell, maxHeight: .infinity)
+                                .fill(Self.fill(days[day][cell], peak: peak))
+                                .frame(maxWidth: .infinity)
                         }
                     }
+                    .frame(minHeight: Self.cell, idealHeight: Self.cell, maxHeight: .infinity)
                 }
-                GridRow {
-                    Color.clear
-                        .gridCellUnsizedAxes([.horizontal, .vertical])
+                row {
+                    Color.clear.frame(height: 0)
+                } cells: {
                     ForEach(Self.labelledHours, id: \.self) { hour in
                         Text(verbatim: ListeningLabels.time(hour, calendar: calendar))
                             .font(CardFont.detail)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .gridCellColumns(Self.labelStep)
                     }
                 }
+                .padding(.top, Spacing.xxs)
             }
-            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             .accessibilityHidden(true)
             if let busiest = ListeningLabels.busiest(stats, calendar: calendar) {
                 Text(verbatim: busiest)
@@ -767,15 +767,44 @@ public struct ListeningClock: View {
         }
     }
 
+    private var gap: CGFloat { hoursPerCell > 1 ? Spacing.xs : Spacing.xxs }
+
+    private func row(@ViewBuilder label: () -> some View, @ViewBuilder cells: () -> some View) -> some View {
+        HStack(spacing: Spacing.s) {
+            ZStack(alignment: .leading) {
+                ForEach(stats.hours.indices, id: \.self) { day in
+                    weekday(day, calendar: .current)
+                        .frame(height: 0)
+                        .hidden()
+                }
+                label()
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            HStack(spacing: gap) {
+                cells()
+            }
+        }
+    }
+
+    private func weekday(_ day: Int, calendar: Calendar) -> some View {
+        Text(verbatim: ListeningLabels.weekday(day, symbols: calendar.shortStandaloneWeekdaySymbols, calendar: calendar))
+            .font(CardFont.detail)
+            .foregroundStyle(.secondary)
+            .fixedSize()
+    }
+
     private static func fill(_ plays: Int, peak: Int) -> AnyShapeStyle {
         guard plays > 0, peak > 0 else { return AnyShapeStyle(.quinary) }
         let share = Double(plays) / Double(peak)
         return AnyShapeStyle(Palette.accent.opacity(faintest + (1 - faintest) * share))
     }
 
-    private static let labelStep = 6
-    private static let labelledHours = Array(stride(from: 0, to: ListeningStats.hoursPerDay, by: labelStep))
+    private static let labelledHours = Array(stride(from: 0, to: ListeningStats.hoursPerDay, by: 6))
+    #if os(macOS)
     private static let cell: CGFloat = 14
+    #else
+    private static let cell: CGFloat = 20
+    #endif
     private static let cellRadius: CGFloat = 3
     private static let faintest = 0.25
 }

@@ -106,6 +106,14 @@ public struct ListeningStats: Sendable, Equatable {
 
     public init() {}
 
+    public func hours(per cell: Int) -> [[Int]] {
+        hours.map { day in
+            stride(from: 0, to: day.count, by: max(cell, 1)).map { start in
+                day[start..<min(start + max(cell, 1), day.count)].reduce(0, +)
+            }
+        }
+    }
+
     public static func make(
         from records: [PlayRecord], tracks: [TrackRow], period: ListeningPeriod,
         now: Date = Date(), calendar: Calendar = .current, limit: Int = 5

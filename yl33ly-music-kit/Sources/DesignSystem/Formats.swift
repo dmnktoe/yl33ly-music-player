@@ -55,6 +55,12 @@ extension Formats {
         return [Duration.seconds(minutes / 60 * 3600).formatted(.units(allowed: [.hours], width: width)), minute]
     }
 
+    public static func shortDuration(seconds: Int) -> String {
+        let parts = durationParts(seconds: seconds, isCompact: true)
+        let isFullHour = (max(seconds, 0) + 30) / 60 % 60 == 0
+        return (isFullHour ? parts.prefix(1) : parts[...]).joined(separator: " ")
+    }
+
     public static func playCount(_ value: Int) -> String {
         if value == 1 {
             return String(localized: "1 play", bundle: .module)

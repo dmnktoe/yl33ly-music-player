@@ -78,9 +78,10 @@ struct StatisticsScreen: View {
         if !stats.genres.isEmpty {
             ListeningGenres(genres: stats.genres) { navigator?.show(.genre($0)) }
         }
-        ListeningClock(stats: stats)
+        ListeningClock(stats: stats, hoursPerCell: isWide ? 1 : Self.hoursPerCell)
     }
 
+    private static let hoursPerCell = 2
     private static let figureColumns = 2
     private static let wideFigureColumns = 4
     private static let artistSide: CGFloat = 84
