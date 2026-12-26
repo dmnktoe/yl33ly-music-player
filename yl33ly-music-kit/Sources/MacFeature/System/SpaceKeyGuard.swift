@@ -21,7 +21,7 @@ enum SpaceKeyGuard {
                 return nil
             }
             guard isSpace, !event.modifierFlags.contains(.shift), NSApp.modalWindow == nil,
-                  window?.attachedSheet == nil, let session = AppDelegate.model?.session else { return event }
+                  window?.attachedSheet == nil, window?.sheetParent == nil, let session = AppDelegate.model?.session else { return event }
             if !event.isARepeat { session.togglePlayback() }
             return nil
         }
