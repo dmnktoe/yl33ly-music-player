@@ -347,7 +347,8 @@ public final class Playback {
         }
         if status == .playing { status = .loading }
         lastTick = nil
-        send { await $0.seek(to: target) }
+        let token = token
+        send { await $0.seek(to: target, token: token) }
         reanchor(at: target)
     }
 
