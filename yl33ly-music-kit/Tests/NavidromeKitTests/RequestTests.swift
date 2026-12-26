@@ -117,6 +117,22 @@ struct RequestTests {
         #expect(request.parameters["u"] == ["anna"])
     }
 
+    @Test("Favorites for many songs go by POST in the body, not in the URL")
+    func favoritesPost() async throws {
+        let ok = try Fixture.data("ping")
+        let (client, transport) = TestServer.client { _ in .init(data: ok) }
+        let ids = (1...2000).map { "song-\($0)" }
+        try await client.star(songIDs: ids)
+        try await client.unstar(songIDs: ids)
+
+        #expect(transport.recorded.count == 2)
+        for request in transport.recorded {
+            #expect(request.httpMethod == "POST")
+            #expect(request.url?.query() == nil)
+            #expect(request.parameters["id"] == ids)
+        }
+    }
+
     @Test("Parameters of the individual endpoints")
     func endpointParameters() async throws {
         let ok = try Fixture.data("ping")
