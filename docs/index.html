@@ -295,23 +295,79 @@
         <p class="eyebrow" data-reveal>Features</p>
         <h2 class="headline headline--center" data-reveal style="--i: 1">All of it, at a glance.</h2>
       </div>
-      <div class="bento__scroll" tabindex="0" role="region" aria-label="Feature overview">
-        <img class="bento__image" src="media/features.webp" width="2880" height="1620" loading="lazy" decoding="async" alt="Fifteen tiles around the name yl33ly Music: Cover Flow, a listening statistic written as a sentence, genre cards, a crossfade between two songs, the iPhone as a remote for the Mac, synced lyrics, the watch app, widgets, app icons, iPhone Duo, album covers, an equalizer, rules of a smart playlist and the shortcut for the MiniPlayer.">
-      </div>
-      <dl class="wrap bento__facts">
-        <div><dt>Cover Flow</dt><dd>Flip through your albums on the Mac, with the songs of each one right below.</dd></div>
-        <div><dt>Statistics</dt><dd>Your hours, your album, your artist and your song, written out as one sentence.</dd></div>
-        <div><dt>Genres</dt><dd>Browse genres as colourful cards, each with a picture that fits the sound.</dd></div>
-        <div><dt>Gapless and crossfade</dt><dd>Albums play without a pause. If you like, one song fades into the next.</dd></div>
-        <div><dt>Equalizer</dt><dd>Ten bands from 32 Hz to 16 kHz.</dd></div>
-        <div><dt>Synced lyrics</dt><dd>The words follow the song when your server has timed lyrics.</dd></div>
-        <div><dt>Smart playlists</dt><dd>Set rules for genre, rating, plays and more. The list fills itself.</dd></div>
-        <div><dt>Offline</dt><dd>Download what you want to keep and play it without a connection.</dd></div>
-        <div><dt>Remote</dt><dd>Control the player on your Mac from the iPhone, in the same network and with the same account.</dd></div>
-        <div><dt>Apple Watch</dt><dd>See what plays, skip, shuffle and browse. The music plays on the iPhone.</dd></div>
-        <div><dt>Widgets and icons</dt><dd>Now Playing and Most Played on the Home Screen, and four app icons to choose from.</dd></div>
-        <div><dt>MiniPlayer</dt><dd>Shift, Command and M swap the big window for the small one.</dd></div>
-      </dl>
+      <ul class="bento__grid">
+        <li class="bento__tile bento__tile--flow bento__tile--dark">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/cover-flow.webp" width="1108" height="540" loading="lazy" decoding="async" alt=""></div>
+          <h3>Cover Flow</h3>
+          <p>Flip through your albums on the Mac, with their songs right below.</p>
+        </li>
+        <li class="bento__tile bento__tile--crossfade">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/crossfade.webp" width="1400" height="171" loading="lazy" decoding="async" alt=""></div>
+          <h3>Gapless and crossfade</h3>
+          <p>Albums play without a pause. If you like, one song fades into the next.</p>
+        </li>
+        <li class="bento__tile bento__tile--remote">
+          <div class="bento__art" aria-hidden="true"><svg class="bento__device" viewBox="0 0 64 44"><rect x="10" y="3" width="44" height="30" rx="4"/><path d="M3 39h58"/></svg><span class="bento__dots"><i></i><i></i><i></i><i></i><i></i></span><img src="media/bento/cover-midnight-tokens.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span class="bento__dots"><i></i><i></i><i></i><i></i><i></i></span><svg class="bento__device" viewBox="0 0 30 44"><rect x="5" y="2" width="20" height="40" rx="5"/><path d="M12.5 7h5"/></svg></div>
+          <h3>iPhone remote for the Mac</h3>
+          <p>In the same network and with the same account.</p>
+        </li>
+        <li class="bento__tile bento__tile--genres bento__tile--dark">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/genre-pop.webp" width="440" height="338" loading="lazy" decoding="async" alt=""><img src="media/bento/genre-ambient.webp" width="440" height="338" loading="lazy" decoding="async" alt=""><img src="media/bento/genre-folk.webp" width="440" height="338" loading="lazy" decoding="async" alt=""><img src="media/bento/genre-electronic.webp" width="440" height="338" loading="lazy" decoding="async" alt=""><img src="media/bento/genre-rock.webp" width="440" height="338" loading="lazy" decoding="async" alt=""><img src="media/bento/genre-rnb.webp" width="440" height="338" loading="lazy" decoding="async" alt=""></div>
+          <h3>Genres in colour</h3>
+          <p>Cards with a picture that fits the sound.</p>
+        </li>
+        <li class="bento__tile bento__tile--statistics">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/statistics.webp" width="1200" height="397" loading="lazy" decoding="async" alt=""></div>
+          <h3>Your listening as a sentence</h3>
+          <p>Your hours, album, artist and song.</p>
+        </li>
+        <li class="bento__tile bento__tile--name"><p>yl33ly Music</p></li>
+        <li class="bento__tile bento__tile--lyrics bento__tile--dark">
+          <div class="bento__art" aria-hidden="true"><p>Leave the window open</p><p class="is-current">Let the summer hum</p><p>All the way to morning</p></div>
+          <h3>Synced lyrics</h3>
+          <p>The words follow the song when your server has timed lyrics.</p>
+        </li>
+        <li class="bento__tile bento__tile--watch">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/watch.webp" width="416" height="496" loading="lazy" decoding="async" alt=""></div>
+          <h3>Apple Watch</h3>
+          <p>Skip, shuffle and browse. The music plays on the iPhone.</p>
+        </li>
+        <li class="bento__tile bento__tile--widgets">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/widget.webp" width="720" height="752" loading="lazy" decoding="async" alt=""></div>
+          <h3>Widgets</h3>
+          <p>Now Playing and Most Played on the Home Screen.</p>
+        </li>
+        <li class="bento__tile bento__tile--offline">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/cover-letters-north.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><img src="media/bento/cover-downhill.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><img src="media/bento/cover-tidal-memory.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><img src="media/bento/cover-slow-bloom.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><img src="media/bento/cover-hotel-stationery.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><img src="media/bento/cover-midnight-tokens.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><img src="media/bento/cover-rooftop-season.webp" width="200" height="200" loading="lazy" decoding="async" alt=""></div>
+          <h3>Your library, offline too</h3>
+          <p>Download what you want to keep and play it without a connection.</p>
+        </li>
+        <li class="bento__tile bento__tile--icons">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/icon-33.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><img src="media/bento/icon-glass-disc.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><img src="media/bento/icon-drive.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><img src="media/bento/icon-pink-play.webp" width="180" height="180" loading="lazy" decoding="async" alt=""></div>
+          <h3>Four app icons</h3>
+          <p>Pick yours in the settings on the iPhone.</p>
+        </li>
+        <li class="bento__tile bento__tile--duo">
+          <div class="bento__art" aria-hidden="true"><img src="media/bento/duo.webp" width="720" height="1006" loading="lazy" decoding="async" alt=""></div>
+          <h3>iPhone Duo</h3>
+          <p>Folded or open, the layout adapts.</p>
+        </li>
+        <li class="bento__tile bento__tile--equalizer">
+          <div class="bento__art" aria-hidden="true"><span style="--level: 0.74"><i></i>32</span><span style="--level: 0.82"><i></i>64</span><span style="--level: 0.68"><i></i>125</span><span style="--level: 0.52"><i></i>250</span><span style="--level: 0.42"><i></i>500</span><span style="--level: 0.46"><i></i>1K</span><span style="--level: 0.58"><i></i>2K</span><span style="--level: 0.7"><i></i>4K</span><span style="--level: 0.8"><i></i>8K</span><span style="--level: 0.72"><i></i>16K</span></div>
+          <h3>Ten-band equalizer</h3>
+          <p>From 32 Hz to 16 kHz.</p>
+        </li>
+        <li class="bento__tile bento__tile--smart bento__tile--dark">
+          <div class="bento__art" aria-hidden="true"><span>Genre <em>is</em> Pop</span><span>Rating <em>is greater than</em> ★★★</span><span>Plays <em>is greater than</em> 50</span></div>
+          <h3>Smart playlists</h3>
+          <p>Set the rules and the list fills itself.</p>
+        </li>
+        <li class="bento__tile bento__tile--keys">
+          <div class="bento__art" aria-hidden="true"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>M</kbd></div>
+          <h3>Switch to the MiniPlayer</h3>
+          <p>One shortcut swaps the big window for the small one.</p>
+        </li>
+      </ul>
       <p class="wrap fine bento__fine">The tiles are illustrations made from the app's interface and an invented demo library. The iPhone, iPad and Apple Watch apps are not part of a release yet; you can build them from source.</p>
     </section>
 
