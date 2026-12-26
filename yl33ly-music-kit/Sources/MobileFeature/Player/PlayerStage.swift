@@ -34,7 +34,7 @@ struct PlayerStage<Controls: View>: View {
         .background { backdrop }
         .task(id: coverID) {
             guard let coverID, let image = try? await covers.image(id: coverID, size: .large) else {
-                palette = .neutral
+                if !Task.isCancelled { palette = .neutral }
                 return
             }
             let extracted = await ArtworkPalette.extract(from: image)

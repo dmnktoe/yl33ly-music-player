@@ -277,6 +277,42 @@ struct MixdownTests {
         #expect(rms(long.left[(5 * 44_100)..<(5 * 44_100 + 8_000)]) > 0.01)
     }
 
+    @Test("The old song plays to its end while the new one is still loading")
+    func crossfadeIntoSlowSong() async throws {
+        let (tail, marks, rest) = try await onThread {
+            let a = try makeDeck("gap-a.flac", token: 1)
+            try waitDecoded(a)
+            let source = TrickleSource(data: try Fixture.data("gap-b.flac"))
+            let b = Deck(token: 2, source: source, fileExtension: "flac", wake: {})
+            b.start()
+            let deadline = Date().addingTimeInterval(10)
+            while b.status().format == nil {
+                if Date() > deadline { throw MixdownTestError.timeout }
+                source.deliver(128)
+                Thread.sleep(forTimeInterval: 0.002)
+            }
+            let mixdown = Mixdown(format: streamFormat(44_100))
+            mixdown.reset(main: a, next: (b, .crossfade(1)))
+            var tail = 0
+            var marks: [Mixdown.Mark] = []
+            while true {
+                let output = mixdown.render(frames: 4_096)
+                tail += Int(output.buffer?.frameLength ?? 0)
+                marks += output.marks
+                if output.state != .more { break }
+            }
+            source.deliverAll()
+            return (tail, marks, try renderAll(mixdown))
+        }
+        let second = try reference("gap-b.flac")
+        #expect(tail == half)
+        #expect(rest.left.count == half)
+        #expect(marks.last == Mixdown.Mark(frame: 0, token: 2, position: 0))
+        #expect(rest.marks.isEmpty)
+        #expect(Array(rest.left[44_100...]) == Array(second[44_100...]))
+        #expect(rest.didEnd)
+    }
+
     @Test("Sound Check applies per song")
     func gainPerDeck() async throws {
         let result = try await onThread {

@@ -8,7 +8,7 @@ import Testing
 @Suite("Remote host", .timeLimit(.minutes(1)))
 @MainActor
 struct RemoteHostTests {
-    private static let key = RemoteKey.make(account: "listener", secret: "correct horse", rounds: 1)
+    private static let key = RemoteKey.make(account: "listener", secret: "correct horse", rounds: 1)!
 
     private let host = RemoteHost()
 
@@ -84,7 +84,7 @@ struct RemoteHostTests {
     @Test("A device with another account's key never counts")
     func ignoresForeignKey() async throws {
         let listener = try await serve()
-        let foreign = RemoteKey.make(account: "listener", secret: "battery staple", rounds: 1)
+        let foreign = try #require(RemoteKey.make(account: "listener", secret: "battery staple", rounds: 1))
         let client = RemoteChannel(connection: try connection(to: listener, key: foreign))
         client.start()
         for await event in client.events {

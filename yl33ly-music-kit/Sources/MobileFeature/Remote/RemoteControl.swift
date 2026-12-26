@@ -24,7 +24,7 @@ final class RemoteControl {
     @ObservationIgnored private weak var app: AppModel?
     @ObservationIgnored private var watch: Task<Void, Never>?
     @ObservationIgnored private var observed: Observed?
-    @ObservationIgnored private var isForeground = false
+    @ObservationIgnored private var foregroundScenes: Set<UUID> = []
     @ObservationIgnored private var identity: RemoteIdentity?
     @ObservationIgnored private var derived: (identity: RemoteIdentity, key: RemoteKey)?
     @ObservationIgnored private var key: RemoteKey?
@@ -54,10 +54,17 @@ final class RemoteControl {
         apply(Self.read(app))
     }
 
-    func setForeground(_ isForeground: Bool) {
-        guard isForeground != self.isForeground else { return }
-        self.isForeground = isForeground
-        if isForeground { declined = [] }
+    private var isForeground: Bool { !foregroundScenes.isEmpty }
+
+    func setForeground(_ isForeground: Bool, scene: UUID) {
+        let wasForeground = self.isForeground
+        if isForeground {
+            foregroundScenes.insert(scene)
+        } else {
+            foregroundScenes.remove(scene)
+        }
+        guard wasForeground != self.isForeground else { return }
+        if self.isForeground { declined = [] }
         configure()
     }
 
@@ -137,9 +144,9 @@ final class RemoteControl {
         }
     }
 
-    private func key(for identity: RemoteIdentity) async -> RemoteKey {
+    private func key(for identity: RemoteIdentity) async -> RemoteKey? {
         if let derived, derived.identity == identity { return derived.key }
-        let key = await RemoteKey.derive(account: identity.account, secret: identity.secret)
+        guard let key = await RemoteKey.derive(account: identity.account, secret: identity.secret) else { return nil }
         derived = (identity, key)
         return key
     }

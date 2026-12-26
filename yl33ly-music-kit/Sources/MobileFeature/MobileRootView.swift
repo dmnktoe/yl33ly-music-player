@@ -1,4 +1,5 @@
 #if os(iOS)
+import Foundation
 import NowPlayingShare
 import yl33lyMusicCore
 import SwiftUI
@@ -8,6 +9,7 @@ struct MobileRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SettingsKey.syncOnActivate) private var syncOnActivate = true
     @State private var widgetLink: WidgetLink?
+    @State private var sceneID = UUID()
 
     var body: some View {
         Group {
@@ -33,7 +35,7 @@ struct MobileRootView: View {
             widgetLink = WidgetLink(url: url)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            RemoteControl.shared.setForeground(phase != .background)
+            RemoteControl.shared.setForeground(phase != .background, scene: sceneID)
             if phase == .active, app.stage == .launching { Task { await app.start() } }
             if phase == .active, syncOnActivate { app.refreshIfStale() }
             if phase == .background { BackgroundRefresh.schedule() }

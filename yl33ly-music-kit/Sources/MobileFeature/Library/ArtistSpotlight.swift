@@ -45,7 +45,7 @@ struct ArtistSpotlightShelf: View {
         .task(id: leadCoverID) {
             guard let id = leadCoverID,
                   let image = try? await session.covers.image(id: id, size: .large) else {
-                coverAccent = nil
+                if !Task.isCancelled { coverAccent = nil }
                 return
             }
             let accent = await CoverAccent.extract(from: image)

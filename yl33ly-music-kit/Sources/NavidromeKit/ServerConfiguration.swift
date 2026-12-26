@@ -59,6 +59,13 @@ public struct ServerConfiguration: Sendable {
         return components.url
     }
 
+    public var protectsPassword: Bool {
+        if baseURL.scheme?.lowercased() == "https" { return true }
+        guard let host = baseURL.host()?.lowercased() else { return false }
+        guard host.contains(":") else { return Self.isLocalHost(host) }
+        return host == "::1" || ["fe80:", "fc", "fd"].contains { host.hasPrefix($0) }
+    }
+
     private static func isLocalHost(_ hostAndPort: String) -> Bool {
         let host = hostAndPort.split(separator: ":").first.map(String.init) ?? hostAndPort
         if host == "localhost" || host.hasSuffix(".local") || host.hasSuffix(".lan") { return true }
