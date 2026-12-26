@@ -70,6 +70,16 @@ public nonisolated struct AccountList: Hashable, Sendable {
         }
     }
 
+    mutating func replace(_ account: Account, with replacement: Account) {
+        guard accounts.contains(account) else { return }
+        var names = names
+        if let name = names.removeValue(forKey: account), names[replacement] == nil { names[replacement] = name }
+        self = AccountList(
+            accounts: accounts.map { $0 == account ? replacement : $0 },
+            active: active == account ? replacement : active, names: names
+        )
+    }
+
     public mutating func rename(_ account: Account, to name: String) {
         guard accounts.contains(account) else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
