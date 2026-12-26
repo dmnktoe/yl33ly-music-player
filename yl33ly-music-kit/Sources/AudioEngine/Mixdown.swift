@@ -219,7 +219,13 @@ final class Mixdown {
     }
 
     func setNext(_ next: (deck: Deck, transition: Transition)?) {
-        upNext = next
+        guard hasEnded, let next else {
+            upNext = next
+            return
+        }
+        main = Voice(deck: next.deck)
+        needsMark = true
+        hasEnded = false
     }
 
     var pendingNextToken: Int? { upNext?.deck.token }
