@@ -117,7 +117,7 @@ private struct ModeTile: View {
             Image(systemName: systemImage)
                 .font(.system(size: Self.glyph, weight: .semibold))
                 .foregroundStyle(isOn ? AnyShapeStyle(Palette.onAccent) : AnyShapeStyle(.primary))
-                .contentTransition(.symbolEffect(.replace))
+                .symbolReplacement()
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
                 .background(

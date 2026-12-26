@@ -32,10 +32,12 @@ public struct FavoriteSymbol: View {
 }
 
 private struct SymbolReplacement: ViewModifier {
+    let speed: Double
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        content.contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+        content.contentTransition(reduceMotion ? .identity : .symbolEffect(.replace, options: .speed(speed)))
     }
 }
 
@@ -54,6 +56,16 @@ private struct SymbolBounce: ViewModifier {
     }
 }
 
+private struct SymbolRotation: ViewModifier {
+    let isActive: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.symbolEffect(.rotate, options: .repeating, isActive: isActive && !reduceMotion)
+    }
+}
+
 private struct SymbolDrawing: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDrawn = false
@@ -67,8 +79,12 @@ private struct SymbolDrawing: ViewModifier {
 }
 
 extension View {
-    public func symbolReplacement() -> some View {
-        modifier(SymbolReplacement())
+    public func symbolReplacement(speed: Double = 1) -> some View {
+        modifier(SymbolReplacement(speed: speed))
+    }
+
+    public func symbolRotation(isActive: Bool) -> some View {
+        modifier(SymbolRotation(isActive: isActive))
     }
 
     public func symbolBounce(when isOn: Bool) -> some View {

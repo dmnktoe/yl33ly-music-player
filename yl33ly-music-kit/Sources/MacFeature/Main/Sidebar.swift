@@ -517,7 +517,7 @@ private struct SidebarAccountBar: View {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
-                        .symbolEffect(.rotate, options: .repeating, isActive: app.isSynchronizing)
+                        .symbolRotation(isActive: app.isSynchronizing)
                         .frame(width: 20, height: 24)
                         .contentShape(.rect)
                 }

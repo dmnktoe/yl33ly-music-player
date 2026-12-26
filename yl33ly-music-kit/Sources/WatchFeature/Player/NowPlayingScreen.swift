@@ -139,7 +139,7 @@ private struct FavoriteButton: View {
         } label: {
             Image(systemName: item.isStarred ? "heart.fill" : "heart")
                 .foregroundStyle(item.isStarred ? AnyShapeStyle(Palette.favorite) : AnyShapeStyle(.primary))
-                .symbolEffect(.bounce, value: item.isStarred)
+                .symbolBounce(value: item.isStarred)
         }
         .tint(.clear)
         .accessibilityLabel(Text(item.isStarred ? WatchCopy.removeFromFavorites : WatchCopy.addToFavorites))
@@ -205,7 +205,7 @@ private struct PlayButton: View {
                 ring
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: Self.glyph, weight: .bold))
-                    .contentTransition(.symbolEffect(.replace))
+                    .symbolReplacement()
             }
             .frame(width: Self.side, height: Self.side)
             .contentShape(.circle)

@@ -141,7 +141,7 @@ private struct HeaderButton: View {
             Image(systemName: systemImage)
                 .font(.system(size: Self.glyph, weight: .semibold))
                 .foregroundStyle(.white)
-                .contentTransition(.symbolEffect(.replace))
+                .symbolReplacement()
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
                 .background(fill, in: .rect(cornerRadius: Self.radius, style: .continuous))

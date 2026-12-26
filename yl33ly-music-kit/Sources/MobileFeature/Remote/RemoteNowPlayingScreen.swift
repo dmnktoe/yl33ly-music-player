@@ -162,7 +162,7 @@ struct RemoteNowPlayingScreen: View {
             }
             .font(.system(size: Self.playSymbolSize))
             .frame(width: Self.playButtonSide, height: Self.playButtonSide)
-            .contentTransition(.symbolEffect(.replace, options: .speed(Self.playSymbolSpeed)))
+            .symbolReplacement(speed: Self.playSymbolSpeed)
             Spacer()
             Button("Next", systemImage: "forward.fill") { device.send(.next) }
                 .font(.title)

@@ -265,7 +265,7 @@ struct ServerSummaryView: View {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: Self.figureSymbolSize, weight: .semibold))
                         .foregroundStyle(Palette.onAccent)
-                        .symbolEffect(.rotate, isActive: app.isSynchronizing)
+                        .symbolRotation(isActive: app.isSynchronizing)
                         .frame(width: Self.figureBadgeSize, height: Self.figureBadgeSize)
                         .background(Palette.accent.gradient, in: .circle)
                         .accessibilityHidden(true)
