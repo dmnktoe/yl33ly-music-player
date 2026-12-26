@@ -37,8 +37,8 @@ struct GenreArtwork: View {
                 GenrePaint.ground
                 light(paint.dark, at: .topLeading, reach: 0.75, in: proxy.size)
                 light(paint.dark.opacity(0.6), at: .topTrailing, reach: 0.55, in: proxy.size)
-                GenreSymbol(name: style.accent, pose: Self.accentPose, paint: paint, tile: proxy.size)
-                GenreSymbol(name: style.symbol, pose: GenreDrawing(rawValue: style.symbol)?.pose ?? GenrePose(), paint: paint, tile: proxy.size)
+                symbol(style.accent, pose: Self.accentPose, paint: paint, in: proxy.size)
+                symbol(style.symbol, pose: GenreDrawing(rawValue: style.symbol)?.pose ?? GenrePose(), paint: paint, in: proxy.size)
                 light(paint.light.opacity(0.7), at: .bottomTrailing, reach: 0.55, in: proxy.size)
                 light(paint.light.opacity(0.4), at: .bottomLeading, reach: 0.45, in: proxy.size)
                 RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
@@ -46,6 +46,11 @@ struct GenreArtwork: View {
             }
         }
         .drawingGroup()
+    }
+
+    private func symbol(_ name: String, pose: GenrePose, paint: GenrePaint, in size: CGSize) -> some View {
+        GenreSymbol(name: name, pose: pose, paint: paint, side: size.height * pose.share)
+            .position(x: size.width * pose.anchor.x, y: size.height * pose.anchor.y)
     }
 
     private func light(_ color: Color, at corner: UnitPoint, reach: CGFloat, in size: CGSize) -> some View {
@@ -62,11 +67,11 @@ struct GenreArtwork: View {
     private static let rimStrength = 0.45
 }
 
-private struct GenreSymbol: View {
+struct GenreSymbol: View {
     let name: String
     let pose: GenrePose
     let paint: GenrePaint
-    let tile: CGSize
+    let side: CGFloat
 
     private struct Haze {
         let blur: CGFloat
@@ -79,8 +84,6 @@ private struct GenreSymbol: View {
     ]
     private static let canvas: CGFloat = 2.4
 
-    private var side: CGFloat { tile.height * pose.share }
-
     var body: some View {
         ZStack {
             ForEach(Self.hazes.indices, id: \.self) { index in
@@ -91,7 +94,6 @@ private struct GenreSymbol: View {
             }
             glyph.mask { ring(from: nil, to: Self.hazes[2].to) }
         }
-        .position(x: tile.width * pose.anchor.x, y: tile.height * pose.anchor.y)
     }
 
     private var glyph: some View {

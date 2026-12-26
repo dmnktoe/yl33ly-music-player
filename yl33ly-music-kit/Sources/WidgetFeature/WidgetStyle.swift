@@ -91,45 +91,79 @@ struct LogoMark: View {
     let height: CGFloat
 
     var body: some View {
-        LogoGlyph(scale: 1)
-            .frame(width: height * LogoGlyph.aspect, height: height)
-            .accessibilityHidden(true)
+        ZStack {
+            LogoGlyph.back
+                .opacity(Self.backOpacity)
+            LogoGlyph.front
+        }
+        .frame(width: height * LogoGlyph.aspect, height: height)
+        .accessibilityHidden(true)
     }
+
+    private static let backOpacity = 0.55
 }
 
 struct LogoGlyph: Shape {
-    let scale: CGFloat
+    let start: CGPoint
+    let curves: [[CGFloat]]
 
     func path(in rect: CGRect) -> Path {
-        let outline = Self.outline(scale: 1).boundingRect
-        let fit = min(rect.width / outline.width, rect.height / outline.height)
-        let transform = CGAffineTransform(translationX: rect.midX, y: rect.midY)
-            .scaledBy(x: fit, y: fit)
-            .translatedBy(x: -outline.midX, y: -outline.midY)
-        return Self.outline(scale: scale).applying(transform)
-    }
-
-    private static func outline(scale: CGFloat) -> Path {
-        let corners = [top, tip, bottom].map { point in
-            CGPoint(x: centroid.x + (point.x - centroid.x) * scale, y: centroid.y + (point.y - centroid.y) * scale)
-        }
-        let radius = cornerRadius * scale
         var path = Path()
-        path.move(to: CGPoint(x: corners[0].x, y: centroid.y))
-        path.addArc(tangent1End: corners[0], tangent2End: corners[1], radius: radius)
-        path.addArc(tangent1End: corners[1], tangent2End: corners[2], radius: radius)
-        path.addArc(tangent1End: corners[2], tangent2End: corners[0], radius: radius)
+        path.move(to: start)
+        for curve in curves {
+            path.addCurve(
+                to: CGPoint(x: curve[4], y: curve[5]),
+                control1: CGPoint(x: curve[0], y: curve[1]), control2: CGPoint(x: curve[2], y: curve[3])
+            )
+        }
         path.closeSubpath()
-        return path
+        let fit = min(rect.width / Self.extent.width, rect.height / Self.extent.height)
+        return path.applying(
+            CGAffineTransform(translationX: rect.midX, y: rect.midY)
+                .scaledBy(x: fit, y: fit)
+                .translatedBy(x: -Self.extent.midX, y: -Self.extent.midY)
+        )
     }
 
-    static let aspect: CGFloat = 668.2 / 721
+    static let aspect = extent.width / extent.height
 
-    private static let top = CGPoint(x: 192.87, y: 32)
-    private static let tip = CGPoint(x: 1024.3, y: 512)
-    private static let bottom = CGPoint(x: 192.87, y: 992)
-    private static let cornerRadius: CGFloat = 163.2
-    private static let centroid = CGPoint(x: (top.x + tip.x + bottom.x) / 3, y: 512)
+    private static let extent = CGRect(x: 174, y: 220, width: 678, height: 590)
+
+    static let front = LogoGlyph(start: CGPoint(x: 672, y: 809), curves: [
+        [804, 797, 883, 670, 837, 543],
+        [824, 506, 824, 492, 837, 453],
+        [895, 279, 685, 140, 558, 267],
+        [493, 333, 585, 435, 656, 377],
+        [673, 364, 688, 363, 701, 376],
+        [717, 392, 705, 414, 680, 414],
+        [654, 414, 610, 431, 593, 448],
+        [550, 492, 586, 558, 664, 578],
+        [697, 586, 708, 608, 691, 631],
+        [675, 654, 652, 652, 628, 628],
+        [573, 572, 483, 606, 483, 682],
+        [483, 751, 580, 817, 672, 809]
+    ])
+
+    static let back = LogoGlyph(start: CGPoint(x: 385, y: 807), curves: [
+        [415, 803, 441, 792, 466, 775],
+        [482, 765, 482, 764, 477, 759],
+        [422, 689, 455, 586, 539, 569],
+        [539, 569, 545, 568, 545, 568],
+        [545, 568, 543, 561, 543, 561],
+        [538, 544, 530, 526, 518, 508],
+        [497, 474, 493, 456, 498, 419],
+        [513, 313, 434, 221, 328, 221],
+        [251, 221, 175, 279, 175, 336],
+        [175, 407, 265, 437, 308, 381],
+        [322, 362, 348, 362, 358, 381],
+        [365, 395, 355, 408, 332, 415],
+        [237, 443, 220, 535, 304, 565],
+        [323, 572, 339, 576, 357, 577],
+        [390, 579, 405, 598, 393, 623],
+        [382, 648, 357, 653, 333, 635],
+        [262, 582, 168, 657, 207, 737],
+        [231, 785, 316, 819, 385, 807]
+    ])
 }
 
 struct WidgetCover: View {

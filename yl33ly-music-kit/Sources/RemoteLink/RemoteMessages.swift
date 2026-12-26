@@ -177,8 +177,24 @@ public enum RemoteReply: Codable, Sendable, Equatable {
     case failed(RemoteFailure)
 }
 
+public struct RemoteLevels: Codable, Sendable, Equatable {
+    public var bands: [UInt8]
+
+    public init(_ levels: [Float]) {
+        bands = levels.map { UInt8((min(max($0, 0), 1) * 255).rounded()) }
+    }
+
+    public var values: [Float] { bands.map { Float($0) / 255 } }
+
+    public static let interval: Duration = .milliseconds(50)
+    public static let renewal: Duration = .seconds(2)
+    public static let lease: Duration = .seconds(5)
+}
+
 public enum RemoteMessage: Codable, Sendable, Equatable {
     case player(RemotePlayer)
     case request(id: Int, command: RemoteCommand)
     case reply(id: Int, reply: RemoteReply)
+    case followLevels
+    case levels(RemoteLevels)
 }

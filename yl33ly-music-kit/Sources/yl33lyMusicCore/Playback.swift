@@ -68,6 +68,7 @@ public final class Playback {
     private let content: LibraryContent
     private let defaults: UserDefaults
     private let player = AudioPlayer()
+    public var spectrum: SpectrumAnalyzer { player.spectrum }
     private let commands: AsyncStream<@Sendable (AudioPlayer) async -> Void>.Continuation
     #if os(iOS)
     @ObservationIgnored private var remoteFavorite: RemoteFavoriteCommand?

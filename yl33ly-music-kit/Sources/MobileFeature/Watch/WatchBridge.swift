@@ -146,7 +146,7 @@ final class WatchBridge {
         if let station = radio.station {
             let item = WatchNowPlaying(
                 id: WatchNowPlaying.stationItemID(station.id), title: station.name,
-                subtitle: radio.streamTitle ?? String(localized: "Internet Radio"),
+                subtitle: radio.streamTitle ?? (radio.hasFailed ? radio.statusText : String(localized: "Internet Radio")),
                 cover: radio.stationImage == nil ? nil : WatchNowPlaying.stationItemID(station.id), isLive: true
             )
             return WatchPlayer(

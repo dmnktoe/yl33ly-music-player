@@ -97,7 +97,7 @@ struct QueueList: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
             ZStack {
-                QueueRow(track: track, covers: session.covers, isPlaying: playback.isPlaying)
+                QueueRow(track: track, covers: session.covers, isPlaying: playback.isPlaying, levels: playback.spectrum.levels)
                     .id(entryID)
                     .transition(.opacity)
             }
@@ -175,6 +175,7 @@ private struct QueueRow: View {
     let track: TrackRow?
     let covers: CoverArtCache
     var isPlaying: Bool?
+    var levels: () -> [Float]? = { nil }
     var isMovable = false
 
     @State private var isHovered = false
@@ -198,7 +199,7 @@ private struct QueueRow: View {
             .lineLimit(1)
             Spacer(minLength: Spacing.s)
             if let isPlaying {
-                LiveLevelIndicator(isAnimating: isPlaying)
+                LiveLevelIndicator(isAnimating: isPlaying, levels: levels)
                     .foregroundStyle(.secondary)
                     .frame(width: Self.levelSide, height: Self.levelSide)
             }

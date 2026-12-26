@@ -14,6 +14,8 @@ struct PlaylistDetailScreen: View {
     @State private var entries: [Entry] = []
     @State private var editMode = EditMode.inactive
     @State private var coverAccent: CoverAccent?
+    @State private var washes: [Color] = []
+    @State private var filter = TrackFacetFilter()
     @State private var isRenaming = false
     @State private var newName = ""
 
@@ -33,6 +35,7 @@ struct PlaylistDetailScreen: View {
     private var playback: Playback { session.playback }
     private var summary: PlaylistsModel.Summary? { playlists.all.first { $0.id == playlistID } }
     private var isEditable: Bool { summary?.isReadOnly == false && summary?.mix == nil }
+    private var shown: [Entry] { entries.filter { filter.includes($0.row) } }
     private var trackIDs: [String] { playlists.tracks(of: playlistID) }
 
     var body: some View {
@@ -40,12 +43,20 @@ struct PlaylistDetailScreen: View {
             if !entries.isEmpty {
                 Section {
                     header
+                        .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
+                    if !filter.facets.all.isEmpty, !editMode.isEditing {
+                        TrackFacetBar(filter: filter)
+                            .listRowInsets(EdgeInsets())
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
                 }
+                .listSectionSeparator(.hidden)
             }
             Section {
-                if isEditable {
+                if isEditable, filter.selection == nil {
                     rows
                         .onMove { offsets, destination in move(offsets, to: destination) }
                         .onDelete { offsets in remove(offsets) }
@@ -54,12 +65,14 @@ struct PlaylistDetailScreen: View {
                 }
             } footer: {
                 if !entries.isEmpty {
-                    ListFooter(tracks: entries.map(\.row))
+                    ListFooter(tracks: shown.map(\.row))
                 }
             }
             .listSectionSeparator(.hidden, edges: .bottom)
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .refreshable { await app.refreshAndWait() }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -82,6 +95,7 @@ struct PlaylistDetailScreen: View {
         }
         .task(id: Inputs(revision: session.content.revision, trackIDs: trackIDs)) {
             entries = makeEntries()
+            await filter.update(entries.map(\.row), moodTags: session.moodTags)
         }
         .overlay {
             if entries.isEmpty {
@@ -112,7 +126,7 @@ struct PlaylistDetailScreen: View {
 
     private var header: some View {
         VStack(spacing: Spacing.l) {
-            PlaylistArtwork(coverIDs: PlaylistArtwork.coverIDs(of: entries.lazy.map(\.row)), covers: session.covers)
+            PlaylistArtwork(coverIDs: coverIDs, covers: session.covers)
                 .clipShape(.rect(cornerRadius: Radius.artwork))
                 .elevation(.artwork)
                 .frame(maxWidth: Self.artworkWidth)
@@ -141,7 +155,9 @@ struct PlaylistDetailScreen: View {
             )
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, Spacing.s)
+        .padding(.horizontal, SmartListHeroMetrics.margin)
+        .padding(.bottom, Spacing.l)
+        .heroWash(washes)
         .tint(accentColor)
         .animation(Motion.standard, value: coverAccent)
         .task(id: accentCoverID) {
@@ -151,7 +167,25 @@ struct PlaylistDetailScreen: View {
             guard !Task.isCancelled else { return }
             coverAccent = accent
         }
+        .task(id: coverIDs) {
+            let resolved = await loadWashes()
+            guard !Task.isCancelled else { return }
+            washes = resolved
+        }
     }
+
+    private var coverIDs: [String] { PlaylistArtwork.coverIDs(of: entries.lazy.map(\.row)) }
+
+    private func loadWashes() async -> [Color] {
+        let ids = coverIDs.count == Self.mosaicCovers ? coverIDs : Array(coverIDs.prefix(1))
+        var images: [CGImage] = []
+        for id in ids {
+            if let image = try? await session.covers.image(id: id, size: ids.count > 1 ? .grid : .large) { images.append(image) }
+        }
+        return await CoverAccent.washes(from: images)
+    }
+
+    private static let mosaicCovers = 4
 
     private var accentCoverID: String? { entries.lazy.compactMap(\.row.coverArt).first }
 
@@ -164,9 +198,10 @@ struct PlaylistDetailScreen: View {
     }
 
     private var details: String {
-        let seconds = entries.reduce(0) { $0 + $1.row.duration }
+        let shown = shown
+        let seconds = shown.reduce(0) { $0 + $1.row.duration }
         var parts = [
-            Formats.count(entries.count, one: String(localized: "song"), many: String(localized: "songs")),
+            Formats.count(shown.count, one: String(localized: "song"), many: String(localized: "songs")),
             Formats.totalDuration(seconds: seconds),
         ]
         if let mix = summary?.mix { parts.append(mix.freshness()) }
@@ -202,26 +237,28 @@ struct PlaylistDetailScreen: View {
     }
 
     private func setEditing(_ isEditing: Bool) {
+        if isEditing { filter.selection = nil }
         withAnimation { editMode = isEditing ? .active : .inactive }
     }
 
     private var rows: some DynamicViewContent {
-        ForEach(entries) { entry in
+        ForEach(shown) { entry in
             Button {
                 play(from: entry)
             } label: {
                 TrackRowView(track: entry.row, session: session)
             }
             .buttonStyle(.plain)
-            .contextMenu { TrackMenu(track: entry.row, session: session) }
+            .trackActions(entry.row, session: session, remove: isEditable ? { remove(entry) } : nil)
+            .listRowBackground(Color.clear)
         }
     }
 
-    private var shownTrackIDs: [String] { entries.map { $0.row.id } }
+    private var shownTrackIDs: [String] { shown.map { $0.row.id } }
 
     private var downloadButton: some View {
         KeepOfflineButton(
-            isKept: session.downloads.isKept(playlist: playlistID), trackIDs: shownTrackIDs, downloads: session.downloads
+            isKept: session.downloads.isKept(playlist: playlistID), trackIDs: entries.map { $0.row.id }, downloads: session.downloads
         ) { kept in
             session.downloads.setKept(kept, playlist: playlistID)
         }
@@ -245,7 +282,7 @@ struct PlaylistDetailScreen: View {
     }
 
     private func play(from entry: Entry) {
-        let index = entries.firstIndex { $0.position == entry.position }
+        let index = shown.firstIndex { $0.position == entry.position }
         playback.play(trackIDs: shownTrackIDs, startAt: index)
     }
 
@@ -254,6 +291,10 @@ struct PlaylistDetailScreen: View {
         let target = destination < entries.count ? entries[destination].position : ids.count
         let reordered = PlaylistOrder.moving(offsets.map { entries[$0].position }, before: target, in: ids)
         playlists.setTracks(reordered, for: playlistID)
+    }
+
+    private func remove(_ entry: Entry) {
+        playlists.setTracks(PlaylistOrder.removing([entry.position], from: trackIDs), for: playlistID)
     }
 
     private func remove(_ offsets: IndexSet) {

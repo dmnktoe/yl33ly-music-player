@@ -2647,6 +2647,9 @@
         }
       }
     },
+    "Chill" : {
+
+    },
     "Collapsed" : {
       "localizations" : {
         "de" : {
@@ -3241,6 +3244,9 @@
         }
       }
     },
+    "Energetic" : {
+
+    },
     "Everything else in yl33ly Music works without these services. Turning one off stops its requests right away." : {
       "localizations" : {
         "de" : {
@@ -3417,6 +3423,9 @@
         }
       }
     },
+    "Focus" : {
+
+    },
     "Glass Disc" : {
       "localizations" : {
         "de" : {
@@ -3482,6 +3491,9 @@
           }
         }
       }
+    },
+    "Happy" : {
+
     },
     "Hide Playlist Header" : {
       "localizations" : {
@@ -3838,6 +3850,9 @@
         }
       }
     },
+    "Load Moods for Filters" : {
+
+    },
     "Local library" : {
       "localizations" : {
         "de" : {
@@ -3904,6 +3919,9 @@
         }
       }
     },
+    "Melancholic" : {
+
+    },
     "Menu Bar Icon" : {
       "localizations" : {
         "de" : {
@@ -3969,6 +3987,9 @@
           }
         }
       }
+    },
+    "Moods" : {
+
     },
     "More Links" : {
       "localizations" : {
@@ -4145,6 +4166,9 @@
           }
         }
       }
+    },
+    "Needs ListenBrainz. Adds moods to the filters in playlists and favorites. Sends the MusicBrainz IDs of the songs in the playlists you open and in your favorites to listenbrainz.org. Without it, the filters use the tags of your files." : {
+
     },
     "Needs ListenBrainz. Artist pages show similar artists even without the suggestions on Home." : {
       "localizations" : {
@@ -4475,6 +4499,9 @@
           }
         }
       }
+    },
+    "Party" : {
+
     },
     "Period" : {
       "localizations" : {
@@ -4871,6 +4898,9 @@
           }
         }
       }
+    },
+    "Romantic" : {
+
     },
     "Search Artists" : {
       "localizations" : {
