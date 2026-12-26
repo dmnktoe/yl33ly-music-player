@@ -393,14 +393,12 @@ private struct PlaylistGridCard<Actions: View>: View {
         Menu {
             actions
         } label: {
-            VStack(alignment: .leading, spacing: Spacing.s) {
+            Tile(showsCaption: showsTitles) {
                 PlaylistArtwork(coverIDs: coverIDs, covers: covers)
-                    .clipShape(.rect(cornerRadius: PlaylistMetric.cardRadius, style: .continuous))
-                    .elevation(.tile)
-                if showsTitles {
-                    PlaylistCaption(name: name, detail: detail, isReadOnly: isReadOnly, isKept: isKept)
-                        .font(.subheadline.weight(.semibold))
-                }
+                    .tileCover()
+            } caption: {
+                PlaylistCaption(name: name, detail: detail, isReadOnly: isReadOnly, isKept: isKept)
+                    .font(CardFont.title)
             }
             .contentShape(.rect)
         } primaryAction: {
@@ -448,7 +446,7 @@ private struct PlaylistListRow: View {
         HStack(spacing: Spacing.m) {
             PlaylistArtwork(coverIDs: coverIDs, covers: covers, isThumbnail: true)
                 .frame(width: PlaylistMetric.rowArtwork, height: PlaylistMetric.rowArtwork)
-                .clipShape(.rect(cornerRadius: PlaylistMetric.rowRadius, style: .continuous))
+                .clipShape(.rect(cornerRadius: Radius.thumbnail, style: .continuous))
                 .elevation(.tile)
             PlaylistCaption(name: name, detail: detail, isReadOnly: isReadOnly, isKept: isKept)
         }
@@ -463,7 +461,7 @@ private struct PlaylistCaption: View {
     let isKept: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
+        VStack(alignment: .leading, spacing: TileMetric.lineGap) {
             Text(name)
                 .foregroundStyle(.primary)
             HStack(spacing: Spacing.xs) {
@@ -477,7 +475,7 @@ private struct PlaylistCaption: View {
                 }
                 Text(detail)
             }
-            .font(.footnote)
+            .font(CardFont.detail)
             .foregroundStyle(.secondary)
         }
         .lineLimit(1)
@@ -521,19 +519,16 @@ private struct SmartPlaylistCard: View {
         }
         .padding(Spacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: PlaylistMetric.smartRadius, style: .continuous))
-        .contentShape(.rect(cornerRadius: PlaylistMetric.smartRadius, style: .continuous))
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: Radius.artwork, style: .continuous))
+        .contentShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 }
 
 private enum PlaylistMetric {
-    static let cardRadius: CGFloat = 14
     static let rowArtwork: CGFloat = 56
-    static let rowRadius: CGFloat = 10
     static let smartIcon: CGFloat = 40
-    static let smartRadius: CGFloat = 20
     static let playButton: CGFloat = 36
 }
 #endif

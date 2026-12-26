@@ -8,12 +8,15 @@ import Tokens
 struct RadioView: View {
     let session: AppModel.Session
 
+    @AppStorage(SettingsKey.albumGridCoverSize) private var coverSize = CoverSizes.gridStandard
+    @State private var width: CGFloat = 0
+
     private var radio: RadioPlayer { session.radio }
 
     var body: some View {
         VStack(spacing: 0) {
             stationGrid
-            StatusBar(text: status)
+            StatusBar(text: status, tools: .albumGrid)
         }
         .task {
             if !radio.hasLoadedStations { await radio.loadStations() }
@@ -25,7 +28,7 @@ struct RadioView: View {
             VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
                 PageHeadline(title: String(localized: "Radio"))
                 if !radio.stations.isEmpty {
-                    LazyVGrid(columns: Self.columns, alignment: .leading, spacing: Spacing.xl) {
+                    LazyVGrid(columns: columns, alignment: .leading, spacing: CoverGrid.spacing) {
                         ForEach(radio.stations) { station in
                             RadioStationTile(station: station, radio: radio)
                         }
@@ -33,7 +36,10 @@ struct RadioView: View {
                 }
             }
             .padding(PageHeadline.pageInset)
+            .animation(.snappy(duration: 0.34), value: coverSize)
+            .opacity(width > 0 ? 1 : 0)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .overlay { placeholder }
     }
 
@@ -43,9 +49,7 @@ struct RadioView: View {
         return count == 1 ? String(localized: "1 station") : String(localized: "\(count.formatted()) stations")
     }
 
-    private static let columns = [
-        GridItem(.adaptive(minimum: CoverMetric.tileMinimum, maximum: CoverMetric.tileMaximum), spacing: Spacing.xl, alignment: .top)
-    ]
+    private var columns: [GridItem] { CoverGrid.columns(width: width, coverSize: coverSize) }
 
     @ViewBuilder
     private var placeholder: some View {
@@ -84,9 +88,9 @@ private struct RadioStationTile: View {
     private var isCurrent: Bool { radio.station?.id == station.id }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+        Tile {
             StationArtworkImage(name: station.name, image: icon)
-                .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
+                .tileCover()
                 .overlay(alignment: .bottomLeading) {
                     if isCurrent {
                         LiveLevelIndicator(isAnimating: radio.status == .playing, levels: radio.spectrum.levels)
@@ -110,18 +114,11 @@ private struct RadioStationTile: View {
                         .transition(.scale(scale: Self.buttonScale).combined(with: .opacity))
                     }
                 }
-                .elevation(.tile)
                 .animation(Motion.quick, value: isCurrent)
                 .animation(Motion.quick, value: isHovered)
                 .onHover { isHovered = $0 }
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(station.name)
-                    .font(CardFont.title)
-                Text(detail)
-                    .font(CardFont.detail)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
+        } caption: {
+            TileCaption(title: station.name, detail: detail)
         }
         .contentShape(.rect)
         .onTapGesture(perform: toggle)

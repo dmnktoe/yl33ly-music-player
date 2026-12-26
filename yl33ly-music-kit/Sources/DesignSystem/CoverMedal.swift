@@ -81,21 +81,19 @@ public struct ArtistChip: View {
     }
 
     public var body: some View {
-        VStack(spacing: Spacing.s) {
+        Tile(alignment: .center) {
             ArtistImage(id: coverID, size: .grid, covers: covers)
                 .frame(width: side, height: side)
                 .elevation(.tile)
-            VStack(spacing: 1) {
-                Text(verbatim: name)
-                    .underline(isHovered)
-                    .font(CardFont.title)
-                    .foregroundStyle(.primary)
-                Text(verbatim: detail)
-                    .font(CardFont.detail)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
-            .lineLimit(1)
+        } caption: {
+            Text(verbatim: name)
+                .underline(isHovered)
+                .font(CardFont.title)
+                .foregroundStyle(.primary)
+            Text(verbatim: detail)
+                .font(CardFont.detail)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
         }
         .frame(width: side + Spacing.m)
         .contentShape(.rect)

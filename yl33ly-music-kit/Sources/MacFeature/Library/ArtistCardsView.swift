@@ -17,15 +17,9 @@ struct ArtistCardsView: View {
     @State private var width: CGFloat = 0
     @State private var rowMeasure = GridRowMeasure()
 
-    private static let spacing = Spacing.xl
-    private static let margin = Spacing.xl
-
     private var content: LibraryContent { session.content }
 
-    private var columns: [GridItem] {
-        let count = max(1, Int((width - Self.margin * 2 + Self.spacing) / (coverSize + Self.spacing)))
-        return Array(repeating: GridItem(.flexible(minimum: 40), spacing: Self.spacing, alignment: .top), count: count)
-    }
+    private var columns: [GridItem] { CoverGrid.columns(width: width, coverSize: coverSize) }
 
     var body: some View {
         Group {
@@ -35,7 +29,7 @@ struct ArtistCardsView: View {
                 LibraryScrollView {
                     VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
                         PageHeadline(title: String(localized: "Artists"))
-                        LazyVGrid(columns: columns, spacing: Self.spacing) {
+                        LazyVGrid(columns: columns, spacing: CoverGrid.spacing) {
                             ForEach(artists) { artist in
                                 ArtistCard(
                                     name: artist.name.isEmpty ? String(localized: "Unknown Artist") : artist.name,
@@ -51,7 +45,7 @@ struct ArtistCardsView: View {
                     }
                     .remembersFirstItem(
                         in: scrollMemory,
-                        layout: .grid(columns: width > 0 ? columns.count : 0, spacing: Self.spacing, row: rowMeasure),
+                        layout: .grid(columns: width > 0 ? columns.count : 0, spacing: CoverGrid.spacing, row: rowMeasure),
                         ids: artists.map(\.id)
                     )
                     .padding(PageHeadline.pageInset)
@@ -113,7 +107,7 @@ struct ArtistCard: View {
 
     var body: some View {
         Button(action: open) {
-            VStack(spacing: Spacing.s) {
+            Tile(alignment: .center) {
                 ArtistImage(id: coverID, size: .grid, covers: covers)
                     .elevation(.tile)
                     .overlay(alignment: .bottomTrailing) {
@@ -124,17 +118,15 @@ struct ArtistCard: View {
                                 .help(Text("Play \(name)"))
                         }
                     }
-                VStack(spacing: Spacing.xxs) {
-                    Button(action: open) {
-                        Text(verbatim: name)
-                    }
-                    .buttonStyle(.plainLink)
-                    .font(AlbumNameLinks.titleFont)
-                    Text(albums)
-                        .font(AlbumNameLinks.artistFont)
-                        .foregroundStyle(.secondary)
+            } caption: {
+                Button(action: open) {
+                    Text(verbatim: name)
                 }
-                .lineLimit(1)
+                .buttonStyle(.plainLink)
+                .font(CardFont.title)
+                Text(albums)
+                    .font(CardFont.detail)
+                    .foregroundStyle(.secondary)
             }
             .contentShape(.rect)
         }

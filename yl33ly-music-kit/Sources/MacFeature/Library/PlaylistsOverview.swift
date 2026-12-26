@@ -10,28 +10,30 @@ struct PlaylistsOverview: View {
     let smartLists: SmartLists
     let layout: MainWindowLayout
 
+    @AppStorage(SettingsKey.albumGridCoverSize) private var coverSize = CoverSizes.gridStandard
+    @State private var width: CGFloat = 0
+
     private var playlists: PlaylistsModel { session.playlists }
 
     var body: some View {
         LibraryScrollView {
             VStack(alignment: .leading, spacing: Spacing.xxl) {
-                Text("Playlists")
-                    .font(.largeTitle.weight(.bold))
-                    .accessibilityAddTraits(.isHeader)
+                PageHeadline(title: String(localized: "Playlists"))
                 smartSection
                 playlistSection
                 if playlists.showsMixShelf {
                     MadeForYouShelf(
-                        session: session, columnCount: layout.homeColumns.mixes, titleFont: Self.sectionFont,
-                        includesChosen: false
+                        session: session, columnCount: layout.homeColumns.mixes, includesChosen: false
                     )
                 }
             }
-            .padding(.horizontal, Spacing.xl)
-            .padding(.vertical, Spacing.xl)
+            .padding(PageHeadline.pageInset)
+            .animation(.snappy(duration: 0.34), value: coverSize)
+            .opacity(width > 0 ? 1 : 0)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            StatusBar(text: status)
+            StatusBar(text: status, tools: .albumGrid)
         }
     }
 
@@ -46,13 +48,13 @@ struct PlaylistsOverview: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Smart Playlists")
-                    .font(Self.sectionFont)
+                    .font(CardFont.heading)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Spacing.m)
                 Button("New Smart Playlist…", systemImage: "plus") { session.smartPlaylists.createNew() }
                     .buttonStyle(.accentLink)
             }
-            LazyVGrid(columns: Self.smartColumns, alignment: .leading, spacing: Spacing.m) {
+            LazyVGrid(columns: SmartPlaylistCard.columns, alignment: .leading, spacing: Spacing.m) {
                 ForEach(SmartList.allCases) { list in
                     Button {
                         playlists.selection = .smart(list)
@@ -98,9 +100,9 @@ struct PlaylistsOverview: View {
         } else {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 Text("Your Playlists")
-                    .font(Self.sectionFont)
+                    .font(CardFont.heading)
                     .accessibilityAddTraits(.isHeader)
-                LazyVGrid(columns: Self.cardColumns, alignment: .leading, spacing: Spacing.xl) {
+                LazyVGrid(columns: CoverGrid.columns(width: width, coverSize: coverSize), alignment: .leading, spacing: CoverGrid.spacing) {
                     ForEach(playlists.regular) { playlist in
                         card(playlist)
                     }
@@ -132,14 +134,6 @@ struct PlaylistsOverview: View {
     private func songCount(_ count: Int) -> String {
         Formats.count(count, one: String(localized: "song"), many: String(localized: "songs"))
     }
-
-    private static let sectionFont = Font.title3.weight(.semibold)
-    private static let cardColumns = [
-        GridItem(.adaptive(minimum: CoverMetric.tileMinimum, maximum: CoverMetric.tileMaximum), spacing: Spacing.xl, alignment: .top)
-    ]
-    private static let smartColumns = [
-        GridItem(.adaptive(minimum: 240, maximum: 320), spacing: Spacing.m, alignment: .top)
-    ]
 }
 
 struct PlaylistCard: View {
@@ -155,10 +149,9 @@ struct PlaylistCard: View {
     @State private var isHovering = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
+        Tile {
             PlaylistArtwork(coverIDs: coverIDs, covers: covers)
-                .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
-                .elevation(.tile)
+                .tileCover()
                 .overlay(alignment: .bottomTrailing) {
                     if let play, isHovering {
                         CoverPlayButton(String(localized: "Play \(name)"), action: play)
@@ -168,27 +161,25 @@ struct PlaylistCard: View {
                         .transition(.opacity.combined(with: .scale(scale: 0.8)))
                     }
                 }
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Button(action: open) {
-                    Text(name)
-                }
-                .buttonStyle(.plainLink)
-                .font(AlbumNameLinks.titleFont)
-                HStack(spacing: Spacing.xs) {
-                    if isKept {
-                        Image(systemName: "arrow.down.circle.fill")
-                            .accessibilityLabel(Text("Downloaded"))
-                    }
-                    if isReadOnly {
-                        Image(systemName: "gearshape.fill")
-                            .accessibilityHidden(true)
-                    }
-                    Text(detail)
-                }
-                .font(AlbumNameLinks.artistFont)
-                .foregroundStyle(.secondary)
+        } caption: {
+            Button(action: open) {
+                Text(name)
             }
-            .lineLimit(1)
+            .buttonStyle(.plainLink)
+            .font(CardFont.title)
+            HStack(spacing: Spacing.xs) {
+                if isKept {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .accessibilityLabel(Text("Downloaded"))
+                }
+                if isReadOnly {
+                    Image(systemName: "gearshape.fill")
+                        .accessibilityHidden(true)
+                }
+                Text(detail)
+            }
+            .font(CardFont.detail)
+            .foregroundStyle(.secondary)
         }
         .contentShape(.rect)
         .onTapGesture(perform: open)
@@ -204,6 +195,10 @@ struct PlaylistCard: View {
 }
 
 struct SmartPlaylistCard: View {
+    static let columns = [
+        GridItem(.adaptive(minimum: 220, maximum: 320), spacing: Spacing.m, alignment: .top)
+    ]
+
     let title: String
     let detail: String
     let systemImage: String

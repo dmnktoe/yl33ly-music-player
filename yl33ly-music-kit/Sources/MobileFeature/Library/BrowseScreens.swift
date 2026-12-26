@@ -148,16 +148,14 @@ private struct ArtistGridCell: View {
     @Environment(\.showsTileTitles) private var showsTitles
 
     var body: some View {
-        VStack(spacing: Spacing.s) {
+        Tile(alignment: .center, showsCaption: showsTitles) {
             ArtistImage(id: coverID, size: .grid, covers: covers)
                 .aspectRatio(1, contentMode: .fit)
                 .elevation(.tile)
-            if showsTitles {
-                Text(verbatim: name)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-            }
+        } caption: {
+            Text(verbatim: name)
+                .font(CardFont.title)
+                .foregroundStyle(.primary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: name), isEnabled: !showsTitles)

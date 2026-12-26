@@ -516,7 +516,7 @@ struct ArtistPageView: View {
         VStack(alignment: .leading, spacing: Spacing.xxl) {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 Text("Most Played")
-                    .font(.title3.weight(.semibold))
+                    .font(CardFont.heading)
                 LazyVGrid(columns: Self.topColumns, alignment: .leading, spacing: Spacing.xs) {
                     ForEach(0..<Self.skeletonTopSongs, id: \.self) { index in
                         ArtistTrackSkeleton(index: index)
@@ -526,7 +526,7 @@ struct ArtistPageView: View {
             }
             VStack(alignment: .leading, spacing: Spacing.m) {
                 Text("Albums")
-                    .font(.title3.weight(.semibold))
+                    .font(CardFont.heading)
                 LazyVGrid(columns: Self.columns, alignment: .leading, spacing: Spacing.xl) {
                     ForEach(0..<skeletonColumns(width: width) * Self.skeletonAlbumRows, id: \.self) { index in
                         ArtistTileSkeleton(index: index)
@@ -551,7 +551,7 @@ struct ArtistPageView: View {
     private func albumGrid(_ title: Text, _ albums: [AlbumRow], showsYear: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             title
-                .font(.title3.weight(.semibold))
+                .font(CardFont.heading)
             LazyVGrid(columns: Self.columns, alignment: .leading, spacing: Spacing.xl) {
                 ForEach(albums) { album in
                     AlbumTileButton(
@@ -607,22 +607,22 @@ struct ArtistPageView: View {
     private var similarShelf: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text("Similar Artists")
-                .font(.title3.weight(.semibold))
+                .font(CardFont.heading)
             HStack(alignment: .top, spacing: Spacing.xl) {
                 ForEach(related.known) { artist in
                     Button {
                         pages.open(.artist(artist.id))
                     } label: {
-                        VStack(spacing: Spacing.s) {
+                        Tile(alignment: .center) {
                             ArtistImage(
                                 id: session.content.artistCovers.coverArt(artistKey: artist.id),
                                 size: .grid, covers: session.covers
                             )
                             .frame(width: Self.similarSide, height: Self.similarSide)
                             .elevation(.tile)
+                        } caption: {
                             Text(verbatim: artist.name)
-                                .font(.callout.weight(.medium))
-                                .lineLimit(1)
+                                .font(CardFont.title)
                                 .frame(width: Self.similarSide)
                         }
                         .contentShape(.rect)
@@ -832,18 +832,13 @@ private struct ArtistTileSkeleton: View {
     let index: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
+        Tile {
             RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                 .fill(.quaternary)
                 .aspectRatio(1, contentMode: .fit)
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: Self.titles[index % Self.titles.count])
-                    .font(AlbumNameLinks.titleFont)
-                Text(verbatim: Self.subtitles[index % Self.subtitles.count])
-                    .font(AlbumNameLinks.artistFont)
-            }
-            .lineLimit(1)
-            .redacted(reason: .placeholder)
+        } caption: {
+            TileCaption(title: Self.titles[index % Self.titles.count], detail: Self.subtitles[index % Self.subtitles.count])
+                .redacted(reason: .placeholder)
         }
     }
 

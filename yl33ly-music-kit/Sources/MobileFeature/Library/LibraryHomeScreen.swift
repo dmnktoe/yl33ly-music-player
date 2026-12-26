@@ -724,18 +724,11 @@ private struct TilePlaceholder: View {
     let covers: CoverArtCache
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+        Tile {
             CoverView(id: nil, size: .grid, covers: covers)
-                .clipShape(.rect(cornerRadius: Radius.tile))
-                .elevation(.tile)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: title)
-                    .font(CardFont.title)
-                Text(verbatim: detail)
-                    .font(CardFont.detail)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
+                .tileCover()
+        } caption: {
+            TileCaption(title: title, detail: detail)
         }
         .accessibilityHidden(true)
     }
@@ -817,21 +810,13 @@ private struct PinnedTile: View {
     let covers: CoverArtCache
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+        Tile {
             CoverView(id: coverID, size: .grid, covers: covers)
-                .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
-                .elevation(.tile)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(CardFont.title)
-                    .foregroundStyle(.primary)
-                Text(artist)
-                    .font(CardFont.detail)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
+                .tileCover()
+        } caption: {
+            TileCaption(title: title, detail: artist)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -1014,18 +999,11 @@ private struct PlaylistCard: View {
     let covers: CoverArtCache
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+        Tile {
             PlaylistArtwork(coverIDs: coverIDs, covers: covers)
-                .clipShape(.rect(cornerRadius: Radius.tile))
-                .elevation(.tile)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name)
-                    .font(CardFont.title)
-                Text(detail)
-                    .font(CardFont.detail)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
+                .tileCover()
+        } caption: {
+            TileCaption(title: name, detail: detail)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)

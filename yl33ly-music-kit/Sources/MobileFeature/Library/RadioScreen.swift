@@ -12,7 +12,7 @@ struct RadioScreen: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private var radio: RadioPlayer { session.radio }
-    private var columnCount: Int { sizeClass == .regular || verticalSizeClass == .compact ? 5 : 3 }
+    private var columnCount: Int { sizeClass == .regular || verticalSizeClass == .compact ? 5 : 2 }
 
     var body: some View {
         ScrollView {
@@ -39,7 +39,7 @@ struct RadioScreen: View {
                 .font(.title2.weight(.semibold))
                 .tracking(-0.4)
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.l) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xl) {
                 ForEach(radio.stations) { station in
                     RadioStationTile(station: station, radio: radio)
                 }
@@ -48,7 +48,7 @@ struct RadioScreen: View {
     }
 
     private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: Spacing.m, alignment: .top), count: columnCount)
+        Array(repeating: GridItem(.flexible(), spacing: Spacing.l, alignment: .top), count: columnCount)
     }
 
     @ViewBuilder
@@ -118,9 +118,9 @@ private struct RadioStationTile: View {
     }
 
     private var label: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+        Tile {
             StationArtwork(station: station)
-                .clipShape(.rect(cornerRadius: Radius.tile))
+                .tileCover()
                 .overlay(alignment: .bottomTrailing) {
                     if isCurrent {
                         RadioActivity(radio: radio)
@@ -132,16 +132,9 @@ private struct RadioStationTile: View {
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
-                .elevation(.tile)
                 .animation(Motion.quick, value: isCurrent)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(station.name)
-                    .font(.subheadline.weight(.medium))
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
+        } caption: {
+            TileCaption(title: station.name, detail: detail)
         }
         .contentShape(.rect)
     }

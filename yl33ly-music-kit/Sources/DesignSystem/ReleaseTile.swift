@@ -20,10 +20,9 @@ public struct ReleaseTile: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+        Tile {
             CoverView(id: coverID, size: .grid, covers: covers)
-                .clipShape(.rect(cornerRadius: Radius.tile))
-                .elevation(.tile)
+                .tileCover()
                 .overlay(alignment: .topLeading) {
                     if let badge {
                         Text(verbatim: badge)
@@ -34,17 +33,11 @@ public struct ReleaseTile: View {
                             .padding(Spacing.s)
                     }
                 }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: title)
-                    .font(CardFont.title)
-                Group {
-                    Text(verbatim: artist)
-                    Text(verbatim: detail)
-                }
+        } caption: {
+            TileCaption(title: title, detail: artist)
+            Text(verbatim: detail)
                 .font(CardFont.detail)
                 .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)

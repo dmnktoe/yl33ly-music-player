@@ -366,9 +366,10 @@ struct AlbumPageView: View {
             .listRowSeparator(.hidden)
         } header: {
             Text("More by \(artistName)")
-                .font(.title3.weight(.semibold))
+                .font(CardFont.heading)
                 .foregroundStyle(.primary)
                 .padding(.top, Spacing.l)
+                .padding(.leading, Spacing.xs)
         }
     }
 

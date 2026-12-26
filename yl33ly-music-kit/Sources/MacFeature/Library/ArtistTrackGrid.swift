@@ -17,7 +17,7 @@ struct ArtistTrackGrid: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             if let title {
                 title
-                    .font(.title3.weight(.semibold))
+                    .font(CardFont.heading)
             }
             if showsPlayCount {
                 let split = (tracks.count + 1) / 2
