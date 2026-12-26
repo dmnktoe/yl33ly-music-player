@@ -22,6 +22,7 @@ final class RemoteHost {
     private final class Controller {
         let channel: RemoteChannel
         var isReady = false
+        var levelsEnd: ContinuousClock.Instant?
         var task: Task<Void, Never>?
 
         init(channel: RemoteChannel) {
@@ -43,6 +44,7 @@ final class RemoteHost {
     @ObservationIgnored private var listener: RemoteListener?
     @ObservationIgnored private var controllers: [Int: Controller] = [:]
     @ObservationIgnored private var lastControllerID = 0
+    @ObservationIgnored private var levels: Task<Void, Never>?
 
     func start(app: AppModel) {
         guard self.app !== app else { return }
@@ -191,6 +193,9 @@ final class RemoteHost {
                     channel.send(.player(current()))
                 case .message(.request(let requestID, let command)):
                     channel.send(.reply(id: requestID, reply: reply(to: command)))
+                case .message(.followLevels):
+                    controller.levelsEnd = .now + RemoteLevels.lease
+                    sendLevels()
                 case .message, .closed:
                     break
                 }
@@ -222,6 +227,31 @@ final class RemoteHost {
         for controller in controllers.values where controller.isReady {
             controller.channel.send(.player(player))
         }
+    }
+
+    private func sendLevels() {
+        guard levels == nil else { return }
+        levels = Task { [weak self] in
+            while let self, sendCurrentLevels() {
+                try? await Task.sleep(for: RemoteLevels.interval)
+            }
+            self?.levels = nil
+        }
+    }
+
+    private func sendCurrentLevels() -> Bool {
+        let now = ContinuousClock.now
+        let followers = controllers.values.filter { controller in
+            controller.isReady && controller.levelsEnd.map { $0 > now } == true
+        }
+        guard !followers.isEmpty else { return false }
+        guard let session = app?.session else { return true }
+        let spectrum = session.radio.isActive ? session.radio.spectrum : session.playback.spectrum
+        if let current = spectrum.levels() {
+            let message = RemoteMessage.levels(RemoteLevels(current))
+            for follower in followers { follower.channel.send(message) }
+        }
+        return true
     }
 
     // MARK: - Requests

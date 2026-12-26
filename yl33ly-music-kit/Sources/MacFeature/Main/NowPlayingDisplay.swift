@@ -416,7 +416,7 @@ private struct TrackDisplay: View {
         } accessory: {
             HStack(spacing: 0) {
                 if showsLevel {
-                    LiveLevelIndicator(isAnimating: playback.isPlaying && motion && !isLoading)
+                    LiveLevelIndicator(isAnimating: playback.isPlaying && motion && !isLoading, levels: playback.spectrum.levels)
                         .frame(width: Self.levelWidth, height: Self.levelHeight)
                         .opacity(isLoading ? 0 : 1)
                         .animation(motion ? Motion.standard : nil, value: isLoading)
@@ -531,7 +531,7 @@ private struct RadioDisplay: View {
                         .contentTransition(.opacity)
                         .animation(Motion.standard, value: radio.streamTitle)
                 }
-                LiveTrack(status: radio.status, statusText: radio.statusText, isLoading: isLoading)
+                LiveTrack(status: radio.status, statusText: radio.statusText, isLoading: isLoading, levels: radio.spectrum.levels)
                     .frame(height: Self.liveHeight)
             }
         } accessory: {
@@ -556,6 +556,7 @@ struct LiveTrack: View {
     let status: RadioPlayer.Status
     let statusText: String
     let isLoading: Bool
+    let levels: () -> [Float]?
 
     @Environment(\.appearsActive) private var appearsActive
 
@@ -567,7 +568,7 @@ struct LiveTrack: View {
     var body: some View {
         let isLive = status == .playing
         HStack(spacing: 0) {
-            LiveLevelIndicator(isAnimating: isLive && appearsActive)
+            LiveLevelIndicator(isAnimating: isLive && appearsActive, levels: levels)
                 .frame(width: Self.levelWidth, height: Self.levelHeight)
                 .frame(width: NowPlayingDisplay.timeWidth, alignment: .leading)
             Capsule()

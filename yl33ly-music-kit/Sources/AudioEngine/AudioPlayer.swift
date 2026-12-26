@@ -55,6 +55,7 @@ public actor AudioPlayer {
     }
 
     public nonisolated let events: AsyncStream<Event>
+    public nonisolated let spectrum = SpectrumAnalyzer()
 
     private let continuation: AsyncStream<Event>.Continuation
     private let session: URLSession
@@ -236,7 +237,7 @@ public actor AudioPlayer {
 
     public func setMetering(_ enabled: Bool) {
         meter = enabled ? Meter() : nil
-        installMeterTap()
+        installTap()
     }
 
     public func snapshot() -> Snapshot {
@@ -432,7 +433,7 @@ public actor AudioPlayer {
         streamFormat = format
         engine.mainMixerNode.outputVolume = volume
         equalizer.apply(to: equalizerUnit)
-        installMeterTap()
+        installTap()
         feeder.configure { $0 = Mixdown(format: format) }
         return true
     }
@@ -477,11 +478,13 @@ public actor AudioPlayer {
         continuation.yield(.changed)
     }
 
-    private func installMeterTap() {
+    private func installTap() {
         equalizerUnit.removeTap(onBus: 0)
-        guard let meter, let format = streamFormat else { return }
-        try? equalizerUnit.installAudioTap(onBus: 0, bufferSize: AVAudioFrameCount(format.sampleRate / 5), format: nil) { buffer, _ in
-            meter.record(buffer)
+        guard let format = streamFormat else { return }
+        let (meter, spectrum, sampleRate) = (meter, spectrum, format.sampleRate)
+        try? equalizerUnit.installAudioTap(onBus: 0, bufferSize: AVAudioFrameCount(sampleRate / 10), format: nil) { buffer, _ in
+            meter?.record(buffer)
+            spectrum.record(buffer, sampleRate: sampleRate)
         }
     }
 }
@@ -495,6 +498,18 @@ private final class ObserverToken: @unchecked Sendable {
 }
 
 // MARK: - Level
+
+private extension SpectrumAnalyzer {
+    func record(_ buffer: AVReadOnlyAudioPCMBuffer, sampleRate: Double) {
+        guard isWatched(), case .float(let left) = buffer.channelData(0), case .float(let right) = buffer.channelData(1) else { return }
+        var mono: [Float] = []
+        mono.reserveCapacity(left.count)
+        for index in left.indices {
+            mono.append((left[index] + right[index]) / 2)
+        }
+        append(frames: mono.count, sampleRate: sampleRate) { mono[$0] }
+    }
+}
 
 private final class Meter: Sendable {
     private let peak = Mutex<Float>(0)

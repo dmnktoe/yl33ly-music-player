@@ -88,7 +88,7 @@ private struct RadioStationTile: View {
                 .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
                 .overlay(alignment: .bottomLeading) {
                     if isCurrent {
-                        LiveLevelIndicator(isAnimating: radio.status == .playing)
+                        LiveLevelIndicator(isAnimating: radio.status == .playing, levels: radio.spectrum.levels)
                             .frame(width: Self.indicatorWidth, height: Self.indicatorHeight)
                             .foregroundStyle(.white)
                             .padding(Spacing.s)

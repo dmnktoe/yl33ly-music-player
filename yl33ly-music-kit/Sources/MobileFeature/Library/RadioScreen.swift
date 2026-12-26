@@ -122,7 +122,7 @@ private struct RadioStationTile: View {
                 .clipShape(.rect(cornerRadius: Radius.tile))
                 .overlay(alignment: .bottomTrailing) {
                     if isCurrent {
-                        RadioActivity(status: radio.status)
+                        RadioActivity(radio: radio)
                             .frame(width: Self.indicatorWidth, height: Self.indicatorHeight)
                             .foregroundStyle(.white)
                             .padding(Spacing.s)

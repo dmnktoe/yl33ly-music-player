@@ -93,7 +93,7 @@ struct RemoteQueueScreen: View {
         if let known = session.content.row(for: track.id) {
             TrackLabel(track: known, covers: session.covers, isCurrent: isCurrent) {
                 if isCurrent {
-                    LiveLevelIndicator(isAnimating: device.player.isPlaying)
+                    RemoteLevelIndicator(device: device)
                         .foregroundStyle(.secondary)
                         .frame(width: Self.levelSide, height: Self.levelSide)
                 }

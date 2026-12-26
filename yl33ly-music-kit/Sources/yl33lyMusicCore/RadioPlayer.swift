@@ -32,6 +32,8 @@ public final class RadioPlayer {
     public var isPlaying: Bool { status == .playing || status == .loading }
     public var canSwitchStations: Bool { stations.filter { $0.streamURL != nil }.count > 1 }
 
+    public let spectrum = SpectrumAnalyzer()
+
     private let client: SubsonicClient
     @ObservationIgnored private weak var playback: Playback?
     @ObservationIgnored private var player: AVPlayer?
@@ -209,6 +211,7 @@ public final class RadioPlayer {
             fail(item.error)
             return
         }
+        attachSpectrum(to: player)
         let volume = currentVolume
         if player.volume != volume { player.volume = volume }
         guard wantsToPlay else { return }
@@ -223,6 +226,12 @@ public final class RadioPlayer {
             status = current
             publish()
         }
+    }
+
+    private func attachSpectrum(to player: AVPlayer) {
+        guard let item = player.currentItem, item.status == .readyToPlay, item.audioMix == nil,
+              let track = item.tracks.compactMap(\.assetTrack).first(where: { $0.mediaType == .audio }) else { return }
+        item.audioMix = StreamTap.mix(for: track, feeding: spectrum)
     }
 
     private func fail(_ underlying: (any Error)?) {

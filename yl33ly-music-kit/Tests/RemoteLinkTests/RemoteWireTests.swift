@@ -47,6 +47,18 @@ struct RemoteWireTests {
         #expect(RemoteWire.decode(RemoteMessage.self, from: data) == message)
     }
 
+    @Test("Levels survive encoding within one step of their scale")
+    func levelsRoundTrip() throws {
+        let levels = RemoteLevels([0, 0.25, 0.5, 1, 1.5, -1])
+        for message in [RemoteMessage.levels(levels), .followLevels] {
+            let data = try #require(RemoteWire.encode(message))
+            #expect(RemoteWire.decode(RemoteMessage.self, from: data) == message)
+        }
+        for (value, expected) in zip(levels.values, [0, 0.25, 0.5, 1, 1, 0] as [Float]) {
+            #expect(abs(value - expected) <= 1 / 255)
+        }
+    }
+
     @Test("A message from a newer version that can't be read yields nothing")
     func rejectsUnknownMessage() {
         #expect(RemoteWire.decode(RemoteMessage.self, from: Data(#"{"future":{}}"#.utf8)) == nil)

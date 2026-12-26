@@ -40,7 +40,7 @@ struct QueueScreen: View {
                     Section {
                         ZStack {
                             TrackLabel(track: current.track, covers: session.covers, isCurrent: true) {
-                                LiveLevelIndicator(isAnimating: playback.isPlaying)
+                                LiveLevelIndicator(isAnimating: playback.isPlaying, levels: playback.spectrum.levels)
                                     .foregroundStyle(.secondary)
                                     .frame(width: Self.levelSide, height: Self.levelSide)
                             }

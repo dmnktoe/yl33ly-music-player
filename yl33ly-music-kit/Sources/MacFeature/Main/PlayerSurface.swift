@@ -410,7 +410,7 @@ struct PlayerLiveLine: View {
     let isLoading: Bool
 
     var body: some View {
-        LiveTrack(status: radio.status, statusText: radio.statusText, isLoading: isLoading)
+        LiveTrack(status: radio.status, statusText: radio.statusText, isLoading: isLoading, levels: radio.spectrum.levels)
             .frame(height: ScrubberControl.knobSize)
     }
 }
