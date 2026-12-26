@@ -12,10 +12,7 @@ trap 'pkill -f scripts/demo/server.py; kill $(jobs -p) 2> /dev/null || true' EXI
 until curl -s -o /dev/null http://localhost:4533; do sleep 1; done
 
 create() {
-    runtime=$(xcrun simctl list runtimes -j | jq -er --arg device "$1" --arg version "$ios" \
-        'first(.runtimes[] | select(.isAvailable and .version == $version and any(.supportedDeviceTypes[]; .name == $device))).identifier') \
-        || { echo "::error::iOS $ios for $1 isn't installed" >&2; return 1; }
-    udid=$(xcrun simctl create "Screenshots $1" "$1" "$runtime") || return 1
+    udid=$(xcrun simctl create "Screenshots $1" "$1" "$2") || return 1
     xcrun simctl boot "$udid"
     xcrun simctl bootstatus "$udid" > /dev/null
     echo "$udid"
@@ -63,15 +60,18 @@ run() {
 mobile=$(ls "$products"/yl33ly-music-screenshots_*.xctestrun)
 wrist=$(ls "$products"/yl33ly-music-watch-screenshots_*.xctestrun)
 failed=0
-ios=${IOS_VERSION:-27.3}
+runtimes=com.apple.CoreSimulator.SimRuntime
+ios=$runtimes.iOS-27-3
+duo_ios=$runtimes.iOS-27-3-iPhone19-4
+watchos=$runtimes.watchOS-27-3
 duo_outer_display=1
 duo_inner_display=3
 
 phone_and_watch() {
-    phone=$(create "iPhone 18 Pro") || return 1
+    phone=$(create "iPhone 18 Pro" "$ios") || return 1
     statusbar "$phone" 09:41
     run "$phone" "$mobile" yl33ly-music-screenshots/MobileScreens/testPhone masked || return 1
-    watch=$(xcrun simctl create "Screenshots Watch" "Apple Watch Series 12 (46mm)")
+    watch=$(xcrun simctl create "Screenshots Watch" "Apple Watch Series 12 (46mm)" "$watchos") || return 1
     xcrun simctl pair "$watch" "$phone"
     xcrun simctl boot "$watch"
     xcrun simctl bootstatus "$watch" > /dev/null
@@ -85,13 +85,13 @@ phone_and_watch() {
 }
 
 pad() {
-    pad=$(create "iPad Pro 13-inch (M5)") || return 1
+    pad=$(create "iPad Pro 13-inch (M5)" "$ios") || return 1
     statusbar "$pad" 9:41
     run "$pad" "$mobile" yl33ly-music-screenshots/MobileScreens/testPad masked
 }
 
 duo() {
-    duo=$(create "iPhone Duo") || return 1
+    duo=$(create "iPhone Duo" "$duo_ios") || return 1
     statusbar "$duo" 9:41
     xcrun simctl io "$duo" enumerate
     run "$duo" "$mobile" yl33ly-music-screenshots/MobileScreens/testDuoOpen masked "$duo_inner_display" || return 1

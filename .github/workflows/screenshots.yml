@@ -51,7 +51,6 @@ jobs:
     timeout-minutes: 90
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-      IOS_VERSION: "27.3"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -64,11 +63,6 @@ jobs:
           xcodebuild -quiet -project yl33ly-music.xcodeproj -scheme yl33ly-music-watch-screenshots -configuration Debug \
             -derivedDataPath build -destination "generic/platform=watchOS Simulator" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build-for-testing
           ls build/Build/Products
-
-      - name: Install iOS
-        run: |
-          xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION" -architectureVariant arm64
-          xcrun simctl list runtimes
 
       - name: Pictures
         run: scripts/screenshots/simulators.sh
