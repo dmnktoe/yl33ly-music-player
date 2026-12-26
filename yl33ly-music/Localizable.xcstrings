@@ -2446,7 +2446,9 @@
         }
       }
     },
-    "Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites and Most Played." : {},
+    "Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites and Most Played." : {
+
+    },
     "Automatic" : {
       "localizations" : {
         "de" : {
@@ -10238,7 +10240,9 @@
         }
       }
     },
-    "Mix for the Time of Day" : {},
+    "Mix for the Time of Day" : {
+
+    },
     "Mixed" : {
       "localizations" : {
         "de" : {
