@@ -21,6 +21,7 @@ A native client for [Navidrome](https://www.navidrome.org) (Subsonic / OpenSubso
 | --- | --- |
 | `scripts/generate.sh` | generate `yl33ly-music.xcodeproj`; needs XcodeGen. With `YL33LY_MUSIC_DEVELOPMENT_TEAM` set to a team id, Debug builds of the Mac app are signed with that team's Apple Development certificate |
 | `scripts/test.sh` | run the kit tests; extra arguments go to `swift test` |
+| `python3 scripts/tokens.py` | write the design tokens from `design-tokens/tokens.json` into Swift, the colour sets and `docs/tokens.css`; `--check` only compares |
 
 The schemes are `yl33ly-music-mac` (Mac), `yl33ly-music` (iPhone, iPad and widgets, with the watch app embedded) and `yl33ly-music-watch` (the watch app and its complications alone); `.github/workflows/ci.yml` has the full `xcodebuild` calls. Building and testing need a Mac. Without one, leave both to CI and say what you couldn't verify.
 
@@ -66,7 +67,7 @@ The schemes are `yl33ly-music-mac` (Mac), `yl33ly-music` (iPhone, iPad and widge
 - Interface text in `yl33lyMusicCore`, `MacFeature` and `MobileFeature` is `String(localized:)` or a SwiftUI string literal; both look in the app bundle, so new strings go into `yl33ly-music/Localizable.xcstrings`. Modules that ship their own catalog (`NavidromeKit`, `AudioEngine`, `DesignSystem`, `WidgetFeature`, `WatchFeature`) pass `bundle: .module`. Stored keys and identifiers are never translated.
 - Translations are written on [Crowdin](https://crowdin.com/project/yl33ly-music-player), never in this repository. A new string goes into its catalog as a key without localizations (`"Key" : {}`); `crowdin.yml` lists the catalogs, and Crowdin's pull request `chore: update translations` brings the translations. Until it does, the string shows in English. Don't add, change or remove a translation by hand: Crowdin rewrites each catalog from its own copy and the edit is lost.
 - Swift API Design Guidelines; `lowerCamelCase` static members.
-- Use tokens (`Spacing`, `Radius`, `CoverMetric`, `Elevation`, `Palette`, `Emphasis`, `Stroke`, `Motion`) instead of raw numbers in views, unless the value is genuinely one-off.
+- Use tokens (`Spacing`, `Radius`, `CoverMetric`, `Elevation`, `Palette`, `Emphasis`, `Stroke`, `Motion`) instead of raw numbers in views, unless the value is genuinely one-off. The website uses the same tokens as CSS variables. Their values live in `design-tokens/tokens.json`; never edit `GeneratedTokens.swift`, the generated colour sets or `docs/tokens.css` by hand.
 - Log with `Logger(subsystem: AppProfile.bundleID, category: …)`. Titles, names, paths and server addresses are never logged `.public`.
 - No comments in code, configuration or scripts; names carry the meaning. `// MARK:` only to divide long files.
 
