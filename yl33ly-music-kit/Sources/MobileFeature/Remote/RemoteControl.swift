@@ -139,10 +139,7 @@ final class RemoteControl {
 
     private func key(for identity: RemoteIdentity) async -> RemoteKey? {
         if let derived, derived.identity == identity { return derived.key }
-        guard let key = await RemoteKey.derive(account: identity.account, secret: identity.secret) else {
-            Self.log.error("No key for the remote control could be derived")
-            return nil
-        }
+        guard let key = await RemoteKey.derive(account: identity.account, secret: identity.secret) else { return nil }
         derived = (identity, key)
         return key
     }
