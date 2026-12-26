@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.24.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.23.0...v1.24.0) (2026-12-26)
+
+
+### What’s New
+
+* **ios:** let the watch and widgets start playback while the iPhone is locked ([#522](https://github.com/dmnktoe/yl33ly-music-player/issues/522)) ([13ab579](https://github.com/dmnktoe/yl33ly-music-player/commit/13ab579f5f91e0892cbfb2fed1c2a023217d8070))
+* level bars that follow the sound, playlist filters by mood and genre, and new headers on iOS ([#519](https://github.com/dmnktoe/yl33ly-music-player/issues/519)) ([dc94701](https://github.com/dmnktoe/yl33ly-music-player/commit/dc9470155d3838adf6439ff4d22abe6ca35da9e8))
+
+
+### Fixes
+
+* count listening streaks across a clock change at midnight ([#537](https://github.com/dmnktoe/yl33ly-music-player/issues/537)) ([f2d0273](https://github.com/dmnktoe/yl33ly-music-player/commit/f2d02734fea53b946033dc2d696f4a995470ffaf))
+* empty a playlist on the server when its last songs are removed ([#529](https://github.com/dmnktoe/yl33ly-music-player/issues/529)) ([cdbb978](https://github.com/dmnktoe/yl33ly-music-player/commit/cdbb978d6fef0d6beb18a7915ca41d883454722b))
+* finish a sync when a playlist is deleted meanwhile ([#536](https://github.com/dmnktoe/yl33ly-music-player/issues/536)) ([6fa4136](https://github.com/dmnktoe/yl33ly-music-player/commit/6fa41367ddfa709615ec2fb7bc21373d40123973))
+* ignore a seek that arrives after the song has changed ([#546](https://github.com/dmnktoe/yl33ly-music-player/issues/546)) ([7e57723](https://github.com/dmnktoe/yl33ly-music-player/commit/7e57723e899d4e5f3333c099dc5e3a07bab10fea))
+* **ios:** find a Mac again that dropped out of the network ([#532](https://github.com/dmnktoe/yl33ly-music-player/issues/532)) ([3c0ae51](https://github.com/dmnktoe/yl33ly-music-player/commit/3c0ae51e494bbff8921e0c586ab11a29308d3b60))
+* **ios:** keep music paused after a call when it was paused by hand ([#526](https://github.com/dmnktoe/yl33ly-music-player/issues/526)) ([d07f916](https://github.com/dmnktoe/yl33ly-music-player/commit/d07f9166b002eb12fa169711cf75ff97c0c981a4))
+* keep a favorite, rating or play shown when it is saved during a library reload ([#544](https://github.com/dmnktoe/yl33ly-music-player/issues/544)) ([28c7bd9](https://github.com/dmnktoe/yl33ly-music-player/commit/28c7bd9550a41841b39596498f8022cb861d4120))
+* keep a rating given during a sync that fails ([#535](https://github.com/dmnktoe/yl33ly-music-player/issues/535)) ([484cb8b](https://github.com/dmnktoe/yl33ly-music-player/commit/484cb8bdfd18b3d3d440ffe61f83e2c264ab7937))
+* keep songs in the library when the server scans during a sync ([#524](https://github.com/dmnktoe/yl33ly-music-player/issues/524)) ([7880168](https://github.com/dmnktoe/yl33ly-music-player/commit/78801689ef81deaacc3ede1f0103b54da58ec190))
+* leave the next song alone when the position knob is still held ([#539](https://github.com/dmnktoe/yl33ly-music-player/issues/539)) ([aaf2619](https://github.com/dmnktoe/yl33ly-music-player/commit/aaf26191bf92ae86ab7e0f189f78bdb66ab66faf))
+* **macos:** apply a track menu's action to the song it was opened on ([#548](https://github.com/dmnktoe/yl33ly-music-player/issues/548)) ([b848de0](https://github.com/dmnktoe/yl33ly-music-player/commit/b848de0b1a6ca54bc761183d73677417d2701bf7))
+* **macos:** control the radio from the Dock menu while a station plays ([#528](https://github.com/dmnktoe/yl33ly-music-player/issues/528)) ([2e2a203](https://github.com/dmnktoe/yl33ly-music-player/commit/2e2a203d28954409f90583bb81237788fd335a46))
+* **macos:** keep room for the iPhone when other devices open connections to the remote ([#547](https://github.com/dmnktoe/yl33ly-music-player/issues/547)) ([6ae060d](https://github.com/dmnktoe/yl33ly-music-player/commit/6ae060dcba996d6db9c85b52a6699e601f7d75ed))
+* **macos:** let Space press the focused button in a sheet ([#542](https://github.com/dmnktoe/yl33ly-music-player/issues/542)) ([85f4c98](https://github.com/dmnktoe/yl33ly-music-player/commit/85f4c982ed6d359562359bfe0b14391f3c2c2dc0))
+* **macos:** skip deleted playlists when going back ([#543](https://github.com/dmnktoe/yl33ly-music-player/issues/543)) ([1aa7cd1](https://github.com/dmnktoe/yl33ly-music-player/commit/1aa7cd12e6b481b812d5635ba9d92ab9a0cb2c79))
+* never derive the remote control's key without stretching the password ([#520](https://github.com/dmnktoe/yl33ly-music-player/issues/520)) ([f353f09](https://github.com/dmnktoe/yl33ly-music-player/commit/f353f097ff861687654be7bcaed93f0c9d964b8a))
+* play a song announced at the last moment without a gap ([#533](https://github.com/dmnktoe/yl33ly-music-player/issues/533)) ([c0b43ea](https://github.com/dmnktoe/yl33ly-music-player/commit/c0b43ea9dfda4cb6facf85841562f8da305baadf))
+* play a song to its end while the next one is still loading for a crossfade ([#534](https://github.com/dmnktoe/yl33ly-music-player/issues/534)) ([26ca4ee](https://github.com/dmnktoe/yl33ly-music-player/commit/26ca4ee614abffaa02c266f108f64c66f8e55b5b))
+* remove a password from server addresses that are already stored ([#523](https://github.com/dmnktoe/yl33ly-music-player/issues/523)) ([800b3cd](https://github.com/dmnktoe/yl33ly-music-player/commit/800b3cdf19efb5d93bbf34c4f221ccafaa6df7eb))
+* save favorites for many songs at once ([#525](https://github.com/dmnktoe/yl33ly-music-player/issues/525)) ([a60ad5f](https://github.com/dmnktoe/yl33ly-music-player/commit/a60ad5fe89a789476936ff01e66b859ead91ab39))
+* send the password for the statistics only to Navidrome over a safe connection ([#521](https://github.com/dmnktoe/yl33ly-music-player/issues/521)) ([c53283d](https://github.com/dmnktoe/yl33ly-music-player/commit/c53283d92a8969e5c375a2515e9153ba44eb386b))
+* stop loading covers from a server after signing out or switching ([#545](https://github.com/dmnktoe/yl33ly-music-player/issues/545)) ([4441b37](https://github.com/dmnktoe/yl33ly-music-player/commit/4441b3751c1e4b0932fa4a4df8184f647978eea8))
+
 ## [1.23.0](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.22.0...v1.23.0) (2026-12-26)
 
 
