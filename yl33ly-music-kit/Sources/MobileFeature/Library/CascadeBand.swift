@@ -63,8 +63,11 @@ struct CascadeBand: View {
                     CascadeHeadline(eyebrow: eyebrow, title: title, summary: summary)
                         .padding(.trailing, CoverPlayButton.large + Spacing.m)
                         .frame(minHeight: CoverPlayButton.large)
-                    cascade(side: Self.compactCover)
-                        .frame(maxWidth: .infinity)
+                    ViewThatFits(in: .horizontal) {
+                        cascade(side: Self.compactCover)
+                        cascade(side: Self.narrowCover)
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .padding(.vertical, Self.inset)
             } else {
@@ -137,9 +140,10 @@ struct CascadeBand: View {
     private static let wallStart = UnitPoint(x: 0.25, y: 0.2)
     private static let wallColumnsRegular: CGFloat = 5.5
     private static let coverCount = 5
-    private static let compactCover: CGFloat = 176
-    private static let regularCover: CGFloat = 224
-    private static let regularHeight: CGFloat = 288
+    private static let compactCover: CGFloat = 200
+    private static let narrowCover: CGFloat = 160
+    private static let regularCover: CGFloat = 264
+    private static let regularHeight: CGFloat = 336
     private static let placeholderOpacity = 0.4
 }
 
@@ -164,7 +168,7 @@ struct BandControlLabel<Content: View>: View {
 struct CascadeHeadline: View {
     var eyebrow: String?
     let title: String
-    let summary: String
+    var summary: String?
     var alignment = HorizontalAlignment.leading
 
     var body: some View {
@@ -181,12 +185,14 @@ struct CascadeHeadline: View {
                 .lineLimit(2)
                 .minimumScaleFactor(Self.titleMinimumScale)
                 .accessibilityAddTraits(.isHeader)
-            Text(verbatim: summary)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .lineLimit(1)
+            if let summary {
+                Text(verbatim: summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+            }
         }
         .multilineTextAlignment(alignment == .center ? .center : .leading)
     }

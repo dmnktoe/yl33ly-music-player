@@ -65,10 +65,7 @@ struct ArtistSpotlightShelf: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: Spacing.l) {
-            CascadeHeadline(
-                eyebrow: String(localized: "For You"), title: String(localized: "Artist Spotlight"),
-                summary: String(localized: "The artists you have on repeat.")
-            )
+            CascadeHeadline(eyebrow: String(localized: "For You"), title: String(localized: "Artist Spotlight"))
             Spacer(minLength: 0)
             NavigationLink(value: MobileRoute.artists) {
                 BandControlLabel { Image(systemName: "arrow.right") }

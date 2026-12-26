@@ -1085,7 +1085,7 @@ struct ContinueListeningCard: View {
         }
         .padding(Self.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(CoverGlassCard(coverID: coverID, covers: covers, cornerRadius: Radius.card))
+        .modifier(CoverGlassCard(coverID: coverID, covers: covers))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

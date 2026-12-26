@@ -71,8 +71,8 @@ The widgets cannot read the app's colour sets, so their brand gradient lives in 
 | --- | --- | --- |
 | `Radius.thumbnail` | 6 | covers in rows |
 | `Radius.tile` | 10 | album and playlist covers |
-| `Radius.artwork` | 16 | large artwork and cards: mixes, smart playlists, decades, artists |
-| `Radius.card` | 32 | Continue Listening and the cards of the statistics |
+| `Radius.artwork` | 16 | large artwork and cards: mixes, smart playlists, decades, artists, statistics |
+| `Radius.card` | 32 | Continue Listening and the headline of the statistics |
 
 ## Cover sizes
 
@@ -127,6 +127,7 @@ Every animation steps aside for Reduce Motion.
 | `PlayShuffleButtons`, `CoverPlayButton`, `PlayPauseLabel` | playback controls |
 | `CoverCascade` | several covers in steps, each smaller and further back than the one before |
 | `CardFont` | title and detail of every card; on iOS a size larger than on the Mac |
+| `CoverGlassCard` | clear glass over a blurred cover, for large cards; Continue Listening and the headline of the statistics, where the cover changes with the shuffle |
 | `CoverWall`, `FadedCoverWall` | a tilted mosaic of covers in one colour; behind the mix for the time of day on Home, faded out towards the text |
 | `TintGradient` | a colour from dark to bright, in light mode from pale to bright; behind `TintBand` |
 | `TintMesh` | soft areas of one or two colours that run into each other; behind the headers of Favorites, Most Played and playlists on the Mac |

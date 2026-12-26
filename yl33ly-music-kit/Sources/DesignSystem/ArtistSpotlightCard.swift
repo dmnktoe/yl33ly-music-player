@@ -61,7 +61,7 @@ public struct ArtistSpotlightCard: View {
 
     private static let titleFont = Font.title2.weight(.semibold)
 
-    private static let aspectRatio: CGFloat = 4 / 5
+    private static let aspectRatio: CGFloat = 7 / 10
     private static let scrimStart = 0.45
     private static let scrimOpacity = 0.7
     private static let titleMinimumScale: CGFloat = 0.7

@@ -42,13 +42,7 @@ struct ArtistSpotlightShelf: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: Spacing.l) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                BandHeadline(eyebrow: String(localized: "For You"), title: String(localized: "Artist Spotlight"))
-                Text("The artists you have on repeat.")
-                    .font(CardFont.detail)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
+            BandHeadline(eyebrow: String(localized: "For You"), title: String(localized: "Artist Spotlight"))
             Spacer(minLength: 0)
             Button {
                 session.playlists.selection = .artists

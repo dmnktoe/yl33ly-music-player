@@ -16767,28 +16767,6 @@
         }
       }
     },
-    "The artists you have on repeat." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Dauerbrenner."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los artistas que escuchas en bucle."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les artistes que tu écoutes en boucle."
-          }
-        }
-      }
-    },
     "The cover limit has been reached; not all album covers are downloaded." : {
       "localizations" : {
         "de" : {

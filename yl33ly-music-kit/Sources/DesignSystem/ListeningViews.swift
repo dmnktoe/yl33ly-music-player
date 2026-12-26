@@ -35,7 +35,7 @@ public struct ListeningCard<Content: View>: View {
         }
         .padding(Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.quinary, in: .rect(cornerRadius: Radius.card, style: .continuous))
+        .background(.quinary, in: .rect(cornerRadius: Radius.artwork, style: .continuous))
     }
 }
 
@@ -83,8 +83,7 @@ public struct ListeningHero: View {
                     shuffleButton.padding(Spacing.xl)
                 }
             }
-            .background { backdrop }
-            .clipShape(.rect(cornerRadius: Radius.card, style: .continuous))
+            .modifier(CoverGlassCard(coverIDs: stats.albums.map(\.coverArt), shown: shown, covers: covers))
             .task(id: reduceMotion ? [] : stats.albums.map(\.id)) {
                 shuffling?.cancel()
                 turn = 0
@@ -278,37 +277,12 @@ public struct ListeningHero: View {
         .accessibilityHidden(true)
     }
 
-    private var backdrop: some View {
-        ZStack {
-            Rectangle().fill(.quinary)
-            ForEach(Array(stats.albums.enumerated()), id: \.element.id) { index, album in
-                if let id = album.coverArt {
-                    Color.clear
-                        .overlay {
-                            CoverView(id: id, size: .grid, covers: covers)
-                                .aspectRatio(1, contentMode: .fill)
-                                .blur(radius: Self.blur)
-                        }
-                        .clipped()
-                        .opacity(index == 0 || index == shown ? 1 : 0)
-                        .animation(.smooth(duration: Self.tint), value: shown)
-                }
-            }
-            if stats.albums.contains(where: { $0.coverArt != nil }) {
-                Rectangle().fill(.thinMaterial)
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
     public static let regularSize: CGFloat = 68
     public static let compactSize: CGFloat = 44
     private static let regularHeightScale: CGFloat = 5.2
     private static let compactHeightScale: CGFloat = 7.6
     private static let fadeStart: CGFloat = 0.78
     private static let fadeEnd: CGFloat = 0.94
-    private static let tint = 0.8
     private static let spinSteps = 15
     private static let playScale: CGFloat = 0.6
     private static let shuffleSteps = 8
@@ -324,7 +298,6 @@ public struct ListeningHero: View {
     private static let chipBlur: CGFloat = 0.18
     private static let chipShrink: CGFloat = 0.7
     private static let edgeOpacity = 0.14
-    private static let blur: CGFloat = 48
 }
 
 private struct HeadlineLink: View {
@@ -419,7 +392,7 @@ public struct ListeningFigures: View {
                 .lineLimit(1)
                 .padding(Spacing.l)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.quinary, in: .rect(cornerRadius: Radius.card, style: .continuous))
+                .background(.quinary, in: .rect(cornerRadius: Radius.artwork, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
         }

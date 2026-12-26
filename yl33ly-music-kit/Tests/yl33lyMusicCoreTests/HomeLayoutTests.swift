@@ -13,6 +13,13 @@ struct HomeLayoutTests {
         #expect(sections.count == HomeSection.allCases.count)
     }
 
+    @Test("The standard order lists the playlists like the sidebar, below the featured mix")
+    func playlistsLikeSidebar() throws {
+        let sections = HomeLayout.standard.shown
+        let mix = try #require(sections.firstIndex(of: .featuredMix))
+        #expect(Array(sections[mix...].prefix(5)) == [.featuredMix, .smartPlaylists, .playlists, .madeForYou, .artists])
+    }
+
     @Test("A saved order and its hidden sections survive the round trip")
     func roundTrip() throws {
         var layout = HomeLayout.standard

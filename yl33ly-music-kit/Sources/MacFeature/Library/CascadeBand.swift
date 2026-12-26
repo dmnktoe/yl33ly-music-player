@@ -136,8 +136,8 @@ struct CascadeBand: View {
 
     static let inset: CGFloat = Spacing.xxl
     private static let headlineWidth: CGFloat = 480
-    private static let height: CGFloat = 288
-    private static let coverSide: CGFloat = 224
+    private static let height: CGFloat = 336
+    private static let coverSide: CGFloat = 264
     private static let wallColumns: CGFloat = 6.5
     private static let coverCount = 5
     private static let placeholderOpacity = 0.4

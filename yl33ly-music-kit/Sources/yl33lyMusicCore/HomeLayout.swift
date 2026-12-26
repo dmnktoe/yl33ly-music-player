@@ -3,8 +3,8 @@ import Foundation
 public nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
     case continueListening, randomSongs, recentlyAdded, favorites, recentlyPlayed, newReleases
     case featuredMix = "dailyMix"
-    case madeForYou, playlists
-    case smartPlaylists, artists, artistSuggestions, decades
+    case smartPlaylists, playlists, madeForYou
+    case artists, artistSuggestions, decades
 
     public var id: Self { self }
 

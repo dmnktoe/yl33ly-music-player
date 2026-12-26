@@ -24,7 +24,7 @@ struct CoverHeroCard: View {
     var body: some View {
         if isGlass {
             content
-                .modifier(CoverGlassCard(coverID: coverID, covers: covers, cornerRadius: Radius.card))
+                .modifier(CoverGlassCard(coverID: coverID, covers: covers))
                 .accessibilityElement(children: .contain)
         } else {
             content
