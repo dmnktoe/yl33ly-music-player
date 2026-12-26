@@ -1,0 +1,28 @@
+name: Design tokens
+
+on:
+  push:
+    branches: [main]
+    paths: &token-files
+      - design-tokens/**
+      - scripts/tokens.py
+      - docs/tokens.css
+      - yl33ly-music/Assets.xcassets/*.colorset/**
+      - yl33ly-music-kit/Sources/Tokens/**
+      - .github/workflows/design-tokens.yml
+  pull_request:
+    paths: *token-files
+
+permissions:
+  contents: read
+
+jobs:
+  current:
+    name: Generated tokens are current
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check
+        run: python3 scripts/tokens.py --check

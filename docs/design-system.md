@@ -1,14 +1,30 @@
 # Design system
 
-The values and shared views that give yl33ly Music one look on the Mac, iPhone and iPad.
+The values and shared views that give yl33ly Music one look on the Mac, iPhone and iPad, and on its website.
 
 | Layer | Where | Contents |
 | --- | --- | --- |
-| Tokens | `yl33ly-music-kit/Sources/Tokens/` | values only: `Palette.swift` holds the colours, `Tokens.swift` everything else |
-| Colour sets | `yl33ly-music/Assets.xcassets/` | colours that differ between light and dark |
+| Source | `design-tokens/tokens.json` | every value the apps and the website use; the only place to change one |
+| Tokens | `yl33ly-music-kit/Sources/Tokens/` | `GeneratedTokens.swift` holds the values; `Palette.swift` and `Tokens.swift` add what only SwiftUI knows, such as system colours and animation curves |
+| Colour sets | `yl33ly-music/Assets.xcassets/` | generated; colours that differ between light and dark |
+| Website | `docs/tokens.css` | generated; the values as CSS variables, used by `docs/landing.css` |
 | Components | `yl33ly-music-kit/Sources/DesignSystem/` | views both apps share |
 
 Views use a token instead of a raw number unless the value is genuinely one-off.
+
+## Changing a value
+
+1. Change it in `design-tokens/tokens.json`.
+2. Run `python3 scripts/tokens.py`. It writes the Swift file, the colour sets and `docs/tokens.css`.
+3. Commit all of them together. CI fails when a generated file doesn't match the source.
+
+| Group in `tokens.json` | Goes to |
+| --- | --- |
+| `color`, `spacing`, `radius`, `cover`, `duration` | the apps and the website |
+| `app` | the apps |
+| `web` | the website |
+
+On the website a token keeps its name in kebab case: `Spacing.xl` is `--spacing-xl`, `Palette.control` is `--palette-control`, and its dark value is `--palette-control-on-dark`. Points become `rem` for spacing and `px` for radii and covers.
 
 ## Colour
 
