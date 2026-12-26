@@ -212,3 +212,49 @@ targets:
         SUEnableAutomaticChecks: true
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+
+  yl33ly-music-screenshots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: scripts/screenshots/Camera.swift
+      - path: scripts/screenshots/MobileScreens.swift
+    dependencies:
+      - target: yl33ly-music
+    configFiles:
+      Debug: Config/Screenshots.xcconfig
+      Release: Config/Screenshots.xcconfig
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  yl33ly-music-watch-screenshots:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources:
+      - path: scripts/screenshots/Camera.swift
+      - path: scripts/screenshots/WatchScreens.swift
+    dependencies:
+      - target: yl33ly-music-watch
+    configFiles:
+      Debug: Config/Screenshots.xcconfig
+      Release: Config/Screenshots.xcconfig
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "4"
+
+schemes:
+  yl33ly-music-screenshots:
+    build:
+      targets:
+        yl33ly-music: [test]
+        yl33ly-music-screenshots: [test]
+    test:
+      targets: [yl33ly-music-screenshots]
+  yl33ly-music-watch-screenshots:
+    build:
+      targets:
+        yl33ly-music-watch: [test]
+        yl33ly-music-watch-screenshots: [test]
+    test:
+      targets: [yl33ly-music-watch-screenshots]

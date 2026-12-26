@@ -1,0 +1,116 @@
+name: Screenshots
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/screenshots.yml
+      - scripts/demo.sh
+      - scripts/demo/**
+      - scripts/screenshots/**
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: screenshots-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: Mac and icon
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build app
+        run: |
+          brew install xcodegen
+          scripts/generate.sh
+          xcodebuild -quiet -project yl33ly-music.xcodeproj -scheme yl33ly-music-mac -configuration Debug \
+            -derivedDataPath build -destination platform=macOS build
+
+      - name: Icons
+        run: scripts/screenshots/icons.sh
+
+      - name: Pictures
+        run: scripts/screenshots/mac.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: raw-mac
+          path: build/screenshots/raw
+
+  simulators:
+    name: iPhone, iPad and Apple Watch
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build apps
+        run: |
+          brew install xcodegen
+          scripts/generate.sh
+          xcodebuild -quiet -project yl33ly-music.xcodeproj -scheme yl33ly-music-screenshots -configuration Debug \
+            -derivedDataPath build -destination "generic/platform=iOS Simulator" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build-for-testing
+          xcodebuild -quiet -project yl33ly-music.xcodeproj -scheme yl33ly-music-watch-screenshots -configuration Debug \
+            -derivedDataPath build -destination "generic/platform=watchOS Simulator" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build-for-testing
+          ls build/Build/Products
+
+      - name: Pictures
+        run: scripts/screenshots/simulators.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: raw-simulators
+          path: build/screenshots/raw
+
+  publish:
+    name: Pull request with the new pictures
+    needs: [mac, simulators]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: raw-*
+          path: build/raw
+
+      - name: Export
+        run: |
+          python3 -m venv build/python
+          build/python/bin/pip install --quiet pillow==13.0.0
+          build/python/bin/python scripts/screenshots/export.py build/raw
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: pictures
+          path: docs/**/*.png
+
+      - name: Open the pull request
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          BRANCH: chore/screenshots
+        run: |
+          if [ -z "$(git status --porcelain docs yl33ly-music)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add docs yl33ly-music
+          git commit -m "docs: renew the screenshots"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BRANCH" --title "docs: renew the screenshots" \
+              --body "Taken from \`$(cat version.txt)\` with the demo library. Look through the pictures before merging."
+          fi
