@@ -93,6 +93,48 @@ on the mac a full library manager: home page, track table, column browser, album
   </tr>
 </table>
 
+<details>
+<summary>▸ ipad</summary>
+
+<table>
+  <tr>
+    <td align="center" colspan="2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ipad-home-dark.png"><img src="docs/ipad-home-light.png" alt="the home page on the ipad"></picture></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">home</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ipad-statistics-dark.png"><img src="docs/ipad-statistics-light.png" alt="the listening statistics on the ipad"></picture></td>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ipad-albums-dark.png"><img src="docs/ipad-albums-light.png" alt="the album grid on the ipad"></picture></td>
+  </tr>
+  <tr>
+    <td align="center">statistics</td>
+    <td align="center">albums</td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary>▸ iphone duo</summary>
+
+<table>
+  <tr>
+    <td align="center" width="40%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-home-dark.png"><img src="docs/duo-home-light.png" alt="the home page on the open iphone duo"></picture></td>
+    <td align="center" width="40%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-statistics-dark.png"><img src="docs/duo-statistics-light.png" alt="the listening statistics on the open iphone duo"></picture></td>
+    <td align="center" width="20%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-closed-dark.png"><img src="docs/duo-closed-light.png" alt="the home page on the closed iphone duo"></picture></td>
+  </tr>
+  <tr>
+    <td align="center">home, open</td>
+    <td align="center">statistics, open</td>
+    <td align="center">home, closed</td>
+  </tr>
+</table>
+
+</details>
+
+the pictures show the [demo library](#demo-library). its artists, albums and covers are made up.
+
 ## ⇝features
 
 | | |
@@ -128,6 +170,16 @@ the schemes are `yl33ly-music-mac` (macos), `yl33ly-music` (iphone and ipad, wit
 ```bash
 scripts/test.sh
 ```
+
+### demo library
+
+`scripts/demo.sh` draws the covers and starts a small server on your mac with 12 invented artists, 28 albums and a listening history that always ends today. it needs python 3 and the swift compiler that comes with xcode:
+
+```bash
+scripts/demo.sh
+```
+
+sign in with `http://localhost:4533`, user `demo` and password `demo`. a debug build can do that by itself, with settings of its own next to your real account: set `YL33LY_MUSIC_PROFILE` to any name and the three `NAVIDROME_TEST_` variables from the table below.
 
 ## ⇝code
 

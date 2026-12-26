@@ -1072,6 +1072,46 @@ h1 {
   background: #000;
 }
 
+.bento {
+  background: #e9e9e9;
+}
+
+.bento__scroll {
+  max-width: 100rem;
+  margin: var(--spacing-xxl) auto 0;
+  padding-inline: var(--spacing-s);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.bento__image {
+  display: block;
+  width: 100%;
+  min-width: 60rem;
+  height: auto;
+}
+
+.bento__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--spacing-xl) var(--spacing-xxl);
+  margin-block: var(--spacing-xxl) 0;
+}
+
+.bento__facts dt {
+  font-weight: 600;
+}
+
+.bento__facts dd {
+  margin: var(--spacing-xs) 0 0;
+  color: #5c5c61;
+}
+
+.bento__fine {
+  margin-top: var(--spacing-xxl);
+  color: #5c5c61;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
