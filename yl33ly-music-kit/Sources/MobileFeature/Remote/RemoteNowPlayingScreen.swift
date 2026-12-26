@@ -40,6 +40,7 @@ struct RemoteNowPlayingScreen: View {
             liveRow
         } else {
             PlayerScrubber { timeline }
+                .id(player.entryID)
         }
         transport
         RemoteVolumeSlider(device: device)

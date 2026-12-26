@@ -46,6 +46,7 @@ struct NowPlayingScreen: View {
     private var controls: some View {
         titleRow
         PlayerScrubber { PlayerTimeline(playback) }
+            .id(playback.queue.current?.id)
         transport
         VolumeSlider()
         bottomRow
