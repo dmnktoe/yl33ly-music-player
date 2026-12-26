@@ -42,6 +42,7 @@ final class WatchBridge {
     private var sent: Content?
     private var library = WatchLibrary.empty
     private var librarySource: LibrarySource?
+    private var builtServerID: String?
     private var libraryTask: Task<Void, Never>?
     private var stationsServerID: String?
 
@@ -85,6 +86,7 @@ final class WatchBridge {
     private func publish(force: Bool = false) {
         guard let observed, hasWatchApp, app?.stage != .launching else { return }
         loadStationsIfNeeded()
+        guard hasLibrary(for: observed) else { return }
         let content = Content(account: observed.account, player: observed.player, library: library)
         guard force || content != sent else { return }
         let snapshot = stamped(content)
@@ -98,6 +100,12 @@ final class WatchBridge {
         if session.isReachable {
             session.sendMessageData(data, replyHandler: nil, errorHandler: nil)
         }
+    }
+
+    private func hasLibrary(for observed: Observed) -> Bool {
+        guard observed.account != nil else { return true }
+        guard let source = observed.source else { return false }
+        return builtServerID == source.serverID
     }
 
     private func stamped(_ content: Content) -> WatchSnapshot {
@@ -201,10 +209,22 @@ final class WatchBridge {
         guard source != librarySource else { return }
         librarySource = source
         libraryTask?.cancel()
-        guard let source, let content = app?.session?.content else {
+        guard let source else {
             library = .empty
+            builtServerID = nil
             return
         }
+        libraryTask = Task {
+            try? await Task.sleep(for: Self.libraryDelay)
+            guard !Task.isCancelled else { return }
+            await buildLibrary(from: source)
+            guard !Task.isCancelled else { return }
+            publish()
+        }
+    }
+
+    private func buildLibrary(from source: LibrarySource) async {
+        guard let content = app?.session?.content else { return }
         let tracks = content.tracks
         let albums = content.albums
         let historyStart = content.historyStart
@@ -214,17 +234,13 @@ final class WatchBridge {
             .map { Self.item($0, title: $0.name, content: content) }
         let stations = source.stations.filter { $0.streamURL != nil }.prefix(WatchLibrary.stationLimit)
             .map { WatchItem(id: $0.id, title: $0.name) }
-        libraryTask = Task {
-            try? await Task.sleep(for: Self.libraryDelay)
-            guard !Task.isCancelled else { return }
-            let picked = await Self.pick(tracks: tracks, albums: albums, since: historyStart)
-            guard !Task.isCancelled else { return }
-            library = WatchLibrary(
-                recentAlbums: picked.albums, mixes: mixes, playlists: playlists, stations: stations,
-                smartLists: picked.smartLists
-            )
-            publish()
-        }
+        let picked = await Self.pick(tracks: tracks, albums: albums, since: historyStart)
+        guard source == librarySource else { return }
+        library = WatchLibrary(
+            recentAlbums: picked.albums, mixes: mixes, playlists: playlists, stations: stations,
+            smartLists: picked.smartLists
+        )
+        builtServerID = source.serverID
     }
 
     private static func item(_ playlist: PlaylistsModel.Summary, title: String, content: LibraryContent) -> WatchItem {
@@ -286,7 +302,7 @@ final class WatchBridge {
         case .queue:
             return .queue(queue(session))
         case .refresh:
-            return current(app)
+            return await current(app)
         case .togglePlayPause:
             await WidgetCommands.run(.togglePlayPause, app: app)
         case .next:
@@ -314,11 +330,18 @@ final class WatchBridge {
         case .jump(let entryID):
             session.playback.jump(to: entryID)
         }
-        return current(app)
+        return await current(app)
     }
 
-    private func current(_ app: AppModel) -> WatchReply {
-        let observed = Self.read(app)
+    private func current(_ app: AppModel) async -> WatchReply {
+        var observed = Self.read(app)
+        updateLibrary(from: observed.source)
+        while !hasLibrary(for: observed) {
+            guard let source = observed.source else { return .failed(.unreachable) }
+            await buildLibrary(from: source)
+            observed = Self.read(app)
+            updateLibrary(from: observed.source)
+        }
         self.observed = observed
         publish(force: true)
         return .snapshot(stamped(Content(account: observed.account, player: observed.player, library: library)))
