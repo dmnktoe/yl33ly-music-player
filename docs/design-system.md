@@ -35,8 +35,8 @@ On the website a token keeps its name in kebab case: `Spacing.xl` is `--spacing-
 | `Palette.accent` | `#111112` | `#FFFFFF` | primary buttons, links, the playing track, sidebar icons |
 | `Palette.onAccent` | window background | window background | text and symbols on an accent fill |
 | `Palette.favorite` | `#1DB954` | `#1DB954` | hearts, the Favorites page and its badges |
-| `Palette.control` | `#0066CC` | `#2997FF` | switches, buttons and links in Settings and in popovers |
-| `MacSelectionColor` | `#0066CC` | `#0A84FF` | the Mac's system accent: selected rows, the active Settings tab |
+| `Palette.control` | `#C9145A` | `#FF5C93` | switches, buttons and links in Settings and in popovers |
+| `MacSelectionColor` | `#C9145A` | `#E8377A` | the Mac's system accent: selected rows, the active Settings tab |
 
 `AccentColor`, `FavoriteColor`, `ControlColor` and `MacSelectionColor` are colour sets. `Config/Shared.xcconfig` makes `AccentColor` the global accent; `Config/Mac.xcconfig` replaces it with `MacSelectionColor` on the Mac.
 

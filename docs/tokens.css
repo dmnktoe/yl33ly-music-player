@@ -2,10 +2,10 @@
   --palette-accent: #111112;
   --palette-accent-on-dark: #ffffff;
   --palette-favorite: #1db954;
-  --palette-control: #0066cc;
-  --palette-control-on-dark: #2997ff;
-  --palette-mac-selection: #0066cc;
-  --palette-mac-selection-on-dark: #0a84ff;
+  --palette-control: #c9145a;
+  --palette-control-on-dark: #ff5c93;
+  --palette-mac-selection: #c9145a;
+  --palette-mac-selection-on-dark: #e8377a;
   --palette-rank-gold: #f2b329;
   --palette-rank-silver: #99a6ba;
   --palette-rank-bronze: #c77845;
@@ -35,13 +35,13 @@
   --duration-quick: 0.2s;
   --duration-standard: 0.35s;
 
-  --palette-control-focus: #0071e3;
+  --palette-control-focus: #d81f66;
   --ink: var(--palette-accent);
   --ink-secondary: #6e6e73;
   --ink-muted: rgba(17, 17, 18, 0.42);
   --ink-dimmed: rgba(17, 17, 18, 0.34);
   --ink-faint: rgba(17, 17, 18, 0.24);
-  --ink-on-sky: #3d4d61;
+  --ink-on-blush: #6a5a60;
   --ink-on-wallpaper: #2c4561;
   --on-accent: #ffffff;
   --on-dark: #f5f5f7;
@@ -52,8 +52,8 @@
   --surface-graphite-top: #242428;
   --surface-graphite-bottom: #0b0b0e;
   --surface-black: #000000;
-  --surface-sky-top: #dcebfc;
-  --surface-sky-bottom: #b3d1f3;
+  --surface-blush-top: #fbf7f8;
+  --surface-blush-bottom: #f1e4e9;
   --surface-chip: rgba(210, 210, 215, 0.64);
   --surface-chip-on-dark: rgba(66, 66, 69, 0.72);
   --surface-glass: rgba(255, 255, 255, 0.62);
