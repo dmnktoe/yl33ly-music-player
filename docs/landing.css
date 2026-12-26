@@ -1303,8 +1303,7 @@ h1 {
   color: #2c4561;
 }
 
-.bento__widget span,
-.bento__watch span {
+.bento__widget span {
   overflow: hidden;
   font-size: var(--type-caption);
   font-weight: 500;
@@ -1368,101 +1367,13 @@ h1 {
 }
 
 .bento__tile--watch .bento__art {
+  align-items: flex-end;
   justify-content: center;
+  margin-top: calc(-1 * var(--spacing-xl));
 }
 
-.bento__watch {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.bento__tile--watch .bento__art img {
   width: 15.5rem;
-  aspect-ratio: 0.84;
-  padding: 1rem;
-  border: 5px solid #1d1d1f;
-  border-radius: 3.75rem;
-  background: radial-gradient(120% 80% at 50% 0, #4b4c74, #000000 78%);
-  box-shadow: 0 0 0 1px #48484c, 0 18px 36px rgba(0, 0, 0, 0.2);
-  color: #ffffff;
-}
-
-.bento__watch time {
-  align-self: flex-end;
-  margin-right: 0.5rem;
-  font-size: var(--type-caption);
-  font-weight: 500;
-}
-
-.bento__watch > div {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-.bento__watch img {
-  width: 3rem;
-  border-radius: 8px;
-}
-
-.bento__watch small {
-  color: rgba(255, 255, 255, 0.64);
-}
-
-.bento__watch .bento__controls,
-.bento__watch .bento__corners {
-  justify-content: space-between;
-  padding: 0 0.25rem;
-}
-
-.bento__watch .bento__corners i {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24);
-  transform: none;
-}
-
-.bento__watch .bento__corners svg {
-  width: 1.25rem;
-}
-
-.bento__watch .bento__corners .is-favorite {
-  color: #1db954;
-}
-
-.bento__watch svg {
-  display: block;
-  width: 1.5rem;
-  fill: currentColor;
-}
-
-.bento__watch .bento__controls i:first-child {
-  transform: scaleX(-1);
-}
-
-.bento__watch .bento__controls b {
-  display: grid;
-  place-items: center;
-  position: relative;
-  width: 4rem;
-  height: 4rem;
-}
-
-.bento__watch .bento__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.24);
-  stroke-width: 3;
-  stroke-linecap: round;
-  transform: rotate(-90deg);
-}
-
-.bento__ring circle:last-child {
-  stroke: #ffffff;
 }
 
 .bento__tile--equalizer .bento__art {
