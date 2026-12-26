@@ -207,9 +207,9 @@ struct SmartPlaylistCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(title)
-                    .font(.headline)
+                    .font(CardFont.title)
                 Text(detail)
-                    .font(.subheadline)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)
@@ -220,8 +220,8 @@ struct SmartPlaylistCard: View {
                 .accessibilityHidden(true)
         }
         .padding(Spacing.m)
-        .background(isHovering ? AnyShapeStyle(.fill.tertiary) : AnyShapeStyle(.fill.quaternary), in: .rect(cornerRadius: Radius.tile, style: .continuous))
-        .contentShape(.rect(cornerRadius: Radius.tile, style: .continuous))
+        .background(isHovering ? AnyShapeStyle(.fill.tertiary) : AnyShapeStyle(.fill.quaternary), in: .rect(cornerRadius: Radius.artwork, style: .continuous))
+        .contentShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
         .onHover { isHovering = $0 }
         .accessibilityElement(children: .combine)
     }

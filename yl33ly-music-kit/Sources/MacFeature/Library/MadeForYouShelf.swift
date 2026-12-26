@@ -7,6 +7,7 @@ import Tokens
 
 struct MadeForYouShelf: View {
     let session: AppModel.Session
+    let isPlaceholder: Bool
     let columnCount: Int
 
     @State private var showsAll = false
@@ -23,6 +24,15 @@ struct MadeForYouShelf: View {
                         ForEach(showsAll ? entries : Array(entries.prefix(limit))) { entry in
                             MadeForYouCard(entry: entry, session: session, now: context.date)
                         }
+                    }
+                }
+            }
+        } else if isPlaceholder, playlists.all.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                header(offersMore: false)
+                LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.l) {
+                    ForEach(0..<limit, id: \.self) { _ in
+                        MixTile(title: Self.placeholderTitle, detail: Self.placeholderDetail, look: .artwork([]), covers: session.covers)
                     }
                 }
             }
@@ -51,6 +61,8 @@ struct MadeForYouShelf: View {
     }
 
     private static let rows = 2
+    private static let placeholderTitle = "Playlist"
+    private static let placeholderDetail = "Updated today"
 }
 
 private struct MadeForYouCard: View {

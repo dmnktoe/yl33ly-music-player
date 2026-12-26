@@ -110,7 +110,7 @@ struct FavoritesScreen: View {
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(Text(verbatim: "\(song.title), \(song.artist)"))
             }
-            FavoritesHeadline(summary: summary, alignment: .center)
+            CascadeHeadline(title: String(localized: "Songs You Love"), summary: summary, alignment: .center)
         }
     }
 

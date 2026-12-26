@@ -3,11 +3,11 @@ import Testing
 
 @Suite("Home sections")
 struct HomeLayoutTests {
-    @Test("The standard order keeps Favorites and Mix of the Day apart")
+    @Test("The standard order keeps Favorites and the featured mix apart")
     func featuredSectionsApart() throws {
         let sections = HomeLayout.standard.shown
         let favorites = try #require(sections.firstIndex(of: .favorites))
-        let mix = try #require(sections.firstIndex(of: .dailyMix))
+        let mix = try #require(sections.firstIndex(of: .featuredMix))
         let between = sections[(favorites + 1)..<mix].filter { $0 != .newReleases }
         #expect(!between.isEmpty)
         #expect(sections.count == HomeSection.allCases.count)
@@ -32,6 +32,14 @@ struct HomeLayoutTests {
         #expect(!layout.shown.contains(.favorites))
         let favorites = try #require(layout.entries.firstIndex { $0.section == .favorites })
         #expect(layout.entries[favorites + 1].section == .recentlyPlayed)
+    }
+
+    @Test("The featured mix takes the place and the visibility the Mix of the Day had")
+    func featuredMixKeepsPlace() throws {
+        let layout = try #require(HomeLayout(rawValue: "decades,!dailyMix,favorites"))
+        let mix = try #require(layout.entries.first { $0.section == .featuredMix })
+        #expect(!mix.isShown)
+        #expect(layout.rawValue.contains("!dailyMix"))
     }
 
     @Test("Unknown names in a saved order are skipped")

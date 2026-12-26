@@ -11,7 +11,6 @@ final class HomeArrangement {
     private(set) var played: [AlbumRow] = []
     private(set) var artistCount = 0
     private(set) var favorites = FavoritesArrangement()
-    private(set) var mix = DailyMix()
     private(set) var decades: [Decade] = []
     private(set) var spotlight: [SpotlightArtist] = []
     private(set) var randomTrackIDs: [String] = []
@@ -38,14 +37,12 @@ final class HomeArrangement {
             tracks: content.tracks, albums: content.albums, since: content.historyStart, resuming: playback.resumePoint
         )
         let starred = await FavoritesArrangement.arrange(content.tracks, order: .dateStarred)
-        let daily = await DailyMix.make(from: content.tracks)
         let byDecade = await Decade.arrange(content.tracks)
         let artists = await SpotlightArtist.pick(from: content.tracks)
         guard !Task.isCancelled, revision == content.revision else { return }
         recent = added
         played = recentlyPlayed
         favorites = starred
-        mix = daily
         decades = byDecade
         spotlight = artists
         artistCount = content.browser.artists(genre: nil).count
@@ -162,10 +159,10 @@ struct HomeView: View {
         case .recentlyAdded: albumShelf("Recently Added", albums: home.recent, rows: 2)
         case .newReleases: newReleases
         case .randomSongs: randomSongs
-        case .dailyMix: mixOfTheDay
+        case .featuredMix: featuredMix
         case .madeForYou:
             if playlists.showsMixShelf {
-                MadeForYouShelf(session: session, columnCount: layout.homeColumns.decades)
+                MadeForYouShelf(session: session, isPlaceholder: isPlaceholder, columnCount: layout.homeColumns.decades)
             }
         case .playlists: playlistShelf
         case .smartPlaylists: smartShelf
@@ -179,8 +176,9 @@ struct HomeView: View {
 
     @ViewBuilder
     private var randomSongs: some View {
-        let tracks = Array(content.rows(for: home.randomTrackIDs).prefix(trackColumns.count * Self.randomRows))
-        if !isPlaceholder, !tracks.isEmpty {
+        let count = trackColumns.count * Self.randomRows
+        let tracks = isPlaceholder ? Self.placeholderTracks(count) : Array(content.rows(for: home.randomTrackIDs).prefix(count))
+        if !tracks.isEmpty {
             let ids = tracks.map(\.id)
             VStack(alignment: .leading, spacing: Spacing.m) {
                 header("Random Songs") {
@@ -243,39 +241,37 @@ struct HomeView: View {
         min(layout.homeColumns.spotlight, isPlaceholder ? SpotlightArtist.limit : max(home.spotlight.count, 1))
     }
 
-    // MARK: - Mix of the day
+    // MARK: - Featured mix
 
-    @ViewBuilder
-    private var mixOfTheDay: some View {
-        if isPlaceholder {
-            RoundedRectangle(cornerRadius: Self.mixRadius, style: .continuous)
-                .fill(.quaternary)
-                .frame(height: Self.mixHeight)
-                .accessibilityHidden(true)
-        } else if !home.mix.trackIDs.isEmpty {
-            let isCurrent = playback.isPlaying(from: home.mix.trackIDs)
-            DailyMixPoster(
-                eyebrow: String(localized: "Mix of the Day"),
-                title: home.mix.title,
-                detail: mixSummary,
-                date: .now,
-                coverIDs: home.mix.coverIDs,
-                covers: session.covers,
-                isPlaying: isCurrent && playback.isPlaying,
-                cornerRadius: Self.mixRadius,
-                play: {
-                    if isCurrent { playback.togglePlayPause() } else { PagePlayback.play(home.mix.trackIDs, with: playback) }
-                },
-                shuffle: { PagePlayback.shuffle(home.mix.trackIDs, with: playback) },
-                open: { pages.open(.dailyMix) }
-            )
-            .frame(height: Self.mixHeight)
-            .symbolContextMenu { trackMenu(home.mix.trackIDs) }
+    private var featuredMix: some View {
+        TimelineView(.everyMinute) { context in
+            if let entry = MixShelf.featured(playlists.all, at: context.date), let mix = entry.playlist.mix {
+                mixBand(entry, tint: mix.tint.vivid.color)
+            } else if isPlaceholder, playlists.all.isEmpty {
+                mixBand(nil, tint: Palette.neutralWash)
+            }
         }
     }
 
-    private var mixSummary: String {
-        [songCount(home.mix.trackIDs.count), Formats.totalDuration(seconds: home.mix.duration)].joined(separator: " · ")
+    private func mixBand(_ entry: MixShelfEntry?, tint: Color) -> some View {
+        let ids = entry.map { playlists.tracks(of: $0.id) } ?? []
+        let title = entry?.title ?? Self.placeholderPlaylist
+        let rows = content.rows(for: ids)
+        let isCurrent = !isPlaceholder && playback.isPlaying(from: ids)
+        let eyebrow = String(localized: "Made for You")
+        let duration = Formats.totalDuration(seconds: rows.reduce(0) { $0 + $1.duration })
+        return CascadeBand(
+            eyebrow: eyebrow, title: title,
+            summary: isPlaceholder ? Self.placeholderSongs : [songCount(ids.count), duration].joined(separator: " · "),
+            covers: session.covers, coverIDs: PlaylistArtwork.coverIDs(of: rows, limit: Self.mixCovers), tint: tint,
+            artwork: .wall, control: .play(isPlaying: isCurrent && playback.isPlaying),
+            accessibilityLabel: Text(verbatim: "\(eyebrow), \(title)"),
+            isPlaceholder: isPlaceholder,
+            open: { if let entry { playlists.selection = .playlist(entry.id) } },
+            play: { if isCurrent { playback.togglePlayPause() } else { PagePlayback.play(ids, with: playback) } },
+            shuffle: { PagePlayback.shuffle(ids, with: playback) }
+        )
+        .symbolContextMenu { trackMenu(ids) }
     }
 
     // MARK: - Decades
@@ -354,11 +350,16 @@ struct HomeView: View {
     @ViewBuilder
     private var artistSuggestions: some View {
         let artists = session.artistSuggestions.shelf
-        if usesListenBrainz, showsArtistSuggestions, !isPlaceholder, !artists.isEmpty {
+        if usesListenBrainz, showsArtistSuggestions, isPlaceholder || !artists.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 header("Artists You Might Like")
                 LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xl) {
-                    ForEach(artists.prefix(columns.count)) { artist in
+                    if isPlaceholder {
+                        ForEach(0..<columns.count, id: \.self) { _ in
+                            SuggestedArtistTile(name: Self.placeholderArtist, basis: Self.placeholderSongs, covers: session.covers)
+                        }
+                    }
+                    ForEach(isPlaceholder ? [] : artists.prefix(columns.count)) { artist in
                         SuggestedArtistButton(artist: artist, session: session)
                     }
                 }
@@ -369,11 +370,16 @@ struct HomeView: View {
     @ViewBuilder
     private var newReleases: some View {
         let items = session.newReleases.items
-        if showsNewReleases, usesMusicBrainz, !isPlaceholder, !items.isEmpty {
+        if showsNewReleases, usesMusicBrainz, isPlaceholder || !items.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 header("New Releases")
                 LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xl) {
-                    ForEach(items.prefix(columns.count * 2)) { item in
+                    if isPlaceholder {
+                        ForEach(0..<columns.count, id: \.self) { index in
+                            HomeTileSkeleton(index: index)
+                        }
+                    }
+                    ForEach(isPlaceholder ? [] : items.prefix(columns.count * 2)) { item in
                         Button {
                             if let albumID = item.albumID {
                                 pages.open(.album(albumID))
@@ -397,13 +403,18 @@ struct HomeView: View {
 
     @ViewBuilder
     private var playlistShelf: some View {
-        if !playlists.regular.isEmpty {
+        if isPlaceholder || !playlists.regular.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 header("Playlists") {
                     Button("Show All") { playlists.selection = .playlists }
                         .buttonStyle(.accentLink)
                 }
                 LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.xl) {
+                    if isPlaceholder, playlists.regular.isEmpty {
+                        ForEach(0..<columns.count, id: \.self) { index in
+                            HomeTileSkeleton(index: index)
+                        }
+                    }
                     ForEach(playlists.regular.prefix(columns.count)) { playlist in
                         playlistCard(playlist)
                     }
@@ -464,7 +475,7 @@ struct HomeView: View {
     @ViewBuilder
     private var summary: some View {
         Text(verbatim: librarySentence.isEmpty ? Self.placeholderSentence : librarySentence)
-            .font(.subheadline.weight(.medium))
+            .font(CardFont.detail)
             .foregroundStyle(.secondary)
             .lineLimit(1, reservesSpace: true)
             .minimumScaleFactor(0.75)
@@ -513,8 +524,7 @@ struct HomeView: View {
 
         init(width: CGFloat) {
             let available = width - Spacing.xl * 2
-            let spotlightWidth = width - Spacing.xl * 4
-            spotlight = max(HomeView.minimumColumns, Int((spotlightWidth + Spacing.l) / (ArtistSpotlightShelf.cardMinimum + Spacing.l)))
+            spotlight = max(HomeView.minimumColumns, Int((available + Spacing.l) / (ArtistSpotlightShelf.cardMinimum + Spacing.l)))
             library = max(HomeView.minimumColumns, Int((available + Spacing.xl) / (CoverMetric.tileMinimum + Spacing.xl)))
             decades = max(HomeView.minimumColumns, Int((available + Spacing.l) / (HomeView.decadeMinimum + Spacing.l)))
         }
@@ -553,9 +563,7 @@ struct HomeView: View {
     private static let minimumColumns = 2
     private static let minimumDecades = 2
     private static let randomRows = 3
-    private static let mixHeight: CGFloat = 320
     private static let decadeMinimum: CGFloat = 240
-    private static let mixRadius = Radius.artwork + Spacing.l
     private static let minimumSpotlight = 3
     private static let placeholderDecade = "’80s"
     private static let placeholderSongs = "240 songs"
@@ -563,7 +571,18 @@ struct HomeView: View {
         GridItem(.adaptive(minimum: 220, maximum: 320), spacing: Spacing.m, alignment: .top)
     ]
     private static let placeholderArtist = "Artist Name"
+    private static let mixCovers = 12
     private static let placeholderAlbum = "Album Title"
+    private static let placeholderPlaylist = "Playlist"
+
+    private static func placeholderTracks(_ count: Int) -> [TrackRow] {
+        (0..<count).map { index in
+            TrackRow(
+                id: "placeholder-\(index)", title: "Song Title", artist: placeholderArtist, album: placeholderAlbum, albumID: nil,
+                albumArtist: placeholderArtist, albumArtistID: nil, duration: 200
+            )
+        }
+    }
 }
 
 private struct HomeTileSkeleton: View {

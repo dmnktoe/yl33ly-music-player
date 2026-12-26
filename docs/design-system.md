@@ -50,7 +50,6 @@ The accent is neutral on purpose. Colour belongs to the content, to favourites a
 | `Palette.rankGold` | `#F2B329` | first place in Top Songs |
 | `Palette.rankSilver` | `#99A6BA` | second place |
 | `Palette.rankBronze` | `#C77845` | third place |
-| `Palette.weekdayTints` | orange, indigo, teal, pink, purple, blue, red | the Mix of the Day poster, Sunday to Saturday |
 
 The widgets cannot read the app's colour sets, so their brand gradient lives in `NowPlayingShare/WidgetTint.swift` as `brandTop` `#525257`, `brand` `#2C2C2E` and `brandBottom` `#141416`.
 
@@ -71,8 +70,9 @@ The widgets cannot read the app's colour sets, so their brand gradient lives in 
 | Token | Points | Used for |
 | --- | --- | --- |
 | `Radius.thumbnail` | 6 | covers in rows |
-| `Radius.tile` | 10 | album and playlist tiles |
-| `Radius.artwork` | 16 | large artwork |
+| `Radius.tile` | 10 | album and playlist covers |
+| `Radius.artwork` | 16 | large artwork and cards: mixes, smart playlists, decades, artists |
+| `Radius.card` | 32 | Continue Listening and the cards of the statistics |
 
 ## Cover sizes
 
@@ -125,11 +125,12 @@ Every animation steps aside for Reduce Motion.
 | `TrackLabel` | title, artists and album of a track in a row |
 | `ArtistLinks` | a row of artist names that open their pages |
 | `PlayShuffleButtons`, `CoverPlayButton`, `PlayPauseLabel` | playback controls |
-| `DailyMixPoster` | poster for the daily mix |
 | `CoverCascade` | several covers in steps, each smaller and further back than the one before |
-| `TintGradient` | a colour from dark to bright, in light mode from pale to bright; behind `TintGlassCard` |
+| `CardFont` | title and detail of every card; on iOS a size larger than on the Mac |
+| `CoverWall`, `FadedCoverWall` | a tilted mosaic of covers in one colour; behind the mix for the time of day on Home, faded out towards the text |
+| `TintGradient` | a colour from dark to bright, in light mode from pale to bright; behind `TintBand` |
 | `TintMesh` | soft areas of one or two colours that run into each other; behind the headers of Favorites, Most Played and playlists on the Mac |
-| `TintGlassCard` | a glass card like `CoverGlassCard`, in a colour instead of a cover |
+| `TintBand` | a flat band in a colour, edge to edge; behind Favorites and the mix for the time of day on Home |
 | `heroWash(_:)` | a colour that fades into the page behind a header, equally long on every page, in light and dark |
 | `SkeletonShimmer`, `TextShimmer` | loading states |
 | `NoticeLabel`, `StorageBar` | status and storage |

@@ -44,8 +44,16 @@ public nonisolated struct ServerMix: Hashable, Sendable {
             return tint
         }
 
+        public var vivid: Tint {
+            let strongest = max(red, green, blue)
+            guard strongest > 0 else { return self }
+            let lift = Self.vividStrength / strongest
+            return Tint(red: red * lift, green: green * lift, blue: blue * lift)
+        }
+
         public static let minimumContrast = 6.0
         private static let darkening = 0.95
+        private static let vividStrength = 0.85
     }
 
     public let kind: String

@@ -62,40 +62,6 @@ public struct CoverGlassCard: ViewModifier {
     private static let lightTrailingShade = 0.5
 }
 
-public struct TintGlassCard: ViewModifier {
-    let tint: Color
-    let cornerRadius: CGFloat
-
-    @Environment(\.colorScheme) private var colorScheme
-
-    public init(tint: Color, cornerRadius: CGFloat) {
-        self.tint = tint
-        self.cornerRadius = cornerRadius
-    }
-
-    public func body(content: Content) -> some View {
-        content
-            .foregroundStyle(text, text.opacity(Emphasis.secondaryOnArtwork))
-            .glassEffect(.clear.tint(base.opacity(Self.glassShade)), in: shape)
-            .background {
-                TintGradient(tint)
-                .clipShape(shape)
-                .accessibilityHidden(true)
-            }
-            .contentShape(shape)
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-    }
-
-    private var isLight: Bool { colorScheme == .light }
-    private var text: Color { isLight ? .black : .white }
-    private var base: Color { isLight ? .white : .black }
-
-    private static let glassShade = 0.06
-}
-
 public struct GlassPlayButton: View {
     let isPlaying: Bool
     let label: Text

@@ -34,6 +34,10 @@ public enum MixShelf {
         return current + added + Array(entries.dropFirst(current.count))
     }
 
+    public static func featured(_ playlists: [PlaylistsModel.Summary], at now: Date = .now) -> MixShelfEntry? {
+        arrange(playlists, at: now).first
+    }
+
     static func timeSlot(at date: Date) -> String {
         switch Calendar.current.component(.hour, from: date) {
         case 5..<11: "morning"

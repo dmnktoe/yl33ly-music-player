@@ -29,10 +29,10 @@ public struct MixTile: View {
                 .accessibilityHidden(true)
             Spacer(minLength: Spacing.m)
             Text(verbatim: title)
-                .font(.headline)
+                .font(CardFont.title)
                 .minimumScaleFactor(Self.titleMinimumScale)
             Text(verbatim: detail)
-                .font(.footnote.weight(.medium))
+                .font(CardFont.detail)
                 .foregroundStyle(isTinted ? AnyShapeStyle(.white.opacity(Emphasis.secondaryOnArtwork)) : AnyShapeStyle(.secondary))
                 .monospacedDigit()
         }

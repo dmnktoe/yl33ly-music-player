@@ -28,7 +28,8 @@ struct ArtistSpotlightShelf: View {
                 }
             }
         }
-        .padding(Spacing.xl)
+        .padding(.horizontal, PageHeadline.pageInset)
+        .padding(.vertical, CascadeBand.inset)
         .background {
             LinearGradient(
                 colors: [Color.accentColor.opacity(Self.tint), Color.accentColor.opacity(0)],
@@ -36,39 +37,23 @@ struct ArtistSpotlightShelf: View {
             )
             .accessibilityHidden(true)
         }
-        .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .strokeBorder(.primary.opacity(Self.edgeOpacity), lineWidth: Stroke.hairline)
-        }
+        .padding(.horizontal, -PageHeadline.pageInset)
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: Spacing.l) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text("For You")
-                    .font(.callout.weight(.bold))
-                    .foregroundStyle(.tint)
-                Text("Artist Spotlight")
-                    .font(.largeTitle.weight(.bold))
-                    .tracking(Self.titleTracking)
-                    .lineLimit(1)
-                    .minimumScaleFactor(Self.titleMinimumScale)
-                    .accessibilityAddTraits(.isHeader)
+        HStack(alignment: .top, spacing: Spacing.l) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                BandHeadline(eyebrow: String(localized: "For You"), title: String(localized: "Artist Spotlight"))
                 Text("The artists you have on repeat.")
-                    .font(.title3.weight(.medium))
+                    .font(CardFont.detail)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             Button {
                 session.playlists.selection = .artists
             } label: {
-                Image(systemName: "arrow.right")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(.black)
-                    .frame(width: Self.arrowSize, height: Self.arrowSize)
-                    .background(.white, in: .circle)
-                    .contentShape(.circle)
+                BandControlLabel { Image(systemName: "arrow.right") }
             }
             .buttonStyle(.plain)
             .pointerStyle(.link)
@@ -125,15 +110,10 @@ struct ArtistSpotlightShelf: View {
         Array(repeating: GridItem(.flexible(), spacing: Spacing.l, alignment: .top), count: max(columns, 1))
     }
 
-    static let cardMinimum: CGFloat = 220
+    static let cardMinimum: CGFloat = 210
 
-    private static let cornerRadius: CGFloat = Radius.artwork + Spacing.l
     private static let tint = 0.16
-    private static let edgeOpacity = 0.08
     private static let shuffleSize: CGFloat = 40
-    private static let arrowSize: CGFloat = 34
-    private static let titleTracking: CGFloat = -0.5
-    private static let titleMinimumScale: CGFloat = 0.8
     private static let placeholderName = "Artist Name"
     private static let placeholderDetail = "24 songs"
 }

@@ -2443,28 +2443,7 @@
         }
       }
     },
-    "Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites, Most Played and the Mix of the Day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cover, Name, Wiedergeben und Zufällig über Playlists, intelligenten Playlists, Favoriten, Meistgespielt und dem Mix des Tages."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portada, nombre, Reproducir y Aleatorio encima de las playlists, las playlists inteligentes, Favoritos, Lo más escuchado y el Mix del día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pochette, nom, Lecture et Aléatoire au-dessus des playlists, des playlists intelligentes, des favoris, des plus écoutés et du mix du jour."
-          }
-        }
-      }
-    },
+    "Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites and Most Played." : {},
     "Automatic" : {
       "localizations" : {
         "de" : {
@@ -10165,28 +10144,6 @@
         }
       }
     },
-    "Mark a few songs as favorites to get a mix every day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Markiere ein paar Titel als Favoriten, dann gibt es jeden Tag einen Mix."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marca algunas canciones como favoritas para tener un mix cada día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoute quelques morceaux aux favoris pour obtenir un mix chaque jour."
-          }
-        }
-      }
-    },
     "Mark songs with the heart and they appear here." : {
       "localizations" : {
         "de" : {
@@ -10297,28 +10254,7 @@
         }
       }
     },
-    "Mix of the Day" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mix des Tages"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mix del día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mix du jour"
-          }
-        }
-      }
-    },
+    "Mix for the Time of Day" : {},
     "Mixed" : {
       "localizations" : {
         "de" : {
@@ -19159,28 +19095,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur un iPhone ou un iPad du même réseau, yl33ly Music affiche ce que lit ce Mac et le contrôle. Seuls les appareils connectés avec le même compte peuvent établir la liaison."
-          }
-        }
-      }
-    },
-    "Your Daily Mix" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein täglicher Mix"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu mix diario"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton mix quotidien"
           }
         }
       }

@@ -20,12 +20,12 @@ public struct SuggestedArtistTile: View {
             ArtistPortrait(image: portrait, covers: covers)
             VStack(spacing: 1) {
                 Text(verbatim: name)
-                    .font(.callout.weight(.medium))
+                    .font(CardFont.title)
                 Group {
                     Text("Not in Library", bundle: .module)
                     Text(verbatim: basis)
                 }
-                .font(.footnote)
+                .font(CardFont.detail)
                 .foregroundStyle(.secondary)
             }
             .lineLimit(1)

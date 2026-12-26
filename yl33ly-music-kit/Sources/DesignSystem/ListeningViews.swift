@@ -35,7 +35,7 @@ public struct ListeningCard<Content: View>: View {
         }
         .padding(Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.quinary, in: .rect(cornerRadius: Radius.artwork))
+        .background(.quinary, in: .rect(cornerRadius: Radius.card, style: .continuous))
     }
 }
 
@@ -84,7 +84,7 @@ public struct ListeningHero: View {
                 }
             }
             .background { backdrop }
-            .clipShape(.rect(cornerRadius: Radius.artwork))
+            .clipShape(.rect(cornerRadius: Radius.card, style: .continuous))
             .task(id: reduceMotion ? [] : stats.albums.map(\.id)) {
                 shuffling?.cancel()
                 turn = 0
@@ -419,7 +419,7 @@ public struct ListeningFigures: View {
                 .lineLimit(1)
                 .padding(Spacing.l)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.quinary, in: .rect(cornerRadius: Radius.artwork))
+                .background(.quinary, in: .rect(cornerRadius: Radius.card, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
         }

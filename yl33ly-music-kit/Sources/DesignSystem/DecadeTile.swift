@@ -49,8 +49,8 @@ public struct DecadeTile: View {
                     .opacity(isRedacted ? 0 : 1)
             }
             .aspectRatio(Self.aspect, contentMode: .fit)
-            .clipShape(.rect(cornerRadius: Radius.tile))
-            .contentShape(.rect(cornerRadius: Radius.tile))
+            .clipShape(.rect(cornerRadius: Radius.artwork))
+            .contentShape(.rect(cornerRadius: Radius.artwork))
             .accessibilityHidden(true)
     }
 
@@ -71,7 +71,7 @@ public struct DecadeTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(Self.titleMinimumScale)
             Text(verbatim: detail)
-                .font(.footnote.weight(.semibold))
+                .font(CardFont.detail)
                 .foregroundStyle(isRedacted ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white.opacity(Emphasis.secondaryOnArtwork)))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -94,9 +94,9 @@ public struct DecadeTile: View {
     }
 
     #if os(macOS)
-    private static let titleFont = Font.system(size: 30, weight: .heavy)
+    private static let titleFont = Font.largeTitle.weight(.bold)
     #else
-    private static let titleFont = Font.system(.title, weight: .heavy)
+    private static let titleFont = Font.title.weight(.bold)
     #endif
 
     private static let aspect: CGFloat = 1.5

@@ -71,8 +71,6 @@ private struct ArtistTrackTile: View {
     @State private var hovered = false
     @FocusState private var focused: Bool
 
-    private static let tileRadius: CGFloat = Radius.tile + 4
-
     private var isCurrent: Bool { session.playback.track?.id == track.id }
     private var showsActions: Bool { hovered || focused }
     private var isStarred: Bool {
@@ -83,7 +81,7 @@ private struct ArtistTrackTile: View {
         HStack(spacing: Spacing.s + 2) {
             if let rank {
                 Text(rank.formatted())
-                    .font(.subheadline)
+                    .font(CardFont.detail)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .frame(width: 24, alignment: .trailing)
@@ -95,7 +93,7 @@ private struct ArtistTrackTile: View {
             ) {
                 if showsPlayCount {
                     Label(track.playCount.formatted(), systemImage: "play.fill")
-                        .font(.subheadline)
+                        .font(CardFont.detail)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                         .frame(minWidth: 44, alignment: .trailing)
@@ -135,7 +133,7 @@ private struct ArtistTrackTile: View {
         .padding(.vertical, Spacing.xxs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: Self.tileRadius, style: .circular)
+            RoundedRectangle(cornerRadius: Radius.tile, style: .circular)
                 .fill(.primary.opacity(showsActions ? 0.055 : 0))
         }
         .contentShape(.rect)
@@ -150,7 +148,7 @@ private struct ArtistTrackTile: View {
         }
         .accessibilityAction(named: Text("Play")) { play() }
         .overlay {
-            FramedContextMenu(radius: Self.tileRadius) {
+            FramedContextMenu(radius: Radius.tile) {
                 NSHostingMenu(rootView: menuItems)
             }
         }
