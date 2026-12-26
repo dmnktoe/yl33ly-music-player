@@ -107,6 +107,8 @@ public final class Playback {
     @ObservationIgnored private var didSubmit = false
     @ObservationIgnored private var lastLog = ContinuousClock.now
 
+    @ObservationIgnored private var interruption = PlaybackInterruption()
+
     private enum RestoreState {
         case pending
         case running
@@ -270,7 +272,19 @@ public final class Playback {
         }
     }
 
+    public func beginInterruption() {
+        var interruption = interruption
+        interruption.begin(isPlaying: isPlaying)
+        pause()
+        self.interruption = interruption
+    }
+
+    public func endInterruption(shouldResume: Bool) {
+        if interruption.end(shouldResume: shouldResume, isPaused: status == .paused) { resume() }
+    }
+
     public func pause() {
+        interruption.forget()
         guard track != nil, isPlaying else { return }
         let now = Date()
         let current = position(at: now)
@@ -282,6 +296,7 @@ public final class Playback {
     }
 
     public func resume() {
+        interruption.forget()
         guard let track, status == .paused else {
             if status == .stopped { startFromVisibleList() }
             return
@@ -352,6 +367,7 @@ public final class Playback {
     }
 
     public func stop() {
+        interruption.forget()
         endEndlessMix()
         queue.removeAll()
         halt()
@@ -591,7 +607,10 @@ public final class Playback {
             skipAfterFailure(playing: playing)
             return
         }
-        if playing { radio?.stop() }
+        if playing {
+            interruption.forget()
+            radio?.stop()
+        }
         if restoreState != .closed { restoreState = .done }
         if let preloaded, preloaded.entry == entry, preloaded.row.id == row.id {
             token = preloaded.token

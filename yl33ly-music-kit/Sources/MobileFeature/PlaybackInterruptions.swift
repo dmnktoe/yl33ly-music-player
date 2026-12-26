@@ -8,7 +8,6 @@ final class PlaybackInterruptions {
 
     private var observers: [any NSObjectProtocol] = []
     private var playback: () -> Playback? = { nil }
-    private var resumesAfterInterruption = false
 
     private nonisolated enum Signal: Sendable {
         case interrupted
@@ -74,13 +73,10 @@ final class PlaybackInterruptions {
         guard let playback = playback() else { return }
         switch signal {
         case .interrupted:
-            resumesAfterInterruption = resumesAfterInterruption || playback.isPlaying
-            playback.pause()
+            playback.beginInterruption()
         case .resumption(let shouldResume):
-            if shouldResume, resumesAfterInterruption { playback.resume() }
-            resumesAfterInterruption = false
+            playback.endInterruption(shouldResume: shouldResume)
         case .outputLost:
-            resumesAfterInterruption = false
             playback.pause()
         }
     }
