@@ -92,7 +92,8 @@ private extension MobileScreens {
 
     func waitForLibrary() {
         XCTAssertTrue(app.find("Recently Added").waitForExistence(timeout: 90), app.debugDescription)
-        XCTAssertTrue(app.find("Golden Static").waitForExistence(timeout: 60), app.debugDescription)
+        let player = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Golden Static")).firstMatch
+        XCTAssertTrue(player.waitForExistence(timeout: 60), app.debugDescription)
         Camera.pause(12)
     }
 
