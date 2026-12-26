@@ -36,12 +36,12 @@ public struct ReleaseTile: View {
                 }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: title)
-                    .font(.subheadline.weight(.medium))
+                    .font(CardFont.title)
                 Group {
                     Text(verbatim: artist)
                     Text(verbatim: detail)
                 }
-                .font(.footnote)
+                .font(CardFont.detail)
                 .foregroundStyle(.secondary)
             }
             .lineLimit(1)

@@ -24,13 +24,13 @@ struct CoverHeroCard: View {
     var body: some View {
         if isGlass {
             content
-                .modifier(CoverGlassCard(coverID: coverID, covers: covers, cornerRadius: Self.cornerRadius))
+                .modifier(CoverGlassCard(coverID: coverID, covers: covers))
                 .accessibilityElement(children: .contain)
         } else {
             content
                 .background(Color(nsColor: .quaternarySystemFill))
-                .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
-                .contentShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
+                .clipShape(.rect(cornerRadius: Radius.card, style: .continuous))
+                .contentShape(.rect(cornerRadius: Radius.card, style: .continuous))
                 .accessibilityElement(children: .contain)
         }
     }
@@ -45,15 +45,15 @@ struct CoverHeroCard: View {
                 )
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: eyebrow)
-                    .font(.callout.weight(.semibold))
+                    .font(CardFont.title)
                     .foregroundStyle(.secondary)
                 link(title, open: openTitle)
-                    .font(isGlass ? .system(size: Self.glassTitle, weight: .bold) : .largeTitle.weight(.semibold))
-                    .tracking(Self.titleTracking)
+                    .font(isGlass ? BandHeadline.titleFont : .largeTitle.weight(.semibold))
+                    .tracking(isGlass ? BandHeadline.titleTracking : Self.titleTracking)
                     .lineLimit(2)
                 if !subtitle.isEmpty {
                     link(subtitle, open: openSubtitle)
-                        .font(.title3.weight(.semibold))
+                        .font(CardFont.title)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -121,12 +121,10 @@ struct CoverHeroCard: View {
     }
 
     private static let inset: CGFloat = Spacing.l
-    private static let cornerRadius: CGFloat = Radius.artwork + inset
     private static let coverSide: CGFloat = 148
     private static let playHeight: CGFloat = 32
     private static let playLeading: CGFloat = Spacing.m
     private static let playTrailing: CGFloat = Spacing.l
-    private static let glassTitle: CGFloat = 38
     private static let glassPlay: CGFloat = 60
     private static let titleTracking: CGFloat = -0.4
     private static let coverShadowOpacity = 0.22

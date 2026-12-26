@@ -129,7 +129,6 @@ public enum SettingsKey {
     public static let mobileAlbumOrder = "mobileAlbumOrder"
     public static let mobileTrackOrder = "mobileTrackOrder"
     public static let mobileFavoritesOrder = "mobileFavoritesOrder"
-    public static let mobileFavoritesShowsArtists = "mobileFavoritesShowsArtists"
 
     public static let volume = "volume"
     #if os(iOS)

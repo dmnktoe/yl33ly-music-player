@@ -7,14 +7,12 @@ import Tokens
 
 struct FavoritesView: View {
     let session: AppModel.Session
-    let pages: LibraryPageStack
 
     @State private var arrangement: FavoritesArrangement
     @State private var arrangedRevision: Int
 
-    init(session: AppModel.Session, pages: LibraryPageStack) {
+    init(session: AppModel.Session) {
         self.session = session
-        self.pages = pages
         _arrangement = State(initialValue: FavoritesArrangement.make(session.content.tracks, order: .dateStarred))
         _arrangedRevision = State(initialValue: session.content.revision)
     }
@@ -28,7 +26,7 @@ struct FavoritesView: View {
         VStack(spacing: 0) {
             if !arrangement.rows.isEmpty {
                 banner
-                    .collapsible(isShown: showsHeader, height: Self.height)
+                    .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             }
             NumberedTrackList(trackIDs: ids, session: session, sort: $sort, editing: nil) {
                 ContentUnavailableView(
@@ -53,10 +51,17 @@ struct FavoritesView: View {
 
     private var banner: some View {
         HStack(alignment: .bottom, spacing: Spacing.xxl) {
-            FavoritesFan(cards: fanCards, covers: session.covers, side: Self.fanSide, spread: Self.fanSpread) { index in
-                play(from: arrangement.leaders[index])
+            if let song = arrangement.cover {
+                Button { play(from: song) } label: {
+                    CoverCascade(
+                        coverIDs: Array(arrangement.coverIDs.prefix(Self.coverCount)), covers: session.covers,
+                        side: PlaylistHeader.artworkSide, step: Self.coverStep
+                    )
+                    .frame(width: PlaylistHeader.artworkSide, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: "\(song.title) – \(song.artist)"))
             }
-            .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide, alignment: .bottom)
             PlaylistHeaderText(
                 kicker: String(localized: "Favorites"), title: String(localized: "Songs You Love"),
                 details: [
@@ -66,29 +71,9 @@ struct FavoritesView: View {
                 accent: Palette.favorite, trackIDs: ids, playback: playback
             )
             .layoutPriority(1)
-            Spacer(minLength: Spacing.l)
-            TopArtistsPanel(
-                entries: arrangement.artists.map { artist in
-                    TopArtistsPanel.Entry(
-                        id: artist.id, name: artist.name,
-                        detail: Formats.count(artist.count, one: String(localized: "song"), many: String(localized: "songs"))
-                    )
-                },
-                session: session
-            ) { pages.open(.artist($0)) }
-            .frame(maxHeight: .infinity, alignment: .center)
+            Spacer(minLength: 0)
         }
-        .modifier(DetailHeaderInsets())
-        .frame(height: Self.height)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { FavoritesBackdrop(glowCenter: .bottomLeading) }
-        .environment(\.colorScheme, .dark)
-    }
-
-    private var fanCards: [FavoritesFan.Card] {
-        arrangement.leaders.prefix(Self.fanCount).map { row in
-            FavoritesFan.Card(id: row.id, coverID: row.coverArt, label: "\(row.title) – \(row.artist)")
-        }
+        .tintedHeader(Palette.favorite)
     }
 
     private func play(from row: TrackRow) {
@@ -97,12 +82,7 @@ struct FavoritesView: View {
         playback.play(trackIDs: ids, startAt: index)
     }
 
-    private static let height = PlaylistHeader.height
-    private static let fanCount = 3
-    private static let fanSide: CGFloat = 164
-    private static let fanOverhang: CGFloat = Spacing.l + Spacing.xs
-    private static let fanSpread = CoverFanMetric.spread(
-        count: fanCount, side: fanSide, width: PlaylistHeader.artworkSide + 2 * fanOverhang
-    )
+    private static let coverCount = 3
+    private static let coverStep: CGFloat = 0.05
 }
 #endif

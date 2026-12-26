@@ -14,17 +14,7 @@ public nonisolated enum CoverAccent: Equatable, Sendable {
     public static func extract(from image: CGImage) async -> CoverAccent? {
         guard let pixels = sample(image) else { return nil }
         var buckets = Array(repeating: Bucket(), count: hueBuckets)
-        var chromaticPixels = 0
-        for index in stride(from: 0, to: pixels.count, by: 4) {
-            let red = CGFloat(pixels[index]) / 255
-            let green = CGFloat(pixels[index + 1]) / 255
-            let blue = CGFloat(pixels[index + 2]) / 255
-            let (hue, saturation, brightness) = hsb(red, green, blue)
-            guard saturation >= minimumSaturation, brightness >= minimumBrightness else { continue }
-            chromaticPixels += 1
-            let bucket = min(Int(hue * CGFloat(hueBuckets)), hueBuckets - 1)
-            buckets[bucket].add(red: red, green: green, blue: blue, weight: saturation * brightness)
-        }
+        let chromaticPixels = collect(pixels, into: &buckets)
         let pixelCount = CGFloat(pixels.count / 4)
         guard CGFloat(chromaticPixels) >= pixelCount * minimumChromaticShare,
               let dominant = buckets.max(by: { $0.weight < $1.weight }),
@@ -43,6 +33,52 @@ public nonisolated enum CoverAccent: Equatable, Sendable {
                 brightness: washBrightness
             )
         )
+    }
+
+    @concurrent
+    public static func washes(from images: [CGImage]) async -> [Color] {
+        var buckets = Array(repeating: Bucket(), count: hueBuckets)
+        var chromaticPixels = 0
+        var pixelCount = 0
+        for pixels in images.compactMap(sample) {
+            chromaticPixels += collect(pixels, into: &buckets)
+            pixelCount += pixels.count / 4
+        }
+        guard pixelCount > 0, CGFloat(chromaticPixels) >= CGFloat(pixelCount) * minimumChromaticShare,
+              let first = buckets.indices.max(by: { buckets[$0].weight < buckets[$1].weight }),
+              buckets[first].weight > 0 else { return [] }
+        let second = buckets.indices
+            .filter { index in
+                let distance = abs(index - first)
+                return min(distance, hueBuckets - distance) >= minimumBucketDistance
+                    && buckets[index].weight >= buckets[first].weight * minimumSecondShare
+            }
+            .max { buckets[$0].weight < buckets[$1].weight }
+        return [first, second].compactMap { $0 }.map { index in
+            let bucket = buckets[index]
+            let (hue, saturation, _) = hsb(
+                bucket.red / bucket.weight, bucket.green / bucket.weight, bucket.blue / bucket.weight
+            )
+            return Color(
+                hue: hue, saturation: min(max(saturation, meshSaturationRange.lowerBound), meshSaturationRange.upperBound),
+                brightness: meshBrightness
+            )
+        }
+    }
+
+    private static func collect(_ pixels: [UInt8], into buckets: inout [Bucket]) -> Int {
+        var chromaticPixels = 0
+        for index in stride(from: 0, to: pixels.count, by: 4) {
+            let red = CGFloat(pixels[index]) / 255
+            let green = CGFloat(pixels[index + 1]) / 255
+            let blue = CGFloat(pixels[index + 2]) / 255
+            let (hue, saturation, brightness) = hsb(red, green, blue)
+            guard saturation >= minimumSaturation, brightness >= minimumBrightness else { continue }
+            chromaticPixels += 1
+            let bucket = min(Int(hue * CGFloat(hueBuckets)), hueBuckets - 1)
+            buckets[bucket].add(red: red, green: green, blue: blue, weight: saturation * brightness)
+        }
+        return chromaticPixels
     }
 
     private struct Shade {
@@ -161,6 +197,8 @@ public nonisolated enum CoverAccent: Equatable, Sendable {
 
     private static let sampleSide = 32
     private static let hueBuckets = 18
+    private static let minimumBucketDistance = 3
+    private static let minimumSecondShare: CGFloat = 0.08
     private static let minimumSaturation: CGFloat = 0.15
     private static let minimumBrightness: CGFloat = 0.15
     private static let minimumChromaticShare: CGFloat = 0.02
@@ -169,6 +207,8 @@ public nonisolated enum CoverAccent: Equatable, Sendable {
     private static let washSaturationBoost: CGFloat = 1.3
     private static let washMinimumSaturation: CGFloat = 0.75
     private static let washBrightness: CGFloat = 0.92
+    private static let meshSaturationRange: ClosedRange<CGFloat> = 0.35...0.65
+    private static let meshBrightness: CGFloat = 0.8
     private static let minimumContrast: CGFloat = 4.5
     private static let darkBackgroundLuminance: CGFloat = 0.013
     private static var darkBackgroundMinimum: CGFloat { minimumContrast * (darkBackgroundLuminance + 0.05) - 0.05 }

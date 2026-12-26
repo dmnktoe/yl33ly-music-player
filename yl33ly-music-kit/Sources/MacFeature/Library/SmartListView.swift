@@ -2,6 +2,7 @@
 import LibraryStore
 import yl33lyMusicCore
 import SwiftUI
+import Tokens
 
 struct SmartListView: View {
     enum Source {
@@ -39,6 +40,11 @@ struct SmartListView: View {
         }
     }
 
+    private var isBuiltIn: Bool {
+        if case .builtIn = source { return true }
+        return false
+    }
+
     private var ownColumns: TrackTable.OwnColumns? {
         if case .builtIn(.recentlyAdded, _) = source { return .recentlyAdded }
         return nil
@@ -47,7 +53,8 @@ struct SmartListView: View {
     var body: some View {
         VStack(spacing: 0) {
             PlaylistHeader(
-                kicker: String(localized: "Smart Playlist"), title: title, trackIDs: trackIDs, session: session
+                kicker: String(localized: "Smart Playlist"), title: title, trackIDs: trackIDs, session: session,
+                tint: isBuiltIn ? Palette.neutralWash : nil
             )
             .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             list

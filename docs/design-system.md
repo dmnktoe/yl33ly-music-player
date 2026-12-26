@@ -41,17 +41,15 @@ The accent is neutral on purpose. Colour belongs to the content, to favourites a
 | --- | --- | --- |
 | `Palette.hoverFill` | primary at 8 % | a row or tile under the pointer |
 | `Palette.selectedFill` | primary at 14 % | a selected tile |
-| `Palette.favoritesNight` | `#050D0A` | top of the Favorites backdrop |
-| `Palette.favoritesDepth` | `#08331C` | bottom of the Favorites backdrop |
 
 ### Accents with a meaning
 
 | Token | Value | Used for |
 | --- | --- | --- |
-| `Palette.rankGold` | `#F2B329` | first place in a cover fan |
+| `Palette.neutralWash` | system gray | the headers of Recently Added, Recently Played, Most Played and Top Rated on the Mac, and of Most Played on the iPhone |
+| `Palette.rankGold` | `#F2B329` | first place in Top Songs |
 | `Palette.rankSilver` | `#99A6BA` | second place |
 | `Palette.rankBronze` | `#C77845` | third place |
-| `Palette.weekdayTints` | orange, indigo, teal, pink, purple, blue, red | the Mix of the Day poster, Sunday to Saturday |
 
 The widgets cannot read the app's colour sets, so their brand gradient lives in `NowPlayingShare/WidgetTint.swift` as `brandTop` `#525257`, `brand` `#2C2C2E` and `brandBottom` `#141416`.
 
@@ -72,8 +70,9 @@ The widgets cannot read the app's colour sets, so their brand gradient lives in 
 | Token | Points | Used for |
 | --- | --- | --- |
 | `Radius.thumbnail` | 6 | covers in rows |
-| `Radius.tile` | 10 | album and playlist tiles |
-| `Radius.artwork` | 16 | large artwork |
+| `Radius.tile` | 10 | album and playlist covers |
+| `Radius.artwork` | 16 | large artwork and cards: mixes, smart playlists, artists, statistics |
+| `Radius.card` | 32 | Continue Listening and the headline of the statistics |
 
 ## Cover sizes
 
@@ -122,11 +121,19 @@ Every animation steps aside for Reduce Motion.
 | View | Purpose |
 | --- | --- |
 | `CoverView` | a cover from the cache, with placeholder |
-| `AlbumTile`, `ReleaseTile`, `MixTile`, `GenreTile`, `DecadeTile` | tiles for grids and shelves |
+| `AlbumTile`, `ReleaseTile`, `MixTile`, `GenreTile` | tiles for grids and shelves |
 | `TrackLabel` | title, artists and album of a track in a row |
 | `ArtistLinks` | a row of artist names that open their pages |
 | `PlayShuffleButtons`, `CoverPlayButton`, `PlayPauseLabel` | playback controls |
-| `FavoritesBackdrop`, `DailyMixPoster`, `CoverFan` | backdrops and posters for the smart lists |
+| `PodiumTile`, `RankedArtistRow`, `PlayCountBadge` | the first three places, the ranked artists and the number of plays in Most Played |
+| `CoverCascade` | several covers in steps, each smaller and further back than the one before |
+| `CardFont` | title and detail of every card; on iOS a size larger than on the Mac |
+| `CoverGlassCard` | clear glass over a blurred cover, for large cards; Continue Listening and the headline of the statistics, where the cover changes with the shuffle |
+| `CoverWall`, `FadedCoverWall` | a tilted mosaic of covers in one colour; behind the mix for the time of day on Home, faded out towards the text |
+| `TintGradient` | a colour from dark to bright, in light mode from pale to bright; behind `TintBand` |
+| `TintMesh` | soft areas of one or two colours that run into each other; behind the headers of Favorites, Most Played and playlists on the Mac, and fading out behind Favorites and Most Played on the iPhone and iPad |
+| `TintBand` | a flat band in a colour, edge to edge; behind Favorites and the mix for the time of day on Home |
+| `heroWash(_:)` | a colour that fades into the page behind a header, equally long on every page, in light and dark |
 | `SkeletonShimmer`, `TextShimmer` | loading states |
 | `NoticeLabel`, `StorageBar` | status and storage |
 

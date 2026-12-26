@@ -31,9 +31,26 @@ struct LibraryScrollView<Content: View>: View {
     var showsPersistentScroller = false
     @ViewBuilder let content: () -> Content
 
+    @State private var scrollerStyle = NSScroller.preferredScrollerStyle
+
     var body: some View {
+        GeometryReader { viewport in
+            scrollView(contentWidth: max(0, viewport.size.width - gutter))
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSScroller.preferredScrollerStyleDidChangeNotification)) { _ in
+            scrollerStyle = NSScroller.preferredScrollerStyle
+        }
+    }
+
+    private var gutter: CGFloat {
+        let style: NSScroller.Style = showsPersistentScroller ? .legacy : scrollerStyle
+        return style == .legacy ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+    }
+
+    private func scrollView(contentWidth: CGFloat) -> some View {
         ScrollView {
             content()
+                .frame(width: contentWidth, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background {
                     if showsPersistentScroller {

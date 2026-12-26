@@ -148,7 +148,7 @@ private struct AppearanceSettings: View {
                 Toggle("Show Artists with Only Guest Appearances", isOn: $showFeaturedOnlyArtists)
                 Toggle("Show a Header Above Playlists", isOn: $showsPlaylistHeader)
             } footer: {
-                Text("Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites, Most Played and the Mix of the Day.")
+                Text("Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites and Most Played.")
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

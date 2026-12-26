@@ -47,13 +47,13 @@ public struct PlaylistArtwork: View {
         .accessibilityHidden(true)
     }
 
-    public static func coverIDs(of rows: some Sequence<TrackRow>) -> [String] {
+    public static func coverIDs(of rows: some Sequence<TrackRow>, limit: Int = 4) -> [String] {
         var seen = Set<String>()
         var ids: [String] = []
         for row in rows {
             guard let cover = row.coverArt, seen.insert(cover).inserted else { continue }
             ids.append(cover)
-            if ids.count == 4 { break }
+            if ids.count == limit { break }
         }
         return ids
     }

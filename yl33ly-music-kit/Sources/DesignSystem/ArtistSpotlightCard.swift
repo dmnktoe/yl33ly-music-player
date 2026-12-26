@@ -38,12 +38,12 @@ public struct ArtistSpotlightCard: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: name)
-                        .font(.title2.weight(.bold))
+                        .font(Self.titleFont)
                         .tracking(-0.4)
                         .lineLimit(2)
                         .minimumScaleFactor(Self.titleMinimumScale)
                     Text(verbatim: detail)
-                        .font(.subheadline.weight(.medium))
+                        .font(CardFont.detail)
                         .opacity(Emphasis.secondaryOnArtwork)
                         .lineLimit(1)
                 }
@@ -52,15 +52,16 @@ public struct ArtistSpotlightCard: View {
                 .padding(.bottom, Spacing.l)
                 .padding(.trailing, Self.titleTrailingInset)
             }
-            .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
+            .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
             .elevation(.tile)
-            .contentShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
+            .contentShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
     }
 
-    private static let aspectRatio: CGFloat = 4 / 5
-    private static let cornerRadius: CGFloat = 22
+    private static let titleFont = Font.title2.weight(.semibold)
+
+    private static let aspectRatio: CGFloat = 7 / 10
     private static let scrimStart = 0.45
     private static let scrimOpacity = 0.7
     private static let titleMinimumScale: CGFloat = 0.7

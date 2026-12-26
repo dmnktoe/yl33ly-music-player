@@ -12,6 +12,7 @@ struct TopSongsView: View {
 
     @State private var visibleOrder: [String]?
     @State private var selection = Set<TrackRow.ID>()
+    @State private var ranking = PlayRanking.songs
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsHeader = true
 
     private var playback: Playback { session.playback }
@@ -21,13 +22,28 @@ struct TopSongsView: View {
         let keepOrder = pages.currentEntry == nil && !playback.isShuffled
             && playback.isPlaying(fromAnyOrderOf: ranked)
         let rows = session.content.rows(for: keepOrder ? (visibleOrder ?? ranked) : ranked)
+        let artists = PlayLeader.artists(of: rows)
+        let offersArtists = artists.count >= PlayRanking.minimumArtists
         VStack(spacing: 0) {
             if !rows.isEmpty {
                 TopSongsHeader(rows: rows, session: session)
                     .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             }
-            list(rows)
+            if offersArtists { rankingPicker }
+            Group {
+                if offersArtists, ranking == .artists {
+                    artistList(artists)
+                } else {
+                    list(rows)
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                StatusBar(text: rows.isEmpty ? "" : Formats.summary(
+                    tracks: rows.count, seconds: rows.reduce(0) { $0 + $1.duration }, bytes: rows.reduce(0) { $0 + $1.size }
+                ))
+            }
         }
+        .onChange(of: ranking) { selection = [] }
         .environment(\.offersPlaylistHeader, true)
         .animation(CollapsibleHeader.motion, value: showsHeader)
         .onChange(of: keepOrder, initial: true) { _, active in
@@ -36,22 +52,44 @@ struct TopSongsView: View {
         .onDisappear { visibleOrder = nil }
     }
 
-    private func list(_ rows: [TrackRow]) -> some View {
-        let artists = PlayLeader.artists(of: rows)
-        return List(selection: $selection) {
-            if artists.count >= TopArtistsPanel.minimum {
-                TopArtistsShelf(
-                    entries: artists.map { artist in
-                        TopArtistsPanel.Entry(
-                            id: artist.id, name: artist.name,
-                            detail: Formats.count(artist.plays, one: String(localized: "play"), many: String(localized: "plays"))
-                        )
-                    },
-                    session: session
-                ) { pages.open(.artist($0)) }
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
+    private var rankingPicker: some View {
+        Picker("Most Played", selection: $ranking) {
+            Text("Top Songs").tag(PlayRanking.songs)
+            Text("Top Artists").tag(PlayRanking.artists)
+        }
+        .pickerStyle(.tabs)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .labelsHidden()
+        .fixedSize()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Spacing.xl)
+        .padding(.vertical, Spacing.m)
+    }
+
+    private func artistList(_ artists: [PlayLeader]) -> some View {
+        List {
+            ForEach(Array(artists.enumerated()), id: \.element.id) { index, artist in
+                Button {
+                    pages.open(.artist(artist.id))
+                } label: {
+                    RankedArtistRow(
+                        rank: index + 1, name: artist.name.isEmpty ? String(localized: "Unknown Artist") : artist.name,
+                        plays: artist.plays, coverID: session.content.artistCovers.coverArt(artistKey: artist.id),
+                        covers: session.covers
+                    )
+                    .padding(.vertical, Spacing.xxs)
+                }
+                .buttonStyle(.plain)
+                .pointerStyle(.link)
+                .help("Show Artist")
             }
+        }
+        .listStyle(.inset)
+    }
+
+    private func list(_ rows: [TrackRow]) -> some View {
+        List(selection: $selection) {
             ForEach(rows.indices, id: \.self) { index in
                 CompactTrackRow(
                     track: rows[index], covers: session.covers, layout: .ranking(index + 1),
@@ -75,11 +113,6 @@ struct TopSongsView: View {
                     description: Text(SmartList.mostPlayed.emptyDescription)
                 )
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            StatusBar(text: rows.isEmpty ? "" : Formats.summary(
-                tracks: rows.count, seconds: rows.reduce(0) { $0 + $1.duration }, bytes: rows.reduce(0) { $0 + $1.size }
-            ))
         }
         .trackMenuContext(TrackMenuContext(
             ids: selection, ordered: { rows.map(\.id).filter { selection.contains($0) } },
@@ -111,22 +144,12 @@ private struct TopSongsHeader: View {
     let rows: [TrackRow]
     let session: AppModel.Session
 
-    @State private var artworkAccent = HeaderAccentState()
-    @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
-
     private var playback: Playback { session.playback }
-    private var leader: TrackRow { rows[0] }
     private var ids: [String] { rows.map(\.id) }
 
     private var mosaic: [String] {
         CompilationMosaic.tiles(PlaylistArtwork.coverIDs(of: rows.prefix(Self.sampledRows)))
     }
-
-    private var coverAccent: CoverAccent? {
-        usesCoverColors ? artworkAccent.value(for: leader.coverArt, covers: session.covers) : nil
-    }
-
-    private var accentColor: Color { HeaderAccents.color(coverAccent) }
 
     private var details: String {
         [
@@ -143,7 +166,7 @@ private struct TopSongsHeader: View {
                 .elevation(.artwork)
             PlaylistHeaderText(
                 kicker: String(localized: "Smart Playlist"), title: SmartList.mostPlayed.title, details: details,
-                accent: accentColor, trackIDs: ids, playback: playback
+                accent: Palette.accent, trackIDs: ids, playback: playback
             )
             .layoutPriority(1)
             Spacer(minLength: Spacing.l)
@@ -153,21 +176,7 @@ private struct TopSongsHeader: View {
             }
             .frame(maxHeight: .infinity, alignment: .center)
         }
-        .modifier(DetailHeaderInsets())
-        .frame(height: PlaylistHeader.height)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            TopSongsBackdrop(coverIDs: rows.prefix(Self.places).map(\.coverArt), covers: session.covers)
-        }
-        .environment(\.colorScheme, .dark)
-        .tint(accentColor)
-        .animation(Motion.standard, value: coverAccent)
-        .task(id: leader.coverArt) {
-            let id = leader.coverArt
-            let accent = await HeaderAccents.accent(of: id, covers: session.covers)
-            guard !Task.isCancelled else { return }
-            artworkAccent.update(accent, for: id)
-        }
+        .tintedHeader(Palette.neutralWash)
     }
 
     private var podium: some View {
@@ -206,44 +215,5 @@ private struct TopSongsHeader: View {
     private static let otherSide: CGFloat = 80
     private static let firstMedal: CGFloat = 36
     private static let otherMedal: CGFloat = 28
-}
-private struct TopSongsBackdrop: View {
-    let coverIDs: [String?]
-    let covers: CoverArtCache
-
-    var body: some View {
-        GeometryReader { proxy in
-            let count = CGFloat(max(coverIDs.count, 1))
-            let side = max(proxy.size.width / count, proxy.size.height) * Self.reach
-            ZStack {
-                Self.night
-                ForEach(Array(coverIDs.enumerated()), id: \.offset) { index, id in
-                    CoverView(id: id, size: .thumbnail, covers: covers)
-                        .frame(width: side, height: side)
-                        .clipShape(.circle)
-                        .blur(radius: side * Self.blurShare)
-                        .position(
-                            x: proxy.size.width * (CGFloat(index) + 0.5) / count,
-                            y: proxy.size.height * Self.rise
-                        )
-                }
-                .saturation(Self.saturation)
-                .opacity(Self.glow)
-                LinearGradient(
-                    colors: [.clear, Self.night.opacity(Self.veil)], startPoint: .top, endPoint: .bottom
-                )
-            }
-        }
-        .clipped()
-        .accessibilityHidden(true)
-    }
-
-    private static let night = Color(red: 0.05, green: 0.05, blue: 0.07)
-    private static let reach: CGFloat = 1.5
-    private static let blurShare: CGFloat = 0.28
-    private static let rise: CGFloat = 0.3
-    private static let saturation = 1.5
-    private static let glow = 0.6
-    private static let veil = 0.7
 }
 #endif

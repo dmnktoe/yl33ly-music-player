@@ -14,6 +14,7 @@ public enum Radius {
     public static let thumbnail: CGFloat = 6
     public static let tile: CGFloat = 10
     public static let artwork: CGFloat = 16
+    public static let card: CGFloat = 32
 }
 
 public enum CoverMetric {

@@ -21,9 +21,9 @@ public struct AlbumTile: View {
             if showsTitles {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name)
-                        .font(.subheadline.weight(.medium))
+                        .font(CardFont.title)
                     Text(album.artist)
-                        .font(.footnote)
+                        .font(CardFont.detail)
                         .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)

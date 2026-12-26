@@ -2443,28 +2443,7 @@
         }
       }
     },
-    "Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites, Most Played and the Mix of the Day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cover, Name, Wiedergeben und Zufällig über Playlists, intelligenten Playlists, Favoriten, Meistgespielt und dem Mix des Tages."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portada, nombre, Reproducir y Aleatorio encima de las playlists, las playlists inteligentes, Favoritos, Lo más escuchado y el Mix del día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pochette, nom, Lecture et Aléatoire au-dessus des playlists, des playlists intelligentes, des favoris, des plus écoutés et du mix du jour."
-          }
-        }
-      }
-    },
+    "Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites and Most Played." : {},
     "Automatic" : {
       "localizations" : {
         "de" : {
@@ -7305,28 +7284,6 @@
         }
       }
     },
-    "Decades" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jahrzehnte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Décadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Décennies"
-          }
-        }
-      }
-    },
     "Decrease Volume" : {
       "localizations" : {
         "de" : {
@@ -10165,28 +10122,6 @@
         }
       }
     },
-    "Mark a few songs as favorites to get a mix every day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Markiere ein paar Titel als Favoriten, dann gibt es jeden Tag einen Mix."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marca algunas canciones como favoritas para tener un mix cada día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoute quelques morceaux aux favoris pour obtenir un mix chaque jour."
-          }
-        }
-      }
-    },
     "Mark songs with the heart and they appear here." : {
       "localizations" : {
         "de" : {
@@ -10297,28 +10232,7 @@
         }
       }
     },
-    "Mix of the Day" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mix des Tages"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mix del día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mix du jour"
-          }
-        }
-      }
-    },
+    "Mix for the Time of Day" : {},
     "Mixed" : {
       "localizations" : {
         "de" : {
@@ -14829,28 +14743,6 @@
         }
       }
     },
-    "Shuffle All" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle zufällig"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo en aleatorio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout lire en aléatoire"
-          }
-        }
-      }
-    },
     "Shuffle Favorites" : {
       "localizations" : {
         "de" : {
@@ -16805,50 +16697,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taille du texte"
-          }
-        }
-      }
-    },
-    "The %@s" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die %@er"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Década de %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les années %@"
-          }
-        }
-      }
-    },
-    "The artists you have on repeat." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Dauerbrenner."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los artistas que escuchas en bucle."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les artistes que tu écoutes en boucle."
           }
         }
       }
@@ -19163,28 +19011,6 @@
         }
       }
     },
-    "Your Daily Mix" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein täglicher Mix"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu mix diario"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton mix quotidien"
-          }
-        }
-      }
-    },
     "Your music on the server, by file format." : {
       "localizations" : {
         "de" : {
@@ -19379,28 +19205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu vois la bibliothèque telle qu’elle a été chargée la dernière fois. %@"
-          }
-        }
-      }
-    },
-    "’%@s" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@er"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Años %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Années %@"
           }
         }
       }
