@@ -76,6 +76,19 @@ struct CoverArtCacheTests {
         #expect(server.count(of: "getCoverArt") == 1)
     }
 
+    @Test("Stored image comes from disk and never asks the server")
+    func storedImage() async throws {
+        let (cache, server, _) = try makeCache()
+        #expect(cache.storedImage(id: "al-1_abc", size: .grid) == nil)
+        #expect(server.count(of: "getCoverArt") == 0)
+
+        _ = try await cache.data(id: "al-1_abc", size: .grid)
+        #expect(cache.cachedImage(id: "al-1_abc", size: .grid) == nil)
+        #expect(cache.storedImage(id: "al-1_abc", size: .grid)?.width == 8)
+        #expect(cache.storedImage(id: "al-1_abc", size: .large) == nil)
+        #expect(server.count(of: "getCoverArt") == 1)
+    }
+
     @Test("Prefetching fetches only what is missing, and duplicate IDs once")
     func prefetch() async throws {
         let (cache, server, _) = try makeCache()

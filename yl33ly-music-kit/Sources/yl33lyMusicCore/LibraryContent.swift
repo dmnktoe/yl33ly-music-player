@@ -50,6 +50,7 @@ public final class LibraryContent {
         defaults.removeObject(forKey: historyStartKey(location.serverID))
         ResumePoint.remove(serverID: location.serverID, from: defaults)
         defaults.removeObject(forKey: Playback.syncedQueueKey(location.serverID))
+        defaults.removeObject(forKey: Playback.lastCoverKey(location.serverID))
     }
 
     private static func historyStartKey(_ serverID: String) -> String {

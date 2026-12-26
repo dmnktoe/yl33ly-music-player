@@ -114,7 +114,12 @@ public final class Playback {
         case closed
     }
 
-    @ObservationIgnored private var restoreState = RestoreState.pending
+    @ObservationIgnored private var restoreState = RestoreState.pending {
+        didSet {
+            if restoreState == .done || restoreState == .closed { rememberedCoverID = nil }
+        }
+    }
+    private var rememberedCoverID: String?
     private let queueFile: QueueSnapshotFile
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var writeTask: Task<Void, Never>?
@@ -146,6 +151,7 @@ public final class Playback {
         self.defaults = defaults
         scrobbles = ScrobbleBacklog(location: library.location)
         queueFile = QueueSnapshotFile(location: library.location)
+        rememberedCoverID = defaults.string(forKey: Self.lastCoverKey(library.location.serverID))
         syncedQueue = defaults.string(forKey: Self.syncedQueueKey(library.location.serverID)).map(QueueFingerprint.init(digest:))
         resumePoint = ResumePoint.load(serverID: library.location.serverID, from: defaults)
         resumeAlbumID = resumePoint?.albumID
@@ -314,6 +320,10 @@ public final class Playback {
     public func skipBack() {
         guard track != nil, previousEntry != nil else { return }
         start(queue.goBack(), playing: status != .paused)
+    }
+
+    public var coverID: String? {
+        track == nil ? rememberedCoverID : track?.coverArt
     }
 
     public var previousEntry: Queue.Entry? {
@@ -979,6 +989,14 @@ public final class Playback {
         defaults.set(fingerprint.digest, forKey: Self.syncedQueueKey(library.location.serverID))
     }
 
+    private func rememberCover() {
+        defaults.set(track?.coverArt, forKey: Self.lastCoverKey(library.location.serverID))
+    }
+
+    static func lastCoverKey(_ serverID: String) -> String {
+        "\(SettingsKey.lastCover).\(serverID)"
+    }
+
     static func syncedQueueKey(_ serverID: String) -> String {
         "\(SettingsKey.syncedQueue).\(serverID)"
     }
@@ -1010,6 +1028,7 @@ public final class Playback {
         needsReload = true
         downloaded = nil
         status = .paused
+        rememberCover()
         listened = .zero
         lastTick = nil
         didSubmit = false
@@ -1039,6 +1058,7 @@ public final class Playback {
     }
 
     private func queueDidChangeTrack() {
+        rememberCover()
         scheduleSave()
         scheduleServerSave(immediately: false)
         continueEndlessMix()
@@ -1058,12 +1078,14 @@ public final class Playback {
         saveTask = nil
         guard restoreState == .done else { return }
         resumePoint?.save(serverID: library.location.serverID, to: defaults)
+        rememberCover()
         if !queueFile.save(queueSnapshot()) { Self.log.error("Play queue not saved") }
         if uploadedChange != changedAt { scheduleServerSave(immediately: true) }
     }
 
     private func writeQueue() {
         resumePoint?.save(serverID: library.location.serverID, to: defaults)
+        rememberCover()
         let snapshot = queueSnapshot()
         let file = queueFile
         let previous = writeTask

@@ -53,10 +53,7 @@ public actor CoverArtCache {
         let key = Self.key(id: id, size: size)
         let file = directory.appending(path: key)
 
-        if let data = try? Data(contentsOf: file), !data.isEmpty {
-            try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
-            return data
-        }
+        if let data = Self.read(file) { return data }
         if let task = inFlight[key] {
             return try await task.value
         }
@@ -88,6 +85,20 @@ public actor CoverArtCache {
 
     public nonisolated func cachedImage(id: String, size: CoverSize) -> CGImage? {
         decoded.object(forKey: Self.key(id: id, size: size) as NSString)
+    }
+
+    public nonisolated func storedImage(id: String, size: CoverSize) -> CGImage? {
+        let key = Self.key(id: id, size: size)
+        if let image = decoded.object(forKey: key as NSString) { return image }
+        guard let data = Self.read(directory.appending(path: key)), let image = Self.decode(data) else { return nil }
+        decoded.setObject(image, forKey: key as NSString, cost: image.bytesPerRow * image.height)
+        return image
+    }
+
+    private static func read(_ file: URL) -> Data? {
+        guard let data = try? Data(contentsOf: file), !data.isEmpty else { return nil }
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
+        return data
     }
 
     // MARK: - Prefetching

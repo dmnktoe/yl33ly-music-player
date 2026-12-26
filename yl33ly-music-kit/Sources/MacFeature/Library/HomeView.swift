@@ -88,7 +88,7 @@ struct HomeView: View {
                 LibraryEmptyState(search: "", isFiltered: false)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                LibraryScrollView {
+                LibraryScrollView(showsPersistentScroller: true) {
                     if layout.isMeasured { sections }
                 }
                 .scrollEdgeEffectStyle(.hard, for: .top)
