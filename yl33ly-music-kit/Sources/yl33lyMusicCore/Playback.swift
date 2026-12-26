@@ -1031,7 +1031,9 @@ public final class Playback {
             order: snapshot.trackIDs, source: snapshot.sourceTrackIDs, currentIndex: snapshot.currentIndex,
             shuffled: snapshot.isShuffled
         )
-        queue.repeatMode = Queue.RepeatMode(rawValue: snapshot.repeatMode) ?? queue.repeatMode
+        if defaults.string(forKey: SettingsKey.repeatMode) == nil {
+            queue.repeatMode = Queue.RepeatMode(rawValue: snapshot.repeatMode) ?? queue.repeatMode
+        }
         defaults.set(queue.isShuffled, forKey: SettingsKey.shuffle)
         defaults.set(queue.repeatMode.rawValue, forKey: SettingsKey.repeatMode)
         guard let entry = queue.current, let row = content.row(for: entry.trackID) else { return }
