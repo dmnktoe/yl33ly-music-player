@@ -8,6 +8,7 @@ import Tokens
 struct MadeForYouShelf: View {
     let session: AppModel.Session
     let covers: [String: [String]]
+    let isPlaceholder: Bool
     let isCompact: Bool
     let margin: CGFloat
 
@@ -29,6 +30,16 @@ struct MadeForYouShelf: View {
                 }
                 .padding(.horizontal, margin)
             }
+        } else if isPlaceholder, playlists.all.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                header(offersMore: false)
+                LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.m) {
+                    ForEach(0..<limit, id: \.self) { _ in
+                        MixTile(title: Self.placeholderTitle, detail: Self.placeholderDetail, look: .artwork([]), covers: session.covers)
+                    }
+                }
+            }
+            .padding(.horizontal, margin)
         }
     }
 
@@ -57,6 +68,8 @@ struct MadeForYouShelf: View {
 
     private static let compactLimit = 6
     private static let regularLimit = 8
+    private static let placeholderTitle = "Playlist"
+    private static let placeholderDetail = "Updated today"
 }
 
 struct MixShelfCard: View {
@@ -66,6 +79,7 @@ struct MixShelfCard: View {
     let now: Date
 
     @Environment(Navigator.self) private var navigator: Navigator?
+    @Environment(\.redactionReasons) private var redactionReasons
 
     private var playlists: PlaylistsModel { session.playlists }
 
@@ -89,7 +103,7 @@ struct MixShelfCard: View {
         .menuIndicator(.hidden)
         .buttonStyle(PressStyle())
         .overlay(alignment: .topTrailing) {
-            if !ids.isEmpty {
+            if !ids.isEmpty, redactionReasons.isEmpty {
                 CoverPlayButton(
                     isCurrent && playback.isPlaying ? String(localized: "Pause") : String(localized: "Play \(entry.title)"),
                     isPlaying: isCurrent && playback.isPlaying

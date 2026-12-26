@@ -268,8 +268,6 @@ private struct LibraryPageView: View {
         case .genre(let name):
             GenrePageView(genre: name, session: session)
                 .id(page)
-        case .dailyMix:
-            DailyMixPageView(session: session)
         }
     }
 }
@@ -353,8 +351,8 @@ struct AlbumTileButton: View {
 }
 
 struct AlbumNameLinks: View {
-    static let titleFont = Font.body.weight(.semibold)
-    static let artistFont = Font.callout
+    static let titleFont = CardFont.title
+    static let artistFont = CardFont.detail
 
     let album: AlbumRow
     var subtitle: String?

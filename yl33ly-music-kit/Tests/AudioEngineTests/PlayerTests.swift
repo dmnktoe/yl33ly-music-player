@@ -311,6 +311,24 @@ struct PlayerTests {
         await player.stop()
     }
 
+    @Test("A song that breaks off plays what arrived before the failure is reported")
+    func brokenOff() async throws {
+        let (player, log) = await makePlayer()
+        let source = TrickleSource(data: try Fixture.data("tone.wav"), initiallyAvailable: 88_200)
+        await player.load(.init(source: .custom(source), fileExtension: "wav"), token: 1)
+        try await Task.sleep(for: .milliseconds(100))
+        source.cancel()
+        var last: TimeInterval = 0
+        let deadline = ContinuousClock.now + .seconds(5)
+        while log.failure == nil, ContinuousClock.now < deadline {
+            last = max(last, await player.snapshot().position)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(log.failure != nil)
+        #expect(last > 0.6, "stopped at \(last) of about 1 s")
+        await player.stop()
+    }
+
     // MARK: - Sound
 
     private func peak(of player: AudioPlayer) async throws -> Float {

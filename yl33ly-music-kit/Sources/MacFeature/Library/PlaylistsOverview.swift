@@ -8,6 +8,7 @@ import Tokens
 struct PlaylistsOverview: View {
     let session: AppModel.Session
     let smartLists: SmartLists
+    let layout: MainWindowLayout
 
     private var playlists: PlaylistsModel { session.playlists }
 
@@ -17,8 +18,14 @@ struct PlaylistsOverview: View {
                 Text("Playlists")
                     .font(.largeTitle.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
-                playlistSection
                 smartSection
+                playlistSection
+                if playlists.showsMixShelf {
+                    MadeForYouShelf(
+                        session: session, columnCount: layout.homeColumns.mixes, titleFont: Self.sectionFont,
+                        includesChosen: false
+                    )
+                }
             }
             .padding(.horizontal, Spacing.xl)
             .padding(.vertical, Spacing.xl)
@@ -29,50 +36,8 @@ struct PlaylistsOverview: View {
     }
 
     private var status: String {
-        let count = playlists.regular.count + SmartList.allCases.count + session.smartPlaylists.definitions.count
+        let count = playlists.regular.count + playlists.ownSectionMixes.count + SmartList.allCases.count + session.smartPlaylists.definitions.count
         return count == 1 ? String(localized: "1 playlist") : String(localized: "\(count.formatted()) playlists")
-    }
-
-    // MARK: Playlists
-
-    @ViewBuilder
-    private var playlistSection: some View {
-        if playlists.regular.isEmpty {
-            ContentUnavailableView {
-                Label("No Playlists", systemImage: "music.note.list")
-            } description: {
-                Text("Drag songs from the library onto the playlist, or choose “Add to Playlist”.")
-            } actions: {
-                Button("New Playlist", systemImage: TrackMenuIcon.newPlaylist) { playlists.create() }
-            }
-            .frame(maxWidth: .infinity)
-        } else {
-            LazyVGrid(columns: Self.cardColumns, alignment: .leading, spacing: Spacing.xl) {
-                ForEach(playlists.regular) { playlist in
-                    card(playlist)
-                }
-            }
-        }
-    }
-
-    private func card(_ playlist: PlaylistsModel.Summary) -> some View {
-        let ids = playlists.tracks(of: playlist.id)
-        return PlaylistCard(
-            name: playlist.name,
-            detail: songCount(ids.count),
-            coverIDs: PlaylistArtwork.coverIDs(of: session.content.rows(for: ids)),
-            isReadOnly: playlist.isReadOnly,
-            isKept: session.downloads.isKept(playlist: playlist.id),
-            covers: session.covers,
-            open: { playlists.selection = .playlist(playlist.id) },
-            play: ids.isEmpty ? nil : { session.playback.play(trackIDs: ids, startAt: 0) }
-        )
-        .symbolContextMenu {
-            Button("Play", systemImage: TrackMenuIcon.play) { session.playback.play(trackIDs: ids, startAt: 0) }
-            Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(ids) }
-            Button("Play Next", systemImage: TrackMenuIcon.playNext) { session.playback.playNext(ids) }
-            Button("Add to Up Next", systemImage: TrackMenuIcon.enqueue) { session.playback.enqueue(ids) }
-        }
     }
 
     // MARK: Smart Playlists
@@ -81,7 +46,7 @@ struct PlaylistsOverview: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Smart Playlists")
-                    .font(.title3.weight(.semibold))
+                    .font(Self.sectionFont)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Spacing.m)
                 Button("New Smart Playlist…", systemImage: "plus") { session.smartPlaylists.createNew() }
@@ -117,10 +82,58 @@ struct PlaylistsOverview: View {
         }
     }
 
+    // MARK: Playlists
+
+    @ViewBuilder
+    private var playlistSection: some View {
+        if playlists.regular.isEmpty {
+            ContentUnavailableView {
+                Label("No Playlists", systemImage: "music.note.list")
+            } description: {
+                Text("Drag songs from the library onto the playlist, or choose “Add to Playlist”.")
+            } actions: {
+                Button("New Playlist", systemImage: TrackMenuIcon.newPlaylist) { playlists.create() }
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                Text("Your Playlists")
+                    .font(Self.sectionFont)
+                    .accessibilityAddTraits(.isHeader)
+                LazyVGrid(columns: Self.cardColumns, alignment: .leading, spacing: Spacing.xl) {
+                    ForEach(playlists.regular) { playlist in
+                        card(playlist)
+                    }
+                }
+            }
+        }
+    }
+
+    private func card(_ playlist: PlaylistsModel.Summary) -> some View {
+        let ids = playlists.tracks(of: playlist.id)
+        return PlaylistCard(
+            name: playlist.name,
+            detail: songCount(ids.count),
+            coverIDs: PlaylistArtwork.coverIDs(of: session.content.rows(for: ids)),
+            isReadOnly: playlist.isReadOnly,
+            isKept: session.downloads.isKept(playlist: playlist.id),
+            covers: session.covers,
+            open: { playlists.selection = .playlist(playlist.id) },
+            play: ids.isEmpty ? nil : { session.playback.play(trackIDs: ids, startAt: 0) }
+        )
+        .symbolContextMenu {
+            Button("Play", systemImage: TrackMenuIcon.play) { session.playback.play(trackIDs: ids, startAt: 0) }
+            Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(ids) }
+            Button("Play Next", systemImage: TrackMenuIcon.playNext) { session.playback.playNext(ids) }
+            Button("Add to Up Next", systemImage: TrackMenuIcon.enqueue) { session.playback.enqueue(ids) }
+        }
+    }
+
     private func songCount(_ count: Int) -> String {
         Formats.count(count, one: String(localized: "song"), many: String(localized: "songs"))
     }
 
+    private static let sectionFont = Font.title3.weight(.semibold)
     private static let cardColumns = [
         GridItem(.adaptive(minimum: CoverMetric.tileMinimum, maximum: CoverMetric.tileMaximum), spacing: Spacing.xl, alignment: .top)
     ]
@@ -207,9 +220,9 @@ struct SmartPlaylistCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(title)
-                    .font(.headline)
+                    .font(CardFont.title)
                 Text(detail)
-                    .font(.subheadline)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)
@@ -220,8 +233,8 @@ struct SmartPlaylistCard: View {
                 .accessibilityHidden(true)
         }
         .padding(Spacing.m)
-        .background(isHovering ? AnyShapeStyle(.fill.tertiary) : AnyShapeStyle(.fill.quaternary), in: .rect(cornerRadius: Radius.tile, style: .continuous))
-        .contentShape(.rect(cornerRadius: Radius.tile, style: .continuous))
+        .background(isHovering ? AnyShapeStyle(.fill.tertiary) : AnyShapeStyle(.fill.quaternary), in: .rect(cornerRadius: Radius.artwork, style: .continuous))
+        .contentShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
         .onHover { isHovering = $0 }
         .accessibilityElement(children: .combine)
     }

@@ -1,8 +1,10 @@
 import Foundation
 
 public nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendable {
-    case continueListening, randomSongs, recentlyAdded, favorites, recentlyPlayed, newReleases, dailyMix, madeForYou, playlists
-    case smartPlaylists, artists, artistSuggestions, decades
+    case continueListening, randomSongs, recentlyAdded, favorites, recentlyPlayed, newReleases
+    case featuredMix = "dailyMix"
+    case smartPlaylists, playlists, madeForYou
+    case artists, artistSuggestions
 
     public var id: Self { self }
 
@@ -14,13 +16,12 @@ public nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendabl
         case .favorites: String(localized: "Favorites")
         case .recentlyAdded: String(localized: "Recently Added")
         case .newReleases: String(localized: "New Releases")
-        case .dailyMix: String(localized: "Mix of the Day")
+        case .featuredMix: String(localized: "Mix for the Time of Day")
         case .madeForYou: String(localized: "Made for You")
         case .playlists: String(localized: "Playlists")
         case .smartPlaylists: String(localized: "Smart Playlists")
         case .artists: String(localized: "Artist Spotlight")
         case .artistSuggestions: String(localized: "Artists You Might Like")
-        case .decades: String(localized: "Decades")
         }
     }
 
@@ -32,13 +33,12 @@ public nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendabl
         case .favorites: "heart"
         case .recentlyAdded: "plus.square.on.square"
         case .newReleases: "calendar.badge.plus"
-        case .dailyMix: "sparkles"
+        case .featuredMix: "sun.horizon"
         case .madeForYou: "wand.and.stars"
         case .playlists: "music.note.list"
         case .smartPlaylists: "gearshape.2"
         case .artists: "music.mic"
         case .artistSuggestions: "person.2.wave.2"
-        case .decades: "calendar"
         }
     }
 }

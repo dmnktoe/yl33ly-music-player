@@ -32,8 +32,8 @@ struct SmartListHeroTests {
         #expect(PlayLeader.artists(of: rows, limit: 4).map(\.plays) == [6, 5, 4, 3])
     }
 
-    @Test("Favorites lead with one song per cover, five at most")
-    func favoriteLeaders() {
+    @Test("Favorites show each cover once")
+    func favoriteCovers() {
         let rows = [
             track("a", isStarred: true, cover: "one"),
             track("b", isStarred: true, cover: "one"),
@@ -42,7 +42,7 @@ struct SmartListHeroTests {
             track("e", cover: "three"),
         ] + (1...6).map { track("more\($0)", isStarred: true, cover: "more\($0)") }
         let arrangement = FavoritesArrangement.make(rows, order: .title)
-        #expect(arrangement.leaders.map(\.id) == ["a", "d", "more1", "more2", "more3"])
-        #expect(arrangement.leaders.compactMap(\.coverArt) == Array(arrangement.coverIDs.prefix(5)))
+        #expect(arrangement.coverIDs == ["one", "two"] + (1...6).map { "more\($0)" })
+        #expect(arrangement.cover?.id == "a")
     }
 }

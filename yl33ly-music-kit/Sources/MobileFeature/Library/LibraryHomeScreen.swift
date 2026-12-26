@@ -10,12 +10,10 @@ struct LibraryHomeScreen: View {
     let smartLists: SmartLists
 
     @Environment(AppModel.self) private var app
-    @Environment(Navigator.self) private var navigator: Navigator?
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var recent: [AlbumRow] = []
-    @State private var shuffles = 0
     @State private var played: [AlbumRow] = []
     @State private var spotlight: [SpotlightArtist] = []
     @State private var favorites = FavoritesArrangement()
@@ -28,8 +26,6 @@ struct LibraryHomeScreen: View {
     @State private var isBadgeShown = false
     @State private var isPulling = false
     @State private var awaitsSyncResult = false
-    @State private var mix = DailyMix()
-    @State private var decades: [Decade] = []
     @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
     @AppStorage(SettingsKey.showsArtistSuggestions, store: AppProfile.defaults) private var showsArtistSuggestions = true
     @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
@@ -86,18 +82,14 @@ struct LibraryHomeScreen: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    guard !content.tracks.isEmpty else { return }
-                    shuffles += 1
-                    session.playback.playShuffled(content.tracks.map(\.id))
-                } label: {
-                    ShuffleAllLabel(app: app, isLoading: isLoading)
+                if isLoading {
+                    ProgressView()
+                        .accessibilityLabel(Text("Syncing library"))
+                        .accessibilityValue(Text(verbatim: app.syncProgress?.label ?? ""))
                 }
-                .disabled(content.tracks.isEmpty && !isLoading)
                 LibraryMenu(session: session, editsHome: true)
             }
         }
-        .sensoryFeedback(.impact(weight: .medium), trigger: shuffles)
         .refreshable {
             await Task {
                 isPulling = true
@@ -117,8 +109,6 @@ struct LibraryHomeScreen: View {
             await arrangePlayed()
             spotlight = await SpotlightArtist.pick(from: content.tracks)
             favorites = await FavoritesArrangement.arrange(content.tracks, order: .dateStarred)
-            mix = await DailyMix.make(from: content.tracks)
-            decades = await Decade.arrange(content.tracks)
             guard !Task.isCancelled, isLoaded else { return }
             artistCount = content.browser.artists(genre: nil).count
             updateRandomTracks()
@@ -157,6 +147,7 @@ struct LibraryHomeScreen: View {
             }
         }
         .scrollDisabled(isPlaceholder)
+        .scrollEdgeEffectStyle(.soft, for: .top)
     }
 
     private var sections: some View {
@@ -209,14 +200,13 @@ struct LibraryHomeScreen: View {
             )
         case .recentlyAdded: recentlyAdded
         case .newReleases: newReleases
-        case .dailyMix: mixOfTheDay
+        case .featuredMix: featuredMix
         case .madeForYou:
-            MadeForYouShelf(session: session, covers: playlistCovers, isCompact: isCompact, margin: Self.margin)
+            MadeForYouShelf(session: session, covers: playlistCovers, isPlaceholder: isPlaceholder, isCompact: isCompact, margin: Self.margin)
         case .playlists: playlistShelf
         case .smartPlaylists: smartPlaylistShelf
         case .artists: artistSpotlight
         case .artistSuggestions: artistSuggestions
-        case .decades: decadeShelf
         }
     }
 
@@ -262,7 +252,6 @@ struct LibraryHomeScreen: View {
                     }
                     .buttonStyle(.plain)
                     Spacer(minLength: Spacing.xs)
-                    RandomSongsPlayButton(playback: session.playback, trackIDs: ids)
                     Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(ids) }
                 }
                 .labelStyle(.iconOnly)
@@ -315,7 +304,7 @@ struct LibraryHomeScreen: View {
                     if isPlaceholder {
                         ForEach(0..<Self.placeholderCount, id: \.self) { _ in
                             PinnedTile(title: Self.placeholderAlbum, artist: Self.placeholderArtist, coverID: nil, covers: session.covers)
-                                .containerRelativeFrame(.horizontal, count: isCompact ? 7 : 6, span: isCompact ? 2 : 1, spacing: Spacing.m)
+                                .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 4 : 1, spacing: Spacing.m)
                         }
                     } else {
                         ForEach(earlier) { album in
@@ -328,7 +317,7 @@ struct LibraryHomeScreen: View {
                                 )
                             }
                             .buttonStyle(PressStyle())
-                            .containerRelativeFrame(.horizontal, count: isCompact ? 7 : 6, span: isCompact ? 2 : 1, spacing: Spacing.m)
+                            .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 4 : 1, spacing: Spacing.m)
                             .albumContextMenu(album, covers: session.covers) { albumActions(album) }
                         }
                     }
@@ -360,86 +349,35 @@ struct LibraryHomeScreen: View {
         }
     }
 
-    @ViewBuilder
-    private var mixOfTheDay: some View {
-        if isPlaceholder {
-            DailyMixPlaceholder(title: Self.placeholderAlbum, detail: Self.placeholderDetail)
-                .frame(height: isCompact ? Self.mixHeight : Self.mixHeightRegular)
-        } else if !mix.trackIDs.isEmpty {
-            let playback = session.playback
-            let isCurrent = playback.isPlaying(from: mix.trackIDs)
-            DailyMixPoster(
-                eyebrow: String(localized: "Mix of the Day"),
-                title: mix.title,
-                detail: mixSummary,
-                date: .now,
-                coverIDs: mix.coverIDs,
-                covers: session.covers,
-                isPlaying: isCurrent && playback.isPlaying,
-                play: {
-                    if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(mix.trackIDs) }
-                },
-                shuffle: { playback.playShuffled(mix.trackIDs) },
-                open: { navigator?.show(.dailyMix) }
-            )
-            .frame(height: isCompact ? Self.mixHeight : Self.mixHeightRegular)
-            .contextMenu {
-                Button("Play", systemImage: "play") { playback.playInOrder(mix.trackIDs) }
-                Button("Shuffle", systemImage: "shuffle") { playback.playShuffled(mix.trackIDs) }
+    private var featuredMix: some View {
+        TimelineView(.everyMinute) { context in
+            if let entry = MixShelf.featured(playlists.all, at: context.date), let mix = entry.playlist.mix {
+                mixBand(entry, tint: mix.tint.vivid.color)
+            } else if isPlaceholder, playlists.all.isEmpty {
+                mixBand(nil, tint: Palette.neutralWash)
             }
         }
     }
 
-    private var mixSummary: String {
-        [
-            Formats.count(mix.trackIDs.count, one: String(localized: "song"), many: String(localized: "songs")),
-            Formats.totalDuration(seconds: mix.duration)
-        ].joined(separator: " · ")
-    }
-
-    @ViewBuilder
-    private var decadeShelf: some View {
-        if isPlaceholder || decades.count >= Self.minimumDecades {
-            VStack(alignment: .leading, spacing: Spacing.l) {
-                header("Decades")
-                shelf {
-                    if isPlaceholder {
-                        ForEach(Decade.startYears, id: \.self) { year in
-                            DecadeTile(
-                                title: Self.placeholderDecade, detail: Self.placeholderDetail, startYear: year,
-                                coverIDs: [], covers: session.covers
-                            )
-                            .containerRelativeFrame(.horizontal, count: isCompact ? 5 : 4, span: isCompact ? 3 : 1, spacing: Spacing.m)
-                        }
-                    } else {
-                        ForEach(decades) { decade in
-                            decadeTile(decade)
-                                .containerRelativeFrame(.horizontal, count: isCompact ? 5 : 4, span: isCompact ? 3 : 1, spacing: Spacing.m)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func decadeTile(_ decade: Decade) -> some View {
-        let songs = Formats.count(decade.trackIDs.count, one: String(localized: "song"), many: String(localized: "songs"))
-        return Button {
-            session.playback.playShuffled(decade.trackIDs)
-        } label: {
-            DecadeTile(
-                title: decade.title, detail: songs, startYear: decade.startYear,
-                coverIDs: decade.coverIDs, covers: session.covers
-            )
-        }
-        .buttonStyle(PressStyle())
-        .accessibilityLabel(Text(verbatim: decade.spokenTitle))
-        .accessibilityValue(Text(verbatim: songs))
-        .accessibilityHint(Text("Shuffle"))
-        .contextMenu {
-            Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(decade.trackIDs) }
-            Button("Play", systemImage: "play") { session.playback.playInOrder(decade.trackIDs) }
-        }
+    private func mixBand(_ entry: MixShelfEntry?, tint: Color) -> some View {
+        let ids = entry.map { playlists.tracks(of: $0.id) } ?? []
+        let title = entry?.title ?? Self.placeholderPlaylist
+        let rows = content.rows(for: ids)
+        let playback = session.playback
+        let isCurrent = !isPlaceholder && playback.isPlaying(from: ids)
+        let eyebrow = String(localized: "Made for You")
+        let count = Formats.count(ids.count, one: String(localized: "song"), many: String(localized: "songs"))
+        let duration = Formats.totalDuration(seconds: rows.reduce(0) { $0 + $1.duration })
+        return CascadeBand(
+            eyebrow: eyebrow, title: title,
+            summary: isPlaceholder ? Self.placeholderDetail : [count, duration].joined(separator: " · "),
+            covers: session.covers, coverIDs: PlaylistArtwork.coverIDs(of: rows, limit: Self.mixCovers), tint: tint,
+            artwork: .wall, control: .play(isPlaying: isCurrent && playback.isPlaying),
+            accessibilityLabel: Text(verbatim: "\(eyebrow), \(title)"),
+            route: entry.map { .playlist($0.id) } ?? .madeForYou, isPlaceholder: isPlaceholder, isCompact: isCompact, margin: Self.margin,
+            play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) } },
+            shuffle: { playback.playShuffled(ids) }
+        )
     }
 
     @ViewBuilder
@@ -470,11 +408,17 @@ struct LibraryHomeScreen: View {
     @ViewBuilder
     private var artistSuggestions: some View {
         let artists = session.artistSuggestions.shelf
-        if usesListenBrainz, showsArtistSuggestions, !isPlaceholder, !artists.isEmpty {
+        if usesListenBrainz, showsArtistSuggestions, isPlaceholder || !artists.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 header("Artists You Might Like")
                 shelf {
-                    ForEach(artists) { artist in
+                    if isPlaceholder {
+                        ForEach(0..<Self.placeholderCount, id: \.self) { _ in
+                            SuggestedArtistTile(name: Self.placeholderArtist, basis: Self.placeholderDetail, covers: session.covers)
+                                .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 3 : 1, spacing: Spacing.m)
+                        }
+                    }
+                    ForEach(isPlaceholder ? [] : artists) { artist in
                         SuggestedArtistButton(artist: artist, session: session)
                             .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 3 : 1, spacing: Spacing.m)
                     }
@@ -486,11 +430,20 @@ struct LibraryHomeScreen: View {
     @ViewBuilder
     private var newReleases: some View {
         let items = session.newReleases.items
-        if showsNewReleases, usesMusicBrainz, !isPlaceholder, !items.isEmpty {
+        if showsNewReleases, usesMusicBrainz, isPlaceholder || !items.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 header("New Releases")
                 shelf {
-                    ForEach(items) { item in
+                    if isPlaceholder {
+                        ForEach(0..<Self.placeholderCount, id: \.self) { _ in
+                            ReleaseTile(
+                                title: Self.placeholderAlbum, artist: Self.placeholderArtist, detail: Self.placeholderDetail,
+                                badge: nil, coverID: nil, covers: session.covers
+                            )
+                            .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 4 : 1, spacing: Spacing.m)
+                        }
+                    }
+                    ForEach(isPlaceholder ? [] : items) { item in
                         newRelease(item)
                             .buttonStyle(PressStyle())
                             .containerRelativeFrame(.horizontal, count: isCompact ? 9 : 6, span: isCompact ? 4 : 1, spacing: Spacing.m)
@@ -648,7 +601,7 @@ struct LibraryHomeScreen: View {
             VStack(spacing: Spacing.xs) {
                 if !librarySentence.isEmpty {
                     Text(verbatim: librarySentence)
-                        .font(.subheadline.weight(.semibold))
+                        .font(CardFont.title)
                         .foregroundStyle(.secondary)
                 }
                 Text(Formats.summary(tracks: content.tracks.count, seconds: content.totalDuration, bytes: content.totalSize))
@@ -703,7 +656,7 @@ struct LibraryHomeScreen: View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Spacing.l)
-            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: CardMetric.radius, style: .continuous))
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: Radius.artwork, style: .continuous))
             .padding(.horizontal, Self.margin)
     }
 
@@ -723,64 +676,18 @@ struct LibraryHomeScreen: View {
     private static let badgeMorph: Animation = .bouncy(duration: 0.5)
     private static let pinnedCount = 6
     private static let minimumSpotlight = 3
-    private static let minimumDecades = 2
-    private static let mixHeight: CGFloat = 420
-    private static let mixHeightRegular: CGFloat = 380
     private static let recentCount = 8
     private static let placeholderArtist = "Artist Name"
+    private static let mixCovers = 12
     private static let placeholderAlbum = "Album Title"
     private static let placeholderPlaylist = "Playlist"
     private static let placeholderDetail = "24 songs"
-    private static let placeholderDecade = "’80s"
     private static let placeholderTracks = (0..<randomColumnRows * 3).map { index in
         TrackRow(
             id: "placeholder-\(index)", title: "Song Title", artist: placeholderArtist, album: placeholderAlbum, albumID: nil,
             albumArtist: placeholderArtist, albumArtistID: nil, duration: 200
         )
     }
-}
-
-private struct DailyMixPlaceholder: View {
-    let title: String
-    let detail: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: Spacing.m) {
-                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                    .fill(.quaternary)
-                    .frame(width: Self.dayStampSide, height: Self.dayStampSide)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Mix of the Day")
-                        .font(.headline.weight(.bold))
-                    Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
-                        .font(.subheadline.weight(.medium))
-                }
-            }
-            Spacer(minLength: Spacing.xl)
-            Text(verbatim: title)
-                .font(.system(.largeTitle, weight: .heavy))
-                .lineLimit(1)
-            Text(verbatim: detail)
-                .font(.subheadline.weight(.semibold))
-                .padding(.top, Spacing.xxs)
-            HStack(spacing: Spacing.m) {
-                Capsule()
-                    .frame(width: Self.playWidth, height: Self.controlHeight)
-                Circle()
-                    .frame(width: Self.controlHeight, height: Self.controlHeight)
-            }
-            .foregroundStyle(.quaternary)
-            .padding(.top, Spacing.l)
-        }
-        .padding(Spacing.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground))
-    }
-
-    private static let dayStampSide: CGFloat = 40
-    private static let playWidth: CGFloat = 168
-    private static let controlHeight: CGFloat = 44
 }
 
 private struct SyncPhase: Equatable {
@@ -790,24 +697,6 @@ private struct SyncPhase: Equatable {
 
 private enum SyncStatus: Equatable {
     case syncing, failed
-}
-
-private struct ShuffleAllLabel: View {
-    let app: AppModel
-    let isLoading: Bool
-
-    var body: some View {
-        ZStack {
-            if isLoading {
-                ProgressView()
-            } else {
-                Image(systemName: "play.fill")
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel(Text("Shuffle All"))
-        .accessibilityValue(Text(verbatim: isLoading ? app.syncProgress?.label ?? "" : ""))
-    }
 }
 
 private struct SyncBadge: View {
@@ -841,9 +730,9 @@ private struct TilePlaceholder: View {
                 .elevation(.tile)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: title)
-                    .font(.subheadline.weight(.medium))
+                    .font(CardFont.title)
                 Text(verbatim: detail)
-                    .font(.footnote)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)
@@ -863,13 +752,12 @@ private struct SmartCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(eyebrow ?? " ")
-                .font(.footnote.weight(.semibold))
+                .font(CardFont.title)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .accessibilityHidden(eyebrow == nil)
             Text(title)
-                .font(.headline)
-                .tracking(-0.2)
+                .font(CardFont.title)
                 .lineLimit(2, reservesSpace: true)
                 .padding(.top, Spacing.xxs)
             Spacer(minLength: Spacing.l)
@@ -885,7 +773,7 @@ private struct SmartCard: View {
         .padding(CardMetric.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: CardMetric.smartHeight)
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: CardMetric.radius, style: .continuous))
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: Radius.artwork, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -909,7 +797,6 @@ private struct ActionCircle: View {
 
 private enum CardMetric {
     static let padding: CGFloat = Spacing.l + Spacing.xxs
-    static let radius: CGFloat = 18
     static let action: CGFloat = 28
     static let smartHeight: CGFloat = 150
 }
@@ -935,10 +822,10 @@ private struct PinnedTile: View {
                 .elevation(.tile)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(.caption.weight(.medium))
+                    .font(CardFont.title)
                     .foregroundStyle(.primary)
                 Text(artist)
-                    .font(.caption)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)
@@ -1060,19 +947,6 @@ private struct RowStyle: ButtonStyle {
     }
 }
 
-private struct RandomSongsPlayButton: View {
-    let playback: Playback
-    let trackIDs: [String]
-
-    var body: some View {
-        Button {
-            playback.toggleInOrder(trackIDs)
-        } label: {
-            PlayPauseLabel(isPlaying: playback.isPlaying && playback.isPlaying(from: trackIDs))
-        }
-    }
-}
-
 private struct ContinueListeningButton: View {
     let playback: Playback
     let album: AlbumRow
@@ -1108,24 +982,24 @@ struct ContinueListeningCard: View {
                 )
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Continue Listening")
-                    .font(.footnote.weight(.semibold))
+                    .font(CardFont.title)
                     .foregroundStyle(.secondary)
                 Text(verbatim: title)
-                    .font(.title3.weight(.semibold))
+                    .font(.title2.weight(.semibold))
                     .tracking(Self.titleTracking)
                     .lineLimit(2)
                     .minimumScaleFactor(Self.titleMinimumScale)
                 Text(verbatim: artist)
-                    .font(.subheadline.weight(.semibold))
+                    .font(CardFont.title)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             .padding(.trailing, Self.playSide)
             Spacer(minLength: 0)
         }
-        .padding(Self.inset - CoverGlassCard.rim)
+        .padding(Self.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(CoverGlassCard(coverID: coverID, covers: covers, cornerRadius: Self.cornerRadius))
+        .modifier(CoverGlassCard(coverID: coverID, covers: covers))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -1133,7 +1007,6 @@ struct ContinueListeningCard: View {
     static let inset: CGFloat = Spacing.l
     static let playSide: CGFloat = 44
     private static let gap: CGFloat = Spacing.l
-    private static let cornerRadius: CGFloat = Radius.artwork + inset
     private static let coverSide: CGFloat = 112
     private static let titleTracking: CGFloat = -0.3
     private static let titleMinimumScale = 0.85
@@ -1160,9 +1033,9 @@ private struct PlaylistCard: View {
                 .elevation(.tile)
             VStack(alignment: .leading, spacing: 1) {
                 Text(name)
-                    .font(.subheadline.weight(.medium))
+                    .font(CardFont.title)
                 Text(detail)
-                    .font(.footnote)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)

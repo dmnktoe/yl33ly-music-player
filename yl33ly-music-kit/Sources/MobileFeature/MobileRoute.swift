@@ -19,7 +19,6 @@ enum MobileRoute: Hashable {
     case radio
     case statistics
     case smartPlaylist(String)
-    case dailyMix
     case randomSongs([String])
     case homeSections
     case settings
@@ -68,8 +67,6 @@ extension View {
                 RadioScreen(session: session)
             case .statistics:
                 StatisticsScreen(session: session)
-            case .dailyMix:
-                DailyMixScreen(session: session)
             case .randomSongs(let ids):
                 TrackListScreen(session: session, title: String(localized: "Random Songs"), source: .selection(ids))
             case .homeSections:

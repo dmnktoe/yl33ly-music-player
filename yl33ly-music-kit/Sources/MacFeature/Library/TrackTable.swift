@@ -441,7 +441,8 @@ struct TrackTable: NSViewRepresentable {
         fileprivate var overlay: ArtworkOverlay?
 
         private var appearance = TrackListAppearance()
-        private var playingFont = NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
+        private var playingFont = NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .bold)
+        private var discFont = NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
         private var textFont = NSFont.systemFont(ofSize: NSFont.systemFontSize)
         private var numberFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
         private static let kinds = Dictionary(uniqueKeysWithValues: TrackColumn.all.map { ($0.field, $0.kind) })
@@ -529,7 +530,8 @@ struct TrackTable: NSViewRepresentable {
             appearance = new
             textFont = NSFont.systemFont(ofSize: new.fontSize)
             numberFont = NSFont.monospacedDigitSystemFont(ofSize: new.fontSize, weight: .regular)
-            playingFont = NSFont.systemFont(ofSize: new.fontSize, weight: .semibold)
+            playingFont = NSFont.systemFont(ofSize: new.fontSize, weight: .bold)
+            discFont = NSFont.systemFont(ofSize: new.fontSize, weight: .semibold)
             table.rowHeight = new.rowHeight
             overlay?.metrics = AlbumCaptionMetrics(fontSize: new.fontSize)
             overlay?.coverSize = new.coverSize
@@ -886,7 +888,7 @@ struct TrackTable: NSViewRepresentable {
                 let cell = tableView.makeView(withIdentifier: TextCell.identifier, owner: nil) as? TextCell ?? TextCell()
                 cell.label.stringValue = String(localized: "Disc \(disc)")
                 cell.label.alignment = .left
-                cell.label.font = playingFont
+                cell.label.font = discFont
                 cell.textColor = .secondaryLabelColor
                 cell.setIcon(nil, label: nil)
                 return cell

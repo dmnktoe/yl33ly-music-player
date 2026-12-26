@@ -2,6 +2,14 @@ import Foundation
 import Testing
 @testable import AudioEngine
 
+private final class OpenDecoder: @unchecked Sendable {
+    let decoder: AudioDecoder
+
+    init(source: any AudioByteSource, fileExtension: String) throws {
+        decoder = try AudioDecoder(source: source, fileExtension: fileExtension)
+    }
+}
+
 @Suite("Download")
 struct DownloadTests {
     private let session = AudioPlayer.makeStreamingSession(configuration: StubServer.configuration)
@@ -198,6 +206,30 @@ struct DownloadTests {
         } catch {
             Issue.record("Reading after giving up failed: \(error); available \(source.availableFraction)")
         }
+        #expect(throws: Never.self) { try source.size() }
+    }
+
+    @Test("A song whose download was given up plays everything that arrived")
+    func playsWhatArrived() async throws {
+        let data = try Fixture.data("long.flac")
+        let url = StubServer.serve(.init(
+            data: data, truncatedAt: data.count * 6 / 10, failure: .networkConnectionLost, offline: 1..<100, holdsFailure: true
+        ))
+        let source = try ProgressiveDownload(request: URLRequest(url: url), session: session, retryDelays: [0.01])
+        let decoder = try await onThread { try OpenDecoder(source: source, fileExtension: "flac") }
+        StubServer.releaseFailure(for: url)
+        await #expect(throws: AudioSourceError.self) {
+            _ = try await read(source, at: data.count - 100, count: 100)
+        }
+        let fraction = try #require(source.availableFraction)
+        let (played, whole) = try await onThread {
+            var frames = 0
+            do {
+                while let buffer = try decoder.decoder.read(frames: 4_096) { frames += Int(buffer.frameLength) }
+            } catch AudioDecoderError.source {}
+            return (frames, try decodeAll(AudioDecoder(source: try FileByteSource(url: Fixture.url("long.flac")), fileExtension: "flac")).count)
+        }
+        #expect(Double(played) / Double(whole) > fraction / 2)
     }
 
     @Test("Once the main download reaches a section fetched ahead, nothing is loaded twice")

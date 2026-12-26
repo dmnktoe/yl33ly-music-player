@@ -3,26 +3,32 @@ import SwiftUI
 import Tokens
 
 public struct CoverGlassCard: ViewModifier {
-    let coverID: String?
+    let coverIDs: [String?]
+    let shown: Int
     let covers: CoverArtCache
-    let cornerRadius: CGFloat
 
     @Environment(\.colorScheme) private var colorScheme
 
-    public init(coverID: String?, covers: CoverArtCache, cornerRadius: CGFloat) {
-        self.coverID = coverID
+    public init(coverID: String?, covers: CoverArtCache) {
+        self.init(coverIDs: [coverID], shown: 0, covers: covers)
+    }
+
+    public init(coverIDs: [String?], shown: Int, covers: CoverArtCache) {
+        self.coverIDs = coverIDs.isEmpty ? [nil] : coverIDs
+        self.shown = shown
         self.covers = covers
-        self.cornerRadius = cornerRadius
     }
 
     public func body(content: Content) -> some View {
         content
             .foregroundStyle(text, text.opacity(Emphasis.secondaryOnArtwork))
-            .glassEffect(.clear.tint(shade.opacity(Self.glassShade)), in: .rect(cornerRadius: cornerRadius - Self.rim, style: .continuous))
-            .padding(Self.rim)
-            .background { backdrop }
-            .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
-            .contentShape(.rect(cornerRadius: cornerRadius, style: .continuous))
+            .glassEffect(.clear.tint(shade.opacity(Self.glassShade)), in: shape)
+            .background { backdrop.clipShape(shape) }
+            .contentShape(shape)
+    }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
     }
 
     private var isLight: Bool { colorScheme == .light }
@@ -32,11 +38,15 @@ public struct CoverGlassCard: ViewModifier {
     private var backdrop: some View {
         shade
             .overlay {
-                CoverView(id: coverID, size: .grid, covers: covers)
-                    .aspectRatio(1, contentMode: .fill)
-                    .saturation(Self.saturation)
-                    .scaleEffect(Self.scale)
-                    .blur(radius: Self.blur, opaque: true)
+                ForEach(Array(coverIDs.enumerated()), id: \.offset) { index, id in
+                    CoverView(id: id, size: .grid, covers: covers)
+                        .aspectRatio(1, contentMode: .fill)
+                        .saturation(Self.saturation)
+                        .scaleEffect(Self.scale)
+                        .blur(radius: Self.blur, opaque: true)
+                        .opacity(index == 0 || index == shown ? 1 : 0)
+                        .animation(.smooth(duration: Self.fade), value: shown)
+                }
             }
             .overlay {
                 LinearGradient(
@@ -50,10 +60,10 @@ public struct CoverGlassCard: ViewModifier {
             .accessibilityHidden(true)
     }
 
-    public static let rim: CGFloat = 6
     private static let glassShade = 0.12
+    private static let fade = 0.8
     private static let scale: CGFloat = 1.3
-    private static let blur: CGFloat = 36
+    private static let blur: CGFloat = 90
     private static let saturation = 0.85
     private static let leadingShade = 0.65
     private static let trailingShade = 0.5

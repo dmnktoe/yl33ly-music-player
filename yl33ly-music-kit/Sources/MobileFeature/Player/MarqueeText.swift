@@ -9,7 +9,8 @@ struct MarqueeText: UIViewRepresentable {
     var color: UIColor = .label
 
     func makeUIView(context: Context) -> MarqueeLabel {
-        let label = MarqueeLabel(frame: .zero, rate: Self.rate, fadeLength: Self.fadeLength)
+        let label = MarqueeLabel(frame: .zero, rate: Self.rate, fadeLength: 0)
+        label.fadeLength = Self.fadeLength
         label.type = .continuous
         label.trailingBuffer = Self.trailingBuffer
         label.animationDelay = Self.pause

@@ -79,6 +79,5 @@ public nonisolated enum LibraryPage: Hashable, Sendable {
     case album(String)
     case artist(String)
     case genre(String)
-    case dailyMix
 }
 

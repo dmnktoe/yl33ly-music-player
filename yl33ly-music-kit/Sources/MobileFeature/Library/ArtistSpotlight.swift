@@ -14,7 +14,7 @@ struct ArtistSpotlightShelf: View {
     @State private var coverAccent: CoverAccent?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.l) {
+        VStack(alignment: .leading, spacing: Spacing.xl) {
             header
                 .padding(.horizontal, margin)
             ScrollView(.horizontal) {
@@ -38,7 +38,7 @@ struct ArtistSpotlightShelf: View {
             .contentMargins(.horizontal, margin, for: .scrollContent)
             .scrollClipDisabled()
         }
-        .padding(.top, Spacing.xl)
+        .padding(.top, CascadeBand.inset)
         .padding(.bottom, Spacing.xxl)
         .background { SpotlightBackdrop(accent: coverAccent) }
         .animation(Motion.standard, value: coverAccent)
@@ -64,28 +64,11 @@ struct ArtistSpotlightShelf: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: Spacing.l) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text("For You")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.tint)
-                Text("Artist Spotlight")
-                    .font(.title.weight(.bold))
-                    .tracking(Self.titleTracking)
-                    .lineLimit(1)
-                    .minimumScaleFactor(Self.titleMinimumScale)
-                    .accessibilityAddTraits(.isHeader)
-                Text("The artists you have on repeat.")
-                    .font(.subheadline.weight(.medium))
-                    .lineLimit(1)
-            }
+        HStack(alignment: .top, spacing: Spacing.l) {
+            CascadeHeadline(eyebrow: String(localized: "For You"), title: String(localized: "Artist Spotlight"))
             Spacer(minLength: 0)
             NavigationLink(value: MobileRoute.artists) {
-                Image(systemName: "arrow.right")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.black)
-                    .frame(width: Self.arrowSize, height: Self.arrowSize)
-                    .background(.white, in: .circle)
+                BandControlLabel { Image(systemName: "arrow.right") }
             }
             .buttonStyle(PressStyle())
             .accessibilityLabel(Text("Artists"))
@@ -137,9 +120,6 @@ struct ArtistSpotlightShelf: View {
     private static let placeholderName = "Artist Name"
     private static let placeholderDetail = "24 songs"
     private static let shuffleSize: CGFloat = 40
-    private static let arrowSize: CGFloat = 34
-    private static let titleTracking: CGFloat = -0.5
-    private static let titleMinimumScale: CGFloat = 0.8
 }
 
 private struct SpotlightBackdrop: View {

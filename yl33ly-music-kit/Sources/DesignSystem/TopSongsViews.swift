@@ -24,6 +24,56 @@ public struct PlayCountBadge: View {
     }
 }
 
+public struct RankedArtistRow: View {
+    let rank: Int
+    let name: String
+    let plays: Int
+    let coverID: String?
+    let covers: CoverArtCache
+
+    public init(rank: Int, name: String, plays: Int, coverID: String?, covers: CoverArtCache) {
+        self.rank = rank
+        self.name = name
+        self.plays = plays
+        self.coverID = coverID
+        self.covers = covers
+    }
+
+    public var body: some View {
+        HStack(spacing: Spacing.m) {
+            Text(verbatim: rank.formatted())
+                .font(.title3.weight(.bold))
+                .fontDesign(.rounded)
+                .monospacedDigit()
+                .foregroundStyle(rank <= Self.highlightedRanks ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .frame(width: Self.rankWidth, alignment: Self.rankAlignment)
+            ArtistImage(id: coverID, size: .thumbnail, covers: covers)
+                .frame(width: Self.imageSide, height: Self.imageSide)
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            Text(verbatim: name)
+                .font(.body)
+                .lineLimit(1)
+            Spacer(minLength: Spacing.s)
+            PlayCountBadge(count: plays)
+        }
+        .contentShape(.rect)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(rank), \(name), \(Formats.playCount(plays))"))
+    }
+
+    #if os(macOS)
+    private static let highlightedRanks = 3
+    private static let rankWidth: CGFloat = 32
+    private static let rankAlignment = Alignment.trailing
+    private static let imageSide: CGFloat = 44
+    #else
+    private static let highlightedRanks = 1
+    private static let rankWidth: CGFloat = 36
+    private static let rankAlignment = Alignment.center
+    private static let imageSide: CGFloat = 48
+    #endif
+}
+
 public struct PodiumTile: View {
     let rank: Int
     let title: String

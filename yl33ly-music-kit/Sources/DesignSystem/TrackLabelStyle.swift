@@ -48,7 +48,13 @@ public struct TrackLabelStyle: Sendable, Equatable {
     }
 
     var titleFont: Font? { density == .compact ? .subheadline : nil }
-    var subtitleFont: Font { density == .compact ? .footnote : .subheadline }
+    var subtitleFont: Font { density == .compact ? .footnote : Self.regularSubtitle }
+
+    #if os(macOS)
+    private static let regularSubtitle = CardFont.detail
+    #else
+    private static let regularSubtitle = Font.subheadline
+    #endif
 
     static let numberWidth: CGFloat = 28
     private static let compactArtwork: CGFloat = 34

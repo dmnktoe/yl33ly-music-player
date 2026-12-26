@@ -501,11 +501,11 @@ private struct SmartPlaylistCard: View {
             }
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(title)
-                    .font(.headline)
+                    .font(CardFont.title)
                     .tracking(-0.2)
                     .foregroundStyle(.primary)
                 Text(detail)
-                    .font(.footnote)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)

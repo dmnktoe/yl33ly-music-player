@@ -99,6 +99,15 @@ struct ServerMixTests {
         #expect(mix.tint.contrastWithWhite >= ServerMix.Tint.minimumContrast)
     }
 
+    @Test("The vivid tint keeps the hue and is equally strong for every mix", arguments: ["26305E", "7A5A1E", "7A2F3D"])
+    func vivid(hex: String) throws {
+        let tint = try #require(ServerMix.Tint(hex: hex))
+        let vivid = tint.vivid
+        #expect(abs(max(vivid.red, vivid.green, vivid.blue) - 0.85) < 0.001)
+        #expect(abs(vivid.red / vivid.blue - tint.red / tint.blue) < 0.001)
+        #expect(abs(vivid.green / vivid.blue - tint.green / tint.blue) < 0.001)
+    }
+
     // MARK: - ListenBrainz
 
     @Test("Playlists from the ListenBrainz importer are mixes", arguments: [importedComment, generatedComment])
@@ -144,6 +153,19 @@ struct ServerMixTests {
         #expect(morning.map(\.title) == ["Morning", "Imported", "Daily Mix 2", "Daily Mix 10", "Evening"])
         let evening = MixShelf.arrange(playlists, at: try date(hour: 20))
         #expect(evening.map(\.title) == ["Evening", "Daily Mix 2", "Daily Mix 10", "Morning"])
+    }
+
+    @Test("The featured mix follows the time of day, else the first mix of the shelf")
+    func featured() throws {
+        let daily = playlist("Mix · Daily Mix 1", comment("dailymix", "dailymix-1"))
+        let playlists = [
+            playlist("Hand-made"), daily, playlist("Mix · Evening", comment("timeofday", "evening")),
+            playlist("Mix · Morning", comment("timeofday", "morning")),
+        ]
+        #expect(MixShelf.featured(playlists, at: try date(hour: 8))?.title == "Morning")
+        #expect(MixShelf.featured(playlists, at: try date(hour: 20))?.title == "Evening")
+        #expect(MixShelf.featured(playlists, at: try date(hour: 2))?.title == "Daily Mix 1")
+        #expect(MixShelf.featured([playlist("Hand-made")], at: try date(hour: 8)) == nil)
     }
 
     @Test("Hand-made playlists never reach the shelf, whatever their name")
