@@ -8,6 +8,7 @@ import OSLog
 import RemoteLink
 import yl33lyMusicCore
 
+@Observable
 final class RemoteHost {
     static let shared = RemoteHost()
 
@@ -28,18 +29,20 @@ final class RemoteHost {
         }
     }
 
-    private weak var app: AppModel?
-    private var watch: Task<Void, Never>?
-    private var observed: Observed?
-    private var identity: RemoteIdentity?
-    private var derived: (identity: RemoteIdentity, key: RemoteKey)?
-    private var isAsleep = false
-    private var sleepObservers: [any NSObjectProtocol] = []
-    private var setup: Task<Void, Never>?
-    private var listening: Task<Void, Never>?
-    private var listener: RemoteListener?
-    private var controllers: [Int: Controller] = [:]
-    private var lastControllerID = 0
+    private(set) var hasController = false
+
+    @ObservationIgnored private weak var app: AppModel?
+    @ObservationIgnored private var watch: Task<Void, Never>?
+    @ObservationIgnored private var observed: Observed?
+    @ObservationIgnored private var identity: RemoteIdentity?
+    @ObservationIgnored private var derived: (identity: RemoteIdentity, key: RemoteKey)?
+    @ObservationIgnored private var isAsleep = false
+    @ObservationIgnored private var sleepObservers: [any NSObjectProtocol] = []
+    @ObservationIgnored private var setup: Task<Void, Never>?
+    @ObservationIgnored private var listening: Task<Void, Never>?
+    @ObservationIgnored private var listener: RemoteListener?
+    @ObservationIgnored private var controllers: [Int: Controller] = [:]
+    @ObservationIgnored private var lastControllerID = 0
 
     func start(app: AppModel) {
         guard self.app !== app else { return }
@@ -164,11 +167,12 @@ final class RemoteHost {
             controller.channel.close()
         }
         controllers = [:]
+        updatePresence()
     }
 
     // MARK: - Controllers
 
-    private func accept(_ channel: RemoteChannel) {
+    func accept(_ channel: RemoteChannel) {
         guard controllers.count < Self.controllerLimit else {
             channel.close()
             return
@@ -183,6 +187,7 @@ final class RemoteHost {
                 switch event {
                 case .ready:
                     controller.isReady = true
+                    updatePresence()
                     channel.send(.player(current()))
                 case .message(.request(let requestID, let command)):
                     channel.send(.reply(id: requestID, reply: reply(to: command)))
@@ -192,6 +197,7 @@ final class RemoteHost {
             }
             guard let self, self.controllers[id] === controller else { return }
             controllers[id] = nil
+            updatePresence()
         }
         channel.start()
         Task { [weak self] in
@@ -199,6 +205,11 @@ final class RemoteHost {
             guard let self, self.controllers[id] === controller, !controller.isReady else { return }
             channel.close()
         }
+    }
+
+    private func updatePresence() {
+        let isPresent = controllers.values.contains(where: \.isReady)
+        if hasController != isPresent { hasController = isPresent }
     }
 
     private func current() -> RemotePlayer {

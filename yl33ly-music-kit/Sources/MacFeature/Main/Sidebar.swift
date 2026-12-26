@@ -668,6 +668,11 @@ private struct SidebarAccountBar: View {
                 .accessibilityValue(Text(verbatim: statusText))
                 .help(Text(verbatim: "\(serverName) · \(statusText)"))
 
+                if RemoteHost.shared.hasController {
+                    RemoteControllerBadge()
+                        .transition(.opacity)
+                }
+
                 Menu {
                     ServerMenuItems(management: servers)
                 } label: {
@@ -698,6 +703,7 @@ private struct SidebarAccountBar: View {
                 .accessibilityLabel("Sync Library")
                 .help("Sync Library")
             }
+            .animation(Motion.standard, value: RemoteHost.shared.hasController)
             .padding(.leading, Spacing.xs)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -736,6 +742,18 @@ private struct SidebarAccountBar: View {
         case .unauthorized: String(localized: "Sign-in failed")
         case .unknown: String(localized: "Connecting…")
         }
+    }
+}
+
+private struct RemoteControllerBadge: View {
+    var body: some View {
+        Image(systemName: "iphone")
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(.secondary)
+            .frame(width: 20, height: 24)
+            .contentShape(.rect)
+            .accessibilityLabel("iPhone or iPad Connected")
+            .help("An iPhone or iPad is connected and can control this Mac")
     }
 }
 
