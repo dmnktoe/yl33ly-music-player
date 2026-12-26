@@ -173,12 +173,13 @@ public final class AppModel {
 
     private func loadAccounts() {
         let isFirstLaunchWithList = defaults.object(forKey: SettingsKey.accounts) == nil
-        let loaded = AccountList.decode(
+        let stored = AccountList.decode(
             list: defaults.data(forKey: SettingsKey.accounts),
             active: defaults.data(forKey: SettingsKey.activeAccount),
             legacy: defaults.data(forKey: SettingsKey.account),
             names: defaults.data(forKey: SettingsKey.accountNames)
         )
+        let loaded = AddressCleanup(credentials: credentials, defaults: defaults).clean(stored)
         if isFirstLaunchWithList, let account = loaded.active {
             PlaylistsModel.adoptSharedSelection(forServer: account.location.serverID, defaults: defaults)
         }
