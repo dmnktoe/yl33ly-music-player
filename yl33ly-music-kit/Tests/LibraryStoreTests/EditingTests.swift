@@ -20,6 +20,20 @@ struct EditingTests {
         #expect(try harness.track("t1")?.rating == 4)
     }
 
+    @Test("A rating made during a sync survives when the sync fails later")
+    func ratingDuringFailingSync() async throws {
+        let harness = try Harness()
+        try await harness.sync()
+        let library = harness.library
+        harness.server.resetLog()
+        harness.server.whileAnswering("search3") {
+            try? await library.setRating(4, trackIDs: ["t1"], using: nil)
+        }
+        harness.server.fail("getPlaylists", onCall: 1)
+        await #expect(throws: NavidromeError.self) { try await harness.sync(.full) }
+        #expect(try harness.track("t1")?.rating == 4)
+    }
+
     @Test("A favorite set during a sync stays, a removed mark stays removed")
     func starDuringSync() async throws {
         let harness = try Harness()
