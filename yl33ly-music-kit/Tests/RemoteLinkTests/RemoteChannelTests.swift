@@ -5,7 +5,7 @@ import Testing
 
 @Suite("Remote channel")
 struct RemoteChannelTests {
-    private static let key = RemoteKey.make(account: "listener", secret: "correct horse", rounds: 1)
+    private static let key = RemoteKey.make(account: "listener", secret: "correct horse", rounds: 1)!
 
     private static func client(port: UInt16, key: RemoteKey) throws -> RemoteChannel {
         let port = try #require(NWEndpoint.Port(rawValue: port))
@@ -69,7 +69,7 @@ struct RemoteChannelTests {
             Issue.record("The listener didn't start")
             return
         }
-        let foreign = RemoteKey.make(account: "listener", secret: "battery staple", rounds: 1)
+        let foreign = try #require(RemoteKey.make(account: "listener", secret: "battery staple", rounds: 1))
         let client = try Self.client(port: try #require(listener.port), key: foreign)
         var clientEvents = client.events.makeAsyncIterator()
         client.start()

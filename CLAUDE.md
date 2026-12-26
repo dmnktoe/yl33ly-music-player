@@ -54,6 +54,8 @@ The schemes are `yl33ly-music-mac` (Mac), `yl33ly-music` (iPhone, iPad and widge
 
 **Remote.** A Mac advertises itself in the local network and keeps its own library and player; `RemoteHost` in `MacFeature` pushes a `RemotePlayer` whenever they change and answers each `RemoteCommand`. `RemoteControl` in `MobileFeature` finds the Macs and shows the one it controls in the popup player. Both derive the connection key from the account, so only devices signed in with the same account connect, and nothing but that key protects the connection. A new capability is a new case in `RemoteCommand`, answered in `RemoteHost`.
 
+**Remote key.** The connection key and the tag a Mac advertises are derived from the password, so they are only as strong as it: anyone in the network can test guesses against the tag. Without a password, or when the derivation fails, there is no key, and neither side starts the remote.
+
 **Isolation.** `yl33lyMusicCore`, `MacFeature`, `MobileFeature` and `WatchFeature` default to the main actor (`.defaultIsolation(MainActor.self)` in `Package.swift`, the same as the app targets in `Config/Shared.xcconfig`). Work that must leave the main actor is `@concurrent nonisolated` and takes and returns `Sendable` values. The other modules use plain Swift 6 isolation; their shared mutable state lives in actors such as `AudioPlayer`, `DownloadStore` and `ScrobbleBacklog`.
 
 **Public API.** Anything a higher layer uses is `public`, including the initializers of structs that a higher layer constructs (memberwise initializers are internal).
