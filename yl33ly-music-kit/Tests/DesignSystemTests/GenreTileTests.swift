@@ -3,22 +3,22 @@ import Testing
 
 struct GenreTileTests {
     @Test func aFamilyGivesItsGenresTheirSymbols() {
-        #expect(GenreStyle(genre: "Rock").symbol == "guitars.fill")
-        #expect(GenreStyle(genre: "Rock").accent == "bolt.fill")
-        #expect(GenreStyle(genre: "Hip-Hop").symbol == "crown.fill")
-        #expect(GenreStyle(genre: "Deutschrap").symbol == "crown.fill")
-        #expect(GenreStyle(genre: "R&B").symbol == "heart.fill")
+        #expect(GenreStyle(genre: "Rock").symbol == "guitar")
+        #expect(GenreStyle(genre: "Rock").accent == "bolt")
+        #expect(GenreStyle(genre: "Hip-Hop").symbol == "crown")
+        #expect(GenreStyle(genre: "Deutschrap").symbol == "crown")
+        #expect(GenreStyle(genre: "R&B").symbol == "hearts")
         #expect(GenreStyle(genre: "Hörspiel").symbol == "text.book.closed.fill")
     }
 
     @Test func theMoreSpecificFamilyWins() {
-        #expect(GenreStyle(genre: "Classic Rock").symbol == "guitars.fill")
-        #expect(GenreStyle(genre: "Punk Rock").symbol == "bolt.fill")
+        #expect(GenreStyle(genre: "Classic Rock").symbol == "guitar")
+        #expect(GenreStyle(genre: "Punk Rock").symbol == "safetyPin")
         #expect(GenreStyle(genre: "Reggaeton").symbol == "sun.max.fill")
         #expect(GenreStyle(genre: "Dancehall").symbol == "sun.horizon.fill")
-        #expect(GenreStyle(genre: "Trip-Hop").symbol == "moon.stars.fill")
-        #expect(GenreStyle(genre: "Synthpop").symbol == "waveform")
-        #expect(GenreStyle(genre: "K-Pop").symbol == "sparkles")
+        #expect(GenreStyle(genre: "Trip-Hop").symbol == "moon")
+        #expect(GenreStyle(genre: "Synthpop").symbol == "wave")
+        #expect(GenreStyle(genre: "K-Pop").symbol == "star")
     }
 
     @Test func shortNamesMatchWholeWordsOnly() {
@@ -46,5 +46,11 @@ struct GenreTileTests {
         let style = GenreStyle(genre: "Zydeco")
         #expect(!style.symbol.isEmpty)
         #expect(style == GenreStyle(genre: "Zydeco"))
+    }
+
+    @Test("The dance genres do not share one symbol")
+    func danceGenres() {
+        let symbols = Set(["Drum & Bass", "Trance", "Club", "Techno", "Dance", "Dubstep", "House"].map { GenreStyle(genre: $0).symbol })
+        #expect(symbols.count == 7)
     }
 }

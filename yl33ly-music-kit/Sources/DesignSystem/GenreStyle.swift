@@ -51,30 +51,31 @@ public struct GenreStyle: Sendable, Equatable {
     ]
 
     private static let families: [Family] = [
-        Family(["christmas", "xmas", "holiday", "weihnacht"], "snowflake", "sparkles", 0.55),
+        Family(["christmas", "xmas", "holiday", "weihnacht"], "snowflake", "sparkle", 0.55),
         Family(["soundtrack", "score", " ost ", "film", "movie", "anime"], "film.fill", "star.fill", 0.58),
-        Family(["game"], "gamecontroller.fill", "bolt.fill", 0.42),
+        Family(["game"], "gamecontroller.fill", "bolt", 0.42),
         Family(["musical", "broadway", "show tunes", "cabaret", "kabarett", "comedy"], "theatermasks.fill", "star.fill", 0.82),
         Family(["audiobook", "horbuch", "horspiel", "spoken", "podcast", "speech"], "text.book.closed.fill", "quote.bubble.fill", 0.08),
         Family(["children", "kinder", "kids", "lullab"], "teddybear.fill", "star.fill", 0.5),
         Family(["gospel", "christian", "worship", "spiritual"], "hands.sparkles.fill", "sun.max.fill", 0.14),
         Family(["latin", "salsa", "reggaeton", "bossa", "samba", "tango", "flamenco", "cumbia", "bachata"], "sun.max.fill", "flame.fill", 0.12),
         Family(["reggae", "dancehall", "rocksteady", " ska ", " dub "], "sun.horizon.fill", "leaf.fill", 0.37),
-        Family(["metal", "grindcore", "deathcore", "djent"], "flame.fill", "bolt.fill", 0.99),
-        Family(["funk", "disco", "boogie"], "figure.dance", "sparkles", 0.86),
-        Family(["ambient", "chill", "lo fi", "lofi", "downtempo", "new age", "meditat", "trip hop", "drone"], "moon.stars.fill", "cloud.fill", 0.7),
-        Family(["dubstep", "brostep", "riddim"], "speaker.wave.3.fill", "bolt.fill", 0.74),
-        Family(["house"], "house.fill", "music.note", 0.58),
-        Family(
-            ["techno", "trance", "dance", " edm ", "dubstep", "drum and bass", "drum bass", " dnb ", "jungle", "breakbeat",
-             "hardstyle", "rave", "club"],
-            "hifispeaker.2.fill", "waveform", 0.64
-        ),
-        Family(["electr", "elektr", "synth", "wave", " idm ", " ebm ", "glitch", "chiptune", "industrial"], "waveform", "bolt.fill", 0.52),
-        Family(["hip hop", "hiphop", "rap", "grime", "drill"], "crown.fill", "sparkle", 0.78),
-        Family([" r b ", "rnb", "rhythm and blues", "rhythm blues", "soul", "motown"], "heart.fill", "sparkles", 0.95),
+        Family(["metal", "grindcore", "deathcore", "djent"], "flame", "bolt", 0.99),
+        Family(["funk", "disco", "boogie"], "mirrorBall", "sparkle", 0.86),
+        Family(["ambient", "chill", "lo fi", "lofi", "downtempo", "new age", "meditat", "trip hop", "drone"], "moon", "sparkle", 0.7),
+        Family(["dubstep", "brostep", "riddim"], "horn", "bolt", 0.74),
+        Family(["house"], "house", "music.note", 0.11),
+        Family(["drum and bass", "drum bass", " dnb ", "jungle", "breakbeat"], "speaker", "waveform", 0.66),
+        Family(["trance", "goa"], "spiral", "sparkle", 0.72),
+        Family(["club"], "cocktail", "sparkle", 0.88),
+        Family(["techno", "hardstyle", "hard dance", "rave"], "smiley", "bolt", 0.62),
+        Family(["dance", " edm "], "vinyl", "music.note", 0.59),
+        Family(["electr", "elektr", "synth", "wave", " idm ", " ebm ", "glitch", "chiptune", "industrial"], "wave", "bolt", 0.49),
+        Family(["grime", "drill"], "microphone", "bolt", 0.84),
+        Family(["hip hop", "hiphop", "rap"], "crown", "sparkle", 0.79),
+        Family([" r b ", "rnb", "rhythm and blues", "rhythm blues", "soul", "motown"], "hearts", "sparkle", 0.95),
         Family(["jazz", "swing", "bebop", "big band"], "music.quarternote.3", "moon.fill", 0.1),
-        Family(["blues"], "guitars.fill", "cloud.rain.fill", 0.6),
+        Family(["blues"], "guitar", "cloud.rain.fill", 0.6),
         Family(
             ["classical", "klassik", "baroque", "barock", "orchest", "symphon", "opera", "chamber", "choral", "piano"],
             "pianokeys", "music.note", 0.74
@@ -82,11 +83,15 @@ public struct GenreStyle: Sendable, Equatable {
         Family(["country", "americana", "bluegrass"], "hat.widebrim.fill", "star.fill", 0.07),
         Family(["folk", "acoustic", "songwriter", "liedermacher"], "leaf.fill", "sun.max.fill", 0.3),
         Family(["world", "afro", "ethnic", "balkan", "arabic", "celtic"], "globe.europe.africa.fill", "music.note", 0.47),
-        Family(["punk", "hardcore", " emo "], "bolt.fill", "burst.fill", 0.16),
+        Family(["punk", "hardcore", " emo "], "safetyPin", "bolt", 0.16),
         Family(["schlager", "volksmusik", "chanson", "easy listening", "oldies"], "star.fill", "heart.fill", 0.97),
-        Family(["indie", "alternative", "shoegaze"], "amplifier", "bolt.fill", 0.44),
-        Family(["rock", "grunge"], "guitars.fill", "bolt.fill", 0.04),
-        Family(["pop"], "sparkles", "heart.fill", 0.9)
+        Family(["shoegaze", "dream pop"], "flower", "sparkle", 0.38),
+        Family(["indie", "alternative"], "cassette", "bolt", 0.44),
+        Family(["hard rock"], "flyingGuitar", "flame.fill", 0.985),
+        Family(["rock", "grunge"], "guitar", "bolt", 0.02),
+        Family(["garage", "2 step"], "headphones", "sparkle", 0.27),
+        Family(["hyperpop"], "butterfly", "sparkle", 0.83),
+        Family(["pop"], "star", "sparkle", 0.9)
     ]
 
     private static func hash(_ text: String) -> UInt64 {
