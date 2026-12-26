@@ -35,8 +35,10 @@ actor LibrarySynchronizer {
 
         var totals: LibraryTotals?
         var articles: [String]?
+        var isComplete = false
         if needsLibrary {
-            let result = try await syncLibrary(client: client, expectedTracks: scan.count, progress: progress)
+            let result = try await syncLibrary(client: client, scan: scan, progress: progress)
+            isComplete = result.isComplete
             summary.didSyncLibrary = true
             summary.artists = result.artists
             summary.albums = result.albums
@@ -58,7 +60,7 @@ actor LibrarySynchronizer {
         try updateState { state in
             state.lastSync = now
             state.serverVersion = server.serverVersion
-            if needsLibrary {
+            if isComplete {
                 state.lastScan = scan.lastScan
                 state.lastFullSync = now
             }
@@ -99,11 +101,12 @@ actor LibrarySynchronizer {
         var tracks = SyncSummary.Changes()
         var totals = LibraryTotals()
         var articles: [String] = []
+        var isComplete = true
     }
 
     private func syncLibrary(
         client: SubsonicClient,
-        expectedTracks: Int,
+        scan: ScanStatus,
         progress: SyncProgressHandler?
     ) async throws -> LibraryResult {
         var result = LibraryResult()
@@ -159,12 +162,17 @@ actor LibrarySynchronizer {
             }
             result.tracks += try upsertTracks(fresh, lookups: lookups)
             progress?(SyncProgress(
-                phase: .tracks, completed: seenTracks.count, total: max(expectedTracks, seenTracks.count)
+                phase: .tracks, completed: seenTracks.count, total: max(scan.count, seenTracks.count)
             ))
         }
         result.totals.tracks = seenTracks.count
 
         progress?(SyncProgress(phase: .cleaningUp))
+        let latest = try await client.scanStatus()
+        guard !latest.isScanning, latest.lastScan == scan.lastScan else {
+            result.isComplete = false
+            return result
+        }
         result.tracks.removed = try removeStale(LibraryTrack.self, id: \.id, keeping: seenTracks)
         result.albums.removed = try removeStale(LibraryAlbum.self, id: \.id, keeping: seenAlbums)
         result.artists.removed = try removeStale(LibraryArtist.self, id: \.id, keeping: Set(artists.map(\.id)))

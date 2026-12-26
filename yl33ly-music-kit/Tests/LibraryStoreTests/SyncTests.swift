@@ -246,6 +246,44 @@ struct SyncTests {
         #expect(try harness.track("t1")?.playCount == 7)
     }
 
+    @Test("A scan during the sync removes nothing, the next sync catches up")
+    func scanDuringSync() async throws {
+        let harness = try Harness(pageSize: 4)
+        try await harness.sync()
+        let server = harness.server
+        let scanBefore = try harness.state()?.lastScan
+
+        server.whileAnswering("search3") {
+            server.rescan { library in library.tracks.removeAll { $0.id == "t1" } }
+        }
+        let interrupted = try await harness.sync(.full)
+        #expect(interrupted.tracks.removed == 0)
+        #expect(try harness.track("t5") != nil, "The page boundary moved past this song")
+        #expect(try harness.tracks().count == 10)
+        #expect(try harness.state()?.lastScan == scanBefore)
+
+        let summary = try await harness.sync()
+        #expect(summary.didSyncLibrary)
+        #expect(summary.tracks.removed == 1)
+        #expect(try harness.track("t1") == nil)
+        #expect(try harness.tracks().count == 9)
+    }
+
+    @Test("A first sync that a scan interrupts doesn't count as a whole library")
+    func scanDuringFirstSync() async throws {
+        let harness = try Harness(pageSize: 4)
+        let server = harness.server
+        server.whileAnswering("search3") {
+            server.rescan { library in library.tracks.removeAll { $0.id == "t1" } }
+        }
+        try await harness.sync()
+        #expect(try await harness.library.hasFinishedFullSync() == false)
+
+        try await harness.sync()
+        #expect(try harness.tracks().count == 9)
+        #expect(try await harness.library.hasFinishedFullSync())
+    }
+
     // MARK: - Playlists and favorites without a scan
 
     @Test("Playlists: only changed ones are reloaded, deleted ones removed")
