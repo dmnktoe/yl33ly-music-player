@@ -60,6 +60,9 @@ public final class ListeningHistory {
             lastRefresh = Date()
         } catch is CancellationError {
             if run == generation, status == .loading { status = .idle }
+        } catch PlayHistoryError.insecureConnection {
+            Self.log.info("Play history needs a protected connection")
+            status = .failed(String(localized: "Statistics need a server address with https, because reading them sends your password to the server."))
         } catch let error as PlayHistoryError {
             Self.log.info("Play history unavailable: \(String(describing: error), privacy: .public)")
             status = .unsupported

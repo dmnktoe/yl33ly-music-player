@@ -30,6 +30,7 @@ extension PlayRecord: Decodable {
 public enum PlayHistoryError: Error, Sendable, Hashable {
     case unsupported
     case passwordRequired
+    case insecureConnection
 }
 
 extension SubsonicClient {
@@ -65,13 +66,15 @@ extension SubsonicClient {
         guard case .password(let username, let password) = configuration.credentials else {
             throw PlayHistoryError.passwordRequired
         }
+        guard configuration.protectsPassword else { throw PlayHistoryError.insecureConnection }
+        guard try await ping().isNavidrome else { throw PlayHistoryError.unsupported }
         var request = URLRequest(url: configuration.baseURL.appending(path: Self.loginEndpoint))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(["username": username, "password": password])
         let data = try await sendNative(request)
         guard let login = try? JSONDecoder().decode(Login.self, from: data), !login.token.isEmpty else {
-            throw PlayHistoryError.unsupported
+            throw NavidromeError.decoding(endpoint: Self.loginEndpoint, description: "no token")
         }
         return login.token
     }
