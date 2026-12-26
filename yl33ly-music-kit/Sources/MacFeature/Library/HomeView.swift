@@ -390,7 +390,7 @@ struct HomeView: View {
     private var smartShelf: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             header("Smart Playlists")
-            LazyVGrid(columns: Self.smartColumns, alignment: .leading, spacing: Spacing.m) {
+            LazyVGrid(columns: SmartPlaylistCard.columns, alignment: .leading, spacing: Spacing.m) {
                 ForEach(SmartList.allCases) { list in
                     Button {
                         playlists.selection = .smart(list)
@@ -435,7 +435,7 @@ struct HomeView: View {
     private func header(_ title: LocalizedStringKey, @ViewBuilder trailing: () -> some View) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.title2.weight(.semibold))
+                .font(CardFont.heading)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.m)
             trailing()
@@ -505,9 +505,6 @@ struct HomeView: View {
     private static let mixMinimum: CGFloat = 240
     private static let minimumSpotlight = 3
     private static let placeholderSongs = "240 songs"
-    private static let smartColumns = [
-        GridItem(.adaptive(minimum: 220, maximum: 320), spacing: Spacing.m, alignment: .top)
-    ]
     private static let placeholderArtist = "Artist Name"
     private static let mixCovers = 12
     private static let placeholderAlbum = "Album Title"
@@ -527,17 +524,12 @@ private struct HomeTileSkeleton: View {
     let index: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+        Tile {
             RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                 .fill(.quaternary)
                 .aspectRatio(1, contentMode: .fit)
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: Self.titles[index % Self.titles.count])
-                    .font(AlbumNameLinks.titleFont)
-                Text(verbatim: Self.artists[index % Self.artists.count])
-                    .font(AlbumNameLinks.artistFont)
-            }
-            .lineLimit(1)
+        } caption: {
+            TileCaption(title: Self.titles[index % Self.titles.count], detail: Self.artists[index % Self.artists.count])
         }
         .accessibilityHidden(true)
     }

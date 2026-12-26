@@ -1,4 +1,5 @@
 #if os(iOS)
+import DesignSystem
 import SwiftUI
 import Tokens
 
@@ -43,7 +44,7 @@ struct LoadingRing: View {
                 .opacity(isLoading ? 1 : 0)
             Image(systemName: systemImage)
                 .font(.system(size: glyph, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
+                .symbolReplacement()
         }
         .frame(width: side, height: side)
         .animation(Motion.quick, value: isLoading)

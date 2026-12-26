@@ -329,10 +329,9 @@ struct AlbumTileButton: View {
         Button {
             pages.open(.album(album.id))
         } label: {
-            VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+            Tile {
                 CoverView(id: album.coverArt, size: .grid, covers: session.covers)
-                    .clipShape(.rect(cornerRadius: Radius.tile))
-                    .elevation(.tile)
+                    .tileCover()
                     .pointerStyle(.link)
                     .overlay(alignment: .bottomTrailing) {
                         if isHovered {
@@ -346,6 +345,7 @@ struct AlbumTileButton: View {
                             .transition(.scale(scale: 0.7).combined(with: .opacity))
                         }
                     }
+            } caption: {
                 AlbumNameLinks(
                     album: album,
                     subtitle: subtitle,
@@ -387,7 +387,7 @@ struct AlbumNameLinks: View {
     let openArtist: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
+        VStack(alignment: .leading, spacing: TileMetric.lineGap) {
             Button(action: openAlbum) {
                 Text(album.name.isEmpty ? String(localized: "Unknown Album") : album.name)
             }

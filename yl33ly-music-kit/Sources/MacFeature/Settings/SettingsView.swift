@@ -119,7 +119,22 @@ private struct AppearanceSettings: View {
     @AppStorage(SettingsKey.pureBlack, store: AppProfile.defaults) private var pureBlack = false
     @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var toolbarCoverColors = false
     @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var headerCoverColors = true
+    @AppStorage(SettingsKey.showsPodium, store: AppProfile.defaults) private var showsPodium = false
     @AppStorage(SettingsKey.toolbarShowsTimes, store: AppProfile.defaults) private var toolbarShowsTimes = false
+
+    private enum HeaderStyle {
+        case cover, plain, off
+    }
+
+    private var headerStyle: Binding<HeaderStyle> {
+        Binding {
+            guard showsPlaylistHeader else { return .off }
+            return headerCoverColors ? .cover : .plain
+        } set: { style in
+            showsPlaylistHeader = style != .off
+            if style != .off { headerCoverColors = style == .cover }
+        }
+    }
 
     var body: some View {
         Form {
@@ -131,11 +146,23 @@ private struct AppearanceSettings: View {
             }
             Section {
                 Toggle("Colour the Player in the Toolbar", isOn: $toolbarCoverColors)
-                Toggle("Colour Album and Playlist Headers", isOn: $headerCoverColors)
             } header: {
                 Text("Cover Colours")
             } footer: {
-                Text("The toolbar takes its colours from the cover of the current song. Headers take theirs from the cover of the album or playlist, for the background and the Play button.")
+                Text("The toolbar takes its colours from the cover of the current song.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section {
+                Picker("Style", selection: headerStyle) {
+                    Text("Cover").tag(HeaderStyle.cover)
+                    Text("Plain").tag(HeaderStyle.plain)
+                    Text("Off").tag(HeaderStyle.off)
+                }
+                Toggle("Podium in Most Played", isOn: $showsPodium)
+            } header: {
+                Text("Headers")
+            } footer: {
+                Text("“Cover” shows a large cover behind the title of playlists, albums and genres and colours the Play button to match. “Off” hides the header above playlists and genres; albums keep theirs.")
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {
@@ -146,10 +173,6 @@ private struct AppearanceSettings: View {
             }
             Section {
                 Toggle("Show Artists with Only Guest Appearances", isOn: $showFeaturedOnlyArtists)
-                Toggle("Show a Header Above Playlists", isOn: $showsPlaylistHeader)
-            } footer: {
-                Text("Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites and Most Played.")
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .formStyle(.grouped)

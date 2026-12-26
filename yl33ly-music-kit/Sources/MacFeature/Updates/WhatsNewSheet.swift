@@ -119,6 +119,7 @@ struct ReleaseNoteRow: View {
         let isHighlight = entry.kind.isHighlight
         HStack(spacing: Spacing.m) {
             Image(systemName: entry.systemImage)
+                .symbolRenderingMode(.hierarchical)
                 .font(.system(size: Self.glyph, weight: .semibold))
                 .foregroundStyle(isHighlight ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 .frame(width: Self.side, height: Self.side)

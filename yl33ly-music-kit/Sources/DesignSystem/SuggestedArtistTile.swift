@@ -16,19 +16,17 @@ public struct SuggestedArtistTile: View {
     }
 
     public var body: some View {
-        VStack(spacing: Spacing.s) {
+        Tile(alignment: .center) {
             ArtistPortrait(image: portrait, covers: covers)
-            VStack(spacing: 1) {
-                Text(verbatim: name)
-                    .font(CardFont.title)
-                Group {
-                    Text("Not in Library", bundle: .module)
-                    Text(verbatim: basis)
-                }
-                .font(CardFont.detail)
-                .foregroundStyle(.secondary)
+        } caption: {
+            Text(verbatim: name)
+                .font(CardFont.title)
+            Group {
+                Text("Not in Library", bundle: .module)
+                Text(verbatim: basis)
             }
-            .lineLimit(1)
+            .font(CardFont.detail)
+            .foregroundStyle(.secondary)
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)

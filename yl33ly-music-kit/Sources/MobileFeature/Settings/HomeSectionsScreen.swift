@@ -26,6 +26,7 @@ struct HomeSectionsScreen: View {
                             }
                         } icon: {
                             Image(systemName: entry.section.systemImage)
+                                .symbolRenderingMode(.hierarchical)
                         }
                     }
                 }

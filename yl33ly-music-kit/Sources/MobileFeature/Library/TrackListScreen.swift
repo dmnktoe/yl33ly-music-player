@@ -56,11 +56,14 @@ struct TrackListScreen: View {
     @State private var rows: [TrackRow] = []
     @State private var sections: [LetterSection<TrackRow>] = []
     @State private var isReady = false
+    @State private var query = ""
+    @State private var heroFrame = PlaylistHeroFrame()
 
     private struct Inputs: Equatable {
         var revision: Int
         var order: String
         var trackIDs: [String]
+        var query: String
     }
 
     private var playback: Playback { session.playback }
@@ -88,18 +91,60 @@ struct TrackListScreen: View {
         if case .library = source { true } else { false }
     }
 
+    private var isPlaylist: Bool {
+        switch source {
+        case .smartList, .smartPlaylist: true
+        case .library, .selection: false
+        }
+    }
+
     var body: some View {
+        if isPlaylist {
+            list
+                .scrollContentBackground(.hidden)
+                .playlistHeroBar(title: shownTitle, hasHero: !rows.isEmpty, frame: $heroFrame)
+        } else {
+            list
+                .librarySearch($query, prompt: isLibrary ? "Search Songs" : nil)
+                .navigationTitle(shownTitle)
+        }
+    }
+
+    private var hero: some View {
+        PlaylistHero(
+            title: shownTitle, details: details, coverIDs: PlaylistArtwork.coverIDs(of: rows),
+            trackIDs: rows.map(\.id), session: session, frame: heroFrame
+        )
+    }
+
+    private var details: String {
+        [
+            Formats.count(rows.count, one: String(localized: "song"), many: String(localized: "songs")),
+            Formats.totalDuration(seconds: rows.reduce(0) { $0 + $1.duration })
+        ].joined(separator: " · ")
+    }
+
+    private var list: some View {
         List {
-            if !rows.isEmpty {
+            if !rows.isEmpty, !isLibrary {
                 Section {
-                    TrackListPlayButtons(playback: playback, trackIDs: rows.map(\.id))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
+                    if isPlaylist {
+                        hero
+                            .listRowInsets(EdgeInsets())
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    } else {
+                        TrackListPlayButtons(playback: playback, trackIDs: rows.map(\.id))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
                 }
+                .listSectionSeparator(isPlaylist ? .hidden : .automatic)
             }
             if sections.isEmpty {
                 Section {
                     TrackRows(rows: rows, session: session)
+                        .listRowBackground(isPlaylist ? Color.clear : nil)
                 } footer: {
                     if !rows.isEmpty {
                         ListFooter(tracks: rows)
@@ -123,17 +168,14 @@ struct TrackListScreen: View {
         }
         .listStyle(.plain)
         .listSectionIndexVisibility(.visible)
-        .navigationTitle(shownTitle)
         .toolbar {
             if isLibrary {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu("Sort", systemImage: "arrow.up.arrow.down") {
-                        Picker("Sort By", selection: $storedOrder) {
-                            ForEach(Order.allCases) { order in
-                                Text(order.title).tag(order.rawValue)
-                            }
-                        }
-                    }
+                    ShuffleToolbarButton(playback: playback) { rows.map(\.id) }
+                        .disabled(rows.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    SortMenu(selection: $storedOrder, options: Order.self)
                 }
             }
             if let id = smartPlaylistID {
@@ -142,7 +184,7 @@ struct TrackListScreen: View {
                 }
             }
         }
-        .task(id: Inputs(revision: session.content.revision, order: storedOrder, trackIDs: sourceTrackIDs)) {
+        .task(id: Inputs(revision: session.content.revision, order: storedOrder, trackIDs: sourceTrackIDs, query: query)) {
             await arrange()
         }
         .overlay {
@@ -158,7 +200,7 @@ struct TrackListScreen: View {
         switch source {
         case .library:
             let order = Order(rawValue: storedOrder) ?? .title
-            let arranged = await Self.arranged(session.content.tracks, order: order)
+            let arranged = await Self.arranged(session.content.tracks, order: order, query: query)
             guard !Task.isCancelled else { return }
             rows = arranged.rows
             sections = arranged.sections
@@ -173,7 +215,7 @@ struct TrackListScreen: View {
     private var emptyState: some View {
         switch source {
         case .library, .selection:
-            ContentUnavailableView("No Songs", systemImage: "music.note")
+            LibraryEmptyState(query: query, title: "No Songs", systemImage: "music.note")
         case .smartList(let list, _):
             ContentUnavailableView(list.title, systemImage: list.systemImage, description: Text(list.emptyDescription))
         case .smartPlaylist:
@@ -196,9 +238,9 @@ struct TrackListScreen: View {
 
     @concurrent
     private nonisolated static func arranged(
-        _ tracks: [TrackRow], order: Order
+        _ tracks: [TrackRow], order: Order, query: String
     ) async -> (rows: [TrackRow], sections: [LetterSection<TrackRow>]) {
-        let sorted = tracks.sorted(using: order.sort)
+        let sorted = TrackFilter(search: query).apply(to: tracks).sorted(using: order.sort)
         guard let first = sorted.first, order.letterKey(first) != nil else { return (sorted, []) }
         let sections = LetterIndex.sections(sorted) { order.letterKey($0) ?? "" }
         return (sections.flatMap(\.items), sections)

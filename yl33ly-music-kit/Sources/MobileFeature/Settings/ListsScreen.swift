@@ -21,6 +21,7 @@ struct ListsScreen: View {
     @AppStorage(SettingsKey.mobileAlbumLayout) private var albumLayout = CollectionLayout.grid
     @AppStorage(SettingsKey.mobilePlaylistLayout) private var playlistLayout = CollectionLayout.grid
     @AppStorage(SettingsKey.mobileArtistLayout) private var artistLayout = CollectionLayout.list
+    @AppStorage(SettingsKey.mobileGenreLayout) private var genreLayout = CollectionLayout.grid
     @AppStorage(SettingsKey.showFeaturedOnlyArtists, store: AppProfile.defaults) private var showFeaturedOnlyArtists = true
 
     var body: some View {
@@ -86,11 +87,12 @@ struct ListsScreen: View {
             layoutPicker("Albums", selection: $albumLayout)
             layoutPicker("Playlists", selection: $playlistLayout)
             layoutPicker("Artists", selection: $artistLayout)
+            layoutPicker("Genres", selection: $genreLayout)
             Toggle("Show artists with only guest appearances", isOn: $showFeaturedOnlyArtists)
         } header: {
             Text("Grids")
         } footer: {
-            Text("Albums, playlists and artists open in the chosen view. The button on each page still switches it.")
+            Text("Albums, playlists, artists and genres open in the chosen view. The button on each page still switches it.")
         }
     }
 

@@ -92,6 +92,7 @@ private struct LibraryRow: View {
     var body: some View {
         HStack(spacing: Spacing.s) {
             Image(systemName: systemImage)
+                .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(tint)
                 .frame(width: Self.icon)
                 .accessibilityHidden(true)

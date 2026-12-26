@@ -39,8 +39,7 @@ struct ArtistListScreen: View {
             }
         }
         .navigationTitle("Artists")
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Artists")
-        .autocorrectionDisabled()
+        .librarySearch($query, prompt: "Search Artists")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 LayoutButton(layout: $layout)
@@ -55,11 +54,7 @@ struct ArtistListScreen: View {
         }
         .overlay {
             if isReady, visibleSections.isEmpty {
-                if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                    ContentUnavailableView("No Artists", systemImage: "music.mic")
-                } else {
-                    ContentUnavailableView.search(text: query)
-                }
+                LibraryEmptyState(query: query, title: "No Artists", systemImage: "music.mic")
             }
         }
     }
@@ -70,14 +65,11 @@ struct ArtistListScreen: View {
                 Section {
                     ForEach(section.items) { artist in
                         NavigationLink(value: MobileRoute.artist(key: artist.id, name: artist.name)) {
-                            HStack(spacing: Spacing.m) {
+                            LibraryRow(title: name(of: artist)) {
                                 ArtistImage(
                                     id: session.content.artistCovers.coverArt(artistKey: artist.id), size: .thumbnail,
                                     covers: session.covers
                                 )
-                                .frame(width: CoverMetric.row, height: CoverMetric.row)
-                                Text(name(of: artist))
-                                    .lineLimit(1)
                             }
                         }
                     }
@@ -156,16 +148,14 @@ private struct ArtistGridCell: View {
     @Environment(\.showsTileTitles) private var showsTitles
 
     var body: some View {
-        VStack(spacing: Spacing.s) {
+        Tile(alignment: .center, showsCaption: showsTitles) {
             ArtistImage(id: coverID, size: .grid, covers: covers)
                 .aspectRatio(1, contentMode: .fit)
                 .elevation(.tile)
-            if showsTitles {
-                Text(verbatim: name)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-            }
+        } caption: {
+            Text(verbatim: name)
+                .font(CardFont.title)
+                .foregroundStyle(.primary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: name), isEnabled: !showsTitles)
@@ -176,21 +166,56 @@ private struct ArtistGridCell: View {
 struct GenreListScreen: View {
     let session: AppModel.Session
 
+    @AppStorage(SettingsKey.mobileGenreLayout) private var layout = CollectionLayout.grid
+    @State private var query = ""
+
+    private var genres: [GenreTile] {
+        let term = query.trimmingCharacters(in: .whitespaces)
+        return session.content.browser.genres
+            .filter { term.isEmpty || $0.localizedStandardContains(term) }
+            .map { GenreTile(name: $0) }
+    }
+
     var body: some View {
-        let genres = session.content.browser.genres
-        List(genres, id: \.self) { genre in
-            NavigationLink(value: MobileRoute.genre(genre)) {
-                Text(genre)
+        let genres = genres
+        Group {
+            switch layout {
+            case .list: list(genres)
+            case .grid: grid(genres)
+            }
+        }
+        .navigationTitle("Genres")
+        .librarySearch($query, prompt: "Search Genres")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                LayoutButton(layout: $layout)
+            }
+        }
+        .overlay {
+            if session.content.isLoaded, genres.isEmpty {
+                LibraryEmptyState(query: query, title: "No Genres", systemImage: LibrarySection.genres.systemImage)
+            }
+        }
+    }
+
+    private func list(_ genres: [GenreTile]) -> some View {
+        List(genres) { genre in
+            NavigationLink(value: MobileRoute.genre(genre.name)) {
+                LibraryRow(title: genre.name) {
+                    GenreArtworkView(genre: genre.name)
+                        .clipShape(.rect(cornerRadius: Radius.thumbnail, style: .continuous))
+                }
             }
         }
         .listStyle(.plain)
-        .navigationTitle("Genres")
-        .overlay {
-            if session.content.isLoaded, genres.isEmpty {
-                ContentUnavailableView("No Genres", systemImage: "guitars")
-            }
+    }
+
+    private func grid(_ genres: [GenreTile]) -> some View {
+        ScrollView {
+            GenreGrid(genres: genres)
+                .padding(.horizontal, Spacing.l)
+                .padding(.bottom, Spacing.xl)
         }
     }
 }
 #endif
-

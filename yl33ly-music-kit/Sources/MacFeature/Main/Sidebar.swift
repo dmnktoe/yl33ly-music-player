@@ -75,25 +75,13 @@ struct Sidebar: View {
 
         return List(selection: $model.selection) {
             Section("Library") {
-                SidebarRow(Text("Home"), systemImage: "house")
+                SidebarRow(Text("Home"), systemImage: LibrarySection.homeSymbol)
                     .sidebarItem(SidebarItem.home, selected: model.selection)
                     .background(OverlayScroller(hidesSelection: true))
-                SidebarRow(Text("Songs"), systemImage: "music.note")
-                    .sidebarItem(SidebarItem.music, selected: model.selection)
-                SidebarRow(Text("Artists"), systemImage: "music.mic")
-                    .sidebarItem(SidebarItem.artists, selected: model.selection)
-                SidebarRow(Text("Albums"), systemImage: "square.stack")
-                    .sidebarItem(SidebarItem.albums, selected: model.selection)
-                SidebarRow(Text("Compilations"), systemImage: "person.2.crop.square.stack")
-                    .sidebarItem(SidebarItem.compilations, selected: model.selection)
-                SidebarRow(Text("Genres"), systemImage: "music.quarternote.3")
-                    .sidebarItem(SidebarItem.genres, selected: model.selection)
-                SidebarRow(Text("Playlists"), systemImage: "music.note.list")
-                    .sidebarItem(SidebarItem.playlists, selected: model.selection)
-                SidebarRow(Text("Radio"), systemImage: "dot.radiowaves.left.and.right")
-                    .sidebarItem(SidebarItem.radio, selected: model.selection)
-                SidebarRow(Text("Statistics"), systemImage: StatisticsView.systemImage)
-                    .sidebarItem(SidebarItem.statistics, selected: model.selection)
+                ForEach(LibrarySection.allCases) { section in
+                    SidebarRow(Text(section.title), systemImage: section.systemImage)
+                        .sidebarItem(section.sidebarItem, selected: model.selection)
+                }
             }
 
             Section {
@@ -399,6 +387,7 @@ struct SidebarRow: View {
             }
         } icon: {
             Image(systemName: systemImage)
+                .symbolRenderingMode(.hierarchical)
                 .imageScale(.medium)
                 .foregroundStyle(
                     systemImage == SmartList.favorites.systemImage
@@ -420,7 +409,7 @@ struct SourceSpeaker: View {
     @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
-        Image(systemName: isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
+        SpeakerSymbol(isPlaying: isPlaying)
             .font(.caption)
             .foregroundStyle(!appearsActive ? AnyShapeStyle(.secondary) : backgroundProminence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(Palette.accent))
             .accessibilityLabel(isPlaying ? Text("Now Playing") : Text("Paused"))
@@ -528,7 +517,7 @@ private struct SidebarAccountBar: View {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
-                        .symbolEffect(.rotate, options: .repeating, isActive: app.isSynchronizing)
+                        .symbolRotation(isActive: app.isSynchronizing)
                         .frame(width: 20, height: 24)
                         .contentShape(.rect)
                 }

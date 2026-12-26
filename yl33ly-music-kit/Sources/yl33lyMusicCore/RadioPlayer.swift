@@ -38,7 +38,7 @@ public final class RadioPlayer {
 
     private let client: SubsonicClient
     @ObservationIgnored private weak var playback: Playback?
-    @ObservationIgnored private var player: AVPlayer?
+    public private(set) var player: AVPlayer?
     @ObservationIgnored private var titles: StreamTitleReceiver?
     @ObservationIgnored private var watcher: Task<Void, Never>?
     @ObservationIgnored private var imageTask: Task<Void, Never>?

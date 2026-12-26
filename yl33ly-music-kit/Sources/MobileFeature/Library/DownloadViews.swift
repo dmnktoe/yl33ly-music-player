@@ -56,10 +56,9 @@ struct KeepOfflineButton: View {
         if isKept, downloads.isTransferring(trackIDs) {
             ProgressView(value: downloads.progress(of: trackIDs))
                 .progressViewStyle(.circular)
-        } else if isKept {
-            Image(systemName: "arrow.down.circle.fill")
         } else {
-            Image(systemName: "arrow.down.circle")
+            Image(systemName: isKept ? "arrow.down.circle.fill" : "arrow.down.circle")
+                .symbolReplacement()
         }
     }
 }
@@ -87,13 +86,6 @@ struct DownloadsScreen: View {
 
     var body: some View {
         List {
-            if !groups.isEmpty {
-                Section {
-                    TrackListPlayButtons(playback: session.playback, trackIDs: allTrackIDs)
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                }
-            }
             ForEach(groups) { group in
                 Section {
                     TrackRows(rows: group.tracks, session: session, numbered: true)
@@ -112,7 +104,13 @@ struct DownloadsScreen: View {
             }
         }
         .listStyle(.plain)
-        .navigationTitle("Downloaded")
+        .navigationTitle(LibrarySection.downloaded.title)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ShuffleToolbarButton(playback: session.playback) { allTrackIDs }
+                    .disabled(groups.isEmpty)
+            }
+        }
         .task(id: Inputs(revision: session.content.revision, downloaded: downloads.downloadedIDs)) {
             groups = await Self.groups(session.content.tracks, downloaded: downloads.downloadedIDs)
             isReady = true
@@ -123,6 +121,7 @@ struct DownloadsScreen: View {
                     "No Downloads", systemImage: "arrow.down.circle",
                     description: Text("Downloaded songs play without a connection. Download a song from its menu, or a whole album or playlist with the download button.")
                 )
+                .symbolDrawing()
             }
         }
     }

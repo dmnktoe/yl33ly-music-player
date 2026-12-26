@@ -9,7 +9,6 @@ struct MadeForYouShelf: View {
     let session: AppModel.Session
     var isPlaceholder = false
     let columnCount: Int
-    var titleFont = Font.title2.weight(.semibold)
     var includesChosen = true
 
     @State private var showsAll = false
@@ -44,7 +43,7 @@ struct MadeForYouShelf: View {
     private func header(offersMore: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text("Made for You")
-                .font(titleFont)
+                .font(CardFont.heading)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.m)
             if offersMore {

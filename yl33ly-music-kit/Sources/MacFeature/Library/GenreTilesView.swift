@@ -23,7 +23,7 @@ struct GenreTilesView: View {
     var body: some View {
         Group {
             if isReady, content.isLoaded, !content.albums.isEmpty, tiles.isEmpty {
-                ContentUnavailableView("No Genres", systemImage: "guitars")
+                ContentUnavailableView("No Genres", systemImage: LibrarySection.genres.systemImage)
             } else if tiles.isEmpty {
                 LibraryEmptyState(search: "", isFiltered: false)
             } else {

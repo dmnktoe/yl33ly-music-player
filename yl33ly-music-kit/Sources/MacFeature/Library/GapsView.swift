@@ -88,6 +88,7 @@ struct GapsView: View {
         if let gaps {
             if items(in: gaps).isEmpty {
                 ContentUnavailableView("Nothing Missing", systemImage: "checkmark.circle")
+                    .symbolDrawing()
             } else {
                 list(items(in: gaps))
             }

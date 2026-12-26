@@ -11,6 +11,7 @@ public enum SidebarItem: Hashable {
     case server
     case radio
     case statistics
+    case downloaded
     case smart(SmartList)
     case playlist(String)
     case smartPlaylist(String)
@@ -29,6 +30,7 @@ extension SidebarItem {
         case .server: "server"
         case .radio: "radio"
         case .statistics: "statistics"
+        case .downloaded: "downloaded"
         case .smart(let list): "smart:" + list.rawValue
         case .playlist(let id): "playlist:" + id
         case .smartPlaylist(let id): "smartPlaylist:" + id
@@ -47,6 +49,7 @@ extension SidebarItem {
         case "server": self = .server
         case "radio": self = .radio
         case "statistics": self = .statistics
+        case "downloaded": self = .downloaded
         default:
             if let list = SmartList(rawValue: String(storageKey.dropFirst("smart:".count))), storageKey.hasPrefix("smart:") {
                 self = .smart(list)

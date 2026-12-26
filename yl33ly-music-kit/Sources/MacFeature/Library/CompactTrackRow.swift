@@ -59,7 +59,7 @@ struct CompactTrackRow: View {
     private func rankLabel(_ rank: Int) -> some View {
         Group {
             if isCurrent {
-                Image(systemName: isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
+                SpeakerSymbol(isPlaying: isPlaying)
                     .foregroundStyle(usesSelectionColors ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
                     .accessibilityLabel(Text("Now Playing"))
             } else {

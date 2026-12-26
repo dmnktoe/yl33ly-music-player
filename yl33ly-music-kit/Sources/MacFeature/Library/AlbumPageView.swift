@@ -37,7 +37,7 @@ struct AlbumPageView: View {
         var albumID: String
     }
 
-    private static let buttonsWidth = PlaylistHeader.buttonsWidth
+    private static let buttonsWidth = HeaderMetrics.buttonsWidth
     private static let avatarSide = DetailHeaderInsets.metadataHeight
 
     private static let summaryPlaceholder = "00 songs, 00 minutes"
@@ -173,13 +173,14 @@ struct AlbumPageView: View {
                         .elevation(.artwork)
                 }
             }
-            .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide)
+            .frame(width: HeaderMetrics.artworkSide, height: HeaderMetrics.artworkSide)
             headerText
                 .redacted(reason: isPlaceholder ? .placeholder : [])
             Spacer(minLength: 0)
         }
         .skeletonShimmer(isActive: isPlaceholder)
         .modifier(DetailHeaderInsets(horizontal: Spacing.l))
+        .coverHeader(coverID.map { [$0] } ?? [], covers: session.covers)
         .listRowInsets(EdgeInsets())
         .tint(accentColor)
         .background(OverlayScroller())
@@ -307,12 +308,13 @@ struct AlbumPageView: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 28, height: 28)
                 .contentShape(.circle)
-                .glassEffect(.regular.interactive(), in: .circle)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
+        .modifier(ToolbarHover())
+        .glassEffect(.regular.interactive(), in: .circle)
         .pointerStyle(page.tracks.isEmpty ? .default : .link)
         .disabled(page.tracks.isEmpty)
         .help("Missing Tracks")
@@ -364,9 +366,10 @@ struct AlbumPageView: View {
             .listRowSeparator(.hidden)
         } header: {
             Text("More by \(artistName)")
-                .font(.title3.weight(.semibold))
+                .font(CardFont.heading)
                 .foregroundStyle(.primary)
                 .padding(.top, Spacing.l)
+                .padding(.leading, Spacing.xs)
         }
     }
 

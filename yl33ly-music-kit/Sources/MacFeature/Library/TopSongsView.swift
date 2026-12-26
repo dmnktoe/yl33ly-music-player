@@ -27,7 +27,7 @@ struct TopSongsView: View {
         VStack(spacing: 0) {
             if !rows.isEmpty {
                 TopSongsHeader(rows: rows, session: session)
-                    .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
+                    .collapsible(isShown: showsHeader, height: HeaderMetrics.height)
             }
             if offersArtists { rankingPicker }
             Group {
@@ -112,6 +112,7 @@ struct TopSongsView: View {
                     SmartList.mostPlayed.title, systemImage: SmartList.mostPlayed.systemImage,
                     description: Text(SmartList.mostPlayed.emptyDescription)
                 )
+                    .symbolDrawing()
             }
         }
         .trackMenuContext(TrackMenuContext(
@@ -144,12 +145,10 @@ private struct TopSongsHeader: View {
     let rows: [TrackRow]
     let session: AppModel.Session
 
+    @AppStorage(SettingsKey.showsPodium, store: AppProfile.defaults) private var showsPodium = false
+
     private var playback: Playback { session.playback }
     private var ids: [String] { rows.map(\.id) }
-
-    private var mosaic: [String] {
-        CompilationMosaic.tiles(PlaylistArtwork.coverIDs(of: rows.prefix(Self.sampledRows)))
-    }
 
     private var details: String {
         guard !rows.isEmpty else { return " " }
@@ -160,24 +159,16 @@ private struct TopSongsHeader: View {
     }
 
     var body: some View {
-        HStack(spacing: Spacing.xxl) {
-            PlaylistArtwork(coverIDs: mosaic, covers: session.covers)
-                .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide)
-                .clipShape(.rect(cornerRadius: Radius.artwork))
-                .elevation(.artwork)
-            PlaylistHeaderText(
-                title: SmartList.mostPlayed.title, details: details,
-                accent: Palette.accent, trackIDs: ids, playback: playback
-            )
-            .layoutPriority(1)
-            Spacer(minLength: Spacing.l)
-            ViewThatFits(in: .horizontal) {
-                podium
-                Color.clear.frame(width: 0, height: 0)
+        if showsPodium {
+            PlaylistHeader(title: SmartList.mostPlayed.title, trackIDs: ids, session: session, details: details) {
+                ViewThatFits(in: .horizontal) {
+                    podium
+                    Color.clear.frame(width: 0, height: 0)
+                }
             }
-            .frame(maxHeight: .infinity, alignment: .center)
+        } else {
+            PlaylistHeader(title: SmartList.mostPlayed.title, trackIDs: ids, session: session, details: details)
         }
-        .tintedHeader(Palette.neutralWash)
     }
 
     private var podium: some View {
@@ -210,8 +201,6 @@ private struct TopSongsHeader: View {
         Formats.count(count, one: String(localized: "play"), many: String(localized: "plays"))
     }
 
-    private static let places = 3
-    private static let sampledRows = 60
     private static let firstSide: CGFloat = 112
     private static let otherSide: CGFloat = 80
     private static let firstMedal: CGFloat = 36

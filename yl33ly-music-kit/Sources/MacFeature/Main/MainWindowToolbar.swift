@@ -15,7 +15,8 @@ struct MainWindowToolbar: View {
     let artwork: CoverTint
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var expanded = false
+    @State private var showsViewModes = false
+    @State private var showsPlaybackModes = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -30,20 +31,28 @@ struct MainWindowToolbar: View {
                     )
                 }
                 .frame(maxWidth: 540)
-                PlaybackOptions(session: session, volumeWidth: metrics.volumeWidth)
+                PlaybackOptions(session: session, volumeWidth: metrics.volumeWidth, showsModes: showsPlaybackModes)
                     .fixedSize(horizontal: true, vertical: false)
                 HStack(spacing: PlayerToolbarMetrics.groupSpacing) {
-                    LyricsToolbarButton(playback: session.playback)
-                    ToolbarViewModeSwitch(selection: pages.root ?? session.playlists.selection ?? .music, expanded: expanded)
+                    HStack(spacing: 0) {
+                        RoutePickerButton(radio: session.radio)
+                        PlayerToolbarDivider()
+                        LyricsToolbarButton(playback: session.playback)
+                    }
+                    .padding(.horizontal, PlayerToolbarMetrics.groupInset)
+                    .glassEffect(.regular, in: .capsule)
+                    ToolbarViewModeSwitch(selection: pages.root ?? session.playlists.selection ?? .music, expanded: showsViewModes)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .layoutPriority(-1)
             }
             .onChange(of: proxy.size.width, initial: true) { previous, width in
-                let next = width >= (expanded ? 1060 : 1120)
-                guard next != expanded else { return }
+                let viewModes = width >= (showsViewModes ? 1060 : 1120)
+                let playbackModes = width >= (showsPlaybackModes ? 900 : 960)
+                guard viewModes != showsViewModes || playbackModes != showsPlaybackModes else { return }
                 withAnimation(reduceMotion || previous == width ? nil : .smooth(duration: 0.22)) {
-                    expanded = next
+                    showsViewModes = viewModes
+                    showsPlaybackModes = playbackModes
                 }
             }
         }
@@ -67,8 +76,7 @@ private struct LyricsToolbarButton: View {
     var body: some View {
         let title: LocalizedStringKey = lyrics.isOpen ? "Hide Lyrics" : "Show Lyrics"
         Button(title, systemImage: "quote.bubble") { lyrics.toggle(open: openWindow, dismiss: dismissWindow) }
-            .buttonStyle(PlayerToolbarButtonStyle(selected: lyrics.isOpen, standalone: true))
-            .glassEffect(.regular.interactive(), in: .circle)
+            .buttonStyle(PlayerToolbarButtonStyle(selected: lyrics.isOpen))
             .help(title)
             .disabled(playback.track == nil && !lyrics.isOpen)
     }
@@ -88,7 +96,7 @@ private struct TransportControls: View {
         }
         .buttonStyle(PlayerToolbarButtonStyle())
         .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular, in: .capsule)
     }
 
     private var isRadio: Bool { radio.station != nil }
@@ -131,22 +139,64 @@ private struct TransportControls: View {
 private struct PlaybackOptions: View {
     let session: AppModel.Session
     let volumeWidth: CGFloat
+    let showsModes: Bool
 
     @State private var showsQueue = false
+    @State private var showsModeMenu = false
 
     var body: some View {
         HStack(spacing: 0) {
             VolumeSlider(playback: session.playback, width: volumeWidth)
                 .padding(.horizontal, PlayerToolbarMetrics.volumeInset)
             PlayerToolbarDivider()
-            shuffleToggle
-            repeatToggle
+            if showsModes {
+                HStack(spacing: 0) {
+                    shuffleToggle
+                    repeatToggle
+                }
+                .transition(.blurReplace)
+            } else {
+                modeMenu
+                    .transition(.blurReplace)
+            }
             PlayerToolbarDivider()
             queueButton
         }
         .buttonStyle(PlayerToolbarButtonStyle())
         .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular, in: .capsule)
+        .onChange(of: showsModes) { showsModeMenu = false }
+    }
+
+    private var modeMenu: some View {
+        let playback = session.playback
+        let repeats = playback.repeatMode != .off
+        return Button {
+            showsModeMenu.toggle()
+        } label: {
+            Label("Shuffle and Repeat", systemImage: repeats ? Self.repeatSymbol(playback.repeatMode) : "shuffle")
+                .symbolReplacement()
+        }
+        .buttonStyle(PlayerToolbarButtonStyle(selected: repeats || playback.isShuffled))
+        .disabled(session.radio.station != nil)
+        .help("Shuffle and Repeat")
+        .popover(isPresented: $showsModeMenu, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                ToolbarMenuRow(title: String(localized: "Shuffle"), systemImage: "shuffle", selected: playback.isShuffled) {
+                    playback.setShuffled(!playback.isShuffled)
+                }
+                Divider()
+                ForEach(Playback.Queue.RepeatMode.allCases, id: \.self) { mode in
+                    ToolbarMenuRow(
+                        title: Self.repeatLabel(mode), systemImage: Self.repeatSymbol(mode), selected: playback.repeatMode == mode
+                    ) {
+                        playback.setRepeatMode(mode)
+                    }
+                }
+            }
+            .fixedSize()
+            .padding(Spacing.s)
+        }
     }
 
     private var queueButton: some View {
@@ -173,7 +223,7 @@ private struct PlaybackOptions: View {
     private var repeatToggle: some View {
         let playback = session.playback
         return modeButton(
-            "Repeat", systemImage: playback.repeatMode == .one ? "repeat.1" : "repeat", isOn: playback.repeatMode != .off
+            "Repeat", systemImage: Self.repeatSymbol(playback.repeatMode), isOn: playback.repeatMode != .off
         ) {
             playback.cycleRepeatMode()
         }
@@ -186,10 +236,16 @@ private struct PlaybackOptions: View {
     ) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
+                .symbolReplacement()
+                .symbolBounce(when: isOn)
         }
         .buttonStyle(PlayerToolbarButtonStyle(selected: isOn))
         .disabled(session.radio.station != nil)
         .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
+    }
+
+    private static func repeatSymbol(_ mode: Playback.Queue.RepeatMode) -> String {
+        mode == .one ? "repeat.1" : "repeat"
     }
 
     private static func repeatLabel(_ mode: Playback.Queue.RepeatMode) -> String {
@@ -198,6 +254,31 @@ private struct PlaybackOptions: View {
         case .all: String(localized: "Repeat: All")
         case .one: String(localized: "Repeat: One")
         }
+    }
+}
+
+struct ToolbarMenuRow: View {
+    let title: String
+    let systemImage: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Label(title, systemImage: systemImage)
+                    .labelStyle(.titleAndIcon)
+                Spacer()
+                if selected {
+                    Image(systemName: "checkmark").fontWeight(.semibold)
+                }
+            }
+            .padding(Spacing.s)
+            .contentShape(.rect)
+        }
+        .buttonStyle(ToolbarSelectionStyle(selected: selected))
+        .foregroundStyle(Color.primary.opacity(selected ? 1 : 0.86))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

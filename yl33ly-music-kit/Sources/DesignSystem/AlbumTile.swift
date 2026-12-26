@@ -1,4 +1,3 @@
-import Tokens
 import LibraryStore
 import SwiftUI
 
@@ -14,20 +13,11 @@ public struct AlbumTile: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
+        Tile(showsCaption: showsTitles) {
             CoverView(id: album.coverArt, size: .grid, covers: covers)
-                .clipShape(.rect(cornerRadius: Radius.tile))
-                .elevation(.tile)
-            if showsTitles {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(name)
-                        .font(CardFont.title)
-                    Text(album.artist)
-                        .font(CardFont.detail)
-                        .foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-            }
+                .tileCover()
+        } caption: {
+            TileCaption(title: name, detail: album.artist)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: "\(name), \(album.artist)"), isEnabled: !showsTitles)

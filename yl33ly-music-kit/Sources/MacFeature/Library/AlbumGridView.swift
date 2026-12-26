@@ -37,28 +37,20 @@ struct AlbumGridView: View {
         _coverSize = AppStorage(wrappedValue: CoverSizes.gridStandard, section.albumGridSizeKey)
     }
 
-    private static let spacing: CGFloat = 20
-    private static let margin: CGFloat = 24
-
-    private var columnCount: Int {
-        max(1, Int((size.width - Self.margin * 2 + Self.spacing) / (coverSize + Self.spacing)))
-    }
+    private var columnCount: Int { columns.count }
 
     private var skeletonCount: Int {
         let count = CGFloat(columnCount)
-        let tile = (size.width - Self.margin * 2 - Self.spacing * (count - 1)) / count
-        let row = tile + AlbumCellMetric.textGap + AlbumCellMetric.captionHeight + Self.rowSpacing
+        let tile = (size.width - PageHeadline.pageInset * 2 - CoverGrid.spacing * (count - 1)) / count
+        let row = tile + TileMetric.captionGap + AlbumCellMetric.captionHeight + CoverGrid.spacing
         guard row > 0 else { return 0 }
-        let rows = Int(((size.height - Self.margin) / row).rounded(.up))
+        let rows = Int(((size.height - PageHeadline.pageInset) / row).rounded(.up))
         return columnCount * min(max(rows, 1), Self.skeletonRowLimit)
     }
 
-    private static let rowSpacing: CGFloat = spacing + 2
     private static let skeletonRowLimit = 12
 
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(minimum: 40), spacing: Self.spacing, alignment: .top), count: columnCount)
-    }
+    private var columns: [GridItem] { CoverGrid.columns(width: size.width, coverSize: coverSize) }
 
     var body: some View {
         let albums = filter.apply(to: content.albums)
@@ -67,14 +59,14 @@ struct AlbumGridView: View {
                 NoCompilationsView()
             } else if albums.isEmpty {
                 LibraryEmptyState(search: filter.search, isFiltered: !filter.isEmpty) {
-                    AlbumGridSkeleton(columns: columns, count: skeletonCount, spacing: Self.rowSpacing, margin: Self.margin)
+                    AlbumGridSkeleton(columns: columns, count: skeletonCount, spacing: CoverGrid.spacing, margin: PageHeadline.pageInset)
                         .opacity(size.width > 0 ? 1 : 0)
                 }
             } else {
                 LibraryScrollView {
                     VStack(alignment: .leading, spacing: PageHeadline.contentGap) {
                         PageHeadline(title: filter.compilationsOnly ? String(localized: "Compilations") : String(localized: "Albums"))
-                        LazyVGrid(columns: columns, spacing: Self.rowSpacing) {
+                        LazyVGrid(columns: columns, spacing: CoverGrid.spacing) {
                             ForEach(albums) { album in
                                 let isCurrent = playback.track?.albumID == album.id
                                 AlbumCell(
@@ -93,7 +85,7 @@ struct AlbumGridView: View {
                                     .measuresGridRow(rowMeasure, id: album.id)
                                     .overlay {
                                         AlbumCoverMenu(
-                                            album: album, playback: playback, radius: AlbumCellMetric.coverRadius,
+                                            album: album, playback: playback, radius: Radius.tile,
                                             showSongs: { onReveal(album.selection) },
                                             showArtist: { showArtist(of: album) }
                                         )
@@ -103,7 +95,7 @@ struct AlbumGridView: View {
                     }
                     .remembersFirstItem(
                         in: scrollMemory,
-                        layout: .grid(columns: size.width > 0 ? columnCount : 0, spacing: Self.rowSpacing, row: rowMeasure),
+                        layout: .grid(columns: size.width > 0 ? columnCount : 0, spacing: CoverGrid.spacing, row: rowMeasure),
                         ids: albums.map(\.id)
                     )
                     .padding(PageHeadline.pageInset)
@@ -197,19 +189,17 @@ private struct AlbumCell: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AlbumCellMetric.textGap) {
+        Tile {
             CoverView(id: album.coverArt, size: .grid, covers: covers)
-                .clipShape(.rect(cornerRadius: AlbumCellMetric.coverRadius, style: .continuous))
-                .elevation(.tile)
+                .tileCover()
                 .overlay(alignment: .bottomLeading) {
                     if isCurrent {
-                        Image(systemName: "speaker.wave.2.fill")
+                        SpeakerSymbol(isPlaying: isPlaying)
                             .font(.system(size: 11, weight: .semibold))
-                            .symbolEffect(.variableColor.iterative, isActive: isPlaying)
                             .foregroundStyle(.white)
                             .frame(width: 30, height: 24)
                             .glassEffect(CoverPlayButton.glass, in: .capsule)
-                            .padding(8)
+                            .padding(Spacing.s)
                             .transition(.scale(scale: 0.6).combined(with: .opacity))
                             .accessibilityLabel(isPlaying ? String(localized: "Now Playing") : String(localized: "Paused"))
                     }
@@ -218,7 +208,7 @@ private struct AlbumCell: View {
                     if isHovered {
                         CoverPlayButton(buttonTitle, isPlaying: isCurrent && isPlaying, action: onPlay)
                             .allowsWindowActivationEvents(true)
-                            .padding(8)
+                            .padding(Spacing.s)
                         .transition(.scale(scale: 0.7).combined(with: .opacity))
                         .help(isCurrent && isPlaying ? String(localized: "Pause") : String(localized: "Play Album"))
                     }
@@ -227,7 +217,7 @@ private struct AlbumCell: View {
                 .animation(.spring(duration: 0.3), value: isCurrent)
                 .onHover { isHovered = $0 }
                 .pointerStyle(.link)
-
+        } caption: {
             AlbumNameLinks(
                 album: album,
                 openAlbum: onOpen, openArtist: onOpenArtist
@@ -241,9 +231,6 @@ private struct AlbumCell: View {
 }
 
 private enum AlbumCellMetric {
-    static let coverRadius: CGFloat = 6
-    static let textGap: CGFloat = 6
-    static let lineGap = Spacing.xxs
     static let captionHeight: CGFloat = 36
 }
 
@@ -268,18 +255,13 @@ private struct AlbumGridSkeleton: View {
     private var grid: some View {
         LazyVGrid(columns: columns, spacing: spacing) {
             ForEach(0..<count, id: \.self) { index in
-                VStack(alignment: .leading, spacing: AlbumCellMetric.textGap) {
-                    RoundedRectangle(cornerRadius: AlbumCellMetric.coverRadius, style: .continuous)
+                Tile {
+                    RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                         .fill(.quaternary)
                         .aspectRatio(1, contentMode: .fit)
-                    VStack(alignment: .leading, spacing: AlbumCellMetric.lineGap) {
-                        Text(verbatim: Self.titles[index % Self.titles.count])
-                            .font(AlbumNameLinks.titleFont)
-                        Text(verbatim: Self.artists[index % Self.artists.count])
-                            .font(AlbumNameLinks.artistFont)
-                    }
-                    .lineLimit(1)
-                    .redacted(reason: .placeholder)
+                } caption: {
+                    TileCaption(title: Self.titles[index % Self.titles.count], detail: Self.artists[index % Self.artists.count])
+                        .redacted(reason: .placeholder)
                 }
             }
         }

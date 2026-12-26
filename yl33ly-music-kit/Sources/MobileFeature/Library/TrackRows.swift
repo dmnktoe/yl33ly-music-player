@@ -191,25 +191,20 @@ struct TrackMenu: View {
 struct TrackListPlayButtons: View {
     let playback: Playback
     let trackIDs: [String]
+    var emphasis = PlayShuffleButtons.Emphasis.accent
 
     var body: some View {
+        let isCurrent = playback.isPlaying(fromAnyOrderOf: trackIDs)
         PlayShuffleButtons(
-            isPlaying: playback.isPlaying && playback.isPlaying(from: trackIDs),
-            play: { playback.toggleInOrder(trackIDs) },
+            emphasis: emphasis,
+            isPlaying: isCurrent && playback.isPlaying,
+            play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(trackIDs) } },
             shuffle: { playback.playShuffled(trackIDs) }
         )
     }
 }
 
 extension Playback {
-    func toggleInOrder(_ trackIDs: [String]) {
-        if isPlaying(from: trackIDs) {
-            togglePlayPause()
-        } else {
-            playInOrder(trackIDs)
-        }
-    }
-
     func playInOrder(_ trackIDs: [String]) {
         setShuffled(false)
         play(trackIDs: trackIDs, startAt: 0)

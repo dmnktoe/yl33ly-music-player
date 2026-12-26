@@ -17,7 +17,7 @@ struct ArtistTrackGrid: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             if let title {
                 title
-                    .font(.title3.weight(.semibold))
+                    .font(CardFont.heading)
             }
             if showsPlayCount {
                 let split = (tracks.count + 1) / 2
@@ -158,7 +158,7 @@ private struct ArtistTrackTile: View {
         Button {
             session.content.setStarred(!isStarred, for: [track.id], undoManager: undoManager)
         } label: {
-            Image(systemName: isStarred ? "heart.fill" : "heart")
+            FavoriteSymbol(isStarred: isStarred)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(isStarred ? AnyShapeStyle(Palette.favorite) : AnyShapeStyle(.secondary))
                 .frame(width: 20, height: 24)

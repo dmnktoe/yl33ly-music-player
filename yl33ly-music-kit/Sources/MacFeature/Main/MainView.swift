@@ -179,6 +179,8 @@ struct MainView: View {
             RadioView(session: session)
         case .statistics:
             StatisticsView(session: session, pages: pages)
+        case .downloaded:
+            DownloadsView(session: session)
         case .playlist:
             EmptyView()
         }

@@ -447,7 +447,8 @@ private struct TrackDisplay: View {
                   let current = session.content.row(for: track.id) else { return }
             session.content.setStarred(!current.isStarred, for: [current.id])
         } label: {
-            Image(systemName: isStarred ? "heart.fill" : "heart")
+            FavoriteSymbol(isStarred: isStarred)
+                .id(track.id)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(isStarred ? Palette.favorite : Color.secondary)
                 .frame(width: NowPlayingDisplay.artworkSide, height: NowPlayingDisplay.artworkSide)

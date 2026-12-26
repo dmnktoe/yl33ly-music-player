@@ -233,7 +233,7 @@ struct SearchView: View {
     private func sectionHeader(_ title: LocalizedStringKey, more: SearchScope? = nil) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.title2.weight(.semibold))
+                .font(CardFont.heading)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.m)
             if let more {

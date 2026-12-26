@@ -230,7 +230,7 @@ struct MusicViewCommands: Commands {
         Button("Show View Options", systemImage: "slider.horizontal.3") { ViewOptionsPresenter.shared.toggle() }
             .keyboardShortcut("j")
 
-        Menu("Sort By", systemImage: "arrow.up.arrow.down") {
+        Menu("Sort By", systemImage: "line.3.horizontal.decrease") {
             Picker("Column", selection: $sortField) {
                 ForEach(TrackSortField.menuOrder, id: \.self) { field in
                     Text(field.title).tag(field)

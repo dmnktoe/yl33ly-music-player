@@ -20,7 +20,7 @@ public struct CoverPlayButton: View {
                 .labelStyle(.iconOnly)
                 .font(.system(size: diameter * Self.symbolShare, weight: .semibold))
                 .foregroundStyle(.white)
-                .contentTransition(.symbolEffect(.replace))
+                .symbolReplacement()
                 .frame(width: diameter, height: diameter)
                 .contentShape(.circle)
         }

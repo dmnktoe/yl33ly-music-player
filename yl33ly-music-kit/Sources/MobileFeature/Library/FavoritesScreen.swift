@@ -10,20 +10,21 @@ struct FavoritesScreen: View {
 
     let session: AppModel.Session
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage(SettingsKey.mobileFavoritesOrder) private var storedOrder = Order.dateStarred.rawValue
     @State private var arrangement = FavoritesArrangement()
     @State private var isReady = false
     @State private var filter = TrackFacetFilter()
+    @State private var heroFrame = PlaylistHeroFrame()
+    @AppStorage(SettingsKey.showsFavoriteFilters, store: AppProfile.defaults) private var showsFilters = true
 
     private struct Inputs: Equatable {
         var revision: Int
         var order: String
     }
 
-    private var playback: Playback { session.playback }
     private var rows: [TrackRow] { arrangement.rows }
-    private var shown: [TrackRow] { filter.selection == nil ? rows : rows.filter { filter.includes($0) } }
+    private var shown: [TrackRow] { filter.selection == nil || !showsFilters ? rows : rows.filter { filter.includes($0) } }
+    private var offersFilters: Bool { showsFilters && !filter.facets.all.isEmpty }
     private var order: Order { Order(rawValue: storedOrder) ?? .dateStarred }
 
     var body: some View {
@@ -35,7 +36,7 @@ struct FavoritesScreen: View {
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
-                    if !filter.facets.all.isEmpty {
+                    if offersFilters {
                         TrackFacetBar(filter: filter)
                             .listRowInsets(EdgeInsets())
                             .listRowSeparator(.hidden)
@@ -54,19 +55,11 @@ struct FavoritesScreen: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .scrollEdgeEffectStyle(.soft, for: .top)
-        .navigationTitle("Favorites")
-        .navigationBarTitleDisplayMode(.inline)
+        .playlistHeroBar(title: SmartList.favorites.title, hasHero: !rows.isEmpty, frame: $heroFrame)
         .toolbar {
             if !rows.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu("Sort", systemImage: "arrow.up.arrow.down") {
-                        Picker("Sort By", selection: $storedOrder) {
-                            ForEach(Order.allCases) { order in
-                                Text(order.title).tag(order.rawValue)
-                            }
-                        }
-                    }
+                    SortMenu(selection: $storedOrder, options: Order.self)
                 }
             }
         }
@@ -90,6 +83,7 @@ struct FavoritesScreen: View {
                     SmartList.favorites.title, systemImage: "heart",
                     description: Text(SmartList.favorites.emptyDescription)
                 )
+                    .symbolDrawing()
             }
         }
     }
@@ -99,38 +93,16 @@ struct FavoritesScreen: View {
     private func summary(_ shown: [TrackRow]) -> String {
         [
             Formats.count(shown.count, one: String(localized: "song"), many: String(localized: "songs")),
-            Formats.totalDuration(seconds: filter.selection == nil ? arrangement.duration : shown.reduce(0) { $0 + $1.duration })
+            Formats.totalDuration(seconds: filter.selection == nil || !showsFilters ? arrangement.duration : shown.reduce(0) { $0 + $1.duration })
         ].joined(separator: " · ")
     }
 
     private func hero(_ shown: [TrackRow]) -> some View {
-        let ids = shown.map(\.id)
-        let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
-        return SmartListHero(tint: Palette.favorite, buttonTint: Palette.favorite, ids: ids, playback: playback, bottomInset: Spacing.l) {
-            if let song = arrangement.cover {
-                Button {
-                    playback.play(trackIDs: ids, startAt: ids.firstIndex(of: song.id) ?? 0)
-                } label: {
-                    CoverCascade(
-                        coverIDs: Array(arrangement.coverIDs.prefix(Self.coverCount)), covers: session.covers,
-                        side: sizeClass == .compact ? Self.coverSide : Self.coverSideRegular,
-                        isSpread: isCurrent && playback.isPlaying
-                    )
-                }
-                .buttonStyle(PressStyle())
-                .accessibilityLabel(Text(verbatim: "\(song.title), \(song.artist)"))
-            }
-            DetailHeadline(title: String(localized: "Songs You Love")) {
-                Text(verbatim: summary(shown))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .lineLimit(1)
-            }
-        }
+        PlaylistHero(
+            title: SmartList.favorites.title, details: summary(shown), coverIDs: PlaylistArtwork.coverIDs(of: rows),
+            trackIDs: shown.map(\.id), session: session, frame: heroFrame, accent: Palette.favorite,
+            bottomInset: offersFilters ? Spacing.s : Spacing.l
+        )
     }
-
-    private static let coverCount = 5
-    private static let coverSide: CGFloat = 168
-    private static let coverSideRegular: CGFloat = 240
 }
 #endif

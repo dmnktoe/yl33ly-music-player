@@ -148,7 +148,7 @@ struct NowPlayingScreen: View {
             }
             .font(.system(size: Self.playSymbolSize))
             .frame(width: Self.playButtonSide, height: Self.playButtonSide)
-            .contentTransition(.symbolEffect(.replace, options: .speed(Self.playSymbolSpeed)))
+            .symbolReplacement(speed: Self.playSymbolSpeed)
             Spacer()
             Button("Next", systemImage: "forward.fill") { playback.next() }
                 .font(.title)
@@ -164,12 +164,15 @@ struct NowPlayingScreen: View {
             Button("Shuffle", systemImage: "shuffle") {
                 playback.setShuffled(!playback.isShuffled)
             }
+            .symbolBounce(when: playback.isShuffled)
             .buttonStyle(PlayerToggleStyle(isOn: playback.isShuffled))
             .accessibilityValue(playback.isShuffled ? "On" : "Off")
             Spacer()
             Button("Repeat", systemImage: playback.repeatMode == .one ? "repeat.1" : "repeat") {
                 playback.cycleRepeatMode()
             }
+            .symbolReplacement()
+            .symbolBounce(when: playback.repeatMode != .off)
             .buttonStyle(PlayerToggleStyle(isOn: playback.repeatMode != .off))
             .accessibilityValue(repeatDescription)
             Spacer()

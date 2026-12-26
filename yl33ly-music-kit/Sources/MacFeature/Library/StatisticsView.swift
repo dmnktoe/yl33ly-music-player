@@ -170,6 +170,6 @@ struct StatisticsView: View {
         }
     }
 
-    static let systemImage = "chart.bar.xaxis"
+    static let systemImage = LibrarySection.statistics.systemImage
 }
 #endif
