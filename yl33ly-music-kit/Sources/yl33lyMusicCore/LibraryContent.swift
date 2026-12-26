@@ -28,9 +28,11 @@ public final class LibraryContent {
     private struct Overlay {
         var ids: [String]
         var apply: (inout TrackRow) -> Void
+        var isFinished = false
     }
     @ObservationIgnored private var overlays: [Int: Overlay] = [:]
     @ObservationIgnored private var overlaySerial = 0
+    @ObservationIgnored private var isReloading = false
     @ObservationIgnored private var tail: Task<Void, Never>?
 
     @ObservationIgnored public let notices: NoticeCenter
@@ -62,6 +64,13 @@ public final class LibraryContent {
     public func reload() async {
         generation += 1
         let current = generation
+        isReloading = true
+        defer {
+            if current == generation {
+                isReloading = false
+                overlays = overlays.filter { !$0.value.isFinished }
+            }
+        }
         let clock = ContinuousClock()
         let started = clock.now
         do {
@@ -234,11 +243,36 @@ public final class LibraryContent {
         revision += 1
     }
 
-    public func recordPlay(trackID: String, at date: Date) {
-        guard let position = positions[trackID] else { return }
-        tracks[position].playCount += 1
-        tracks[position].lastPlayed = date
+    public func recordPlay(trackID: String, at date: Date) async {
+        let playCount = (row(for: trackID)?.playCount ?? 0) + 1
+        let key = show([trackID]) { row in
+            row.playCount = max(row.playCount, playCount)
+            row.lastPlayed = max(row.lastPlayed ?? date, date)
+        }
+        do {
+            try await library.recordPlay(trackID: trackID, at: date)
+        } catch {
+            Self.log.error("Play not counted: \(NavidromeError.logDescription(of: error), privacy: .public)")
+        }
+        finish(key)
+    }
+
+    private func show(_ ids: [String], _ apply: @escaping (inout TrackRow) -> Void) -> Int {
+        for id in ids {
+            if let position = positions[id] { apply(&tracks[position]) }
+        }
         revision += 1
+        overlaySerial += 1
+        overlays[overlaySerial] = Overlay(ids: ids, apply: apply)
+        return overlaySerial
+    }
+
+    private func finish(_ key: Int) {
+        if isReloading {
+            overlays[key]?.isFinished = true
+        } else {
+            overlays[key] = nil
+        }
     }
 
     private func change(
@@ -249,20 +283,14 @@ public final class LibraryContent {
         send: @escaping (Library, SubsonicClient?) async throws -> Void
     ) {
         guard !ids.isEmpty else { return }
-        for id in ids {
-            if let position = positions[id] { apply(&tracks[position]) }
-        }
-        revision += 1
-        overlaySerial += 1
-        let key = overlaySerial
-        overlays[key] = Overlay(ids: ids, apply: apply)
+        let key = show(ids, apply)
 
         let (library, client, previous) = (library, client, tail)
         tail = Task {
             await previous?.value
             do {
                 try await send(library, AppProfile.demoTrackCount == nil ? client : nil)
-                overlays[key] = nil
+                finish(key)
                 onSuccess?()
             } catch {
                 Self.log.error("Edit failed: \(NavidromeError.logDescription(of: error), privacy: .public)")

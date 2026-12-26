@@ -157,11 +157,11 @@ extension SubsonicClient {
 
 extension SubsonicClient {
     public func star(songIDs: [String] = [], albumIDs: [String] = [], artistIDs: [String] = []) async throws {
-        try await perform("star", Self.starQuery(songIDs, albumIDs, artistIDs))
+        try await perform("star", Self.starQuery(songIDs, albumIDs, artistIDs), method: .post)
     }
 
     public func unstar(songIDs: [String] = [], albumIDs: [String] = [], artistIDs: [String] = []) async throws {
-        try await perform("unstar", Self.starQuery(songIDs, albumIDs, artistIDs))
+        try await perform("unstar", Self.starQuery(songIDs, albumIDs, artistIDs), method: .post)
     }
 
     private static func starQuery(_ songIDs: [String], _ albumIDs: [String], _ artistIDs: [String]) -> Query {

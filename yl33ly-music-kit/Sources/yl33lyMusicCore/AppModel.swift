@@ -41,6 +41,7 @@ public final class AppModel {
         public let downloads: DownloadsModel
         public let newReleases: NewReleases
         public let artistSuggestions: ArtistSuggestions
+        public let moodTags: MoodTags
         public let listening: ListeningHistory
 
         public var hasPlayer: Bool {
@@ -173,12 +174,13 @@ public final class AppModel {
 
     private func loadAccounts() {
         let isFirstLaunchWithList = defaults.object(forKey: SettingsKey.accounts) == nil
-        let loaded = AccountList.decode(
+        let stored = AccountList.decode(
             list: defaults.data(forKey: SettingsKey.accounts),
             active: defaults.data(forKey: SettingsKey.activeAccount),
             legacy: defaults.data(forKey: SettingsKey.account),
             names: defaults.data(forKey: SettingsKey.accountNames)
         )
+        let loaded = AddressCleanup(credentials: credentials, defaults: defaults).clean(stored)
         if isFirstLaunchWithList, let account = loaded.active {
             PlaylistsModel.adoptSharedSelection(forServer: account.location.serverID, defaults: defaults)
         }
@@ -240,6 +242,7 @@ public final class AppModel {
             downloads: downloads,
             newReleases: NewReleases(client: client, content: content, location: library.location),
             artistSuggestions: ArtistSuggestions(client: client, content: content, location: library.location),
+            moodTags: MoodTags(location: library.location),
             listening: ListeningHistory(client: client, content: content)
         )
     }
@@ -266,8 +269,8 @@ public final class AppModel {
         guard let session else { return }
         session.radio.stop()
         session.playback.shutdown()
-        stopCoverPrefetch()
         await stopRefresh()
+        stopCoverPrefetch()
         session.newReleases.cancel()
         session.artistSuggestions.cancel()
         await session.downloads.shutdown()
@@ -420,7 +423,7 @@ public final class AppModel {
                 await session.content.reload()
             }
             session.playback.restoreQueue()
-            prefetchCovers()
+            if !Task.isCancelled { prefetchCovers() }
             session.downloads.libraryDidSync()
             await loadCapabilities(using: session.client)
             session.newReleases.checkIfDue()

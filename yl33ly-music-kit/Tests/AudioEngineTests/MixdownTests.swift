@@ -354,6 +354,28 @@ struct MixdownTests {
         #expect(withdrawn.marks.map(\.token) == [3])
     }
 
+    @Test("A song announced after the last one is fully mixed still follows without a gap", arguments: [
+        AudioPlayer.Transition.gapless, .crossfade(1),
+    ])
+    func nextSetAfterTheEnd(transition: AudioPlayer.Transition) async throws {
+        let (first, second) = try await onThread {
+            let a = try makeDeck("gap-a.flac", token: 1)
+            let b = try makeDeck("gap-b.flac", token: 2)
+            try waitDecoded(a, b)
+            let mixdown = Mixdown(format: streamFormat(44_100))
+            mixdown.reset(main: a)
+            let first = try renderAll(mixdown)
+            #expect(mixdown.render(frames: 4_096).state == .ended)
+            mixdown.setNext((b, transition))
+            #expect(mixdown.pendingNextToken == nil)
+            return (first, try renderAll(mixdown))
+        }
+        #expect(first.left + second.left == (try reference("gap-full.flac")))
+        #expect(second.marks == [Mixdown.Mark(frame: 0, token: 2, position: 0)])
+        #expect(second.retired == [2])
+        #expect(second.didEnd)
+    }
+
     @Test("Waits for slow loading without losing anything")
     func starvation() async throws {
         let result = try await onThread {

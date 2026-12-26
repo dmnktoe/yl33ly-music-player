@@ -8,6 +8,7 @@ struct IntegrationsScreen: View {
     @AppStorage(SettingsKey.usesMusicBrainz, store: AppProfile.defaults) private var usesMusicBrainz = true
     @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
     @AppStorage(SettingsKey.showsArtistSuggestions, store: AppProfile.defaults) private var showsArtistSuggestions = true
+    @AppStorage(SettingsKey.usesMoodTags, store: AppProfile.defaults) private var usesMoodTags = false
     @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
 
     var body: some View {
@@ -62,6 +63,14 @@ struct IntegrationsScreen: View {
                 Text("Artists You Might Like")
             } footer: {
                 Text("Needs ListenBrainz. Artist pages show similar artists even without the suggestions on Home.")
+            }
+            .disabled(!usesListenBrainz)
+            Section {
+                Toggle("Load Moods for Filters", isOn: $usesMoodTags)
+            } header: {
+                Text("Moods")
+            } footer: {
+                Text("Needs ListenBrainz. Adds moods to the filters in playlists and favorites. Sends the MusicBrainz IDs of the songs in the playlists you open and in your favorites to listenbrainz.org. Without it, the filters use the tags of your files.")
             }
             .disabled(!usesListenBrainz)
         }

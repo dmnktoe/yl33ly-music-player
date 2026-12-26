@@ -102,6 +102,7 @@ struct DecodingTests {
         #expect(song.userRating == 4)
         #expect(song.isStarred)
         #expect(song.bpm == nil)
+        #expect(song.moods.isEmpty)
         #expect(song.comment == nil)
         #expect(song.composer == nil)
         #expect(!song.isExplicit)

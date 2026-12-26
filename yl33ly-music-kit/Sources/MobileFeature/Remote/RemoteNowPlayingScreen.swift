@@ -40,6 +40,7 @@ struct RemoteNowPlayingScreen: View {
             liveRow
         } else {
             PlayerScrubber { timeline }
+                .id(player.entryID)
         }
         transport
         RemoteVolumeSlider(device: device)
@@ -65,7 +66,7 @@ struct RemoteNowPlayingScreen: View {
                 Image(systemName: RemoteDevicesSheet.symbol(for: device.name))
                 Text(verbatim: device.name)
                     .lineLimit(1)
-                LiveLevelIndicator(isAnimating: player.isPlaying)
+                RemoteLevelIndicator(device: device)
                     .frame(width: Self.levelSide, height: Self.levelSide)
                     .opacity(player.isPlaying ? 1 : Emphasis.secondaryOnArtwork)
             }
@@ -134,7 +135,7 @@ struct RemoteNowPlayingScreen: View {
 
     private var liveRow: some View {
         HStack(spacing: Spacing.s) {
-            LiveLevelIndicator(isAnimating: player.isPlaying)
+            RemoteLevelIndicator(device: device)
                 .frame(width: Self.levelSide, height: Self.levelSide)
             Text("Live")
                 .font(.caption.weight(.semibold))

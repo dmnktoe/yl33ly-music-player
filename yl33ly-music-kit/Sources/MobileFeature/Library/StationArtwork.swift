@@ -30,7 +30,7 @@ struct LiveBadge: View {
 
     var body: some View {
         HStack(spacing: Spacing.xs + Spacing.xxs) {
-            RadioActivity(status: radio.status)
+            RadioActivity(radio: radio)
                 .frame(width: Self.indicatorWidth, height: Self.indicatorHeight)
             Text(radio.statusText)
                 .font(.caption.weight(.semibold))
@@ -48,20 +48,26 @@ struct LiveBadge: View {
 }
 
 struct RadioActivity: View {
-    let status: RadioPlayer.Status
+    let radio: RadioPlayer
 
     var body: some View {
         ZStack {
-            if status == .loading {
+            if radio.status == .loading {
                 SpinningArc(lineWidth: Self.lineWidth)
                     .aspectRatio(1, contentMode: .fit)
                     .transition(.opacity)
+            } else if radio.hasFailed {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .transition(.opacity)
             } else {
-                LiveLevelIndicator(isAnimating: status == .playing)
+                LiveLevelIndicator(isAnimating: radio.status == .playing, levels: radio.spectrum.levels)
                     .transition(.opacity)
             }
         }
-        .animation(Motion.quick, value: status == .loading)
+        .animation(Motion.quick, value: radio.status == .loading)
+        .animation(Motion.quick, value: radio.hasFailed)
     }
 
     private static let lineWidth: CGFloat = 2

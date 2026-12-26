@@ -265,10 +265,8 @@ struct DownloadTests {
         let data = bytes(300_000)
         let url = StubServer.serve(.init(data: data, delay: 0.04))
         let source = try ProgressiveDownload(request: URLRequest(url: url), session: session)
-        let clock = ContinuousClock()
-        let start = clock.now
         #expect(try await read(source, at: 250_000, count: 1_000) == data[250_000..<251_000])
-        #expect(clock.now - start < .seconds(1))
+        #expect(StubServer.delivered(for: url) < 250_000)
         #expect(StubServer.ranges(for: url) == [nil, "bytes=250000-"])
         source.cancel()
     }

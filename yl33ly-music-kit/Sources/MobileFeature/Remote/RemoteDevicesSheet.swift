@@ -60,6 +60,8 @@ struct RemoteDevicesSheet: View {
             isPlaying: playback.isPlaying || radio.isPlaying,
             isSelected: remote.active == nil
         ) {
+            LiveLevelIndicator(isAnimating: true, levels: (radio.isActive ? radio.spectrum : playback.spectrum).levels)
+        } action: {
             remote.showLocal()
             dismiss()
         }
@@ -75,6 +77,8 @@ struct RemoteDevicesSheet: View {
             isPlaying: player.isPlaying,
             isSelected: remote.active?.id == device.id
         ) {
+            RemoteLevelIndicator(device: device)
+        } action: {
             remote.select(device)
             dismiss()
         }
@@ -85,9 +89,11 @@ struct RemoteDevicesSheet: View {
     }
 
     private func row(
-        symbol: String, title: String, detail: String, isPlaying: Bool, isSelected: Bool, action: @escaping () -> Void
+        symbol: String, title: String, detail: String, isPlaying: Bool, isSelected: Bool,
+        @ViewBuilder indicator: () -> some View, action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        let indicator = indicator()
+        return Button(action: action) {
             HStack(spacing: Spacing.m) {
                 Image(systemName: symbol)
                     .font(.title3)
@@ -100,7 +106,7 @@ struct RemoteDevicesSheet: View {
                         .foregroundStyle(.primary)
                     HStack(spacing: Spacing.xs) {
                         if isPlaying {
-                            LiveLevelIndicator(isAnimating: true)
+                            indicator
                                 .frame(width: Self.levelSide, height: Self.levelSide)
                                 .accessibilityHidden(true)
                         }

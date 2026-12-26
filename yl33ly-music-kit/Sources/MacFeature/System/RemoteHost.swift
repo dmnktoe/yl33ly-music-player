@@ -22,6 +22,7 @@ final class RemoteHost {
     private final class Controller {
         let channel: RemoteChannel
         var isReady = false
+        var levelsEnd: ContinuousClock.Instant?
         var task: Task<Void, Never>?
 
         init(channel: RemoteChannel) {
@@ -43,6 +44,7 @@ final class RemoteHost {
     @ObservationIgnored private var listener: RemoteListener?
     @ObservationIgnored private var controllers: [Int: Controller] = [:]
     @ObservationIgnored private var lastControllerID = 0
+    @ObservationIgnored private var levels: Task<Void, Never>?
 
     func start(app: AppModel) {
         guard self.app !== app else { return }
@@ -176,10 +178,8 @@ final class RemoteHost {
     // MARK: - Controllers
 
     func accept(_ channel: RemoteChannel) {
-        guard controllers.count < Self.controllerLimit else {
-            channel.close()
-            return
-        }
+        let pending = controllers.filter { !$0.value.isReady }.keys
+        if pending.count >= Self.pendingLimit, let oldest = pending.min() { drop(oldest) }
         lastControllerID += 1
         let id = lastControllerID
         let controller = Controller(channel: channel)
@@ -189,11 +189,18 @@ final class RemoteHost {
                 guard let self else { return }
                 switch event {
                 case .ready:
+                    guard controllers.values.count(where: \.isReady) < Self.controllerLimit else {
+                        channel.close()
+                        break
+                    }
                     controller.isReady = true
                     updatePresence()
                     channel.send(.player(current()))
                 case .message(.request(let requestID, let command)):
                     channel.send(.reply(id: requestID, reply: reply(to: command)))
+                case .message(.followLevels):
+                    controller.levelsEnd = .now + RemoteLevels.lease
+                    sendLevels()
                 case .message, .closed:
                     break
                 }
@@ -208,6 +215,12 @@ final class RemoteHost {
             guard let self, self.controllers[id] === controller, !controller.isReady else { return }
             channel.close()
         }
+    }
+
+    private func drop(_ id: Int) {
+        guard let controller = controllers.removeValue(forKey: id) else { return }
+        controller.task?.cancel()
+        controller.channel.close()
     }
 
     private func updatePresence() {
@@ -225,6 +238,31 @@ final class RemoteHost {
         for controller in controllers.values where controller.isReady {
             controller.channel.send(.player(player))
         }
+    }
+
+    private func sendLevels() {
+        guard levels == nil else { return }
+        levels = Task { [weak self] in
+            while let self, sendCurrentLevels() {
+                try? await Task.sleep(for: RemoteLevels.interval)
+            }
+            self?.levels = nil
+        }
+    }
+
+    private func sendCurrentLevels() -> Bool {
+        let now = ContinuousClock.now
+        let followers = controllers.values.filter { controller in
+            controller.isReady && controller.levelsEnd.map { $0 > now } == true
+        }
+        guard !followers.isEmpty else { return false }
+        guard let session = app?.session else { return true }
+        let spectrum = session.radio.isActive ? session.radio.spectrum : session.playback.spectrum
+        if let current = spectrum.levels() {
+            let message = RemoteMessage.levels(RemoteLevels(current))
+            for follower in followers { follower.channel.send(message) }
+        }
+        return true
     }
 
     // MARK: - Requests
@@ -376,6 +414,7 @@ final class RemoteHost {
 
     private static let stationPrefix = "station-"
     private static let controllerLimit = 8
+    private static let pendingLimit = 8
     private static let retryDelay: Duration = .seconds(10)
     private static let handshakeLimit: Duration = .seconds(10)
 }

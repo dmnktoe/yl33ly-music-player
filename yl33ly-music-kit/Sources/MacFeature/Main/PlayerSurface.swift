@@ -366,7 +366,7 @@ struct PlayerTimeline: View {
 
     private func scrubber(at position: TimeInterval) -> some View {
         Scrubber(
-            position: position, duration: playback.duration, downloaded: playback.downloaded,
+            entryID: playback.queue.current?.id, position: position, duration: playback.duration, downloaded: playback.downloaded,
             ink: .labelColor, isLoading: isLoading,
             toolbar: ToolbarScrubberStyle(
                 accent: palette.isColorful ? NSColor(palette.accent) : .labelColor,
@@ -410,7 +410,7 @@ struct PlayerLiveLine: View {
     let isLoading: Bool
 
     var body: some View {
-        LiveTrack(status: radio.status, statusText: radio.statusText, isLoading: isLoading)
+        LiveTrack(status: radio.status, statusText: radio.statusText, isLoading: isLoading, levels: radio.spectrum.levels)
             .frame(height: ScrubberControl.knobSize)
     }
 }

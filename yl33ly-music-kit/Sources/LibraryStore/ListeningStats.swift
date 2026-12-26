@@ -223,12 +223,15 @@ public struct ListeningStats: Sendable, Equatable {
     }
 
     private static func streak(in days: Set<Date>, calendar: Calendar) -> Int {
+        func day(_ offset: Int, from day: Date) -> Date? {
+            calendar.date(byAdding: .day, value: offset, to: day).map(calendar.startOfDay(for:))
+        }
         var longest = 0
-        for day in days {
-            if let before = calendar.date(byAdding: .day, value: -1, to: day), days.contains(before) { continue }
+        for start in days {
+            if let before = day(-1, from: start), days.contains(before) { continue }
             var length = 1
-            var cursor = day
-            while let next = calendar.date(byAdding: .day, value: 1, to: cursor), days.contains(next) {
+            var cursor = start
+            while let next = day(1, from: cursor), days.contains(next) {
                 length += 1
                 cursor = next
             }

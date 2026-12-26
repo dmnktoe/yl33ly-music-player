@@ -88,7 +88,7 @@ private struct RadioStationTile: View {
                 .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
                 .overlay(alignment: .bottomLeading) {
                     if isCurrent {
-                        LiveLevelIndicator(isAnimating: radio.status == .playing)
+                        LiveLevelIndicator(isAnimating: radio.status == .playing, levels: radio.spectrum.levels)
                             .frame(width: Self.indicatorWidth, height: Self.indicatorHeight)
                             .foregroundStyle(.white)
                             .padding(Spacing.s)
@@ -174,7 +174,8 @@ private struct RadioStationTile: View {
 
 extension RadioPlayer {
     var statusText: String {
-        switch status {
+        if hasFailed { return String(localized: "Not Available") }
+        return switch status {
         case .loading: String(localized: "Connecting…")
         case .playing: String(localized: "Live")
         case .paused: String(localized: "Paused")

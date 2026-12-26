@@ -75,6 +75,30 @@ final class LibraryPageStack {
         rememberPage()
     }
 
+    func forgetPlaylists(except ids: Set<String>) {
+        func isGone(_ root: SidebarItem) -> Bool {
+            guard case .playlist(let id) = root else { return false }
+            return !ids.contains(id)
+        }
+        lastPage = lastPage.filter { !isGone($0.key) }
+        guard entries.contains(where: { isGone($0.location.root) }) else { return }
+
+        var kept: [LibraryPageEntry] = []
+        var position = index
+        for (offset, entry) in entries.enumerated() {
+            var entry = entry
+            if isGone(entry.location.root) {
+                guard offset == index else { continue }
+                entry = LibraryPageEntry(id: nextID, location: LibraryLocation(root: .music, page: nil))
+                nextID += 1
+            }
+            if kept.last?.location != entry.location { kept.append(entry) }
+            if offset == index { position = kept.count - 1 }
+        }
+        entries = kept
+        index = position
+    }
+
     private func rememberPage() {
         guard let root else { return }
         lastPage[root] = current
@@ -188,6 +212,9 @@ struct LibraryPageHost<Content: View>: View {
         }
         .onChange(of: pages.root) { _, root in
             if let root, root != session.playlists.selection { session.playlists.selection = root }
+        }
+        .onChange(of: session.playlists.all.map(\.id)) { _, ids in
+            pages.forgetPlaylists(except: Set(ids))
         }
         .onChange(of: WindowState.shared.rootRequests) {
             pages.resetRoot(session.playlists.selection ?? .music)

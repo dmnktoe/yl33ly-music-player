@@ -21,6 +21,8 @@ final class RemoteDevice: Identifiable {
     @ObservationIgnored private var lastRequestID = 0
     @ObservationIgnored private var pending = 0
     @ObservationIgnored private var isClosed = false
+    @ObservationIgnored private var received: (levels: [Float], date: Date)?
+    @ObservationIgnored private var drawn: (levels: [Float], date: Date)?
 
     init(host: RemoteBrowser.Host, key: RemoteKey) {
         id = host.id
@@ -45,6 +47,8 @@ final class RemoteDevice: Identifiable {
                     onChange(self, wasPlaying)
                 case .message(.reply(let id, let reply)):
                     waiting.removeValue(forKey: id)?.resume(returning: reply)
+                case .message(.levels(let levels)):
+                    received = (levels.values, Date())
                 case .ready, .message, .closed:
                     break
                 }
@@ -70,6 +74,34 @@ final class RemoteDevice: Identifiable {
             continuation.resume(returning: .failed(.unreachable))
         }
     }
+
+    // MARK: - Levels
+
+    func followLevels() async {
+        while !Task.isCancelled, !isClosed {
+            if isReady { channel.send(.followLevels) }
+            try? await Task.sleep(for: RemoteLevels.renewal)
+        }
+    }
+
+    func levels() -> [Float]? {
+        let now = Date()
+        guard let received, now.timeIntervalSince(received.date) < Self.levelPatience else {
+            drawn = nil
+            return nil
+        }
+        guard let drawn, drawn.levels.count == received.levels.count else {
+            self.drawn = (received.levels, now)
+            return received.levels
+        }
+        let share = Float(min(now.timeIntervalSince(drawn.date) * Self.levelPace, 1))
+        let levels = zip(drawn.levels, received.levels).map { $0 + ($1 - $0) * share }
+        self.drawn = (levels, now)
+        return levels
+    }
+
+    private static let levelPatience: TimeInterval = 0.4
+    private static let levelPace = 25.0
 
     // MARK: - Requests
 

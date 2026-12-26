@@ -176,4 +176,17 @@ struct ListeningStatsTests {
         #expect(summary(.month, records: records).longestStreak == 4)
         #expect(summary(.month, records: records).activeDays == 8)
     }
+
+    @Test("A streak runs on where daylight-saving time starts at midnight")
+    func streakAcrossMidnightChange() throws {
+        var cairo = Calendar(identifier: .gregorian)
+        cairo.timeZone = try #require(TimeZone(identifier: "Africa/Cairo"))
+        let noons = try (24...28).map { day in
+            try #require(cairo.date(from: DateComponents(year: 2026, month: 4, day: day, hour: 12)))
+        }
+        let records = noons.enumerated().map { PlayRecord(id: Int64($0.offset), trackID: "t1", playedAt: $0.element) }
+        let last = try #require(noons.last)
+        let stats = ListeningStats.make(from: records, tracks: tracks, period: .month, now: last, calendar: cairo)
+        #expect(stats.longestStreak == 5)
+    }
 }

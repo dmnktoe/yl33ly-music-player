@@ -68,7 +68,7 @@ struct TrackRows: View {
 }
 
 extension View {
-    func trackActions(_ track: TrackRow, session: AppModel.Session) -> some View {
+    func trackActions(_ track: TrackRow, session: AppModel.Session, remove: (() -> Void)? = nil) -> some View {
         self
             .swipeActions(edge: .leading) {
                 Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
@@ -81,6 +81,9 @@ extension View {
                 .tint(.orange)
             }
             .swipeActions(edge: .trailing) {
+                if let remove {
+                    Button("Remove", systemImage: "trash", role: .destructive, action: remove)
+                }
                 Button(track.isStarred ? "Unfavorite" : "Favorite", systemImage: track.isStarred ? "heart.slash" : "heart") {
                     session.content.setStarred(!track.isStarred, for: [track.id])
                 }

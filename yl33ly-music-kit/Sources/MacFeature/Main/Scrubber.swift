@@ -6,6 +6,7 @@ import SwiftUI
 import Tokens
 
 struct Scrubber: NSViewRepresentable {
+    let entryID: Int?
     let position: TimeInterval
     let duration: TimeInterval
     let downloaded: Double?
@@ -26,6 +27,7 @@ struct Scrubber: NSViewRepresentable {
         control.ink = ink
         control.toolbar = toolbar
         control.isLoading = isLoading
+        control.entryID = entryID
         control.duration = duration
         control.downloaded = downloaded
         control.position = position
@@ -40,6 +42,13 @@ struct ToolbarScrubberStyle: Equatable {
 }
 
 final class ScrubberControl: NSView {
+    var entryID: Int? {
+        didSet {
+            guard entryID != oldValue, dragged != nil else { return }
+            dragged = nil
+            place(.grow)
+        }
+    }
     var position: TimeInterval = 0 {
         didSet { if position != oldValue, dragged == nil { place(toolbar == nil ? .glide : .instant) } }
     }

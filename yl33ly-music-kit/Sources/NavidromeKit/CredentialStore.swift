@@ -62,6 +62,9 @@ public struct KeychainCredentialStore: CredentialStore {
             guard let data = result as? Data, let password = String(data: data, encoding: .utf8) else {
                 throw CredentialStoreError.invalidData
             }
+            #if !os(macOS)
+            SecItemUpdate(self.query(for: key) as CFDictionary, Self.accessibility as CFDictionary)
+            #endif
             return password
         case errSecItemNotFound:
             return nil
@@ -76,6 +79,9 @@ public struct KeychainCredentialStore: CredentialStore {
         var attributes = query(for: key)
         attributes[kSecValueData] = Data(password.utf8)
         attributes[kSecAttrLabel] = "yl33ly Music (\(key.baseURL.host() ?? key.baseURL.absoluteString))"
+        #if !os(macOS)
+        attributes.merge(Self.accessibility) { $1 }
+        #endif
         let status = SecItemAdd(attributes as CFDictionary, nil)
         guard status == errSecSuccess else { throw Self.error(for: status) }
     }
@@ -89,6 +95,7 @@ public struct KeychainCredentialStore: CredentialStore {
     private static let whenLocked = CredentialStoreError.accessDenied
     #else
     private static let whenLocked = CredentialStoreError.locked
+    private static var accessibility: [CFString: Any] { [kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock] }
     #endif
 
     private static func error(for status: OSStatus) -> CredentialStoreError {

@@ -242,6 +242,7 @@ public struct Song: Sendable, Hashable, Identifiable, Decodable {
     public let played: Date?
     public let userRating: Int?
     public let bpm: Int?
+    public let moods: [String]
     public let comment: String?
     public let musicBrainzID: String?
     public let isrc: [String]
@@ -284,6 +285,7 @@ public struct Song: Sendable, Hashable, Identifiable, Decodable {
         played = try c.date("played")
         userRating = try c.positiveInt("userRating")
         bpm = try c.positiveInt("bpm")
+        moods = try c.array("moods", of: String.self).filter { !$0.isEmpty }
         comment = try c.string("comment")
         musicBrainzID = try c.string("musicBrainzId")
         isrc = try c.array("isrc", of: String.self).filter { !$0.isEmpty }

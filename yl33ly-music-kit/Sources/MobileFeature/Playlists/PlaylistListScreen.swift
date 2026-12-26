@@ -278,11 +278,19 @@ struct PlaylistListScreen: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.m)
             if smartEntries.count > columnCount {
-                Button(showsAllSmart ? "Show Less" : "Show All") {
+                Button {
                     withAnimation(Motion.standard) { showsAllSmart.toggle() }
+                } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.title2.weight(.semibold))
+                        .imageScale(.small)
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(showsAllSmart ? 180 : 0))
+                        .padding(.horizontal, Spacing.s)
+                        .contentShape(.rect)
                 }
-                .font(.subheadline)
                 .buttonStyle(.borderless)
+                .accessibilityLabel(showsAllSmart ? Text("Show Less") : Text("Show All"))
             }
             Button("New Smart Playlist", systemImage: "plus") { session.smartPlaylists.createNew() }
                 .labelStyle(.iconOnly)

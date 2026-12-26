@@ -17,6 +17,7 @@ public final class RadioPlayer {
 
     private static let log = Logger(subsystem: AppProfile.bundleID, category: "Radio")
     private static let pollInterval: Duration = .milliseconds(500)
+    private static let connectionLimit: Duration = .seconds(15)
 
     public private(set) var stations: [InternetRadioStation] = []
     public private(set) var hasLoadedStations = false
@@ -25,12 +26,15 @@ public final class RadioPlayer {
 
     public private(set) var station: InternetRadioStation?
     public private(set) var status: Status = .stopped
+    public private(set) var hasFailed = false
     public private(set) var streamTitle: String?
     public private(set) var stationImage: CGImage?
 
     public var isActive: Bool { station != nil }
     public var isPlaying: Bool { status == .playing || status == .loading }
     public var canSwitchStations: Bool { stations.filter { $0.streamURL != nil }.count > 1 }
+
+    public let spectrum = SpectrumAnalyzer()
 
     private let client: SubsonicClient
     @ObservationIgnored private weak var playback: Playback?
@@ -39,6 +43,9 @@ public final class RadioPlayer {
     @ObservationIgnored private var watcher: Task<Void, Never>?
     @ObservationIgnored private var imageTask: Task<Void, Never>?
     @ObservationIgnored private var wantsToPlay = false
+    @ObservationIgnored private var connectingSince: SuspendingClock.Instant?
+    @ObservationIgnored private var skipOffset: Int?
+    @ObservationIgnored private var skippedIDs: Set<String> = []
 
     @ObservationIgnored private let notices: NoticeCenter
 
@@ -78,6 +85,12 @@ public final class RadioPlayer {
     // MARK: - Controls
 
     public func play(_ station: InternetRadioStation) {
+        skipOffset = nil
+        skippedIDs = []
+        start(station)
+    }
+
+    private func start(_ station: InternetRadioStation) {
         guard let url = station.streamURL else {
             notices.post(.stationWithoutStream(name: station.name))
             return
@@ -111,6 +124,8 @@ public final class RadioPlayer {
         self.station = station
         streamTitle = nil
         wantsToPlay = true
+        hasFailed = false
+        connectingSince = .now
         status = .loading
         player.play()
         startWatching()
@@ -144,6 +159,7 @@ public final class RadioPlayer {
         stopPlayer()
         station = nil
         status = .stopped
+        hasFailed = false
         streamTitle = nil
         imageTask?.cancel()
         stationImage = nil
@@ -153,16 +169,24 @@ public final class RadioPlayer {
     }
 
     public func playAdjacentStation(by offset: Int) {
+        guard let next = Self.adjacentStation(to: station, by: offset, in: stations) else { return }
+        skipOffset = offset
+        skippedIDs = []
+        start(next)
+    }
+
+    static func adjacentStation(
+        to station: InternetRadioStation?, by offset: Int, in stations: [InternetRadioStation], skipping skippedIDs: Set<String> = []
+    ) -> InternetRadioStation? {
         let playable = stations.filter { $0.streamURL != nil }
-        guard !playable.isEmpty else { return }
-        let index = station.flatMap { current in playable.firstIndex { $0.id == current.id } }
-        let next: Int
-        if let index {
-            next = (index + offset % playable.count + playable.count) % playable.count
-        } else {
-            next = offset < 0 ? playable.count - 1 : 0
+        guard !playable.isEmpty else { return nil }
+        let current = station.flatMap { station in playable.firstIndex { $0.id == station.id } }
+        var index = current ?? (offset < 0 ? 0 : -1)
+        for _ in playable {
+            index = ((index + offset) % playable.count + playable.count) % playable.count
+            if !skippedIDs.contains(playable[index].id) { return playable[index] }
         }
-        play(playable[next])
+        return nil
     }
 
     func handle(_ command: NowPlayingCenter.Command) {
@@ -209,12 +233,20 @@ public final class RadioPlayer {
             fail(item.error)
             return
         }
+        if wantsToPlay, let connectingSince, SuspendingClock.now - connectingSince > Self.connectionLimit {
+            fail(URLError(.timedOut))
+            return
+        }
+        attachSpectrum(to: player)
         let volume = currentVolume
         if player.volume != volume { player.volume = volume }
         guard wantsToPlay else { return }
         let current: Status
         switch player.timeControlStatus {
-        case .playing: current = .playing
+        case .playing:
+            current = .playing
+            connectingSince = nil
+            skipOffset = nil
         case .waitingToPlayAtSpecifiedRate: current = .loading
         case .paused: current = .paused
         @unknown default: current = status
@@ -225,11 +257,29 @@ public final class RadioPlayer {
         }
     }
 
+    private func attachSpectrum(to player: AVPlayer) {
+        guard let item = player.currentItem, item.status == .readyToPlay, item.audioMix == nil,
+              let track = item.tracks.compactMap(\.assetTrack).first(where: { $0.mediaType == .audio }) else { return }
+        item.audioMix = StreamTap.mix(for: track, feeding: spectrum)
+    }
+
     private func fail(_ underlying: (any Error)?) {
         Self.log.error("Station not playable: \(String(describing: underlying), privacy: .private)")
-        let failed = station
-        stop()
-        if let failed { notices.post(.stationUnplayable(name: failed.name, stationID: failed.id)) }
+        guard let failed = station else { return }
+        stopPlayer()
+        wantsToPlay = false
+        hasFailed = true
+        streamTitle = nil
+        status = .paused
+        notices.post(.stationUnplayable(name: failed.name, stationID: failed.id))
+        if let skipOffset, (underlying as? URLError)?.code != .notConnectedToInternet {
+            skippedIDs.insert(failed.id)
+            if let next = Self.adjacentStation(to: failed, by: skipOffset, in: stations, skipping: skippedIDs) {
+                start(next)
+                return
+            }
+        }
+        publish()
     }
 
     private func show(streamTitle title: String, stationID: String) {
