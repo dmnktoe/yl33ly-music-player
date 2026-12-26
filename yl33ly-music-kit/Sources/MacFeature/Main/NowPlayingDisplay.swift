@@ -404,7 +404,7 @@ private struct TrackDisplay: View {
                     .frame(height: Self.subtitleHeight)
                     positionTimeline { position in
                         Scrubber(
-                            position: position, duration: playback.duration,
+                            entryID: playback.queue.current?.id, position: position, duration: playback.duration,
                             downloaded: playback.downloaded, ink: .labelColor, isLoading: isLoading,
                             toolbar: scrubberStyle
                         ) { playback.seek(to: $0) }
