@@ -27,6 +27,8 @@ your own library on the device: instant, offline, gapless.
 
 ▰▰▰▱▱▱▰▰▰▱▱▱▰▰▰
 
+<img src="docs/overview.webp" alt="yl33ly music at a glance: cover flow, crossfade, the iphone remote, genres, statistics, synced lyrics, apple watch, widgets, the offline library, iphone, iphone duo, the equalizer, smart playlists and the miniplayer">
+
 </div>
 
 ( o.o ) ·° ⋆ a navidrome client in the spirit of itunes. the library lives on the device: browsing, sorting and searching stay instant, even when the server is gone. audio streams through its own engine, gapless and crossfaded.
