@@ -1146,42 +1146,52 @@ h1 {
   height: auto;
 }
 
-.bento__tile--name { grid-area: 1 / 1 / span 2 / span 8; }
-.bento__tile--statistics { grid-area: 1 / 9 / span 2 / span 4; }
-.bento__tile--crossfade { grid-area: 3 / 1 / span 1 / span 5; }
-.bento__tile--favorites { grid-area: 3 / 6 / span 1 / span 2; }
-.bento__tile--remote { grid-area: 3 / 8 / span 1 / span 5; }
-.bento__tile--widgets { grid-area: 4 / 1 / span 2 / span 4; }
-.bento__tile--flow { grid-area: 4 / 5 / span 2 / span 8; }
-.bento__tile--lyrics { grid-area: 6 / 1 / span 1 / span 5; }
-.bento__tile--offline { grid-area: 7 / 1 / span 1 / span 5; }
-.bento__tile--watch { grid-area: 6 / 6 / span 2 / span 3; }
-.bento__tile--genres { grid-area: 6 / 9 / span 2 / span 4; }
-.bento__tile--equalizer { grid-area: 8 / 1 / span 1 / span 4; }
-.bento__tile--keys { grid-area: 8 / 5 / span 1 / span 3; }
-.bento__tile--icons { grid-area: 8 / 8 / span 1 / span 2; }
-.bento__tile--smart { grid-area: 8 / 10 / span 1 / span 3; }
+.bento__tile--name { grid-area: 1 / 1 / span 2 / span 7; }
+.bento__tile--statistics { grid-area: 1 / 8 / span 2 / span 5; }
+.bento__tile--remote { grid-area: 3 / 1 / span 2 / span 8; }
+.bento__tile--crossfade { grid-area: 3 / 9 / span 1 / span 4; }
+.bento__tile--equalizer { grid-area: 4 / 9 / span 1 / span 4; }
+.bento__tile--widgets { grid-area: 5 / 1 / span 2 / span 4; }
+.bento__tile--flow { grid-area: 5 / 5 / span 2 / span 8; }
+.bento__tile--duo { grid-area: 7 / 1 / span 2 / span 8; }
+.bento__tile--lyrics { grid-area: 7 / 9 / span 1 / span 4; }
+.bento__tile--offline { grid-area: 8 / 9 / span 1 / span 4; }
+.bento__tile--genres { grid-area: 9 / 1 / span 2 / span 7; }
+.bento__tile--watch { grid-area: 9 / 8 / span 2 / span 5; }
 
 .bento__tile--name {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(1.5rem, 5vw, 4.5rem) 0 clamp(1.5rem, 4vw, 3.5rem);
-}
-
-.bento__tile--name p {
-  margin: 0;
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.98;
-  width: min-content;
+  padding: 0;
 }
 
 .bento__tile--name img {
-  width: auto;
-  height: 82%;
-  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.5));
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bento__tile--remote .bento__caption p,
+.bento__tile--duo .bento__caption p {
+  max-width: none;
+}
+
+.bento__tile--name picture {
+  flex: 1;
+  min-height: 0;
+}
+
+.bento__tile--remote .bento__art,
+.bento__tile--duo .bento__art,
+.bento__tile--genres .bento__art {
+  justify-content: center;
+}
+
+.bento__tile--remote .bento__art img,
+.bento__tile--duo .bento__art img,
+.bento__tile--genres .bento__art img {
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .bento__tile--statistics .bento__art {
@@ -1191,7 +1201,7 @@ h1 {
 .bento__tile--statistics .bento__art p {
   margin: 0;
   color: rgba(17, 17, 18, 0.42);
-  font-size: clamp(1.75rem, 2.7vw, 2.375rem);
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.16;
@@ -1216,7 +1226,7 @@ h1 {
 }
 
 .bento__tile--crossfade .bento__art img {
-  width: 4.75rem;
+  width: 4rem;
   border-radius: 12px;
 }
 
@@ -1237,65 +1247,15 @@ h1 {
   mix-blend-mode: multiply;
 }
 
-.bento__tile--favorites svg {
-  width: 5rem;
-  fill: #1db954;
-}
-
-.bento__tile--remote .bento__art {
-  align-items: flex-end;
-  justify-content: center;
-  margin: calc(-1 * var(--spacing-s)) 0 var(--spacing-l);
-}
-
-.bento__mac,
-.bento__phone {
-  display: grid;
-  place-items: center;
-  background: #0b0b0e;
-}
-
-.bento__mac {
-  position: relative;
-  width: 11rem;
-  height: 6.75rem;
-  border-radius: 10px 10px 2px 2px;
-}
-
-.bento__mac::after {
-  position: absolute;
-  bottom: -6px;
-  width: 122%;
-  height: 6px;
-  border-radius: 1px 1px 8px 8px;
-  background: linear-gradient(#d2d2d7, #a1a1a6);
-  content: "";
-}
-
-.bento__mac img {
-  width: 3.75rem;
-  border-radius: 7px;
-}
-
-.bento__phone {
-  width: 3.375rem;
-  height: 7rem;
-  margin: 0 0 -6px var(--spacing-xxl);
-  border-radius: 13px;
-}
-
-.bento__phone img {
-  width: 2.375rem;
-  border-radius: 6px;
-}
-
 .bento__widget {
   align-self: stretch;
   width: 100%;
   padding: 1.125rem 1.25rem;
   border-radius: 26px;
-  background: var(--canvas);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(255, 255, 255, 0.4), 0 16px 36px rgba(44, 82, 130, 0.18);
 }
 
 .bento__widget strong {
@@ -1327,6 +1287,22 @@ h1 {
   border-radius: 7px;
 }
 
+.bento__widget em {
+  margin-left: auto;
+  color: var(--ink-secondary);
+  font-size: var(--type-fine);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.bento__tile--widgets {
+  background: url("media/bento/wall.webp") top / 100% 160%;
+}
+
+.bento__tile--widgets .bento__caption p {
+  color: #2c4561;
+}
+
 .bento__widget span,
 .bento__watch span {
   overflow: hidden;
@@ -1350,36 +1326,15 @@ h1 {
 
 .bento__tile--flow .bento__art {
   align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-  padding-top: 0.75rem;
-  perspective: 46rem;
+  margin: calc(-1 * var(--spacing-xl)) calc(-1 * var(--spacing-xl)) var(--spacing-l);
 }
 
 .bento__tile--flow img {
-  flex: none;
-  width: 8.5rem;
-  margin: 1.75rem -1.75rem 0;
-  -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(0, 0, 0, 0.32));
-}
-
-.bento__tile--flow img:nth-child(-n + 3) {
-  transform: rotateY(58deg);
-}
-
-.bento__tile--flow img:nth-child(n + 5) {
-  transform: rotateY(-58deg);
-}
-
-.bento__tile--flow img:nth-child(4) {
-  z-index: 1;
-  width: 14rem;
-  margin: 0 1.25rem;
-}
-
-.bento__tile--flow .bento__caption {
-  position: relative;
-  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(#000000 80%, transparent);
+  mask-image: linear-gradient(#000000 80%, transparent);
 }
 
 .bento__tile--lyrics .bento__art {
@@ -1420,11 +1375,11 @@ h1 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 12rem;
+  width: 15.5rem;
   aspect-ratio: 0.84;
   padding: 1rem;
   border: 5px solid #1d1d1f;
-  border-radius: 3.25rem;
+  border-radius: 3.75rem;
   background: radial-gradient(120% 80% at 50% 0, #4b4c74, #000000 78%);
   box-shadow: 0 0 0 1px #48484c, 0 18px 36px rgba(0, 0, 0, 0.2);
   color: #ffffff;
@@ -1444,17 +1399,37 @@ h1 {
 }
 
 .bento__watch img {
-  width: 2.75rem;
-  border-radius: 7px;
+  width: 3rem;
+  border-radius: 8px;
 }
 
 .bento__watch small {
   color: rgba(255, 255, 255, 0.64);
 }
 
-.bento__watch .bento__controls {
+.bento__watch .bento__controls,
+.bento__watch .bento__corners {
   justify-content: space-between;
-  padding: 0 0.375rem 0.25rem;
+  padding: 0 0.25rem;
+}
+
+.bento__watch .bento__corners i {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  transform: none;
+}
+
+.bento__watch .bento__corners svg {
+  width: 1.25rem;
+}
+
+.bento__watch .bento__corners .is-favorite {
+  color: #1db954;
 }
 
 .bento__watch svg {
@@ -1463,43 +1438,31 @@ h1 {
   fill: currentColor;
 }
 
-.bento__watch i:first-child {
+.bento__watch .bento__controls i:first-child {
   transform: scaleX(-1);
 }
 
 .bento__watch .bento__controls b {
   display: grid;
   place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.bento__tile--genres .bento__art {
   position: relative;
+  width: 4rem;
+  height: 4rem;
 }
 
-.bento__tile--genres .bento__art img {
+.bento__watch .bento__ring {
   position: absolute;
-  width: 66%;
-  border-radius: 20px;
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+  inset: 0;
+  width: 100%;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
 }
 
-.bento__tile--genres img:nth-child(1) {
-  top: 0;
-  right: 0;
-}
-
-.bento__tile--genres img:nth-child(2) {
-  top: 17%;
-  left: 17%;
-}
-
-.bento__tile--genres img:nth-child(3) {
-  top: 34%;
-  left: 0;
+.bento__ring circle:last-child {
+  stroke: #ffffff;
 }
 
 .bento__tile--equalizer .bento__art {
@@ -1538,63 +1501,6 @@ h1 {
   transform: translateX(-50%);
 }
 
-.bento__tile--keys .bento__art {
-  gap: var(--spacing-m);
-}
-
-.bento__tile--keys kbd {
-  display: grid;
-  place-items: center;
-  width: 3.75rem;
-  height: 3.75rem;
-  border-radius: 14px;
-  background: var(--bento-graphite);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px rgba(0, 0, 0, 0.18);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 1.375rem;
-  font-weight: 500;
-}
-
-.bento__tile--icons .bento__art {
-  gap: 0;
-  justify-content: center;
-}
-
-.bento__tile--icons .bento__art img {
-  flex: none;
-  width: 3.75rem;
-  margin: 0 -0.5rem;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
-}
-
-.bento__tile--icons .bento__art img:nth-child(2) {
-  z-index: 1;
-  width: 5rem;
-}
-
-.bento__tile--smart .bento__art {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.375rem;
-}
-
-.bento__tile--smart .bento__art span {
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.bento__tile--smart em {
-  color: var(--ink-secondary);
-  font-style: normal;
-  font-weight: 400;
-}
-
 .bento__fine {
   margin-top: var(--spacing-xxl);
   color: var(--ink-secondary);
@@ -1603,7 +1509,6 @@ h1 {
 @media (max-width: 76rem) {
   .bento__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: dense;
     grid-auto-rows: auto;
     max-width: 46rem;
   }
@@ -1613,28 +1518,22 @@ h1 {
     min-height: 13.5rem;
   }
 
-  .bento__tile--name {
-    height: 21rem;
+  .bento__tile--name,
+  .bento__tile--remote,
+  .bento__tile--flow,
+  .bento__tile--duo {
+    height: 28rem;
   }
 
-  .bento__tile--name img {
-    height: 72%;
-  }
-
-  .bento__tile--flow {
+  .bento__tile--genres {
     height: 27rem;
   }
 
-  .bento__tile--favorites,
-  .bento__tile--icons,
-  .bento__tile--watch,
-  .bento__tile--genres {
+  .bento__tile--crossfade,
+  .bento__tile--equalizer,
+  .bento__tile--lyrics,
+  .bento__tile--offline {
     grid-column: auto;
-  }
-
-  .bento__tile--watch,
-  .bento__tile--genres {
-    height: 25rem;
   }
 }
 
@@ -1644,52 +1543,44 @@ h1 {
   }
 
   .bento__tile {
+    grid-column: 1 / -1;
     padding: 1.25rem;
   }
 
   .bento__tile--name {
     height: 24rem;
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 1.75rem 1.25rem 1.5rem;
+    padding: 0;
   }
 
-  .bento__tile--name p {
-    width: auto;
-  }
-
-  .bento__tile--name img {
-    align-self: center;
-    height: 68%;
-  }
-
-  .bento__tile--watch,
+  .bento__tile--remote,
+  .bento__tile--duo,
   .bento__tile--genres {
-    grid-column: 1 / -1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .bento__tile--remote .bento__art img,
+  .bento__tile--duo .bento__art img,
+  .bento__tile--genres .bento__art img {
+    height: auto;
+  }
+
+  .bento__tile--flow {
+    height: 20rem;
+  }
+
+  .bento__tile--flow .bento__art {
+    margin: -1.25rem -1.25rem var(--spacing-l);
   }
 
   .bento__tile--crossfade .bento__art {
     gap: var(--spacing-m);
   }
 
-  .bento__tile--crossfade .bento__art img {
-    width: 3.5rem;
-  }
-
   .bento__tile--offline .bento__art {
     gap: var(--spacing-s);
   }
-
-  .bento__tile--flow {
-    height: 24rem;
-  }
-
-  .bento__tile--flow img:nth-child(4) {
-    width: 11.5rem;
-  }
 }
-
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
