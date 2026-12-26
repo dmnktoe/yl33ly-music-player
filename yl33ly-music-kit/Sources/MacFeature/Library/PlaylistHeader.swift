@@ -6,7 +6,6 @@ import SwiftUI
 import Tokens
 
 struct PlaylistHeader: View {
-    let kicker: String
     let title: String
     let trackIDs: [String]
     let session: AppModel.Session
@@ -18,7 +17,6 @@ struct PlaylistHeader: View {
 
     static let artworkSide: CGFloat = 188
     static let buttonsWidth: CGFloat = 280
-    static let titleTracking: CGFloat = -0.4
     static let height = artworkSide + DetailHeaderInsets.top + DetailHeaderInsets.bottom
     private static let sampledRows = 60
 
@@ -31,6 +29,7 @@ struct PlaylistHeader: View {
     }
 
     private var details: String {
+        guard !rows.isEmpty else { return "" }
         let duration = rows.reduce(0) { $0 + $1.duration }
         return [Formats.songCount(rows.count), Formats.totalDuration(seconds: duration)].joined(separator: " · ")
     }
@@ -41,13 +40,13 @@ struct PlaylistHeader: View {
         let accent = takesCoverColors ? artworkAccent.value(for: covers.first, covers: session.covers) : nil
         let accentColor = tint == nil ? HeaderAccents.color(accent) : Palette.accent
         let washes = HeaderAccents.cachedWashes(of: covers, covers: session.covers) ?? washes
-        HStack(alignment: .bottom, spacing: Spacing.xxl) {
+        HStack(spacing: Spacing.xxl) {
             PlaylistArtwork(coverIDs: covers, covers: session.covers)
                 .frame(width: Self.artworkSide, height: Self.artworkSide)
                 .clipShape(.rect(cornerRadius: Radius.artwork))
                 .elevation(.artwork)
             PlaylistHeaderText(
-                kicker: kicker, title: title, details: details, accent: accentColor,
+                title: title, details: details, accent: accentColor,
                 trackIDs: rows.map(\.id), playback: playback
             )
             Spacer(minLength: 0)
@@ -81,7 +80,6 @@ struct PlaylistHeader: View {
 }
 
 struct PlaylistHeaderText: View {
-    let kicker: String
     let title: String
     let details: String
     let accent: Color
@@ -89,25 +87,14 @@ struct PlaylistHeaderText: View {
     let playback: Playback
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(kicker)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(title)
-                .font(.largeTitle.weight(.bold))
-                .tracking(PlaylistHeader.titleTracking)
-                .lineLimit(2)
-                .textSelection(.enabled)
-                .accessibilityAddTraits(.isHeader)
-            if !trackIDs.isEmpty {
+        let isSource = playback.isPlaying(fromAnyOrderOf: trackIDs)
+        DetailHeaderText(title: title) {
+            if !details.isEmpty {
                 Text(details)
-                    .font(.title3)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .frame(minHeight: DetailHeaderInsets.metadataHeight)
-                    .padding(.top, Spacing.xxs)
+                    .detailHeaderMetadata()
             }
-            let isSource = playback.isPlaying(fromAnyOrderOf: trackIDs)
+        } buttons: {
             PlayShuffleButtons(
                 emphasis: .tinted(accent),
                 isPlaying: isSource && playback.isPlaying,
@@ -117,7 +104,22 @@ struct PlaylistHeaderText: View {
             .animation(Motion.quick, value: accent)
             .frame(width: PlaylistHeader.buttonsWidth)
             .disabled(trackIDs.isEmpty)
-            .padding(.top, Spacing.m)
+        }
+    }
+}
+
+struct DetailHeaderText<Metadata: View, Buttons: View>: View {
+    let title: String
+    @ViewBuilder let metadata: Metadata
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BandHeadline(title: title)
+                .textSelection(.enabled)
+            metadata
+            buttons
+                .padding(.top, Spacing.xl)
         }
     }
 }
@@ -228,7 +230,14 @@ enum HeaderAccents {
         return result
     }
 }
+
 extension View {
+    func detailHeaderMetadata() -> some View {
+        font(.title3)
+            .lineLimit(1)
+            .frame(minHeight: DetailHeaderInsets.metadataHeight)
+    }
+
     func tintedHeader(_ tint: Color) -> some View {
         modifier(DetailHeaderInsets())
             .frame(height: PlaylistHeader.height)

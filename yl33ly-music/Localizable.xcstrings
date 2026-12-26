@@ -15299,28 +15299,6 @@
         }
       }
     },
-    "Smart Playlist" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intelligente Playlist"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Playlist inteligente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Playlist intelligente"
-          }
-        }
-      }
-    },
     "Smart Playlists" : {
       "localizations" : {
         "de" : {

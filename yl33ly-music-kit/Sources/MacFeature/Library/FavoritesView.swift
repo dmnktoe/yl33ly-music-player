@@ -50,7 +50,7 @@ struct FavoritesView: View {
     // MARK: - Banner
 
     private var banner: some View {
-        HStack(alignment: .bottom, spacing: Spacing.xxl) {
+        HStack(spacing: Spacing.xxl) {
             if let song = arrangement.cover {
                 Button { play(from: song) } label: {
                     CoverCascade(
@@ -63,7 +63,7 @@ struct FavoritesView: View {
                 .accessibilityLabel(Text(verbatim: "\(song.title) – \(song.artist)"))
             }
             PlaylistHeaderText(
-                kicker: String(localized: "Favorites"), title: String(localized: "Songs You Love"),
+                title: String(localized: "Songs You Love"),
                 details: [
                     Formats.songCount(arrangement.rows.count),
                     Formats.totalDuration(seconds: arrangement.duration)

@@ -152,20 +152,21 @@ private struct TopSongsHeader: View {
     }
 
     private var details: String {
-        [
+        guard !rows.isEmpty else { return " " }
+        return [
             Formats.count(rows.count, one: String(localized: "song"), many: String(localized: "songs")),
             playCount(rows.reduce(0) { $0 + $1.playCount }),
         ].joined(separator: " · ")
     }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: Spacing.xxl) {
+        HStack(spacing: Spacing.xxl) {
             PlaylistArtwork(coverIDs: mosaic, covers: session.covers)
                 .frame(width: PlaylistHeader.artworkSide, height: PlaylistHeader.artworkSide)
                 .clipShape(.rect(cornerRadius: Radius.artwork))
                 .elevation(.artwork)
             PlaylistHeaderText(
-                kicker: String(localized: "Smart Playlist"), title: SmartList.mostPlayed.title, details: details,
+                title: SmartList.mostPlayed.title, details: details,
                 accent: Palette.accent, trackIDs: ids, playback: playback
             )
             .layoutPriority(1)

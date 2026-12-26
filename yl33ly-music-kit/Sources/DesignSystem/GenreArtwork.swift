@@ -158,6 +158,8 @@ private struct GenreGlyph: View {
 }
 
 extension GenreStyle {
+    public var tint: Color { color(shift: 0, saturation: 0.7, brightness: 0.8) }
+
     var isWarm: Bool { hue < 0.17 || hue > 0.9 }
 
     var lift: Double { isWarm ? 0.055 : -0.035 }

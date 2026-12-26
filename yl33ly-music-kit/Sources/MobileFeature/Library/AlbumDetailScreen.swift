@@ -117,6 +117,9 @@ struct AlbumDetailScreen: View {
                         Text("Disc \(entry.disc)")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
+                            .listRowInsets(EdgeInsets(
+                                top: row == 0 ? 0 : Spacing.xl, leading: Spacing.l, bottom: 0, trailing: Spacing.l
+                            ))
                             .listRowSeparator(.hidden)
                     }
                     if let index = entry.index {
@@ -133,6 +136,7 @@ struct AlbumDetailScreen: View {
             .listSectionSeparator(.hidden, edges: .bottom)
         }
         .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 0)
     }
 
     private func trackRow(_ track: TrackRow, at index: Int, number: Int) -> some View {
@@ -199,7 +203,7 @@ struct AlbumDetailScreen: View {
             }
             .menuIndicator(.hidden)
         }
-        .font(.title3)
+        .fontWeight(.medium)
         .buttonStyle(.plain)
     }
 
@@ -218,16 +222,10 @@ struct AlbumDetailScreen: View {
             .padding(.horizontal, Spacing.xxl)
             .padding(.top, Spacing.s)
 
-            VStack(spacing: Spacing.xs) {
-                Text(album?.name ?? "")
-                    .font(.title2.weight(.semibold))
-                    .tracking(-0.4)
-                    .multilineTextAlignment(.center)
+            DetailHeadline(title: album?.name ?? "") {
                 if let album {
                     artistLine(album)
                     Text(details(of: album))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
             }
 

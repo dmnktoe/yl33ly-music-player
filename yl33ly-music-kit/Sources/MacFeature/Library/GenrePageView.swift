@@ -10,6 +10,7 @@ struct GenrePageView: View {
     let session: AppModel.Session
 
     @State private var summary = Summary()
+    @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsHeader = true
 
     nonisolated struct Summary: Sendable {
         var albumCount = 0
@@ -28,12 +29,14 @@ struct GenrePageView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+                .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             TrackListView(
                 content: session.content, playback: playback, playlists: session.playlists,
                 filter: TrackFilter(genre: genre), section: .genres, onReveal: reveal
             )
         }
+        .environment(\.offersPlaylistHeader, true)
+        .animation(CollapsibleHeader.motion, value: showsHeader)
         .task(id: Inputs(revision: session.content.revision, genre: genre)) {
             guard session.content.isLoaded else { return }
             let loaded = await Self.load(genre: genre, albums: session.content.albums, tracks: session.content.tracks)
@@ -43,20 +46,19 @@ struct GenrePageView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .bottom, spacing: Spacing.xxl) {
+        HStack(spacing: Spacing.xxl) {
             GenreArtworkView(genre: genre)
                 .frame(width: PlaylistHeader.artworkSide)
                 .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
                 .elevation(.tile)
-                .frame(height: PlaylistHeader.artworkSide, alignment: .bottom)
+                .frame(height: PlaylistHeader.artworkSide)
             PlaylistHeaderText(
-                kicker: String(localized: "Genre"), title: genre, details: summary.isReady ? counts : " ",
+                title: genre, details: summary.isReady ? counts : " ",
                 accent: .primary, trackIDs: summary.trackIDs, playback: playback
             )
             Spacer(minLength: 0)
         }
-        .modifier(DetailHeaderInsets())
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .tintedHeader(GenreStyle(genre: genre).tint)
     }
 
     private var counts: String {
