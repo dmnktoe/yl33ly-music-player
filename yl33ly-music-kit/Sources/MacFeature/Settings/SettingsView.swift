@@ -117,7 +117,7 @@ private struct AppearanceSettings: View {
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsPlaylistHeader = true
     @AppStorage(SettingsKey.appearance, store: AppProfile.defaults) private var appearance = AppAppearance.system
     @AppStorage(SettingsKey.pureBlack, store: AppProfile.defaults) private var pureBlack = false
-    @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var toolbarCoverColors = true
+    @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var toolbarCoverColors = false
     @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var headerCoverColors = true
     @AppStorage(SettingsKey.toolbarShowsTimes, store: AppProfile.defaults) private var toolbarShowsTimes = false
 

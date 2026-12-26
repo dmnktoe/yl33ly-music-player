@@ -19,7 +19,7 @@ struct NowPlayingDisplay: View {
     @Environment(AppModel.self) private var app
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
+    @AppStorage(SettingsKey.toolbarCoverColors, store: AppProfile.defaults) private var usesCoverColors = false
     @State private var showsLoading = false
     @State private var isHovered = false
 
