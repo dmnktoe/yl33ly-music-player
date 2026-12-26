@@ -7284,28 +7284,6 @@
         }
       }
     },
-    "Decades" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jahrzehnte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Décadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Décennies"
-          }
-        }
-      }
-    },
     "Decrease Volume" : {
       "localizations" : {
         "de" : {
@@ -14765,28 +14743,6 @@
         }
       }
     },
-    "Shuffle All" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle zufällig"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo en aleatorio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout lire en aléatoire"
-          }
-        }
-      }
-    },
     "Shuffle Favorites" : {
       "localizations" : {
         "de" : {
@@ -16741,28 +16697,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taille du texte"
-          }
-        }
-      }
-    },
-    "The %@s" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die %@er"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Década de %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les années %@"
           }
         }
       }
@@ -19271,28 +19205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu vois la bibliothèque telle qu’elle a été chargée la dernière fois. %@"
-          }
-        }
-      }
-    },
-    "’%@s" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@er"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Años %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Années %@"
           }
         }
       }

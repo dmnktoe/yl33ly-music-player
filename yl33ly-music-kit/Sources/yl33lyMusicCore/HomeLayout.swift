@@ -4,7 +4,7 @@ public nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendabl
     case continueListening, randomSongs, recentlyAdded, favorites, recentlyPlayed, newReleases
     case featuredMix = "dailyMix"
     case smartPlaylists, playlists, madeForYou
-    case artists, artistSuggestions, decades
+    case artists, artistSuggestions
 
     public var id: Self { self }
 
@@ -22,7 +22,6 @@ public nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendabl
         case .smartPlaylists: String(localized: "Smart Playlists")
         case .artists: String(localized: "Artist Spotlight")
         case .artistSuggestions: String(localized: "Artists You Might Like")
-        case .decades: String(localized: "Decades")
         }
     }
 
@@ -40,7 +39,6 @@ public nonisolated enum HomeSection: String, CaseIterable, Identifiable, Sendabl
         case .smartPlaylists: "gearshape.2"
         case .artists: "music.mic"
         case .artistSuggestions: "person.2.wave.2"
-        case .decades: "calendar"
         }
     }
 }

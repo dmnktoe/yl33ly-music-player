@@ -71,7 +71,7 @@ The widgets cannot read the app's colour sets, so their brand gradient lives in 
 | --- | --- | --- |
 | `Radius.thumbnail` | 6 | covers in rows |
 | `Radius.tile` | 10 | album and playlist covers |
-| `Radius.artwork` | 16 | large artwork and cards: mixes, smart playlists, decades, artists, statistics |
+| `Radius.artwork` | 16 | large artwork and cards: mixes, smart playlists, artists, statistics |
 | `Radius.card` | 32 | Continue Listening and the headline of the statistics |
 
 ## Cover sizes
@@ -121,7 +121,7 @@ Every animation steps aside for Reduce Motion.
 | View | Purpose |
 | --- | --- |
 | `CoverView` | a cover from the cache, with placeholder |
-| `AlbumTile`, `ReleaseTile`, `MixTile`, `GenreTile`, `DecadeTile` | tiles for grids and shelves |
+| `AlbumTile`, `ReleaseTile`, `MixTile`, `GenreTile` | tiles for grids and shelves |
 | `TrackLabel` | title, artists and album of a track in a row |
 | `ArtistLinks` | a row of artist names that open their pages |
 | `PlayShuffleButtons`, `CoverPlayButton`, `PlayPauseLabel` | playback controls |

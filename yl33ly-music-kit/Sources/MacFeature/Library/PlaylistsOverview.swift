@@ -22,7 +22,7 @@ struct PlaylistsOverview: View {
                 playlistSection
                 if playlists.showsMixShelf {
                     MadeForYouShelf(
-                        session: session, columnCount: layout.homeColumns.decades, titleFont: Self.sectionFont,
+                        session: session, columnCount: layout.homeColumns.mixes, titleFont: Self.sectionFont,
                         includesChosen: false
                     )
                 }

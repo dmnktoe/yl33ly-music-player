@@ -11,7 +11,6 @@ final class HomeArrangement {
     private(set) var played: [AlbumRow] = []
     private(set) var artistCount = 0
     private(set) var favorites = FavoritesArrangement()
-    private(set) var decades: [Decade] = []
     private(set) var spotlight: [SpotlightArtist] = []
     private(set) var randomTrackIDs: [String] = []
     private var arrangedRevision: Int?
@@ -37,13 +36,11 @@ final class HomeArrangement {
             tracks: content.tracks, albums: content.albums, since: content.historyStart, resuming: playback.resumePoint
         )
         let starred = await FavoritesArrangement.arrange(content.tracks, order: .dateStarred)
-        let byDecade = await Decade.arrange(content.tracks)
         let artists = await SpotlightArtist.pick(from: content.tracks)
         guard !Task.isCancelled, revision == content.revision else { return }
         recent = added
         played = recentlyPlayed
         favorites = starred
-        decades = byDecade
         spotlight = artists
         artistCount = content.browser.artists(genre: nil).count
         randomTrackIDs = Self.randomSongs(keeping: randomTrackIDs, in: content)
@@ -162,13 +159,12 @@ struct HomeView: View {
         case .featuredMix: featuredMix
         case .madeForYou:
             if playlists.showsMixShelf {
-                MadeForYouShelf(session: session, isPlaceholder: isPlaceholder, columnCount: layout.homeColumns.decades)
+                MadeForYouShelf(session: session, isPlaceholder: isPlaceholder, columnCount: layout.homeColumns.mixes)
             }
         case .playlists: playlistShelf
         case .smartPlaylists: smartShelf
         case .artists: artistSpotlight
         case .artistSuggestions: artistSuggestions
-        case .decades: decadeShelf
         }
     }
 
@@ -272,55 +268,6 @@ struct HomeView: View {
             shuffle: { PagePlayback.shuffle(ids, with: playback) }
         )
         .symbolContextMenu { trackMenu(ids) }
-    }
-
-    // MARK: - Decades
-
-    @ViewBuilder
-    private var decadeShelf: some View {
-        if isPlaceholder || home.decades.count >= Self.minimumDecades {
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                header("Decades")
-                LazyVGrid(columns: decadeColumns, alignment: .leading, spacing: Spacing.l) {
-                    if isPlaceholder {
-                        ForEach(Decade.startYears.prefix(decadeColumns.count), id: \.self) { year in
-                            DecadeTile(
-                                title: Self.placeholderDecade, detail: Self.placeholderSongs, startYear: year,
-                                coverIDs: [], covers: session.covers
-                            )
-                        }
-                    } else {
-                        ForEach(home.decades) { decade in
-                            decadeTile(decade)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func decadeTile(_ decade: Decade) -> some View {
-        let songs = songCount(decade.trackIDs.count)
-        return Button {
-            PagePlayback.shuffle(decade.trackIDs, with: playback)
-        } label: {
-            DecadeTile(
-                title: decade.title, detail: songs, startYear: decade.startYear,
-                coverIDs: decade.coverIDs, covers: session.covers
-            )
-        }
-        .buttonStyle(.plain)
-        .pointerStyle(.link)
-        .accessibilityLabel(Text(verbatim: decade.spokenTitle))
-        .accessibilityValue(Text(verbatim: songs))
-        .accessibilityHint(Text("Shuffle"))
-        .help(Text(verbatim: decade.spokenTitle))
-        .symbolContextMenu {
-            Button("Shuffle", systemImage: "shuffle") { PagePlayback.shuffle(decade.trackIDs, with: playback) }
-            Button("Play", systemImage: TrackMenuIcon.play) { PagePlayback.play(decade.trackIDs, with: playback) }
-            Button("Play Next", systemImage: TrackMenuIcon.playNext) { playback.playNext(decade.trackIDs) }
-            Button("Add to Up Next", systemImage: TrackMenuIcon.enqueue) { playback.enqueue(decade.trackIDs) }
-        }
     }
 
     // MARK: - Shelves
@@ -520,22 +467,18 @@ struct HomeView: View {
     struct Columns: Equatable {
         let spotlight: Int
         let library: Int
-        let decades: Int
+        let mixes: Int
 
         init(width: CGFloat) {
             let available = width - Spacing.xl * 2
             spotlight = max(HomeView.minimumColumns, Int((available + Spacing.l) / (ArtistSpotlightShelf.cardMinimum + Spacing.l)))
             library = max(HomeView.minimumColumns, Int((available + Spacing.xl) / (CoverMetric.tileMinimum + Spacing.xl)))
-            decades = max(HomeView.minimumColumns, Int((available + Spacing.l) / (HomeView.decadeMinimum + Spacing.l)))
+            mixes = max(HomeView.minimumColumns, Int((available + Spacing.l) / (HomeView.mixMinimum + Spacing.l)))
         }
     }
 
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: Spacing.xl, alignment: .top), count: layout.homeColumns.library)
-    }
-
-    private var decadeColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: Spacing.l, alignment: .top), count: layout.homeColumns.decades)
     }
 
     private func songCount(_ count: Int) -> String {
@@ -561,11 +504,9 @@ struct HomeView: View {
     private static let sectionSpacing: CGFloat = Spacing.xxl + Spacing.s
     private static let placeholderSentence = "000 artists, 000 albums and 000 songs on server"
     private static let minimumColumns = 2
-    private static let minimumDecades = 2
     private static let randomRows = 3
-    private static let decadeMinimum: CGFloat = 240
+    private static let mixMinimum: CGFloat = 240
     private static let minimumSpotlight = 3
-    private static let placeholderDecade = "’80s"
     private static let placeholderSongs = "240 songs"
     private static let smartColumns = [
         GridItem(.adaptive(minimum: 220, maximum: 320), spacing: Spacing.m, alignment: .top)

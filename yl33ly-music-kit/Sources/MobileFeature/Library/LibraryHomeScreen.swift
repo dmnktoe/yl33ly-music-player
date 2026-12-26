@@ -26,7 +26,6 @@ struct LibraryHomeScreen: View {
     @State private var isBadgeShown = false
     @State private var isPulling = false
     @State private var awaitsSyncResult = false
-    @State private var decades: [Decade] = []
     @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
     @AppStorage(SettingsKey.showsArtistSuggestions, store: AppProfile.defaults) private var showsArtistSuggestions = true
     @AppStorage(SettingsKey.showsNewReleases, store: AppProfile.defaults) private var showsNewReleases = false
@@ -110,7 +109,6 @@ struct LibraryHomeScreen: View {
             await arrangePlayed()
             spotlight = await SpotlightArtist.pick(from: content.tracks)
             favorites = await FavoritesArrangement.arrange(content.tracks, order: .dateStarred)
-            decades = await Decade.arrange(content.tracks)
             guard !Task.isCancelled, isLoaded else { return }
             artistCount = content.browser.artists(genre: nil).count
             updateRandomTracks()
@@ -149,6 +147,7 @@ struct LibraryHomeScreen: View {
             }
         }
         .scrollDisabled(isPlaceholder)
+        .scrollEdgeEffectStyle(.soft, for: .top)
     }
 
     private var sections: some View {
@@ -208,7 +207,6 @@ struct LibraryHomeScreen: View {
         case .smartPlaylists: smartPlaylistShelf
         case .artists: artistSpotlight
         case .artistSuggestions: artistSuggestions
-        case .decades: decadeShelf
         }
     }
 
@@ -380,51 +378,6 @@ struct LibraryHomeScreen: View {
             play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(ids) } },
             shuffle: { playback.playShuffled(ids) }
         )
-    }
-
-    @ViewBuilder
-    private var decadeShelf: some View {
-        if isPlaceholder || decades.count >= Self.minimumDecades {
-            VStack(alignment: .leading, spacing: Spacing.l) {
-                header("Decades")
-                shelf {
-                    if isPlaceholder {
-                        ForEach(Decade.startYears, id: \.self) { year in
-                            DecadeTile(
-                                title: Self.placeholderDecade, detail: Self.placeholderDetail, startYear: year,
-                                coverIDs: [], covers: session.covers
-                            )
-                            .containerRelativeFrame(.horizontal, count: isCompact ? 5 : 4, span: isCompact ? 3 : 1, spacing: Spacing.m)
-                        }
-                    } else {
-                        ForEach(decades) { decade in
-                            decadeTile(decade)
-                                .containerRelativeFrame(.horizontal, count: isCompact ? 5 : 4, span: isCompact ? 3 : 1, spacing: Spacing.m)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func decadeTile(_ decade: Decade) -> some View {
-        let songs = Formats.count(decade.trackIDs.count, one: String(localized: "song"), many: String(localized: "songs"))
-        return Button {
-            session.playback.playShuffled(decade.trackIDs)
-        } label: {
-            DecadeTile(
-                title: decade.title, detail: songs, startYear: decade.startYear,
-                coverIDs: decade.coverIDs, covers: session.covers
-            )
-        }
-        .buttonStyle(PressStyle())
-        .accessibilityLabel(Text(verbatim: decade.spokenTitle))
-        .accessibilityValue(Text(verbatim: songs))
-        .accessibilityHint(Text("Shuffle"))
-        .contextMenu {
-            Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(decade.trackIDs) }
-            Button("Play", systemImage: "play") { session.playback.playInOrder(decade.trackIDs) }
-        }
     }
 
     @ViewBuilder
@@ -723,14 +676,12 @@ struct LibraryHomeScreen: View {
     private static let badgeMorph: Animation = .bouncy(duration: 0.5)
     private static let pinnedCount = 6
     private static let minimumSpotlight = 3
-    private static let minimumDecades = 2
     private static let recentCount = 8
     private static let placeholderArtist = "Artist Name"
     private static let mixCovers = 12
     private static let placeholderAlbum = "Album Title"
     private static let placeholderPlaylist = "Playlist"
     private static let placeholderDetail = "24 songs"
-    private static let placeholderDecade = "’80s"
     private static let placeholderTracks = (0..<randomColumnRows * 3).map { index in
         TrackRow(
             id: "placeholder-\(index)", title: "Song Title", artist: placeholderArtist, album: placeholderAlbum, albumID: nil,
