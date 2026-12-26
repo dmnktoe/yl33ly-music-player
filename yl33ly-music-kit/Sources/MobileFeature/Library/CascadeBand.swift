@@ -173,10 +173,9 @@ struct CascadeHeadline: View {
     var eyebrow: String?
     let title: String
     var summary: String?
-    var alignment = HorizontalAlignment.leading
 
     var body: some View {
-        VStack(alignment: alignment, spacing: Spacing.xs) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             if let eyebrow {
                 Text(verbatim: eyebrow)
                     .font(CardFont.title)
@@ -198,7 +197,6 @@ struct CascadeHeadline: View {
                     .lineLimit(1)
             }
         }
-        .multilineTextAlignment(alignment == .center ? .center : .leading)
     }
 
     private static let titleTracking: CGFloat = -0.5

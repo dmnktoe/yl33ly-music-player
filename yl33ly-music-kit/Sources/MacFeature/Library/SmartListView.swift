@@ -53,7 +53,7 @@ struct SmartListView: View {
     var body: some View {
         VStack(spacing: 0) {
             PlaylistHeader(
-                kicker: String(localized: "Smart Playlist"), title: title, trackIDs: trackIDs, session: session,
+                title: title, trackIDs: trackIDs, session: session,
                 tint: isBuiltIn ? Palette.neutralWash : nil
             )
             .collapsible(isShown: showsHeader, height: PlaylistHeader.height)

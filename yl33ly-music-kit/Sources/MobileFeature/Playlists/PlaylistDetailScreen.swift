@@ -117,20 +117,14 @@ struct PlaylistDetailScreen: View {
                 .elevation(.artwork)
                 .frame(maxWidth: Self.artworkWidth)
                 .padding(.top, Spacing.s)
-            VStack(spacing: Spacing.xs) {
-                Text(title)
-                    .font(.title2.weight(.semibold))
-                    .tracking(-0.4)
-                    .multilineTextAlignment(.center)
+            DetailHeadline(title: title) {
                 if summary?.mix != nil {
                     Label("Made for You", systemImage: "wand.and.stars")
                         .labelIconToTitleSpacing(Spacing.xs)
-                        .font(.subheadline.weight(.medium))
+                        .fontWeight(.medium)
                         .foregroundStyle(.tint)
                 }
                 Text(verbatim: details)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
             PlayShuffleButtons(

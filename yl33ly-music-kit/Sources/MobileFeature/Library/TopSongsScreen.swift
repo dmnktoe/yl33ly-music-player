@@ -139,7 +139,7 @@ struct TopSongsScreen: View {
                 if rows.count > 2 { leader(rows[2], rank: 3, ids: ids) }
             }
             Text(verbatim: summary(rows))
-                .font(.subheadline.weight(.medium))
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
                 .lineLimit(1)

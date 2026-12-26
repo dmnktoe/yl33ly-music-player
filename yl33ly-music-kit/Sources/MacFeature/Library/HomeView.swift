@@ -178,13 +178,10 @@ struct HomeView: View {
             let ids = tracks.map(\.id)
             VStack(alignment: .leading, spacing: Spacing.m) {
                 header("Random Songs") {
-                    Group {
-                        Button("Play", systemImage: "play.fill") { PagePlayback.play(ids, with: playback) }
-                        Button("Shuffle", systemImage: "shuffle") { PagePlayback.shuffle(ids, with: playback) }
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .pointerStyle(.link)
+                    Button("Shuffle", systemImage: "shuffle") { PagePlayback.shuffle(ids, with: playback) }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .pointerStyle(.link)
                 }
                 ArtistTrackGrid(title: nil, tracks: tracks, columns: trackColumns, session: session, pages: pages)
             }

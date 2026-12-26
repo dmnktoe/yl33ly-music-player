@@ -38,7 +38,6 @@ struct AlbumPageView: View {
     }
 
     private static let buttonsWidth = PlaylistHeader.buttonsWidth
-    private static let titleTracking: CGFloat = -0.4
     private static let avatarSide = DetailHeaderInsets.metadataHeight
 
     private static let summaryPlaceholder = "00 songs, 00 minutes"
@@ -129,16 +128,13 @@ struct AlbumPageView: View {
         ReleaseInfo(release: missingTracks.release, album: page.album)
     }
 
-    private var kicker: String {
-        var parts = [info.kind.title]
-        if let genres = page.album?.genres, !genres.isEmpty { parts.append(genres.joined(separator: ", ")) }
-        return parts.joined(separator: " · ")
-    }
-
     private var details: String {
-        var parts: [String] = []
+        var parts = [info.kind.title]
+        if let genre = page.album?.genres.first { parts.append(genre) }
         if let year = info.year { parts.append(String(year)) }
-        if page.isReady, !page.tracks.isEmpty { parts.append(summary) }
+        if page.isReady, !page.tracks.isEmpty {
+            parts += [Formats.songCount(page.tracks.count), Formats.totalDuration(seconds: page.duration)]
+        }
         return parts.joined(separator: " · ")
     }
 
@@ -167,7 +163,7 @@ struct AlbumPageView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .bottom, spacing: Spacing.xxl) {
+        HStack(spacing: Spacing.xxl) {
             Group {
                 if isPlaceholder {
                     RoundedRectangle(cornerRadius: Radius.artwork).fill(.quaternary)
@@ -215,15 +211,7 @@ struct AlbumPageView: View {
     }
 
     private var headerText: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(kicker)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(title)
-                .font(.largeTitle.weight(.bold))
-                .tracking(Self.titleTracking)
-                .lineLimit(2)
-                .textSelection(.enabled)
+        DetailHeaderText(title: title) {
             HStack(spacing: Spacing.s) {
                 if artistCoverID != nil {
                     ArtistImage(id: artistCoverID, size: .thumbnail, covers: session.covers)
@@ -238,10 +226,8 @@ struct AlbumPageView: View {
                         .redacted(reason: page.isReady ? [] : .placeholder)
                 }
             }
-            .font(.title3)
-            .lineLimit(1)
-            .frame(minHeight: DetailHeaderInsets.metadataHeight)
-            .padding(.top, Spacing.xxs)
+            .detailHeaderMetadata()
+        } buttons: {
             HStack(spacing: Spacing.m) {
                 PlayShuffleButtons(
                     emphasis: .tinted(accentColor),
@@ -254,7 +240,6 @@ struct AlbumPageView: View {
 
                 missingTracksMenu
             }
-            .padding(.top, Spacing.m)
         }
     }
 
