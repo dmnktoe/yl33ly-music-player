@@ -1,5 +1,6 @@
 #if os(iOS)
 import DesignSystem
+import Foundation
 import LibraryStore
 import LNPopupUI
 import NavidromeKit
@@ -65,10 +66,15 @@ struct PlayerPopup: View {
     private var ticker: ProgressTicker {
         if let device = remote.active {
             let player = device.player
-            return ProgressTicker(isShown: showsBarProgress, source: device.id, trackID: player.entryID, isRunning: player.rate != 0)
+            let isRunning = player.rate != 0
+            return ProgressTicker(
+                isShown: showsBarProgress, source: device.id, trackID: player.entryID, isRunning: isRunning,
+                restingPosition: isRunning ? nil : player.seconds
+            )
         }
         return ProgressTicker(
-            isShown: showsBarProgress, source: nil, trackID: playback.queue.current?.id, isRunning: playback.isPositionRunning
+            isShown: showsBarProgress, source: nil, trackID: playback.queue.current?.id, isRunning: playback.isPositionRunning,
+            restingPosition: playback.isPositionRunning ? nil : playback.positionAnchor.position
         )
     }
 
@@ -268,6 +274,7 @@ private struct ProgressTicker: Equatable {
     let source: String?
     let trackID: Int?
     let isRunning: Bool
+    let restingPosition: TimeInterval?
 }
 
 private struct PopupBarButton: View {
