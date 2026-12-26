@@ -59,15 +59,16 @@ struct CascadeBand: View {
     private var band: some View {
         Group {
             if isCompact {
-                VStack(alignment: .leading, spacing: Spacing.xxl) {
+                VStack(alignment: .leading, spacing: artwork == .cascade ? Self.inset : Spacing.xxl) {
                     CascadeHeadline(eyebrow: eyebrow, title: title, summary: summary)
                         .padding(.trailing, CoverPlayButton.large + Spacing.m)
+                        .padding(.top, artwork == .cascade ? -Self.titleLeading : 0)
                         .frame(minHeight: CoverPlayButton.large)
                     ViewThatFits(in: .horizontal) {
                         cascade(side: Self.compactCover)
                         cascade(side: Self.narrowCover)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.vertical, Self.inset)
             } else {
@@ -93,7 +94,7 @@ struct CascadeBand: View {
             PressableCascade(coverIDs: shownCoverIDs, covers: covers, side: side)
                 .opacity(isPlaceholder ? Self.placeholderOpacity : 1)
         case .wall:
-            Color.clear.frame(height: side)
+            Color.clear.frame(height: isCompact ? Self.compactWall : side)
         }
     }
 
@@ -136,12 +137,14 @@ struct CascadeBand: View {
     }
 
     static let inset: CGFloat = Spacing.l + Spacing.xs
+    private static let titleLeading: CGFloat = Spacing.s
     private static let wallColumns: CGFloat = 3.5
     private static let wallStart = UnitPoint(x: 0.25, y: 0.2)
     private static let wallColumnsRegular: CGFloat = 5.5
     private static let coverCount = 5
-    private static let compactCover: CGFloat = 200
-    private static let narrowCover: CGFloat = 160
+    private static let compactCover: CGFloat = 150
+    private static let narrowCover: CGFloat = 132
+    private static let compactWall: CGFloat = 200
     private static let regularCover: CGFloat = 264
     private static let regularHeight: CGFloat = 336
     private static let placeholderOpacity = 0.4

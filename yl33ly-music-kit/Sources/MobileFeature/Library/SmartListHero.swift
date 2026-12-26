@@ -9,13 +9,14 @@ struct SmartListHero<Content: View>: View {
     let buttonTint: Color
     let ids: [String]
     let playback: Playback
+    var bottomInset = Spacing.xl
     @ViewBuilder let content: Content
 
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
-        VStack(spacing: Spacing.xl) {
+        VStack(spacing: Spacing.l) {
             VStack(spacing: Spacing.l) {
                 content
             }
@@ -30,12 +31,12 @@ struct SmartListHero<Content: View>: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, SmartListHeroMetrics.margin)
-        .padding(.top, Spacing.l)
-        .padding(.bottom, Spacing.xl)
+        .padding(.top, Spacing.s)
+        .padding(.bottom, bottomInset)
         .heroWash(tint)
     }
 
-    private static var contentHeight: CGFloat { 268 }
+    private static var contentHeight: CGFloat { 252 }
     private static var contentHeightRegular: CGFloat { 332 }
     private static var buttonsMaxWidth: CGFloat { 520 }
 }

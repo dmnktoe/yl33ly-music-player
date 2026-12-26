@@ -172,7 +172,7 @@ struct MainView: View {
             SmartListView(smartPlaylist: id, session: session)
                 .id(id)
         case .playlists:
-            PlaylistsOverview(session: session, smartLists: smartLists)
+            PlaylistsOverview(session: session, smartLists: smartLists, layout: layout)
         case .server:
             ServerSummaryView(session: session)
         case .radio:

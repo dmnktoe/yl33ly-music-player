@@ -7,17 +7,19 @@ import Tokens
 
 struct MadeForYouShelf: View {
     let session: AppModel.Session
-    let isPlaceholder: Bool
+    var isPlaceholder = false
     let columnCount: Int
+    var titleFont = Font.title2.weight(.semibold)
+    var includesChosen = true
 
     @State private var showsAll = false
 
     private var playlists: PlaylistsModel { session.playlists }
 
     var body: some View {
-        if playlists.hasShelfEntries {
+        if hasEntries {
             TimelineView(.everyMinute) { context in
-                let entries = MixShelf.arrange(playlists.all, chosen: playlists.shelfChoices, at: context.date)
+                let entries = MixShelf.arrange(playlists.all, chosen: includesChosen ? playlists.shelfChoices : [], at: context.date)
                 VStack(alignment: .leading, spacing: Spacing.m) {
                     header(offersMore: entries.count > limit)
                     LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.l) {
@@ -42,7 +44,7 @@ struct MadeForYouShelf: View {
     private func header(offersMore: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text("Made for You")
-                .font(.title2.weight(.semibold))
+                .font(titleFont)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.m)
             if offersMore {
@@ -52,6 +54,10 @@ struct MadeForYouShelf: View {
                 .buttonStyle(.accentLink)
             }
         }
+    }
+
+    private var hasEntries: Bool {
+        includesChosen ? playlists.hasShelfEntries : !playlists.ownSectionMixes.isEmpty
     }
 
     private var limit: Int { columnCount * Self.rows }

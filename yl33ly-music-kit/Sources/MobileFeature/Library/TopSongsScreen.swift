@@ -9,7 +9,9 @@ struct TopSongsScreen: View {
     let session: AppModel.Session
     let smartLists: SmartLists
 
+    @State private var ranking = PlayRanking.songs
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(Navigator.self) private var navigator: Navigator?
 
     private var playback: Playback { session.playback }
     private var ids: [String] { smartLists.trackIDs[.mostPlayed] ?? [] }
@@ -17,40 +19,30 @@ struct TopSongsScreen: View {
 
     var body: some View {
         let rows = rows
+        let artists = PlayLeader.artists(of: rows)
+        let offersArtists = artists.count >= PlayRanking.minimumArtists
         List {
             if !rows.isEmpty {
                 Section {
-                    hero(rows)
+                    hero(rows, offersArtists: offersArtists)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
-                    let artists = PlayLeader.artists(of: rows)
-                    if artists.count >= TopArtistsShelf.minimum {
-                        TopArtistsShelf(
-                            entries: artists.map { TopArtistsShelf.Entry(id: $0.id, name: $0.name, detail: playCount($0.plays)) },
-                            session: session, margin: SmartListHeroMetrics.margin
-                        )
-                        .listRowInsets(EdgeInsets())
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+                    if offersArtists {
+                        rankingPicker
+                            .listRowInsets(EdgeInsets(
+                                top: 0, leading: SmartListHeroMetrics.margin, bottom: 0, trailing: SmartListHeroMetrics.margin
+                            ))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
                     }
                 }
                 .listSectionSeparator(.hidden)
                 Section {
-                    ForEach(rows.indices, id: \.self) { index in
-                        let track = rows[index]
-                        Button {
-                            playback.play(trackIDs: rows.map(\.id), startAt: index)
-                        } label: {
-                            TopSongRow(
-                                rank: index + 1, track: track, session: session,
-                                isCurrent: playback.track?.id == track.id
-                            )
-                        }
-                        .buttonStyle(PressStyle())
-                        .trackActions(track, session: session)
-                        .listRowInsets(EdgeInsets(top: 0, leading: SmartListHeroMetrics.margin, bottom: 0, trailing: SmartListHeroMetrics.margin))
-                        .listRowBackground(Color.clear)
+                    if offersArtists, ranking == .artists {
+                        artistRows(artists)
+                    } else {
+                        songRows(rows)
                     }
                 }
                 .listSectionSeparator(.hidden, edges: .top)
@@ -71,6 +63,57 @@ struct TopSongsScreen: View {
         }
     }
 
+    // MARK: Ranking
+
+    private var rankingPicker: some View {
+        Picker("Most Played", selection: $ranking) {
+            Text("Top Songs").tag(PlayRanking.songs)
+            Text("Top Artists").tag(PlayRanking.artists)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+
+    private func songRows(_ rows: [TrackRow]) -> some View {
+        ForEach(rows.indices, id: \.self) { index in
+            let track = rows[index]
+            Button {
+                playback.play(trackIDs: rows.map(\.id), startAt: index)
+            } label: {
+                TopSongRow(
+                    rank: index + 1, track: track, session: session,
+                    isCurrent: playback.track?.id == track.id
+                )
+            }
+            .buttonStyle(PressStyle())
+            .trackActions(track, session: session)
+            .listRowInsets(EdgeInsets(top: 0, leading: SmartListHeroMetrics.margin, bottom: 0, trailing: SmartListHeroMetrics.margin))
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    private func artistRows(_ artists: [PlayLeader]) -> some View {
+        ForEach(Array(artists.enumerated()), id: \.element.id) { index, artist in
+            Button {
+                navigator?.show(.artist(key: artist.id, name: artist.name))
+            } label: {
+                HStack(spacing: Spacing.m) {
+                    RankedArtistRow(
+                        rank: index + 1, name: artist.name.isEmpty ? String(localized: "Unknown Artist") : artist.name,
+                        plays: artist.plays, coverID: session.content.artistCovers.coverArt(artistKey: artist.id),
+                        covers: session.covers
+                    )
+                    MoreMenu { TopArtistMenu(artist: artist, session: session) }
+                }
+                .padding(.vertical, Spacing.s)
+            }
+            .buttonStyle(PressStyle())
+            .contextMenu { TopArtistMenu(artist: artist, session: session) }
+            .listRowInsets(EdgeInsets(top: 0, leading: SmartListHeroMetrics.margin, bottom: 0, trailing: SmartListHeroMetrics.margin))
+            .listRowBackground(Color.clear)
+        }
+    }
+
     // MARK: Hero
 
     private func summary(_ rows: [TrackRow]) -> String {
@@ -84,9 +127,12 @@ struct TopSongsScreen: View {
         Formats.count(count, one: String(localized: "play"), many: String(localized: "plays"))
     }
 
-    private func hero(_ rows: [TrackRow]) -> some View {
+    private func hero(_ rows: [TrackRow], offersArtists: Bool) -> some View {
         let ids = rows.map(\.id)
-        return SmartListHero(tint: Palette.neutralWash, buttonTint: Palette.accent, ids: ids, playback: playback) {
+        return SmartListHero(
+            tint: Palette.neutralWash, buttonTint: Palette.accent, ids: ids, playback: playback,
+            bottomInset: offersArtists ? Spacing.s : Spacing.xl
+        ) {
             HStack(alignment: .bottom, spacing: Spacing.m) {
                 if rows.count > 1 { leader(rows[1], rank: 2, ids: ids) }
                 leader(rows[0], rank: 1, ids: ids)
@@ -122,7 +168,7 @@ struct TopSongsScreen: View {
         .podiumMedal(rank: rank, tile: side, medal: medal)
     }
 
-    private static let firstSide: CGFloat = 148
+    private static let firstSide: CGFloat = 132
     private static let otherSide: CGFloat = 96
     private static let firstSideRegular: CGFloat = 204
     private static let otherSideRegular: CGFloat = 136
@@ -162,17 +208,7 @@ private struct TopSongRow: View {
             Spacer(minLength: Spacing.s)
             PlayCountBadge(count: track.playCount)
                 .accessibilityLabel(Text(Formats.count(track.playCount, one: String(localized: "play"), many: String(localized: "plays"))))
-            Menu {
-                TrackMenu(track: track, session: session)
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .frame(width: Self.menuSize, height: Self.menuSize)
-                    .contentShape(.rect)
-            }
-            .menuIndicator(.hidden)
-            .accessibilityLabel(Text("More"))
+            MoreMenu { TrackMenu(track: track, session: session) }
         }
         .padding(.vertical, Spacing.s)
         .contentShape(.rect)
@@ -180,6 +216,49 @@ private struct TopSongRow: View {
 
     private static let rankWidth: CGFloat = 36
     private static let coverSide: CGFloat = 48
-    private static let menuSize: CGFloat = 32
+}
+
+private struct MoreMenu<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Menu {
+            content
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .frame(width: side, height: side)
+                .contentShape(.rect)
+        }
+        .menuIndicator(.hidden)
+        .accessibilityLabel(Text("More"))
+    }
+
+    private var side: CGFloat { 32 }
+}
+
+private struct TopArtistMenu: View {
+    let artist: PlayLeader
+    let session: AppModel.Session
+
+    var body: some View {
+        Button("Play", systemImage: "play") { session.playback.playInOrder(trackIDs) }
+        Button("Shuffle", systemImage: "shuffle") { session.playback.playShuffled(trackIDs) }
+        Divider()
+        Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+            session.playback.playNext(trackIDs)
+        }
+        Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") {
+            session.playback.enqueue(trackIDs)
+        }
+        Button("Start Endless Mix", systemImage: "infinity") {
+            session.startEndlessMix(artistKey: artist.id, name: artist.name)
+        }
+    }
+
+    private var trackIDs: [String] {
+        TrackFilter(artistKey: artist.id).apply(to: session.content.tracks).sorted(using: TrackSort(.album)).map(\.id)
+    }
 }
 #endif

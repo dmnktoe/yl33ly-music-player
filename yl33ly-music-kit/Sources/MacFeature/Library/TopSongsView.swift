@@ -12,6 +12,7 @@ struct TopSongsView: View {
 
     @State private var visibleOrder: [String]?
     @State private var selection = Set<TrackRow.ID>()
+    @State private var ranking = PlayRanking.songs
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsHeader = true
 
     private var playback: Playback { session.playback }
@@ -21,13 +22,28 @@ struct TopSongsView: View {
         let keepOrder = pages.currentEntry == nil && !playback.isShuffled
             && playback.isPlaying(fromAnyOrderOf: ranked)
         let rows = session.content.rows(for: keepOrder ? (visibleOrder ?? ranked) : ranked)
+        let artists = PlayLeader.artists(of: rows)
+        let offersArtists = artists.count >= PlayRanking.minimumArtists
         VStack(spacing: 0) {
             if !rows.isEmpty {
                 TopSongsHeader(rows: rows, session: session)
                     .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
             }
-            list(rows)
+            if offersArtists { rankingPicker }
+            Group {
+                if offersArtists, ranking == .artists {
+                    artistList(artists)
+                } else {
+                    list(rows)
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                StatusBar(text: rows.isEmpty ? "" : Formats.summary(
+                    tracks: rows.count, seconds: rows.reduce(0) { $0 + $1.duration }, bytes: rows.reduce(0) { $0 + $1.size }
+                ))
+            }
         }
+        .onChange(of: ranking) { selection = [] }
         .environment(\.offersPlaylistHeader, true)
         .animation(CollapsibleHeader.motion, value: showsHeader)
         .onChange(of: keepOrder, initial: true) { _, active in
@@ -36,22 +52,44 @@ struct TopSongsView: View {
         .onDisappear { visibleOrder = nil }
     }
 
-    private func list(_ rows: [TrackRow]) -> some View {
-        let artists = PlayLeader.artists(of: rows)
-        return List(selection: $selection) {
-            if artists.count >= TopArtistsShelf.minimum {
-                TopArtistsShelf(
-                    entries: artists.map { artist in
-                        TopArtistsShelf.Entry(
-                            id: artist.id, name: artist.name,
-                            detail: Formats.count(artist.plays, one: String(localized: "play"), many: String(localized: "plays"))
-                        )
-                    },
-                    session: session
-                ) { pages.open(.artist($0)) }
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
+    private var rankingPicker: some View {
+        Picker("Most Played", selection: $ranking) {
+            Text("Top Songs").tag(PlayRanking.songs)
+            Text("Top Artists").tag(PlayRanking.artists)
+        }
+        .pickerStyle(.tabs)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .labelsHidden()
+        .fixedSize()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Spacing.xl)
+        .padding(.vertical, Spacing.m)
+    }
+
+    private func artistList(_ artists: [PlayLeader]) -> some View {
+        List {
+            ForEach(Array(artists.enumerated()), id: \.element.id) { index, artist in
+                Button {
+                    pages.open(.artist(artist.id))
+                } label: {
+                    RankedArtistRow(
+                        rank: index + 1, name: artist.name.isEmpty ? String(localized: "Unknown Artist") : artist.name,
+                        plays: artist.plays, coverID: session.content.artistCovers.coverArt(artistKey: artist.id),
+                        covers: session.covers
+                    )
+                    .padding(.vertical, Spacing.xxs)
+                }
+                .buttonStyle(.plain)
+                .pointerStyle(.link)
+                .help("Show Artist")
             }
+        }
+        .listStyle(.inset)
+    }
+
+    private func list(_ rows: [TrackRow]) -> some View {
+        List(selection: $selection) {
             ForEach(rows.indices, id: \.self) { index in
                 CompactTrackRow(
                     track: rows[index], covers: session.covers, layout: .ranking(index + 1),
@@ -75,11 +113,6 @@ struct TopSongsView: View {
                     description: Text(SmartList.mostPlayed.emptyDescription)
                 )
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            StatusBar(text: rows.isEmpty ? "" : Formats.summary(
-                tracks: rows.count, seconds: rows.reduce(0) { $0 + $1.duration }, bytes: rows.reduce(0) { $0 + $1.size }
-            ))
         }
         .trackMenuContext(TrackMenuContext(
             ids: selection, ordered: { rows.map(\.id).filter { selection.contains($0) } },

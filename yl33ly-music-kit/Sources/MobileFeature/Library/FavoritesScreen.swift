@@ -115,7 +115,7 @@ struct FavoritesScreen: View {
     }
 
     private static let coverCount = 5
-    private static let coverSide: CGFloat = 184
+    private static let coverSide: CGFloat = 168
     private static let coverSideRegular: CGFloat = 240
 }
 #endif

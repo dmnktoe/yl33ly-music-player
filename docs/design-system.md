@@ -125,12 +125,13 @@ Every animation steps aside for Reduce Motion.
 | `TrackLabel` | title, artists and album of a track in a row |
 | `ArtistLinks` | a row of artist names that open their pages |
 | `PlayShuffleButtons`, `CoverPlayButton`, `PlayPauseLabel` | playback controls |
+| `PodiumTile`, `RankedArtistRow`, `PlayCountBadge` | the first three places, the ranked artists and the number of plays in Most Played |
 | `CoverCascade` | several covers in steps, each smaller and further back than the one before |
 | `CardFont` | title and detail of every card; on iOS a size larger than on the Mac |
 | `CoverGlassCard` | clear glass over a blurred cover, for large cards; Continue Listening and the headline of the statistics, where the cover changes with the shuffle |
 | `CoverWall`, `FadedCoverWall` | a tilted mosaic of covers in one colour; behind the mix for the time of day on Home, faded out towards the text |
 | `TintGradient` | a colour from dark to bright, in light mode from pale to bright; behind `TintBand` |
-| `TintMesh` | soft areas of one or two colours that run into each other; behind the headers of Favorites, Most Played and playlists on the Mac |
+| `TintMesh` | soft areas of one or two colours that run into each other; behind the headers of Favorites, Most Played and playlists on the Mac, and fading out behind Favorites and Most Played on the iPhone and iPad |
 | `TintBand` | a flat band in a colour, edge to edge; behind Favorites and the mix for the time of day on Home |
 | `heroWash(_:)` | a colour that fades into the page behind a header, equally long on every page, in light and dark |
 | `SkeletonShimmer`, `TextShimmer` | loading states |
