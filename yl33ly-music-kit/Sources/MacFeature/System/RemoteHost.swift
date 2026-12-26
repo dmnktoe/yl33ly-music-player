@@ -178,10 +178,8 @@ final class RemoteHost {
     // MARK: - Controllers
 
     func accept(_ channel: RemoteChannel) {
-        guard controllers.count < Self.controllerLimit else {
-            channel.close()
-            return
-        }
+        let pending = controllers.filter { !$0.value.isReady }.keys
+        if pending.count >= Self.pendingLimit, let oldest = pending.min() { drop(oldest) }
         lastControllerID += 1
         let id = lastControllerID
         let controller = Controller(channel: channel)
@@ -191,6 +189,10 @@ final class RemoteHost {
                 guard let self else { return }
                 switch event {
                 case .ready:
+                    guard controllers.values.count(where: \.isReady) < Self.controllerLimit else {
+                        channel.close()
+                        break
+                    }
                     controller.isReady = true
                     updatePresence()
                     channel.send(.player(current()))
@@ -213,6 +215,12 @@ final class RemoteHost {
             guard let self, self.controllers[id] === controller, !controller.isReady else { return }
             channel.close()
         }
+    }
+
+    private func drop(_ id: Int) {
+        guard let controller = controllers.removeValue(forKey: id) else { return }
+        controller.task?.cancel()
+        controller.channel.close()
     }
 
     private func updatePresence() {
@@ -406,6 +414,7 @@ final class RemoteHost {
 
     private static let stationPrefix = "station-"
     private static let controllerLimit = 8
+    private static let pendingLimit = 8
     private static let retryDelay: Duration = .seconds(10)
     private static let handshakeLimit: Duration = .seconds(10)
 }
