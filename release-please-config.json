@@ -27,7 +27,9 @@
         "Config/iOS.xcconfig",
         "Config/Widgets.xcconfig",
         "Config/Watch.xcconfig",
-        "Config/WatchWidgets.xcconfig"
+        "Config/WatchWidgets.xcconfig",
+        "Config/Screenshots.xcconfig",
+        "scripts/screenshots"
       ],
       "changelog-sections": [
         { "type": "feat", "section": "What’s New" },

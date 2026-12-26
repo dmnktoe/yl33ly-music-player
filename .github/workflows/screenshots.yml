@@ -1,11 +1,22 @@
 name: Screenshots
 
 on:
-  push:
-    branches: [claude/readme-screenshots]
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/screenshots.yml
+      - scripts/demo.sh
+      - scripts/demo/**
+      - scripts/screenshots/**
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: screenshots-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: true
 
 jobs:
   mac:
@@ -14,13 +25,6 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Runner
-        run: |
-          set +e
-          sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service,client,auth_value from access" | head -60
-          "$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool" --help
-          true
 
       - name: Build app
         run: |
@@ -48,17 +52,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Runner
-        run: |
-          set +e
-          xcrun simctl list devices available
-          xcrun simctl help; xcrun simctl help status_bar; xcrun simctl help io; xcrun simctl help ui
-          h="$(xcode-select -p)/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks"
-          grep -rniE "fold|posture|hinge" "$h"/XC*.framework/Headers "$h/../PrivateFrameworks/"*/Headers | head -20
-          grep -rlaiE "foldState|devicePosture|hingeAngle|setFold" "$(xcode-select -p)/../Applications/Simulator.app/Contents/MacOS" "$(xcode-select -p)/Library/PrivateFrameworks/CoreSimulator.framework" /Library/Developer/PrivateFrameworks/CoreSimulator.framework 2>/dev/null | head
-          strings "$(xcode-select -p)/Applications/Simulator.app/Contents/MacOS/Simulator" | grep -iE "fold|posture|hinge" | head -40
-          true
-
       - name: Build apps
         run: |
           brew install xcodegen
@@ -77,3 +70,45 @@ jobs:
         with:
           name: raw-simulators
           path: build/screenshots/raw
+
+  publish:
+    name: Pull request with the new pictures
+    needs: [mac, simulators]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: raw-*
+          path: build/raw
+
+      - name: Export
+        run: |
+          python3 -m venv build/python
+          build/python/bin/pip install --quiet pillow==13.0.0
+          build/python/bin/python scripts/screenshots/export.py build/raw
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: pictures
+          path: docs/**/*.png
+
+      - name: Open the pull request
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          BRANCH: chore/screenshots
+        run: |
+          if [ -z "$(git status --porcelain docs yl33ly-music)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add docs yl33ly-music
+          git commit -m "docs: renew the screenshots"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BRANCH" --title "docs: renew the screenshots" \
+              --body "Taken from \`$(cat version.txt)\` with the demo library. Look through the pictures before merging."
+          fi

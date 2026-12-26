@@ -86,6 +86,7 @@ pad() {
 duo() {
     duo=$(create "iPhone Duo")
     statusbar "$duo" 9:41
+    xcrun simctl io "$duo" enumerate
     run "$duo" "$mobile" yl33ly-music-screenshots/MobileScreens/testDuoOpen masked
 }
 
