@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.2](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.24.1...v1.24.2) (2026-12-26)
+
+
+### Fixes
+
+* give every list the same cover header and tidy the library and toolbar ([#553](https://github.com/dmnktoe/yl33ly-music-player/issues/553)) ([3772023](https://github.com/dmnktoe/yl33ly-music-player/commit/3772023964fe492e40b98abc48d574f7c77c4bc3))
+
 ## [1.24.1](https://github.com/dmnktoe/yl33ly-music-player/compare/v1.24.0...v1.24.1) (2026-12-26)
 
 
