@@ -106,7 +106,7 @@ struct FavoritesScreen: View {
     private func hero(_ shown: [TrackRow]) -> some View {
         let ids = shown.map(\.id)
         let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
-        return SmartListHero(tint: Palette.favorite, buttonTint: Palette.favorite, ids: ids, playback: playback, bottomInset: Spacing.l) {
+        return SmartListHero(tint: Palette.favorite, buttonTint: Palette.favorite, ids: ids, playback: playback, bottomInset: Spacing.s) {
             if let song = arrangement.cover {
                 Button {
                     playback.play(trackIDs: ids, startAt: ids.firstIndex(of: song.id) ?? 0)

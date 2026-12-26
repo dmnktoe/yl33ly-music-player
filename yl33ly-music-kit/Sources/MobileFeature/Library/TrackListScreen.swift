@@ -56,6 +56,7 @@ struct TrackListScreen: View {
     @State private var rows: [TrackRow] = []
     @State private var sections: [LetterSection<TrackRow>] = []
     @State private var isReady = false
+    @State private var heroFrame = PlaylistHeroFrame()
 
     private struct Inputs: Equatable {
         var revision: Int
@@ -88,18 +89,59 @@ struct TrackListScreen: View {
         if case .library = source { true } else { false }
     }
 
+    private var isPlaylist: Bool {
+        switch source {
+        case .smartList, .smartPlaylist: true
+        case .library, .selection: false
+        }
+    }
+
     var body: some View {
+        if isPlaylist {
+            list
+                .scrollContentBackground(.hidden)
+                .playlistHeroBar(title: shownTitle, hasHero: !rows.isEmpty, frame: $heroFrame)
+        } else {
+            list
+                .navigationTitle(shownTitle)
+        }
+    }
+
+    private var hero: some View {
+        PlaylistHero(
+            title: shownTitle, details: details, coverIDs: PlaylistArtwork.coverIDs(of: rows),
+            trackIDs: rows.map(\.id), session: session, frame: heroFrame
+        )
+    }
+
+    private var details: String {
+        [
+            Formats.count(rows.count, one: String(localized: "song"), many: String(localized: "songs")),
+            Formats.totalDuration(seconds: rows.reduce(0) { $0 + $1.duration })
+        ].joined(separator: " · ")
+    }
+
+    private var list: some View {
         List {
             if !rows.isEmpty {
                 Section {
-                    TrackListPlayButtons(playback: playback, trackIDs: rows.map(\.id))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
+                    if isPlaylist {
+                        hero
+                            .listRowInsets(EdgeInsets())
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    } else {
+                        TrackListPlayButtons(playback: playback, trackIDs: rows.map(\.id))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
                 }
+                .listSectionSeparator(isPlaylist ? .hidden : .automatic)
             }
             if sections.isEmpty {
                 Section {
                     TrackRows(rows: rows, session: session)
+                        .listRowBackground(isPlaylist ? Color.clear : nil)
                 } footer: {
                     if !rows.isEmpty {
                         ListFooter(tracks: rows)
@@ -123,7 +165,6 @@ struct TrackListScreen: View {
         }
         .listStyle(.plain)
         .listSectionIndexVisibility(.visible)
-        .navigationTitle(shownTitle)
         .toolbar {
             if isLibrary {
                 ToolbarItem(placement: .topBarTrailing) {
