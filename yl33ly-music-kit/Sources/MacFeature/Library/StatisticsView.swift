@@ -100,11 +100,14 @@ struct StatisticsView: View {
         }
         pair {
             ListeningRanking(
-                title: String(localized: "Top Songs"), leaders: stats.tracks, covers: session.covers, clicks: Self.playClicks
+                title: String(localized: "Top Songs"), leaders: stats.tracks, covers: session.covers, clicks: Self.playClicks,
+                openArtist: openArtist
             ) { index in
                 session.playback.play(trackIDs: stats.tracks.map(\.id), startAt: index)
             }
-            ListeningRanking(title: String(localized: "Top Albums"), leaders: stats.albums, covers: session.covers) { index in
+            ListeningRanking(
+                title: String(localized: "Top Albums"), leaders: stats.albums, covers: session.covers, openArtist: openArtist
+            ) { index in
                 pages.open(.album(stats.albums[index].id))
             }
         }
@@ -114,6 +117,10 @@ struct StatisticsView: View {
             }
             ListeningClock(stats: stats)
         }
+    }
+
+    private func openArtist(_ artist: ArtistCredit) {
+        pages.open(.artist(artist.key))
     }
 
     private func pair(@ViewBuilder _ cards: () -> some View) -> some View {

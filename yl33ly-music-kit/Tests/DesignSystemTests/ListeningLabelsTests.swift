@@ -26,6 +26,13 @@ struct ListeningLabelsTests {
         #expect(compact.joined().count < Formats.durationParts(seconds: 26 * 3600 + 125).joined().count)
     }
 
+    @Test("Short durations leave out the minutes of a full hour")
+    func shortDuration() {
+        #expect(number(Formats.shortDuration(seconds: 0)) == "0")
+        #expect(number(Formats.shortDuration(seconds: 3 * 3600)) == "3")
+        #expect(Formats.shortDuration(seconds: 3 * 3600 + 60).split(separator: " ").map { number(String($0)) } == ["3", "1"])
+    }
+
     @Test("The trend compares with the period before")
     func trend() {
         #expect(ListeningLabels.trend(summary(seconds: 150, previous: 100))?.direction == .up)

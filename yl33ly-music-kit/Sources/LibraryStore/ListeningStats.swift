@@ -45,14 +45,19 @@ public struct ListeningStats: Sendable, Equatable {
         public var id: String
         public var name: String
         public var detail: String
+        public var artists: [ArtistCredit]
         public var coverArt: String?
         public var plays: Int
         public var seconds: Int
 
-        public init(id: String, name: String, detail: String = "", coverArt: String? = nil, plays: Int = 0, seconds: Int = 0) {
+        public init(
+            id: String, name: String, detail: String = "", artists: [ArtistCredit] = [], coverArt: String? = nil,
+            plays: Int = 0, seconds: Int = 0
+        ) {
             self.id = id
             self.name = name
             self.detail = detail
+            self.artists = artists
             self.coverArt = coverArt
             self.plays = plays
             self.seconds = seconds
@@ -101,6 +106,14 @@ public struct ListeningStats: Sendable, Equatable {
 
     public init() {}
 
+    public func hours(per cell: Int) -> [[Int]] {
+        hours.map { day in
+            stride(from: 0, to: day.count, by: max(cell, 1)).map { start in
+                day[start..<min(start + max(cell, 1), day.count)].reduce(0, +)
+            }
+        }
+    }
+
     public static func make(
         from records: [PlayRecord], tracks: [TrackRow], period: ListeningPeriod,
         now: Date = Date(), calendar: Calendar = .current, limit: Int = 5
@@ -147,7 +160,9 @@ public struct ListeningStats: Sendable, Equatable {
 
             guard let track else { continue }
             count(&songs, key: track.id, seconds: seconds) {
-                Leader(id: track.id, name: track.title, detail: track.artist, coverArt: track.coverArt)
+                Leader(
+                    id: track.id, name: track.title, detail: track.artist, artists: track.linkedArtists, coverArt: track.coverArt
+                )
             }
             if !track.isCompilation {
                 count(&artists, key: track.albumArtistKey, seconds: seconds) {
@@ -156,7 +171,11 @@ public struct ListeningStats: Sendable, Equatable {
             }
             if let albumID = track.albumID {
                 count(&albums, key: albumID, seconds: seconds) {
-                    Leader(id: albumID, name: track.album, detail: track.albumArtist, coverArt: track.coverArt)
+                    Leader(
+                        id: albumID, name: track.album, detail: track.albumArtist,
+                        artists: [ArtistCredit(key: track.albumArtistKey, name: track.albumArtist, sortName: track.albumArtistSort)],
+                        coverArt: track.coverArt
+                    )
                 }
             }
             if !track.genre.isEmpty {

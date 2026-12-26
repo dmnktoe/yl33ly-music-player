@@ -20,12 +20,12 @@ public struct ListeningCard<Content: View>: View {
         VStack(alignment: .leading, spacing: Spacing.l) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                 Text(verbatim: title)
-                    .font(.title3.weight(.semibold))
+                    .font(CardFont.heading)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Spacing.s)
                 if let detail {
                     Text(verbatim: detail)
-                        .font(.subheadline)
+                        .font(CardFont.detail)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
@@ -186,16 +186,12 @@ public struct ListeningHero: View {
     private var tracks: [ListeningStats.Leader] { stats.tracks.filter { !$0.name.isEmpty } }
 
     private func titleParts(_ title: String) -> [String] {
-        #if os(iOS)
         let words = title.split(whereSeparator: \.isWhitespace).map(String.init)
         return words.isEmpty ? [title] : words
-        #else
-        return [title]
-        #endif
     }
 
     private var headline: some View {
-        SentenceFlow(spacing: textSize * Self.wordGap, lineSpacing: -textSize * Self.lineOverlap) {
+        SentenceFlow(spacing: textSize * Self.wordGap, linePitch: textSize * Self.linePitch) {
             ForEach(Array(ListeningLabels.headline(namesLeaders: artist != nil && track != nil).enumerated()), id: \.offset) { _, piece in
                 switch piece.content {
                 case .word(let word):
@@ -210,6 +206,7 @@ public struct ListeningHero: View {
                     }
                 case .cover:
                     chip
+                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + textSize * Self.capMiddle }
                         .sentenceAttached(piece.isAttached)
                 case .artist:
                     if let artist {
@@ -226,7 +223,6 @@ public struct ListeningHero: View {
                             ) { playTrack(track) }
                             .font(EditorialFont.italic(size: textSize))
                             .sentenceAttached(index == 0 && piece.isAttached)
-                            .sentenceKeptTogether()
                         }
                     }
                 }
@@ -290,7 +286,8 @@ public struct ListeningHero: View {
     private static let firstPause = 0.07
     private static let lastPause = 0.55
     private static let wordGap: CGFloat = 0.24
-    private static let lineOverlap: CGFloat = 0.1
+    private static let linePitch: CGFloat = 1.16
+    private static let capMiddle: CGFloat = 0.36
     private static let tightening: CGFloat = 0.03
     private static let shrink: CGFloat = 0.5
     private static let chipScale: CGFloat = 0.94
@@ -373,8 +370,8 @@ public struct ListeningFigures: View {
 
     public var body: some View {
         LazyVGrid(
-            columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.m, alignment: .top), count: max(columns, 1)),
-            spacing: Spacing.m
+            columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.l, alignment: .top), count: max(columns, 1)),
+            spacing: Spacing.l
         ) {
             ForEach(figures) { figure in
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -384,9 +381,9 @@ public struct ListeningFigures: View {
                         .contentTransition(.numericText())
                         .minimumScaleFactor(Self.shrink)
                     Text(verbatim: figure.label)
-                        .font(.subheadline.weight(.semibold))
+                        .font(CardFont.title)
                     Text(verbatim: figure.detail ?? " ")
-                        .font(.caption)
+                        .font(CardFont.detail)
                         .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
@@ -455,6 +452,7 @@ public struct ListeningTimelineCard: View {
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: Self.dateLabels)) { _ in
                 AxisValueLabel(format: dates, centered: true)
+                    .font(CardFont.detail)
             }
         }
         .chartYAxis {
@@ -463,6 +461,7 @@ public struct ListeningTimelineCard: View {
                 AxisValueLabel {
                     if let amount = value.as(Double.self) {
                         Text(verbatim: Self.label(seconds: amount * divisor))
+                            .font(CardFont.detail)
                     }
                 }
             }
@@ -514,7 +513,7 @@ public struct ListeningArtists: View {
                         } label: {
                             ArtistChip(
                                 name: artist.name.isEmpty ? String(localized: "Unknown Artist", bundle: .module) : artist.name,
-                                detail: Formats.totalDuration(seconds: artist.seconds),
+                                detail: Formats.shortDuration(seconds: artist.seconds),
                                 coverID: artistCovers.coverArt(artistKey: artist.id),
                                 covers: covers,
                                 side: side
@@ -539,16 +538,18 @@ public struct ListeningRanking: View {
     let leaders: [ListeningStats.Leader]
     let covers: CoverArtCache
     let clicks: Int
+    let openArtist: ((ArtistCredit) -> Void)?
     let open: (Int) -> Void
 
     public init(
         title: String, leaders: [ListeningStats.Leader], covers: CoverArtCache, clicks: Int = 1,
-        open: @escaping (Int) -> Void
+        openArtist: ((ArtistCredit) -> Void)? = nil, open: @escaping (Int) -> Void
     ) {
         self.title = title
         self.leaders = leaders
         self.covers = covers
         self.clicks = clicks
+        self.openArtist = openArtist
         self.open = open
     }
 
@@ -560,14 +561,18 @@ public struct ListeningRanking: View {
                         Button {
                             open(index)
                         } label: {
-                            ListeningRankRow(rank: index + 1, leader: leaders[index], covers: covers)
+                            ListeningRankRow(
+                                rank: index + 1, leader: leaders[index], covers: covers, isLink: true, openArtist: openArtist
+                            )
                         }
                         .buttonStyle(.plain)
                     } else {
-                        ListeningRankRow(rank: index + 1, leader: leaders[index], covers: covers)
-                            .onTapGesture(count: clicks) { open(index) }
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityAction { open(index) }
+                        ListeningRankRow(
+                            rank: index + 1, leader: leaders[index], covers: covers, isLink: false, openArtist: openArtist
+                        )
+                        .onTapGesture(count: clicks) { open(index) }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { open(index) }
                     }
                 }
             }
@@ -580,13 +585,20 @@ struct ListeningRankRow: View {
     let rank: Int
     let leader: ListeningStats.Leader
     let covers: CoverArtCache
+    let isLink: Bool
+    let openArtist: ((ArtistCredit) -> Void)?
 
     @State private var isHovered = false
+    @State private var isNameHovered = false
+
+    private var linkedArtists: [ArtistCredit] {
+        leader.artists.allSatisfy { !$0.name.isEmpty } ? leader.artists : []
+    }
 
     var body: some View {
         HStack(spacing: Spacing.m) {
             Text(verbatim: rank.formatted())
-                .font(.title3.weight(.bold))
+                .font(CardFont.title)
                 .monospacedDigit()
                 .foregroundStyle(Self.tint(rank))
                 .frame(width: Self.rankWidth)
@@ -595,15 +607,26 @@ struct ListeningRankRow: View {
                 .clipShape(.rect(cornerRadius: Radius.thumbnail))
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: leader.name)
-                    .font(.body.weight(.medium))
-                Text(verbatim: leader.detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .underline(isLink && isNameHovered)
+                    .font(CardFont.title)
+                    .onHover { isNameHovered = $0 }
+                    #if os(macOS)
+                    .pointerStyle(isLink ? .link : nil)
+                    #endif
+                Group {
+                    if let openArtist, !linkedArtists.isEmpty {
+                        ArtistLinks(linkedArtists, open: openArtist)
+                    } else {
+                        Text(verbatim: leader.detail)
+                    }
+                }
+                .font(CardFont.detail)
+                .foregroundStyle(.secondary)
             }
             .lineLimit(1)
             Spacer(minLength: Spacing.s)
             Text(verbatim: Formats.playCount(leader.plays))
-                .font(.caption)
+                .font(CardFont.detail)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -635,6 +658,8 @@ public struct ListeningGenres: View {
     let genres: [ListeningStats.Leader]
     let open: (String) -> Void
 
+    @State private var hovered: String?
+
     public init(genres: [ListeningStats.Leader], open: @escaping (String) -> Void) {
         self.genres = genres
         self.open = open
@@ -643,18 +668,19 @@ public struct ListeningGenres: View {
     public var body: some View {
         let longest = max(genres.map(\.seconds).max() ?? 0, 1)
         ListeningCard(title: String(localized: "Genres", bundle: .module)) {
-            VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.l) {
                 ForEach(genres) { genre in
                     Button {
                         open(genre.id)
                     } label: {
-                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                        VStack(alignment: .leading, spacing: Spacing.s) {
                             HStack(spacing: Spacing.s) {
                                 Text(verbatim: genre.name)
-                                    .font(.body.weight(.medium))
+                                    .underline(hovered == genre.id)
+                                    .font(CardFont.title)
                                 Spacer(minLength: Spacing.s)
-                                Text(verbatim: Formats.totalDuration(seconds: genre.seconds))
-                                    .font(.caption)
+                                Text(verbatim: Formats.shortDuration(seconds: genre.seconds))
+                                    .font(CardFont.detail)
                                     .monospacedDigit()
                                     .foregroundStyle(.secondary)
                                     .layoutPriority(1)
@@ -664,7 +690,7 @@ public struct ListeningGenres: View {
                                 Capsule()
                                     .fill(.quinary)
                                 Capsule()
-                                    .fill(Palette.accent.gradient)
+                                    .fill(Palette.accent)
                                     .frame(width: proxy.size.width * CGFloat(genre.seconds) / CGFloat(longest))
                             }
                             .frame(height: Self.thickness)
@@ -672,62 +698,99 @@ public struct ListeningGenres: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .onHover { isInside in
+                        if isInside {
+                            hovered = genre.id
+                        } else if hovered == genre.id {
+                            hovered = nil
+                        }
+                    }
+                    #if os(macOS)
+                    .pointerStyle(.link)
+                    #endif
                 }
             }
         }
     }
 
-    private static let thickness: CGFloat = 6
+    private static let thickness: CGFloat = 4
 }
 
 // MARK: - Clock
 
 public struct ListeningClock: View {
     let stats: ListeningStats
+    let hoursPerCell: Int
 
-    public init(stats: ListeningStats) {
+    public init(stats: ListeningStats, hoursPerCell: Int = 1) {
         self.stats = stats
+        self.hoursPerCell = hoursPerCell
     }
 
     public var body: some View {
         let calendar = Calendar.current
-        let peak = stats.busiestHour
+        let days = stats.hours(per: hoursPerCell)
+        let peak = days.reduce(0) { max($0, $1.max() ?? 0) }
         ListeningCard(title: String(localized: "When You Listen", bundle: .module)) {
-            Grid(horizontalSpacing: Spacing.xxs, verticalSpacing: Spacing.xxs) {
-                ForEach(stats.hours.indices, id: \.self) { day in
-                    GridRow {
-                        Text(verbatim: ListeningLabels.weekday(day, symbols: calendar.shortWeekdaySymbols, calendar: calendar))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize()
-                            .gridColumnAlignment(.leading)
-                        ForEach(stats.hours[day].indices, id: \.self) { hour in
+            VStack(spacing: gap) {
+                ForEach(days.indices, id: \.self) { day in
+                    row {
+                        weekday(day, calendar: calendar)
+                    } cells: {
+                        ForEach(days[day].indices, id: \.self) { cell in
                             RoundedRectangle(cornerRadius: Self.cellRadius)
-                                .fill(Self.fill(stats.hours[day][hour], peak: peak))
-                                .frame(minHeight: Self.cell, idealHeight: Self.cell, maxHeight: .infinity)
+                                .fill(Self.fill(days[day][cell], peak: peak))
+                                .frame(maxWidth: .infinity)
                         }
                     }
+                    .frame(minHeight: Self.cell, idealHeight: Self.cell, maxHeight: .infinity)
                 }
-                GridRow {
-                    Color.clear
-                        .gridCellUnsizedAxes([.horizontal, .vertical])
+                row {
+                    Color.clear.frame(height: 0)
+                } cells: {
                     ForEach(Self.labelledHours, id: \.self) { hour in
                         Text(verbatim: ListeningLabels.time(hour, calendar: calendar))
-                            .font(.caption2)
+                            .font(CardFont.detail)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .gridCellColumns(Self.labelStep)
                     }
                 }
+                .padding(.top, Spacing.xxs)
             }
             .accessibilityHidden(true)
             if let busiest = ListeningLabels.busiest(stats, calendar: calendar) {
                 Text(verbatim: busiest)
-                    .font(.subheadline)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    private var gap: CGFloat { hoursPerCell > 1 ? Spacing.xs : Spacing.xxs }
+
+    private func row(@ViewBuilder label: () -> some View, @ViewBuilder cells: () -> some View) -> some View {
+        HStack(spacing: Spacing.s) {
+            ZStack(alignment: .leading) {
+                ForEach(stats.hours.indices, id: \.self) { day in
+                    weekday(day, calendar: .current)
+                        .frame(height: 0)
+                        .hidden()
+                }
+                label()
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            HStack(spacing: gap) {
+                cells()
+            }
+        }
+    }
+
+    private func weekday(_ day: Int, calendar: Calendar) -> some View {
+        Text(verbatim: ListeningLabels.weekday(day, symbols: calendar.shortStandaloneWeekdaySymbols, calendar: calendar))
+            .font(CardFont.detail)
+            .foregroundStyle(.secondary)
+            .fixedSize()
     }
 
     private static func fill(_ plays: Int, peak: Int) -> AnyShapeStyle {
@@ -736,9 +799,12 @@ public struct ListeningClock: View {
         return AnyShapeStyle(Palette.accent.opacity(faintest + (1 - faintest) * share))
     }
 
-    private static let labelStep = 6
-    private static let labelledHours = Array(stride(from: 0, to: ListeningStats.hoursPerDay, by: labelStep))
+    private static let labelledHours = Array(stride(from: 0, to: ListeningStats.hoursPerDay, by: 6))
+    #if os(macOS)
     private static let cell: CGFloat = 14
+    #else
+    private static let cell: CGFloat = 20
+    #endif
     private static let cellRadius: CGFloat = 3
     private static let faintest = 0.25
 }

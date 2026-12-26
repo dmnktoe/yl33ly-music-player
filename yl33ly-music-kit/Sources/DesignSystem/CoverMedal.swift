@@ -70,6 +70,8 @@ public struct ArtistChip: View {
     let covers: CoverArtCache
     let side: CGFloat
 
+    @State private var isHovered = false
+
     public init(name: String, detail: String, coverID: String?, covers: CoverArtCache, side: CGFloat) {
         self.name = name
         self.detail = detail
@@ -85,10 +87,11 @@ public struct ArtistChip: View {
                 .elevation(.tile)
             VStack(spacing: 1) {
                 Text(verbatim: name)
-                    .font(.caption.weight(.medium))
+                    .underline(isHovered)
+                    .font(CardFont.title)
                     .foregroundStyle(.primary)
                 Text(verbatim: detail)
-                    .font(.caption2)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
@@ -96,6 +99,10 @@ public struct ArtistChip: View {
         }
         .frame(width: side + Spacing.m)
         .contentShape(.rect)
+        .onHover { isHovered = $0 }
+        #if os(macOS)
+        .pointerStyle(.link)
+        #endif
         .accessibilityElement(children: .combine)
     }
 }

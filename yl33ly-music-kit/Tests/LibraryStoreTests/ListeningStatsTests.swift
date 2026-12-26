@@ -66,6 +66,16 @@ struct ListeningStatsTests {
         #expect(!stats.isEmpty)
     }
 
+    @Test("Hours add up when a cell covers more than one")
+    func groupedHours() {
+        let stats = summary(.week)
+
+        #expect(stats.hours(per: 1) == stats.hours)
+        #expect(stats.hours(per: 2).allSatisfy { $0.count == 12 })
+        #expect(stats.hours(per: 2).map { $0.reduce(0, +) } == stats.hours.map { $0.reduce(0, +) })
+        #expect(stats.hours(per: 2)[0][10] == stats.hours[0][20] + stats.hours[0][21])
+    }
+
     @Test("Songs and albums rank by plays, artists and genres by listening time")
     func leaders() {
         let stats = summary(.week)
@@ -73,6 +83,8 @@ struct ListeningStatsTests {
         #expect(stats.tracks.map(\.id) == ["t1", "t3", "t2"])
         #expect(stats.tracks.first?.plays == 2)
         #expect(stats.tracks.first?.detail == "Alpha")
+        #expect(stats.tracks.map { $0.artists.map(\.key) } == [tracks[0], tracks[2], tracks[1]].map { [$0.albumArtistKey] })
+        #expect(stats.albums.allSatisfy { $0.artists.map(\.name) == [$0.detail] })
         #expect(stats.albums.map(\.id) == ["al1", "al2"])
         #expect(stats.albums.first?.plays == 3)
         #expect(stats.artists.map(\.id) == ["a2", "a1"])
