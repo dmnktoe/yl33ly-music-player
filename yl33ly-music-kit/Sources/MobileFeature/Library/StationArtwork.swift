@@ -56,12 +56,18 @@ struct RadioActivity: View {
                 SpinningArc(lineWidth: Self.lineWidth)
                     .aspectRatio(1, contentMode: .fit)
                     .transition(.opacity)
+            } else if radio.hasFailed {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .transition(.opacity)
             } else {
                 LiveLevelIndicator(isAnimating: radio.status == .playing, levels: radio.spectrum.levels)
                     .transition(.opacity)
             }
         }
         .animation(Motion.quick, value: radio.status == .loading)
+        .animation(Motion.quick, value: radio.hasFailed)
     }
 
     private static let lineWidth: CGFloat = 2

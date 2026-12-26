@@ -156,7 +156,8 @@ private struct RadioStationTile: View {
 
 extension RadioPlayer {
     var statusText: String {
-        switch status {
+        if hasFailed { return String(localized: "Not Available") }
+        return switch status {
         case .loading: String(localized: "Connecting…")
         case .playing: String(localized: "Live")
         case .paused: String(localized: "Paused")
