@@ -1015,7 +1015,7 @@ h1 {
 }
 
 .bento {
-  --bento-blue: linear-gradient(160deg, var(--surface-sky-top), var(--surface-sky-bottom));
+  --bento-blush: linear-gradient(160deg, var(--surface-blush-top), var(--surface-blush-bottom));
   --bento-graphite: linear-gradient(var(--surface-graphite-top), var(--surface-graphite-bottom));
   background: var(--canvas-parchment);
 }
@@ -1041,8 +1041,8 @@ h1 {
   background: var(--canvas);
 }
 
-.bento__tile--blue {
-  background: var(--bento-blue);
+.bento__tile--blush {
+  background: var(--bento-blush);
 }
 
 .bento__tile--dark {
@@ -1066,8 +1066,8 @@ h1 {
   text-wrap: pretty;
 }
 
-.bento__tile--blue .bento__caption p {
-  color: var(--ink-on-sky);
+.bento__tile--blush .bento__caption p {
+  color: var(--ink-on-blush);
 }
 
 .bento__tile--dark .bento__caption p {
