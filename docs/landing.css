@@ -1372,24 +1372,8 @@ h1 {
   margin-top: calc(-1 * var(--spacing-xl));
 }
 
-.bento__watch {
-  position: relative;
-  flex: none;
+.bento__tile--watch .bento__art img {
   width: 15.5rem;
-}
-
-.bento__watch-screen {
-  position: absolute;
-  top: 20.88%;
-  left: 8.46%;
-  width: 78.26%;
-  border-radius: 20% / 16.8%;
-  box-shadow: 0 0 0 2px #000;
-}
-
-.bento__watch-frame {
-  position: relative;
-  width: 100%;
 }
 
 .bento__tile--equalizer .bento__art {
