@@ -26,18 +26,10 @@ struct PlaylistHero: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.mobileStillArtwork, store: AppProfile.defaults) private var holdsStill = false
 
-    private var playback: Playback { session.playback }
-
     var body: some View {
-        let isCurrent = playback.isPlaying(fromAnyOrderOf: trackIDs)
         VStack(alignment: .leading, spacing: Spacing.l) {
             headline
-            PlayShuffleButtons(
-                emphasis: .tinted(accentColor),
-                isPlaying: isCurrent && playback.isPlaying,
-                play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(trackIDs) } },
-                shuffle: { playback.playShuffled(trackIDs) }
-            )
+            TrackListPlayButtons(playback: session.playback, trackIDs: trackIDs, emphasis: .tinted(accentColor))
             .frame(maxWidth: Self.buttonsMaxWidth)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

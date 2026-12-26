@@ -65,6 +65,7 @@ struct AlbumGridScreen: View {
     @AppStorage(SettingsKey.usesListenBrainz, store: AppProfile.defaults) private var usesListenBrainz = false
     @State private var showsBiography = false
     @State private var isReady = false
+    @State private var query = ""
     @State private var mosaic: [String]?
     @State private var genreTracks = GenreTracks()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -85,6 +86,7 @@ struct AlbumGridScreen: View {
     private struct Inputs: Equatable {
         var revision: Int
         var order: String
+        var query: String
     }
 
     private var order: Order { Order(rawValue: storedOrder) ?? .artist }
@@ -112,6 +114,7 @@ struct AlbumGridScreen: View {
                     }
                 }
         }
+        .librarySearch($query, prompt: searchPrompt)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(scope.artistKey == nil && scope.genre == nil ? .automatic : .inline)
         .toolbar {
@@ -124,13 +127,18 @@ struct AlbumGridScreen: View {
                 if let key = scope.artistKey {
                     artistMenu(key: key)
                 } else {
+                    if searchPrompt != nil {
+                        ShuffleToolbarButton(playback: playback, trackIDs: scopeTrackIDs)
+                            .disabled(albums.isEmpty)
+                    }
                     LayoutButton(layout: $layout)
-                    Menu("Sort", systemImage: "line.3.horizontal.decrease") { orderPicker }
+                    SortMenu(selection: $storedOrder, options: Order.self)
                 }
             }
         }
-        .task(id: Inputs(revision: session.content.revision, order: storedOrder)) {
-            let arranged = await Self.arrange(session.content.albums, scope: scope, order: order)
+        .task(id: Inputs(revision: session.content.revision, order: storedOrder, query: query)) {
+            let arranged = await Self.arrange(session.content.albums, scope: scope, order: order, query: query)
+            guard !Task.isCancelled else { return }
             albums = arranged.albums
             sections = arranged.sections
             if let key = scope.artistKey {
@@ -145,14 +153,22 @@ struct AlbumGridScreen: View {
         .overlay {
             if isReady, albums.isEmpty, guests.isEmpty {
                 if scope == .compilations {
-                    ContentUnavailableView(
-                        "No Compilations", systemImage: "person.2.crop.square.stack",
-                        description: Text("Albums marked as compilations appear here.")
+                    LibraryEmptyState(
+                        query: query, title: "No Compilations", systemImage: "person.2.crop.square.stack",
+                        description: "Albums marked as compilations appear here."
                     )
                 } else {
-                    ContentUnavailableView("No Albums", systemImage: "square.stack")
+                    LibraryEmptyState(query: query, title: "No Albums", systemImage: "square.stack")
                 }
             }
+        }
+    }
+
+    private var searchPrompt: LocalizedStringKey? {
+        switch scope {
+        case .all: "Search Albums"
+        case .compilations: "Search Compilations"
+        case .artist, .genre: nil
         }
     }
 
@@ -174,9 +190,9 @@ struct AlbumGridScreen: View {
             } else if let key = scope.artistKey {
                 artistHeader(key: key)
             }
-            if scope != .all, scope.genre == nil, !albums.isEmpty || !guests.isEmpty {
+            if scope.artistKey != nil, !albums.isEmpty || !guests.isEmpty {
                 PlayShuffleButtons(
-                    emphasis: scope.artistKey == nil ? .accent : .neutral,
+                    emphasis: .neutral,
                     play: { playback.playInOrder(scopeTrackIDs()) },
                     shuffle: { playback.playShuffled(scopeTrackIDs()) }
                 )
@@ -261,34 +277,22 @@ struct AlbumGridScreen: View {
             }
             Section {
                 LayoutButton(layout: $layout)
-                orderPicker
+                SortPicker(selection: $storedOrder, options: Order.self)
                     .pickerStyle(.menu)
             }
         }
         .tint(heroCoverID == nil ? nil : Color.primary)
     }
 
-    private var orderPicker: some View {
-        Picker("Sort By", systemImage: "line.3.horizontal.decrease", selection: $storedOrder) {
-            ForEach(Order.allCases) { order in
-                Text(order.title).tag(order.rawValue)
-            }
-        }
-    }
-
     private var genreHero: some View {
         let tint = GenreStyle(genre: title).tint
-        let isCurrent = playback.isPlaying(fromAnyOrderOf: genreTracks.ids)
         return VStack(alignment: .leading, spacing: Spacing.l) {
             GenreHero(
                 genre: title, details: isReady ? genreDetails : " ",
                 isStill: reduceMotion || holdsStill || isPastHero, showsStage: showsHeaderCovers
             )
-            PlayShuffleButtons(
-                emphasis: .tinted(showsHeaderCovers ? tint : .primary),
-                isPlaying: isCurrent && playback.isPlaying,
-                play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(genreTracks.ids) } },
-                shuffle: { playback.playShuffled(genreTracks.ids) }
+            TrackListPlayButtons(
+                playback: playback, trackIDs: genreTracks.ids, emphasis: .tinted(showsHeaderCovers ? tint : .primary)
             )
             .disabled(genreTracks.ids.isEmpty)
             .frame(maxWidth: Self.buttonsMaxWidth)
@@ -519,9 +523,9 @@ struct AlbumGridScreen: View {
 
     @concurrent
     private nonisolated static func arrange(
-        _ albums: [AlbumRow], scope: Scope, order: Order
+        _ albums: [AlbumRow], scope: Scope, order: Order, query: String
     ) async -> (albums: [AlbumRow], sections: [LetterSection<AlbumRow>]) {
-        let ordered = ordered(albums, scope: scope, order: order)
+        let ordered = ordered(TrackFilter(search: query).apply(to: albums), scope: scope, order: order)
         guard scope == .all, let first = ordered.first, order.letterKey(first) != nil else { return (ordered, []) }
         let sections = LetterIndex.sections(ordered) { order.letterKey($0) ?? "" }
         return (sections.flatMap(\.items), sections)

@@ -1833,27 +1833,8 @@
         }
       }
     },
-    "Albums, playlists and artists open in the chosen view. The button on each page still switches it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alben, Playlists und Künstler öffnen in der gewählten Ansicht. Die Taste auf der jeweiligen Seite wechselt sie weiterhin."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los álbumes, las playlists y los artistas se abren en la visualización elegida. El botón de cada página permite cambiarla igualmente."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les albums, playlists et artistes s’ouvrent dans la présentation choisie. Le bouton de chaque page permet toujours d’en changer."
-          }
-        }
-      }
+    "Albums, playlists, artists and genres open in the chosen view. The button on each page still switches it." : {
+
     },
     "All" : {
       "localizations" : {
@@ -4898,6 +4879,9 @@
     "Romantic" : {
 
     },
+    "Search Albums" : {
+
+    },
     "Search Artists" : {
       "localizations" : {
         "de" : {
@@ -4919,6 +4903,12 @@
           }
         }
       }
+    },
+    "Search Compilations" : {
+
+    },
+    "Search Genres" : {
+
     },
     "Search Library" : {
       "localizations" : {
@@ -4963,6 +4953,9 @@
           }
         }
       }
+    },
+    "Search Songs" : {
+
     },
     "Second Line" : {
       "localizations" : {

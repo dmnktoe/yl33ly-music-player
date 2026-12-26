@@ -107,7 +107,7 @@ private struct RadioStationTile: View {
                 Button("Play", systemImage: "play.fill") { radio.play(station) }
             }
             if let homePage = station.homePageURL {
-                Button("Open Homepage", systemImage: "safari") { openURL(homePage) }
+                Button("Open Homepage", systemImage: "globe") { openURL(homePage) }
             }
         }
         .accessibilityElement(children: .ignore)

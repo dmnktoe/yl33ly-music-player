@@ -156,11 +156,11 @@ struct LibraryCommands: Commands {
     @FocusedValue(\.libraryHistory) private var history
 
     private static let views: [(title: String, item: SidebarItem, symbol: String, key: KeyEquivalent)] = [
-        (String(localized: "Home"), .home, "house", "1"),
-        (String(localized: "Songs"), .music, "music.note", "2"),
-        (String(localized: "Artists"), .artists, "music.mic", "3"),
-        (String(localized: "Albums"), .albums, "square.stack", "4"),
-        (String(localized: "Genres"), .genres, "music.quarternote.3", "5"),
+        (String(localized: "Home"), .home, LibrarySection.homeSymbol, "1"),
+        (LibrarySection.songs.title, .music, LibrarySection.songs.systemImage, "2"),
+        (LibrarySection.artists.title, .artists, LibrarySection.artists.systemImage, "3"),
+        (LibrarySection.albums.title, .albums, LibrarySection.albums.systemImage, "4"),
+        (LibrarySection.genres.title, .genres, LibrarySection.genres.systemImage, "5"),
     ]
 
     var body: some Commands {

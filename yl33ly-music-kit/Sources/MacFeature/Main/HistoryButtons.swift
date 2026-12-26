@@ -91,24 +91,31 @@ struct PlaybackNavigation: View {
             let name = Discography.artist(key: key, albums: content.albums, tracks: content.tracks)?.name
             return HistoryEntry(title: name ?? String(localized: "Artist"), systemImage: "music.mic")
         case .genre(let name):
-            return HistoryEntry(title: name, systemImage: "music.quarternote.3")
+            return HistoryEntry(title: name, systemImage: LibrarySection.genres.systemImage)
         }
+    }
+}
+
+extension HistoryEntry {
+    init(_ section: LibrarySection) {
+        self.init(title: section.title, systemImage: section.systemImage)
     }
 }
 
 extension SidebarItem {
     func historyEntry(in session: AppModel.Session) -> HistoryEntry {
         switch self {
-        case .home: HistoryEntry(title: String(localized: "Home"), systemImage: "house")
-        case .music: HistoryEntry(title: String(localized: "Songs"), systemImage: "music.note")
-        case .artists: HistoryEntry(title: String(localized: "Artists"), systemImage: "music.mic")
-        case .albums: HistoryEntry(title: String(localized: "Albums"), systemImage: "square.stack")
-        case .compilations: HistoryEntry(title: String(localized: "Compilations"), systemImage: "person.2.crop.square.stack")
-        case .genres: HistoryEntry(title: String(localized: "Genres"), systemImage: "music.quarternote.3")
-        case .playlists: HistoryEntry(title: String(localized: "Playlists"), systemImage: "music.note.list")
+        case .home: HistoryEntry(title: String(localized: "Home"), systemImage: LibrarySection.homeSymbol)
+        case .music: HistoryEntry(.songs)
+        case .artists: HistoryEntry(.artists)
+        case .albums: HistoryEntry(.albums)
+        case .compilations: HistoryEntry(.compilations)
+        case .genres: HistoryEntry(.genres)
+        case .playlists: HistoryEntry(.playlists)
         case .server: HistoryEntry(title: String(localized: "Server"), systemImage: "server.rack")
-        case .radio: HistoryEntry(title: String(localized: "Radio"), systemImage: "dot.radiowaves.left.and.right")
-        case .statistics: HistoryEntry(title: String(localized: "Statistics"), systemImage: StatisticsView.systemImage)
+        case .radio: HistoryEntry(.radio)
+        case .statistics: HistoryEntry(.statistics)
+        case .downloaded: HistoryEntry(.downloaded)
         case .smart(let list): HistoryEntry(title: list.title, systemImage: list.systemImage)
         case .playlist(let id):
             HistoryEntry(

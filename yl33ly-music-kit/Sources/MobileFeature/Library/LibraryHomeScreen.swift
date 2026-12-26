@@ -860,60 +860,45 @@ struct LibraryBrowseScreen: View {
 
     private var libraryList: some View {
         VStack(spacing: 0) {
-            NavigationLink(value: MobileRoute.artists) {
-                ListRow(title: "Artists", systemImage: "music.mic", count: content.browser.artists(genre: nil).count)
-            }
-            NavigationLink(value: MobileRoute.albums) {
-                ListRow(title: "Albums", systemImage: "square.stack", count: content.albums.count)
-            }
-            NavigationLink(value: MobileRoute.compilations) {
-                ListRow(
-                    title: "Compilations", systemImage: "person.2.crop.square.stack",
-                    count: content.albums.count(where: \.isCompilation)
-                )
-            }
-            NavigationLink(value: MobileRoute.tracks) {
-                ListRow(title: "Songs", systemImage: "music.note", count: content.tracks.count)
-            }
-            NavigationLink(value: MobileRoute.genres) {
-                ListRow(title: "Genres", systemImage: "guitars", count: content.browser.genres.count)
-            }
-            NavigationLink(value: MobileRoute.playlists) {
-                ListRow(title: "Playlists", systemImage: "music.note.list", count: session.playlists.regular.count)
-            }
-            NavigationLink(value: MobileRoute.radio) {
-                ListRow(title: "Radio", systemImage: "dot.radiowaves.left.and.right", count: session.radio.stations.count)
-            }
-            NavigationLink(value: MobileRoute.statistics) {
-                ListRow(title: "Statistics", systemImage: StatisticsScreen.systemImage)
-            }
-            NavigationLink {
-                DownloadsScreen(session: session)
-            } label: {
-                ListRow(title: "Downloaded", systemImage: "arrow.down.circle", count: session.downloads.downloadedIDs.count, isLast: true)
+            ForEach(LibrarySection.allCases) { section in
+                NavigationLink(value: section.route) {
+                    ListRow(section: section, count: count(of: section))
+                }
             }
         }
         .buttonStyle(RowStyle())
         .padding(.bottom, Spacing.xl)
     }
 
+    private func count(of section: LibrarySection) -> Int {
+        switch section {
+        case .songs: content.tracks.count
+        case .artists: content.browser.artists(genre: nil).count
+        case .albums: content.albums.count
+        case .compilations: content.albums.count(where: \.isCompilation)
+        case .genres: content.browser.genres.count
+        case .playlists: session.playlists.regular.count
+        case .radio: session.radio.stations.count
+        case .statistics: 0
+        case .downloaded: session.downloads.downloadedIDs.count
+        }
+    }
+
 }
 
 private struct ListRow: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-    var count = 0
-    var isLast = false
+    let section: LibrarySection
+    let count: Int
 
     var body: some View {
         HStack(spacing: Spacing.l) {
-            Image(systemName: systemImage)
+            Image(systemName: section.systemImage)
                 .symbolRenderingMode(.hierarchical)
                 .font(.title3)
                 .foregroundStyle(.tint)
                 .frame(width: Self.symbolWidth)
             HStack(spacing: Spacing.s) {
-                Text(title)
+                Text(section.title)
                     .font(.title3)
                     .foregroundStyle(.primary)
                 Spacer(minLength: Spacing.s)
@@ -931,7 +916,7 @@ private struct ListRow: View {
             .padding(.trailing, LibraryHomeMetric.margin)
             .frame(minHeight: Self.height)
             .overlay(alignment: .bottom) {
-                if !isLast { Divider() }
+                if section != LibrarySection.allCases.last { Divider() }
             }
         }
         .padding(.leading, LibraryHomeMetric.margin)

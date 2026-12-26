@@ -59,13 +59,7 @@ struct FavoritesScreen: View {
         .toolbar {
             if !rows.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu("Sort", systemImage: "line.3.horizontal.decrease") {
-                        Picker("Sort By", selection: $storedOrder) {
-                            ForEach(Order.allCases) { order in
-                                Text(order.title).tag(order.rawValue)
-                            }
-                        }
-                    }
+                    SortMenu(selection: $storedOrder, options: Order.self)
                 }
             }
         }

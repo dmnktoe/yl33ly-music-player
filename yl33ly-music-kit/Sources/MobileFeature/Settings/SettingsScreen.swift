@@ -509,7 +509,7 @@ private enum SettingsPage: CaseIterable, Identifiable {
         case .appIcon: "app.fill"
         case .lists: "square.grid.2x2.fill"
         case .nowPlaying: "music.note"
-        case .home: "music.note.house.fill"
+        case .home: LibrarySection.homeSymbol
         case .tabs: "dock.rectangle"
         case .library: "square.stack.fill"
         case .playback: "play.fill"

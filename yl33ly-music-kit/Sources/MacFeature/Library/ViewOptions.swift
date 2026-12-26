@@ -124,7 +124,7 @@ enum TrackColumnGroup: CaseIterable, Identifiable {
         case .artist: "music.mic"
         case .album: "square.stack"
         case .albumArtist: "person.crop.square"
-        case .genre: "guitars"
+        case .genre: LibrarySection.genres.systemImage
         case .year: "calendar"
         case .trackNumber: "number"
         case .duration: "clock"

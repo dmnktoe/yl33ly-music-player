@@ -141,7 +141,7 @@ struct MainTabView: View {
 
     private var tabs: some View {
         TabView(selection: tabSelection) {
-            Tab("Home", systemImage: "music.note.house.fill", value: Tabs.home) {
+            Tab("Home", systemImage: LibrarySection.homeSymbol, value: Tabs.home) {
                 stack { LibraryHomeScreen(session: session, smartLists: smartLists) }
             }
             Tab("Library", systemImage: "square.stack.fill", value: Tabs.library) {
@@ -206,6 +206,7 @@ struct MainTabView: View {
         case .genres: GenreListScreen(session: session)
         case .radio: RadioScreen(session: session)
         case .statistics: StatisticsScreen(session: session)
+        case .downloaded: DownloadsScreen(session: session)
         case .settings: SettingsScreen(session: session)
         }
     }

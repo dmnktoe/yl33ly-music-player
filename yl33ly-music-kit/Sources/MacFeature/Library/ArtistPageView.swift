@@ -576,7 +576,7 @@ struct ArtistPageView: View {
                     Button {
                         pages.open(.genre(genre))
                     } label: {
-                        FactChip(systemImage: "guitars", text: genre)
+                        FactChip(systemImage: LibrarySection.genres.systemImage, text: genre)
                     }
                     .buttonStyle(.plain)
                     .pointerStyle(.link)

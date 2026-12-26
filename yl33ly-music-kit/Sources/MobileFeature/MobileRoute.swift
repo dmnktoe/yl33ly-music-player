@@ -18,6 +18,7 @@ enum MobileRoute: Hashable {
     case playlist(String)
     case radio
     case statistics
+    case downloads
     case smartPlaylist(String)
     case randomSongs([String])
     case homeSections
@@ -28,6 +29,22 @@ enum MobileRoute: Hashable {
             return key == otherKey
         }
         return self == other
+    }
+}
+
+extension LibrarySection {
+    var route: MobileRoute {
+        switch self {
+        case .songs: .tracks
+        case .artists: .artists
+        case .albums: .albums
+        case .compilations: .compilations
+        case .genres: .genres
+        case .playlists: .playlists
+        case .radio: .radio
+        case .statistics: .statistics
+        case .downloaded: .downloads
+        }
     }
 }
 
@@ -67,6 +84,8 @@ extension View {
                 RadioScreen(session: session)
             case .statistics:
                 StatisticsScreen(session: session)
+            case .downloads:
+                DownloadsScreen(session: session)
             case .randomSongs(let ids):
                 TrackListScreen(session: session, title: String(localized: "Random Songs"), source: .selection(ids))
             case .homeSections:

@@ -142,7 +142,7 @@ private struct TabBarPreview: View {
     var body: some View {
         HStack(spacing: Spacing.s) {
             HStack(spacing: 0) {
-                item(Text("Home"), systemImage: "music.note.house.fill")
+                item(Text("Home"), systemImage: LibrarySection.homeSymbol)
                 item(Text("Library"), systemImage: "square.stack.fill")
                 ForEach(pages) { page in
                     item(Text(verbatim: page.title), systemImage: page.systemImage)

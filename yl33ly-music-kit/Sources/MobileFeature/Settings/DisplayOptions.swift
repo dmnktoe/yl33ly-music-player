@@ -86,37 +86,13 @@ enum GridColumns {
 }
 
 nonisolated enum LibraryPage: String, CaseIterable, Identifiable, Sendable {
-    case playlists, albums, compilations, artists, songs, genres, radio, statistics, settings
+    case songs, artists, albums, compilations, genres, playlists, radio, statistics, downloaded, settings
 
     var id: Self { self }
+    var title: String { section?.title ?? String(localized: "More") }
+    var systemImage: String { section?.systemImage ?? "ellipsis.circle" }
 
-    var title: String {
-        switch self {
-        case .playlists: String(localized: "Playlists")
-        case .albums: String(localized: "Albums")
-        case .compilations: String(localized: "Compilations")
-        case .artists: String(localized: "Artists")
-        case .songs: String(localized: "Songs")
-        case .genres: String(localized: "Genres")
-        case .radio: String(localized: "Radio")
-        case .statistics: String(localized: "Statistics")
-        case .settings: String(localized: "More")
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .playlists: "music.note.list"
-        case .albums: "square.stack"
-        case .compilations: "person.2.crop.square.stack"
-        case .artists: "music.mic"
-        case .songs: "music.note"
-        case .genres: "guitars"
-        case .radio: "dot.radiowaves.left.and.right"
-        case .statistics: "chart.bar.xaxis"
-        case .settings: "ellipsis.circle"
-        }
-    }
+    private var section: LibrarySection? { LibrarySection(rawValue: rawValue) }
 }
 
 nonisolated struct TabChoice: RawRepresentable, Equatable, Sendable {

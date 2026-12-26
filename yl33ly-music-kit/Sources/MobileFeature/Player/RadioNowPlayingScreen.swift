@@ -92,7 +92,7 @@ struct RadioNowPlayingScreen: View {
 
             if let homePage = radio.station?.homePageURL {
                 Menu("More", systemImage: "ellipsis.circle") {
-                    Button("Open Homepage", systemImage: "safari") { openURL(homePage) }
+                    Button("Open Homepage", systemImage: "globe") { openURL(homePage) }
                 }
                 .labelStyle(.iconOnly)
                 .font(.title3)

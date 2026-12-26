@@ -49,14 +49,7 @@ struct SearchScreen: View {
                     Text("Browse Genres")
                         .font(.title2.bold())
                 }
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.m), GridItem(.flexible(), spacing: Spacing.m)], spacing: Spacing.m) {
-                    ForEach(genres) { genre in
-                        NavigationLink(value: MobileRoute.genre(genre.name)) {
-                            GenreTileView(genre: genre)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                GenreGrid(genres: genres)
             }
             .padding(.horizontal, Spacing.l)
             .padding(.top, Spacing.s)
