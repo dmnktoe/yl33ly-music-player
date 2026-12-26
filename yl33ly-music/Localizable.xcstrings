@@ -16007,6 +16007,9 @@
         }
       }
     },
+    "Statistics need a server address with https, because reading them sends your password to the server." : {
+
+    },
     "Statistics need Navidrome 0.64 or later and an account that signs in with a password." : {
       "localizations" : {
         "de" : {
