@@ -237,7 +237,7 @@ final class FakeNavidrome: HTTPTransport {
         case "createPlaylist":
             let songs = lists["songId"] ?? []
             if let id = parameters["playlistId"], let index = library.playlists.firstIndex(where: { $0.id == id }) {
-                library.playlists[index].trackIDs = songs
+                if !songs.isEmpty { library.playlists[index].trackIDs = songs }
                 library.playlists[index].changed += 1
                 return id
             }

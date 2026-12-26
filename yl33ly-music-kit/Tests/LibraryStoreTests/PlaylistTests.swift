@@ -68,8 +68,22 @@ struct PlaylistTests {
         #expect(try playlist("p1", in: harness)?.trackIDs == ["t9", "t3", "t1"])
         #expect(try await harness.client.playlist(id: "p1").songs.map(\.id) == ["t9", "t3", "t1"])
 
-        try await harness.library.setPlaylistTracks(id: "p1", trackIDs: [], using: harness.client)
+    }
+
+    @Test("Removing every song empties the playlist on the server too")
+    func clear() async throws {
+        let harness = try Harness()
+        try await harness.sync()
+        let result = try await harness.library.setPlaylistTracks(
+            id: "p1", trackIDs: [], basedOn: ["t3", "t1", "t9"], using: harness.client
+        )
+        #expect(result.isEmpty)
         #expect(try playlist("p1", in: harness)?.trackIDs == [])
+        #expect(try await harness.client.playlist(id: "p1").songs.isEmpty)
+
+        harness.server.resetLog()
+        try await harness.library.setPlaylistTracks(id: "p1", trackIDs: [], using: harness.client)
+        #expect(harness.server.count(of: "updatePlaylist") == 0)
     }
 
     @Test("Order: move up, down, several, to the end")
