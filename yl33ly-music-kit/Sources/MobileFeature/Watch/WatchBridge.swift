@@ -348,7 +348,7 @@ final class WatchBridge {
         case .album(let id):
             session.playback.albumTrackIDs(id)
         case .playlist(let id):
-            session.playlists.tracks(of: id)
+            session.content.rows(for: session.playlists.tracks(of: id)).map(\.id)
         case .smartList(let list):
             smartList(list).trackIDs(in: session.content.tracks, playedSince: session.content.historyStart)
         }
