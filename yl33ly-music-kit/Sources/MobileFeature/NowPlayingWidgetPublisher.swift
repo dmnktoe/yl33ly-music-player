@@ -66,6 +66,7 @@ final class NowPlayingWidgetPublisher {
     private var shelf: WidgetShelf?
     private var shelfRevision: Int?
     private var shelfTask: Task<Void, Never>?
+    private var shelfBuilds = 0
     private var observed: Observed?
     private var terminationObserver: (any NSObjectProtocol)?
 
@@ -222,26 +223,34 @@ final class NowPlayingWidgetPublisher {
         shelfTask = Task {
             try? await Task.sleep(for: Self.shelfDelay)
             guard !Task.isCancelled else { return }
+            shelfBuilds += 1
             let picked = await Self.pick(tracks: tracks, albums: albums, since: historyStart)
-            var recentlyPlayed: [WidgetItem] = []
-            for album in picked.albums {
-                let size: WidgetCoverSize = recentlyPlayed.isEmpty ? .artwork : .thumbnail
-                let cover = await thumbnail(for: album.coverArt, size: size, covers: covers)
-                recentlyPlayed.append(WidgetItem(id: album.id, title: album.name, subtitle: album.artist, cover: cover))
-            }
-            var mostPlayed: [WidgetItem] = []
-            for track in picked.tracks {
-                let cover = await thumbnail(for: track.coverArt, size: .thumbnail, covers: covers)
-                mostPlayed.append(WidgetItem(id: track.id, title: track.title, subtitle: track.artist, cover: cover, playCount: track.playCount))
-            }
+            let new = await buildShelf(albums: picked.albums, tracks: picked.tracks, covers: covers)
+            shelfBuilds -= 1
             guard !Task.isCancelled else { return }
-            let new = WidgetShelf(recentlyPlayed: recentlyPlayed, mostPlayed: mostPlayed)
-            guard new != shelf else { return }
-            shelf = new
-            NowPlayingShare.write(new)
+            let hasChanged = new != shelf
+            if hasChanged {
+                shelf = new
+                NowPlayingShare.write(new)
+            }
             pruneCovers()
-            WidgetCenter.shared.reloadAllTimelines()
+            if hasChanged { WidgetCenter.shared.reloadAllTimelines() }
         }
+    }
+
+    private func buildShelf(albums: [AlbumRow], tracks: [TrackRow], covers: CoverArtCache) async -> WidgetShelf {
+        var recentlyPlayed: [WidgetItem] = []
+        for album in albums {
+            let size: WidgetCoverSize = recentlyPlayed.isEmpty ? .artwork : .thumbnail
+            let cover = await thumbnail(for: album.coverArt, size: size, covers: covers)
+            recentlyPlayed.append(WidgetItem(id: album.id, title: album.name, subtitle: album.artist, cover: cover))
+        }
+        var mostPlayed: [WidgetItem] = []
+        for track in tracks {
+            let cover = await thumbnail(for: track.coverArt, size: .thumbnail, covers: covers)
+            mostPlayed.append(WidgetItem(id: track.id, title: track.title, subtitle: track.artist, cover: cover, playCount: track.playCount))
+        }
+        return WidgetShelf(recentlyPlayed: recentlyPlayed, mostPlayed: mostPlayed)
     }
 
     private func thumbnail(for coverArt: String?, size: WidgetCoverSize, covers: CoverArtCache) async -> String? {
@@ -274,6 +283,7 @@ final class NowPlayingWidgetPublisher {
     }
 
     private func pruneCovers() {
+        guard shelfBuilds == 0 else { return }
         var keep = Set<String>()
         if let artwork {
             keep.formUnion([artwork.artwork, artwork.thumbnail].compactMap(\.self))
