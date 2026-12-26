@@ -73,6 +73,8 @@ struct ListeningStatsTests {
         #expect(stats.tracks.map(\.id) == ["t1", "t3", "t2"])
         #expect(stats.tracks.first?.plays == 2)
         #expect(stats.tracks.first?.detail == "Alpha")
+        #expect(stats.tracks.map { $0.artists.map(\.key) } == [tracks[0], tracks[2], tracks[1]].map { [$0.albumArtistKey] })
+        #expect(stats.albums.allSatisfy { $0.artists.map(\.name) == [$0.detail] })
         #expect(stats.albums.map(\.id) == ["al1", "al2"])
         #expect(stats.albums.first?.plays == 3)
         #expect(stats.artists.map(\.id) == ["a2", "a1"])
