@@ -326,7 +326,9 @@ final class FakeNavidrome: HTTPTransport {
             return ["playlists": playlists.isEmpty ? [:] : ["playlist": playlists]]
 
         case "getPlaylist", "createPlaylist":
-            guard let playlist = library.playlists.first(where: { $0.id == parameters["id"] }) else { return [:] }
+            guard let playlist = library.playlists.first(where: { $0.id == parameters["id"] }) else {
+                return ["status": "failed", "error": ["code": 70, "message": "playlist not found"]]
+            }
             return ["playlist": Lookup(library).playlistJSON(playlist, withEntries: true)]
 
         default:
