@@ -332,7 +332,9 @@ final class Mixdown {
                 let count = tail.produce(into: scratch, at: 0, frames: own) { self.input(for: outgoing, isMain: false) }
                 add(scratch, frames: count, to: buffer)
             }
-            if strand.isFinished, own < wanted {
+            let isWaiting = strand.outputFrames == 0 && !strand.isFinished
+            if isWaiting { needsMark = true }
+            if own < wanted, strand.isFinished || isWaiting {
                 got += tail.produce(into: buffer, at: own, frames: wanted - own) { self.input(for: outgoing, isMain: false) }
             }
             if tail.isFinished || tail.envelope.map({ tail.outputFrames >= $0.end }) ?? true || (strand.isFinished && got == 0) {
@@ -344,7 +346,7 @@ final class Mixdown {
         buffer.frameLength = AVAudioFrameCount(got)
         if got > 0 { output.buffer = buffer }
 
-        if own == 0, let failure = latest.failure, latest.bufferedFrames == 0 {
+        if got == 0, let failure = latest.failure, latest.bufferedFrames == 0 {
             output.interruption = (voice.deck.token, failure)
             main = nil
             fading = nil
