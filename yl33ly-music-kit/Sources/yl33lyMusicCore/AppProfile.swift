@@ -172,6 +172,7 @@ public enum SettingsKey {
 
     public static let showsNewReleases = "showsNewReleases"
     public static let showsArtistSuggestions = "showsArtistSuggestions"
+    public static let usesMoodTags = "usesMoodTags"
     public static let usesListenBrainz = "usesListenBrainz"
     public static let usesMusicBrainz = "usesMusicBrainz"
     public static let usesStationWebsites = "usesStationWebsites"

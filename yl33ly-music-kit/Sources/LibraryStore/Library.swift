@@ -5,7 +5,7 @@ import SwiftData
 import Synchronization
 
 public struct LibraryLocation: Sendable, Hashable {
-    public static let schemaVersion = 3
+    public static let schemaVersion = 4
 
     public let serverID: String
     public let supportDirectory: URL

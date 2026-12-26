@@ -3,12 +3,13 @@ import Tokens
 
 private struct HeroWash: View {
     let color: Color
+    let second: Color?
 
     var body: some View {
         VStack(spacing: 0) {
-            TintMesh(color)
+            TintMesh(color, second: second)
                 .scaleEffect(y: -1)
-            TintMesh(color)
+            TintMesh(color, second: second)
                 .mask {
                     LinearGradient(
                         stops: [
@@ -35,7 +36,19 @@ private struct HeroWash: View {
 }
 
 extension View {
-    public func heroWash(_ color: Color) -> some View {
-        background(alignment: .top) { HeroWash(color: color) }
+    public func heroWash(_ color: Color, second: Color? = nil) -> some View {
+        background(alignment: .top) { HeroWash(color: color, second: second) }
+    }
+
+    public func heroWash(_ colors: [Color]) -> some View {
+        background(alignment: .top) {
+            ZStack {
+                if let first = colors.first {
+                    HeroWash(color: first, second: colors.dropFirst().first)
+                        .transition(.opacity)
+                }
+            }
+            .animation(Motion.standard, value: colors)
+        }
     }
 }

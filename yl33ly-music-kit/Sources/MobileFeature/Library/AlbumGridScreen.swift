@@ -16,6 +16,10 @@ struct AlbumGridScreen: View {
         var artistKey: String? {
             if case .artist(let key) = self { key } else { nil }
         }
+
+        var genre: String? {
+            if case .genre(let name) = self { name } else { nil }
+        }
     }
 
     nonisolated enum Order: String, CaseIterable, Identifiable, Sendable {
@@ -62,6 +66,14 @@ struct AlbumGridScreen: View {
     @State private var showsBiography = false
     @State private var isReady = false
     @State private var mosaic: [String]?
+    @State private var genreTracks = GenreTracks()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(SettingsKey.mobileStillArtwork, store: AppProfile.defaults) private var holdsStill = false
+
+    private nonisolated struct GenreTracks: Sendable {
+        var ids: [String] = []
+        var duration = 0
+    }
 
     private struct RelatedInputs: Equatable {
         var isLoaded: Bool
@@ -99,9 +111,9 @@ struct AlbumGridScreen: View {
                 }
         }
         .navigationTitle(title)
-        .navigationBarTitleDisplayMode(scope.artistKey == nil ? .automatic : .inline)
+        .navigationBarTitleDisplayMode(scope.artistKey == nil && scope.genre == nil ? .automatic : .inline)
         .toolbar {
-            if heroCoverID != nil {
+            if hasHero {
                 ToolbarItem(placement: .principal) {
                     HeroBarTitle(title: title, isShown: isPastHero)
                 }
@@ -123,6 +135,9 @@ struct AlbumGridScreen: View {
                 guests = await Self.guests(of: key, albums: session.content.albums, tracks: session.content.tracks)
                 mosaic = await Self.mosaic(of: key, name: title, albums: session.content.albums)
             }
+            if let genre = scope.genre {
+                genreTracks = await Self.tracks(of: genre, in: session.content.tracks)
+            }
             isReady = true
         }
         .overlay {
@@ -143,14 +158,20 @@ struct AlbumGridScreen: View {
         scope.artistKey.flatMap { session.content.artistCovers.coverArt(artistKey: $0) }
     }
 
+    private var hasHero: Bool { heroCoverID != nil || showsGenreHero }
+    private var showsGenreHero: Bool { scope.genre != nil && (!isReady || !albums.isEmpty) }
+
     private var grid: some View {
         ScrollView {
+            if showsGenreHero {
+                genreHero
+            }
             if let coverID = heroCoverID {
                 artistHero(coverID: coverID)
             } else if let key = scope.artistKey {
                 artistHeader(key: key)
             }
-            if scope != .all, !albums.isEmpty || !guests.isEmpty {
+            if scope != .all, scope.genre == nil, !albums.isEmpty || !guests.isEmpty {
                 PlayShuffleButtons(
                     emphasis: scope.artistKey == nil ? .accent : .neutral,
                     play: { playback.playInOrder(scopeTrackIDs()) },
@@ -191,9 +212,9 @@ struct AlbumGridScreen: View {
             }
         }
         .ignoresSafeArea(.container, edges: heroCoverID == nil ? [] : .top)
-        .scrollEdgeEffectHidden(heroCoverID != nil && !isPastHero, for: .top)
+        .scrollEdgeEffectHidden(hasHero && !isPastHero, for: .top)
         .onScrollGeometryChange(for: Bool.self) { geometry in
-            geometry.contentOffset.y + geometry.contentInsets.top > heroHeight * Self.heroTitleThreshold
+            geometry.contentOffset.y + geometry.contentInsets.top > (showsGenreHero ? GenreHero.height : heroHeight) * Self.heroTitleThreshold
         } action: { _, isPast in
             isPastHero = isPast
         }
@@ -250,6 +271,44 @@ struct AlbumGridScreen: View {
                 Text(order.title).tag(order.rawValue)
             }
         }
+    }
+
+    private var genreHero: some View {
+        let tint = GenreStyle(genre: title).tint
+        let isCurrent = playback.isPlaying(fromAnyOrderOf: genreTracks.ids)
+        return VStack(alignment: .leading, spacing: Spacing.l) {
+            GenreHero(
+                genre: title, details: isReady ? genreDetails : " ",
+                isStill: reduceMotion || holdsStill || isPastHero
+            )
+            PlayShuffleButtons(
+                emphasis: .tinted(tint),
+                isPlaying: isCurrent && playback.isPlaying,
+                play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(genreTracks.ids) } },
+                shuffle: { playback.playShuffled(genreTracks.ids) }
+            )
+            .disabled(genreTracks.ids.isEmpty)
+            .frame(maxWidth: Self.buttonsMaxWidth)
+            .padding(.horizontal, Spacing.l)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, Spacing.xl)
+        .heroWash(tint)
+    }
+
+    private var genreDetails: String {
+        let count = albums.count
+        return [
+            count == 1 ? String(localized: "1 album") : String(localized: "\(count.formatted()) albums"),
+            Formats.count(genreTracks.ids.count, one: String(localized: "song"), many: String(localized: "songs")),
+            Formats.totalDuration(seconds: genreTracks.duration)
+        ].joined(separator: " · ")
+    }
+
+    @concurrent
+    private nonisolated static func tracks(of genre: String, in tracks: [TrackRow]) async -> GenreTracks {
+        let rows = TrackFilter(genre: genre).apply(to: tracks).sorted(using: TrackSort(.album))
+        return GenreTracks(ids: rows.map(\.id), duration: rows.reduce(0) { $0 + $1.duration })
     }
 
     private func artistHero(coverID: String) -> some View {

@@ -51,6 +51,8 @@ public final class LibraryTrack {
     public var starred: Date?
     public var rating: Int = 0
     public var bpm: Int = 0
+    public var moodsJoined: String = ""
+    public var musicBrainzID: String?
     public var comment: String?
     public var isrc: String = ""
     public var isCompilation: Bool = false

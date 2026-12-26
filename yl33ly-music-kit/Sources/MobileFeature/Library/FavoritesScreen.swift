@@ -14,6 +14,7 @@ struct FavoritesScreen: View {
     @AppStorage(SettingsKey.mobileFavoritesOrder) private var storedOrder = Order.dateStarred.rawValue
     @State private var arrangement = FavoritesArrangement()
     @State private var isReady = false
+    @State private var filter = TrackFacetFilter()
 
     private struct Inputs: Equatable {
         var revision: Int
@@ -22,23 +23,31 @@ struct FavoritesScreen: View {
 
     private var playback: Playback { session.playback }
     private var rows: [TrackRow] { arrangement.rows }
+    private var shown: [TrackRow] { filter.selection == nil ? rows : rows.filter { filter.includes($0) } }
     private var order: Order { Order(rawValue: storedOrder) ?? .dateStarred }
 
     var body: some View {
+        let shown = shown
         List {
             if !rows.isEmpty {
                 Section {
-                    hero
+                    hero(shown)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
+                    if !filter.facets.all.isEmpty {
+                        TrackFacetBar(filter: filter)
+                            .listRowInsets(EdgeInsets())
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
                 }
                 .listSectionSeparator(.hidden)
                 Section {
-                    TrackRows(rows: rows, session: session)
+                    TrackRows(rows: shown, session: session)
                         .listRowBackground(Color.clear)
                 } footer: {
-                    ListFooter(tracks: rows)
+                    ListFooter(tracks: shown)
                 }
                 .listSectionSeparator(.hidden, edges: .bottom)
             }
@@ -71,6 +80,7 @@ struct FavoritesScreen: View {
             guard !Task.isCancelled else { return }
             arrangement = arranged
             isReady = true
+            await filter.update(arranged.rows, moodTags: session.moodTags)
         }
         .overlay {
             if !isReady {
@@ -86,17 +96,17 @@ struct FavoritesScreen: View {
 
     // MARK: Hero
 
-    private var summary: String {
+    private func summary(_ shown: [TrackRow]) -> String {
         [
-            Formats.count(rows.count, one: String(localized: "song"), many: String(localized: "songs")),
-            Formats.totalDuration(seconds: arrangement.duration)
+            Formats.count(shown.count, one: String(localized: "song"), many: String(localized: "songs")),
+            Formats.totalDuration(seconds: filter.selection == nil ? arrangement.duration : shown.reduce(0) { $0 + $1.duration })
         ].joined(separator: " · ")
     }
 
-    private var hero: some View {
-        let ids = rows.map(\.id)
+    private func hero(_ shown: [TrackRow]) -> some View {
+        let ids = shown.map(\.id)
         let isCurrent = playback.isPlaying(fromAnyOrderOf: ids)
-        return SmartListHero(tint: Palette.favorite, buttonTint: Palette.favorite, ids: ids, playback: playback) {
+        return SmartListHero(tint: Palette.favorite, buttonTint: Palette.favorite, ids: ids, playback: playback, bottomInset: Spacing.l) {
             if let song = arrangement.cover {
                 Button {
                     playback.play(trackIDs: ids, startAt: ids.firstIndex(of: song.id) ?? 0)
@@ -111,7 +121,7 @@ struct FavoritesScreen: View {
                 .accessibilityLabel(Text(verbatim: "\(song.title), \(song.artist)"))
             }
             DetailHeadline(title: String(localized: "Songs You Love")) {
-                Text(verbatim: summary)
+                Text(verbatim: summary(shown))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .lineLimit(1)
