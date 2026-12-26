@@ -37,7 +37,7 @@ struct AlbumGridView: View {
         _coverSize = AppStorage(wrappedValue: CoverSizes.gridStandard, section.albumGridSizeKey)
     }
 
-    private static let spacing: CGFloat = 20
+    private static let spacing = Spacing.xl
     private static let margin: CGFloat = 24
 
     private var columnCount: Int {
@@ -53,7 +53,7 @@ struct AlbumGridView: View {
         return columnCount * min(max(rows, 1), Self.skeletonRowLimit)
     }
 
-    private static let rowSpacing: CGFloat = spacing + 2
+    private static let rowSpacing = spacing
     private static let skeletonRowLimit = 12
 
     private var columns: [GridItem] {
@@ -93,7 +93,7 @@ struct AlbumGridView: View {
                                     .measuresGridRow(rowMeasure, id: album.id)
                                     .overlay {
                                         AlbumCoverMenu(
-                                            album: album, playback: playback, radius: AlbumCellMetric.coverRadius,
+                                            album: album, playback: playback, radius: Radius.tile,
                                             showSongs: { onReveal(album.selection) },
                                             showArtist: { showArtist(of: album) }
                                         )
@@ -199,7 +199,7 @@ private struct AlbumCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AlbumCellMetric.textGap) {
             CoverView(id: album.coverArt, size: .grid, covers: covers)
-                .clipShape(.rect(cornerRadius: AlbumCellMetric.coverRadius, style: .continuous))
+                .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
                 .elevation(.tile)
                 .overlay(alignment: .bottomLeading) {
                     if isCurrent {
@@ -240,8 +240,7 @@ private struct AlbumCell: View {
 }
 
 private enum AlbumCellMetric {
-    static let coverRadius: CGFloat = 6
-    static let textGap: CGFloat = 6
+    static let textGap = Spacing.s - Spacing.xxs
     static let lineGap = Spacing.xxs
     static let captionHeight: CGFloat = 36
 }
@@ -268,7 +267,7 @@ private struct AlbumGridSkeleton: View {
         LazyVGrid(columns: columns, spacing: spacing) {
             ForEach(0..<count, id: \.self) { index in
                 VStack(alignment: .leading, spacing: AlbumCellMetric.textGap) {
-                    RoundedRectangle(cornerRadius: AlbumCellMetric.coverRadius, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                         .fill(.quaternary)
                         .aspectRatio(1, contentMode: .fit)
                     VStack(alignment: .leading, spacing: AlbumCellMetric.lineGap) {

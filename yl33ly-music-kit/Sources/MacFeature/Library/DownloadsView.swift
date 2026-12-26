@@ -28,7 +28,7 @@ struct DownloadsView: View {
             NumberedTrackList(trackIDs: trackIDs, session: session, sort: $sort, editing: nil) {
                 ContentUnavailableView(
                     "No Downloads", systemImage: LibrarySection.downloaded.systemImage,
-                    description: Text("Downloaded songs play without a connection. Download a song from its menu, or a whole album or playlist with the download button.")
+                    description: Text("Downloaded songs play without a connection. Select songs and choose Download from their menu.")
                 )
                 .symbolDrawing()
             }

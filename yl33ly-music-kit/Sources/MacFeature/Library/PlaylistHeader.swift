@@ -72,44 +72,62 @@ private struct CoverHeader: ViewModifier {
     let covers: CoverArtCache
     let showsStage: Bool
 
-    @State private var washes: [Color] = []
+    @State private var resolved: HeaderBackdrop?
     @State private var shownCover = 0
     @Environment(\.appearsActive) private var appearsActive
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var isShown = true
     @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
 
+    private var backdrop: HeaderBackdrop? {
+        if let cached = HeaderAccents.cachedBackdrop(of: coverIDs, covers: covers) { return cached }
+        return resolved?.coverIDs.first == coverIDs.first ? resolved : nil
+    }
+
     func body(content: Content) -> some View {
-        let washes = HeaderAccents.cachedWashes(of: coverIDs, covers: covers) ?? washes
+        let backdrop = usesCoverColors ? backdrop : nil
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: HeaderMetrics.height)
-            .background(alignment: .trailing) {
-                if usesCoverColors, showsStage, !coverIDs.isEmpty {
-                    PlaylistStage(coverIDs: coverIDs, step: shownCover, covers: covers)
-                }
-            }
-            .coverCycle($shownCover, of: coverIDs, isRunning: usesCoverColors && showsStage && isShown && appearsActive)
             .background {
-                ZStack {
-                    if usesCoverColors, let wash = washes.first {
-                        TintMesh(wash, second: washes.dropFirst().first)
+                ZStack(alignment: .trailing) {
+                    if let backdrop {
+                        if let wash = backdrop.washes.first {
+                            TintMesh(wash, second: backdrop.washes.dropFirst().first)
+                                .transition(.opacity)
+                        }
+                        if showsStage, !backdrop.coverIDs.isEmpty {
+                            GeometryReader { proxy in
+                                PlaylistStage(
+                                    coverIDs: backdrop.coverIDs, step: shownCover, covers: covers, availableWidth: proxy.size.width
+                                )
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                            }
                             .transition(.opacity)
+                        }
                     }
                 }
-                .animation(Motion.quick, value: washes)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                .animation(Motion.standard, value: backdrop)
             }
+            .coverCycle($shownCover, of: coverIDs, isRunning: usesCoverColors && showsStage && isShown && appearsActive)
             .task(id: coverIDs) {
-                let resolved = await HeaderAccents.washes(of: coverIDs, covers: covers)
+                let loaded = await HeaderAccents.backdrop(of: coverIDs, covers: covers)
                 guard !Task.isCancelled else { return }
-                self.washes = resolved
+                resolved = loaded
             }
     }
+}
+
+struct HeaderBackdrop: Equatable {
+    let coverIDs: [String]
+    let washes: [Color]
 }
 
 private struct PlaylistStage: View {
     let coverIDs: [String]
     let step: Int
     let covers: CoverArtCache
+    let availableWidth: CGFloat
 
     var body: some View {
         ZStack {
@@ -126,7 +144,7 @@ private struct PlaylistStage: View {
                     )
                 }
         }
-        .frame(width: Self.width, height: HeaderMetrics.height)
+        .frame(width: min(Self.width, availableWidth * Self.widthShare), height: HeaderMetrics.height)
         .clipped()
         .mask {
             LinearGradient(
@@ -147,6 +165,7 @@ private struct PlaylistStage: View {
     }
 
     private static let width: CGFloat = 560
+    private static let widthShare: CGFloat = 0.5
     private static let meltRadius: CGFloat = 28
     private static let meltEnd: CGFloat = 0.28
     private static let meltStart: CGFloat = 0.55
@@ -251,12 +270,19 @@ enum HeaderAccents {
         return .primary
     }
 
-    static func cachedWashes(of coverIDs: [String], covers: CoverArtCache) -> [Color]? {
+    static func cachedBackdrop(of coverIDs: [String], covers: CoverArtCache) -> HeaderBackdrop? {
         knownWashes[WashKey(cache: ObjectIdentifier(covers), coverIDs: coverIDs)]
+            .map { HeaderBackdrop(coverIDs: coverIDs, washes: $0) }
     }
 
-    static func washes(of coverIDs: [String], covers: CoverArtCache) async -> [Color] {
-        if let washes = cachedWashes(of: coverIDs, covers: covers) { return washes }
+    static func backdrop(of coverIDs: [String], covers: CoverArtCache) async -> HeaderBackdrop {
+        async let washes = washes(of: coverIDs, covers: covers)
+        if let first = coverIDs.first { _ = await image(of: first, size: .large, covers: covers) }
+        return HeaderBackdrop(coverIDs: coverIDs, washes: await washes)
+    }
+
+    private static func washes(of coverIDs: [String], covers: CoverArtCache) async -> [Color] {
+        if let known = cachedBackdrop(of: coverIDs, covers: covers) { return known.washes }
         let size: CoverSize = coverIDs.count == 4 ? .grid : .large
         let unique = Set(coverIDs)
         let images = await withTaskGroup(of: CGImage?.self) { group in

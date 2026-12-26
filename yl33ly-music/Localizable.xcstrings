@@ -3055,6 +3055,9 @@
         }
       }
     },
+    "Downloaded songs play without a connection. Select songs and choose Download from their menu." : {
+
+    },
     "Drag the handles to change the order. Hidden sections stay off Home." : {
       "localizations" : {
         "de" : {
@@ -14749,6 +14752,9 @@
           }
         }
       }
+    },
+    "Shuffle and Repeat" : {
+
     },
     "Shuffle Favorites" : {
       "localizations" : {

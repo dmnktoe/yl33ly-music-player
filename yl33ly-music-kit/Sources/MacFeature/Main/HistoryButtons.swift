@@ -51,7 +51,7 @@ struct PlaybackNavigation: View {
         }
         .buttonStyle(PlayerToolbarButtonStyle())
         .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular, in: .capsule)
     }
 
     @ViewBuilder

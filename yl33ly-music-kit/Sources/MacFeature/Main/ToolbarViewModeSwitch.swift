@@ -77,7 +77,7 @@ struct ToolbarViewModeSwitch: View {
                     }
                 }
                 .padding(.horizontal, PlayerToolbarMetrics.groupInset)
-                .glassEffect(.regular.interactive(), in: .capsule)
+                .glassEffect(.regular, in: .capsule)
                 .glassEffectID("modes", in: glass)
                 .glassEffectTransition(.matchedGeometry)
             } else {
@@ -85,32 +85,18 @@ struct ToolbarViewModeSwitch: View {
                     .buttonStyle(PlayerToolbarButtonStyle(selected: showingModes, standalone: true))
                     .disabled(available.isEmpty)
                     .help("View")
-                    .glassEffect(.regular.interactive(), in: .circle)
+                    .glassEffect(.regular, in: .circle)
                     .glassEffectID("menu", in: glass)
                     .glassEffectTransition(.matchedGeometry)
                     .popover(isPresented: $showingModes) {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             ForEach(MusicViewMode.allCases) { item in
-                                Button {
+                                ToolbarMenuRow(title: title(item), systemImage: item.systemImage, selected: selected == item) {
                                     mode.wrappedValue = item
                                     showingModes = false
-                                } label: {
-                                    HStack {
-                                        Label(title(item), systemImage: item.systemImage)
-                                            .labelStyle(.titleAndIcon)
-                                        Spacer()
-                                        if selected == item {
-                                            Image(systemName: "checkmark").fontWeight(.semibold)
-                                        }
-                                    }
-                                    .padding(Spacing.s)
-                                    .contentShape(.rect)
                                 }
-                                .buttonStyle(ToolbarSelectionStyle(selected: selected == item))
-                                .foregroundStyle(Color.primary.opacity(selected == item ? 1 : 0.86))
                                 .help(title(item))
                                 .disabled(!available.contains(item))
-                                .accessibilityAddTraits(selected == item ? .isSelected : [])
                             }
                         }
                         .fixedSize()

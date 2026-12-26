@@ -84,7 +84,7 @@ private struct RadioStationTile: View {
     private var isCurrent: Bool { radio.station?.id == station.id }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
+        VStack(alignment: .leading, spacing: Spacing.s - Spacing.xxs) {
             StationArtworkImage(name: station.name, image: icon)
                 .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
                 .overlay(alignment: .bottomLeading) {
@@ -116,9 +116,9 @@ private struct RadioStationTile: View {
                 .onHover { isHovered = $0 }
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(station.name)
-                    .font(.headline)
+                    .font(CardFont.title)
                 Text(detail)
-                    .font(.subheadline)
+                    .font(CardFont.detail)
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)
