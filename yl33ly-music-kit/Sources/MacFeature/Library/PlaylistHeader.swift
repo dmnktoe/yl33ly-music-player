@@ -13,6 +13,9 @@ struct PlaylistHeader: View {
 
     @State private var artworkAccent = HeaderAccentState()
     @State private var washes: [Color] = []
+    @State private var shownCover = 0
+    @Environment(\.appearsActive) private var appearsActive
+    @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var isShown = true
     @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var usesCoverColors = true
 
     static let artworkSide: CGFloat = 188
@@ -25,7 +28,7 @@ struct PlaylistHeader: View {
     private var rows: [TrackRow] { session.content.rows(for: trackIDs) }
 
     private var coverIDs: [String] {
-        CompilationMosaic.tiles(PlaylistArtwork.coverIDs(of: rows.prefix(Self.sampledRows)))
+        PlaylistArtwork.coverIDs(of: rows.prefix(Self.sampledRows))
     }
 
     private var details: String {
@@ -35,7 +38,9 @@ struct PlaylistHeader: View {
     }
 
     var body: some View {
-        let covers = coverIDs
+        let distinctCovers = coverIDs
+        let covers = CompilationMosaic.tiles(distinctCovers)
+        let stageCovers = tint == nil ? distinctCovers : []
         let takesCoverColors = usesCoverColors && tint == nil
         let accent = takesCoverColors ? artworkAccent.value(for: covers.first, covers: session.covers) : nil
         let accentColor = tint == nil ? HeaderAccents.color(accent) : Palette.accent
@@ -53,6 +58,13 @@ struct PlaylistHeader: View {
         }
         .modifier(DetailHeaderInsets())
         .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: Self.height)
+        .background(alignment: .trailing) {
+            if !stageCovers.isEmpty {
+                PlaylistStage(coverIDs: stageCovers, step: shownCover, covers: session.covers)
+            }
+        }
+        .coverCycle($shownCover, of: stageCovers, isRunning: isShown && appearsActive)
         .background {
             ZStack {
                 if let tint {
@@ -77,6 +89,55 @@ struct PlaylistHeader: View {
             self.washes = resolved
         }
     }
+}
+
+private struct PlaylistStage: View {
+    let coverIDs: [String]
+    let step: Int
+    let covers: CoverArtCache
+
+    var body: some View {
+        ZStack {
+            artwork
+            artwork
+                .blur(radius: Self.meltRadius, opaque: true)
+                .mask {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black, location: Self.meltEnd),
+                            .init(color: .clear, location: Self.meltStart)
+                        ],
+                        startPoint: .leading, endPoint: .trailing
+                    )
+                }
+        }
+        .frame(width: Self.width, height: PlaylistHeader.height)
+        .clipped()
+        .mask {
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: .black.opacity(Self.fadeMiddleShare), location: Self.fadeMiddle),
+                    .init(color: .black, location: Self.fadeEnd)
+                ],
+                startPoint: .leading, endPoint: .trailing
+            )
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private var artwork: some View {
+        CoverCrossfade(coverIDs: coverIDs, step: step, covers: covers)
+    }
+
+    private static let width: CGFloat = 560
+    private static let meltRadius: CGFloat = 28
+    private static let meltEnd: CGFloat = 0.28
+    private static let meltStart: CGFloat = 0.55
+    private static let fadeMiddle: CGFloat = 0.25
+    private static let fadeMiddleShare = 0.45
+    private static let fadeEnd: CGFloat = 0.55
 }
 
 struct PlaylistHeaderText: View {

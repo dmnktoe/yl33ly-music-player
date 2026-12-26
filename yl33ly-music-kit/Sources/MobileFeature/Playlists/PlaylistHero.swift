@@ -25,11 +25,6 @@ struct PlaylistHero: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.mobileStillArtwork, store: AppProfile.defaults) private var holdsStill = false
 
-    private struct Cycle: Equatable {
-        var coverIDs: [String]
-        var isRunning: Bool
-    }
-
     private var playback: Playback { session.playback }
 
     var body: some View {
@@ -70,12 +65,7 @@ struct PlaylistHero: View {
             guard !Task.isCancelled else { return }
             washes = resolved
         }
-        .task(id: Cycle(coverIDs: coverIDs, isRunning: !reduceMotion && !holdsStill && !frame.isPast)) {
-            guard coverIDs.count > 1, !reduceMotion, !holdsStill, !frame.isPast else { return }
-            while (try? await Task.sleep(for: Self.coverDuration)) != nil {
-                withAnimation(Self.coverFade) { shownCover += 1 }
-            }
-        }
+        .coverCycle($shownCover, of: coverIDs, isRunning: !holdsStill && !frame.isPast)
     }
 
     private var headline: some View {
@@ -153,18 +143,7 @@ struct PlaylistHero: View {
     }
 
     private var artwork: some View {
-        ZStack {
-            Rectangle().fill(.quaternary)
-            ForEach(Array(coverIDs.enumerated()), id: \.element) { index, id in
-                Color.clear
-                    .overlay {
-                        CoverView(id: id, size: .large, covers: session.covers)
-                            .aspectRatio(contentMode: .fill)
-                    }
-                    .clipped()
-                    .opacity(index == shownCover % coverIDs.count ? 1 : 0)
-            }
-        }
+        CoverCrossfade(coverIDs: coverIDs, step: shownCover, covers: session.covers)
     }
 
     // MARK: Colours
@@ -185,8 +164,6 @@ struct PlaylistHero: View {
         return await CoverAccent.washes(from: images)
     }
 
-    private static let coverDuration: Duration = .seconds(7)
-    private static let coverFade: Animation = .easeInOut(duration: 1.6)
     private static let washStart: CGFloat = 0.8
     private static let buttonsMaxWidth: CGFloat = 520
     private static let titleTracking: CGFloat = -0.6

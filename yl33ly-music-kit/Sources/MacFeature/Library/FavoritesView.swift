@@ -55,7 +55,7 @@ struct FavoritesView: View {
                 Button { play(from: song) } label: {
                     CoverCascade(
                         coverIDs: Array(arrangement.coverIDs.prefix(Self.coverCount)), covers: session.covers,
-                        side: PlaylistHeader.artworkSide, step: Self.coverStep
+                        side: PlaylistHeader.artworkSide, step: Self.coverStep, fadesBack: true
                     )
                     .frame(width: PlaylistHeader.artworkSide, alignment: .leading)
                 }
