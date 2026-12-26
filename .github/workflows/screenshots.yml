@@ -8,70 +8,72 @@ permissions:
   contents: read
 
 jobs:
-  probe:
+  mac:
+    name: Mac and icon
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Probe
+
+      - name: Runner
         run: |
           set +e
-          mkdir -p out
-          ls -d /Applications/Xcode*; xcodebuild -version
-          xcrun simctl list devices available
-          xcrun simctl list pairs
-          system_profiler SPDisplaysDataType
-          screencapture -x out/screen.png; echo "screencapture $?"
-          sips -g pixelWidth -g pixelHeight out/screen.png
           sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service,client,auth_value from access" | head -60
-          osascript -e 'tell application "System Events" to get name of every process whose visible is true'
-          automationmodetool
-          xcrun simctl help status_bar; xcrun simctl help io; xcrun simctl help ui
-          for x in /Applications/Xcode_27.1.app /Applications/Xcode_27.2.app; do
-            tool="$x/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"; ls -l "$tool"
-            "$tool" --help
-          done
-          tool="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool"
-          for r in Default Dark; do
-            "$tool" yl33ly-music/cd.icon --export-image --output-file "$PWD/out/icon-$r.png" --platform iOS --rendition $r --width 512 --height 512 --scale 1
-          done
-          "$tool" yl33ly-music/cd.icon --export-image --output-file "$PWD/out/icon-mac.png" --platform macOS --rendition Default --width 512 --height 512 --scale 1
-          sips -g pixelWidth -g bitsPerSample out/icon*.png
-          which cwebp magick python3 ffmpeg; python3 -c "import PIL"
-      - name: Virtual display
-        run: |
-          cat > vd.m <<'M'
-          #import <Cocoa/Cocoa.h>
-          @interface CGVirtualDisplayDescriptor : NSObject
-          @property(retain) dispatch_queue_t queue; @property(retain) NSString *name;
-          @property unsigned int maxPixelsWide, maxPixelsHigh, productID, vendorID, serialNum; @property CGSize sizeInMillimeters;
-          @end
-          @interface CGVirtualDisplayMode : NSObject
-          - (instancetype)initWithWidth:(unsigned)w height:(unsigned)h refreshRate:(double)r;
-          @end
-          @interface CGVirtualDisplaySettings : NSObject
-          @property(retain) NSArray *modes; @property unsigned int hiDPI;
-          @end
-          @interface CGVirtualDisplay : NSObject
-          - (instancetype)initWithDescriptor:(CGVirtualDisplayDescriptor *)d; - (BOOL)applySettings:(CGVirtualDisplaySettings *)s; @property(readonly) unsigned displayID;
-          @end
-          int main() { @autoreleasepool {
-            CGVirtualDisplayDescriptor *d = [CGVirtualDisplayDescriptor new];
-            d.queue = dispatch_get_main_queue(); d.name = @"Shots"; d.maxPixelsWide = 3840; d.maxPixelsHigh = 2400;
-            d.sizeInMillimeters = CGSizeMake(600, 375); d.productID = 0x1234; d.vendorID = 0x3456; d.serialNum = 1;
-            CGVirtualDisplay *v = [[CGVirtualDisplay alloc] initWithDescriptor:d];
-            CGVirtualDisplaySettings *s = [CGVirtualDisplaySettings new]; s.hiDPI = 1;
-            s.modes = @[[[CGVirtualDisplayMode alloc] initWithWidth:1920 height:1200 refreshRate:60]];
-            BOOL ok = [v applySettings:s];
-            [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:3]];
-            printf("display %u ok %d\n", v.displayID, ok);
-            for (NSScreen *x in NSScreen.screens) printf("%s %s scale %.0f\n", x.localizedName.UTF8String, NSStringFromRect(x.frame).UTF8String, x.backingScaleFactor);
-            fflush(stdout); [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:20]];
-          } }
-          M
-          clang -fobjc-arc -framework Cocoa -o vd vd.m && (./vd & sleep 8; system_profiler SPDisplaysDataType; screencapture -x out/a.png out/b.png; sips -g pixelWidth out/a.png out/b.png)
+          "$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool" --help
           true
-      - uses: actions/upload-artifact@v4
+
+      - name: Build app
+        run: |
+          brew install xcodegen
+          scripts/generate.sh
+          xcodebuild -quiet -project yl33ly-music.xcodeproj -scheme yl33ly-music-mac -configuration Debug \
+            -derivedDataPath build -destination platform=macOS build
+
+      - name: Icons
+        run: scripts/screenshots/icons.sh
+
+      - name: Pictures
+        run: scripts/screenshots/mac.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
         with:
-          name: probe
-          path: out
+          name: raw-mac
+          path: build/screenshots/raw
+
+  simulators:
+    name: iPhone, iPad and Apple Watch
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Runner
+        run: |
+          set +e
+          xcrun simctl list devices available
+          xcrun simctl help; xcrun simctl help status_bar; xcrun simctl help io; xcrun simctl help ui
+          h="$(xcode-select -p)/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks"
+          grep -rniE "fold|posture|hinge" "$h"/XC*.framework/Headers "$h/../PrivateFrameworks/"*/Headers | head -20
+          grep -rlaiE "foldState|devicePosture|hingeAngle|setFold" "$(xcode-select -p)/../Applications/Simulator.app/Contents/MacOS" "$(xcode-select -p)/Library/PrivateFrameworks/CoreSimulator.framework" /Library/Developer/PrivateFrameworks/CoreSimulator.framework 2>/dev/null | head
+          strings "$(xcode-select -p)/Applications/Simulator.app/Contents/MacOS/Simulator" | grep -iE "fold|posture|hinge" | head -40
+          true
+
+      - name: Build apps
+        run: |
+          brew install xcodegen
+          scripts/generate.sh
+          xcodebuild -quiet -project yl33ly-music.xcodeproj -scheme yl33ly-music-screenshots -configuration Debug \
+            -derivedDataPath build -destination "generic/platform=iOS Simulator" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build-for-testing
+          xcodebuild -quiet -project yl33ly-music.xcodeproj -scheme yl33ly-music-watch-screenshots -configuration Debug \
+            -derivedDataPath build -destination "generic/platform=watchOS Simulator" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build-for-testing
+          ls build/Build/Products
+
+      - name: Pictures
+        run: scripts/screenshots/simulators.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: raw-simulators
+          path: build/screenshots/raw
