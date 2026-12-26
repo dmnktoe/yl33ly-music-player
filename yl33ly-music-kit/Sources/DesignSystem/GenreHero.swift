@@ -5,16 +5,19 @@ public struct GenreHero: View {
     let genre: String
     let details: String
     let isStill: Bool
+    let showsStage: Bool
 
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 56
 
-    public init(genre: String, details: String, isStill: Bool) {
+    public init(genre: String, details: String, isStill: Bool, showsStage: Bool = true) {
         self.genre = genre
         self.details = details
         self.isStill = isStill
+        self.showsStage = showsStage
     }
 
     public static let height: CGFloat = 320
+    public static let plainHeight: CGFloat = 100
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -32,8 +35,10 @@ public struct GenreHero: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Spacing.l)
-        .frame(height: Self.height, alignment: .bottom)
-        .background { GenreStage(style: GenreStyle(genre: genre), isStill: isStill) }
+        .frame(height: showsStage ? Self.height : Self.plainHeight, alignment: .bottom)
+        .background {
+            if showsStage { GenreStage(style: GenreStyle(genre: genre), isStill: isStill) }
+        }
     }
 
     private static let titleTracking: CGFloat = -1.6

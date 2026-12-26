@@ -40,11 +40,6 @@ struct SmartListView: View {
         }
     }
 
-    private var isBuiltIn: Bool {
-        if case .builtIn = source { return true }
-        return false
-    }
-
     private var ownColumns: TrackTable.OwnColumns? {
         if case .builtIn(.recentlyAdded, _) = source { return .recentlyAdded }
         return nil
@@ -53,10 +48,9 @@ struct SmartListView: View {
     var body: some View {
         VStack(spacing: 0) {
             PlaylistHeader(
-                title: title, trackIDs: trackIDs, session: session,
-                tint: isBuiltIn ? Palette.neutralWash : nil
+                title: title, trackIDs: trackIDs, session: session
             )
-            .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
+            .collapsible(isShown: showsHeader, height: HeaderMetrics.height)
             list
         }
         .environment(\.offersPlaylistHeader, true)

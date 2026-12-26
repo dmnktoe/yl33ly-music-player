@@ -8,20 +8,17 @@ public struct CoverCascade: View {
     let side: CGFloat
     let step: CGFloat
     let isSpread: Bool
-    let fadesBack: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
-        coverIDs: [String?], covers: CoverArtCache, side: CGFloat, step: CGFloat = 0.22,
-        isSpread: Bool = false, fadesBack: Bool = false
+        coverIDs: [String?], covers: CoverArtCache, side: CGFloat, step: CGFloat = 0.22, isSpread: Bool = false
     ) {
         self.coverIDs = coverIDs
         self.covers = covers
         self.side = side
         self.step = step
         self.isSpread = isSpread
-        self.fadesBack = fadesBack
     }
 
     public var body: some View {
@@ -40,15 +37,13 @@ public struct CoverCascade: View {
         let length = side * scale(of: index)
         let shape = RoundedRectangle(cornerRadius: length * Self.rounding, style: .continuous)
         let currentStep = isSpread ? step * Self.spread : step
-        let depth = Double(index)
         return CoverView(id: coverID, size: index == 0 ? .large : .grid, covers: covers)
             .frame(width: length, height: length)
-            .blur(radius: depth * (fadesBack ? Self.softBlur : Self.blur))
-            .overlay { Color.black.opacity(fadesBack ? 0 : depth * Self.shade) }
+            .blur(radius: CGFloat(index) * Self.blur)
+            .overlay { Color.black.opacity(Double(index) * Self.shade) }
             .clipShape(shape)
             .overlay { shape.strokeBorder(.white.opacity(Self.edgeOpacity), lineWidth: Stroke.hairline) }
             .elevation(index == 0 ? .artwork : .tile)
-            .opacity(fadesBack ? 1 - depth * Self.fade : 1)
             .offset(x: edge(of: index, step: currentStep) - length)
     }
 
@@ -61,9 +56,7 @@ public struct CoverCascade: View {
     private static let falloff: CGFloat = 0.86
     private static let rounding: CGFloat = 0.055
     private static let blur: CGFloat = 0.5
-    private static let softBlur: CGFloat = 3
     private static let shade = 0.08
-    private static let fade = 0.3
     private static let spread: CGFloat = 1.12
     private static let edgeOpacity = 0.18
 }

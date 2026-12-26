@@ -29,7 +29,7 @@ struct GenrePageView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-                .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
+                .collapsible(isShown: showsHeader, height: HeaderMetrics.height)
             TrackListView(
                 content: session.content, playback: playback, playlists: session.playlists,
                 filter: TrackFilter(genre: genre), section: .genres, onReveal: reveal
@@ -48,17 +48,22 @@ struct GenrePageView: View {
     private var header: some View {
         HStack(spacing: Spacing.xxl) {
             GenreArtworkView(genre: genre)
-                .frame(width: PlaylistHeader.artworkSide)
+                .frame(width: HeaderMetrics.artworkSide)
                 .clipShape(.rect(cornerRadius: Radius.artwork, style: .continuous))
                 .elevation(.tile)
-                .frame(height: PlaylistHeader.artworkSide)
+                .frame(height: HeaderMetrics.artworkSide)
             PlaylistHeaderText(
                 title: genre, details: summary.isReady ? counts : " ",
                 accent: .primary, trackIDs: summary.trackIDs, playback: playback
             )
             Spacer(minLength: 0)
         }
-        .tintedHeader(GenreStyle(genre: genre).tint)
+        .modifier(DetailHeaderInsets())
+        .coverHeader(coverIDs, covers: session.covers)
+    }
+
+    private var coverIDs: [String] {
+        PlaylistArtwork.coverIDs(of: session.content.rows(for: Array(summary.trackIDs.prefix(HeaderMetrics.sampledRows))))
     }
 
     private var counts: String {

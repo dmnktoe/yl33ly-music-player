@@ -763,6 +763,7 @@ private struct SmartCard: View {
             Spacer(minLength: Spacing.l)
             HStack(alignment: .center) {
                 Image(systemName: systemImage)
+                    .symbolRenderingMode(.hierarchical)
                     .font(.title2)
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
@@ -907,6 +908,7 @@ private struct ListRow: View {
     var body: some View {
         HStack(spacing: Spacing.l) {
             Image(systemName: systemImage)
+                .symbolRenderingMode(.hierarchical)
                 .font(.title3)
                 .foregroundStyle(.tint)
                 .frame(width: Self.symbolWidth)

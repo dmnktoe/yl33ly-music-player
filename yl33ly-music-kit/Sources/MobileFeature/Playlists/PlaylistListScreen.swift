@@ -496,6 +496,7 @@ private struct SmartPlaylistCard: View {
             HStack {
                 Image(systemName: systemImage)
                     .symbolVariant(.fill)
+                    .symbolRenderingMode(.hierarchical)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(tint)
                     .frame(width: PlaylistMetric.smartIcon, height: PlaylistMetric.smartIcon)

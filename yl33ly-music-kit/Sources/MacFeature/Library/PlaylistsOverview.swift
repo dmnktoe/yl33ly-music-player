@@ -214,6 +214,7 @@ struct SmartPlaylistCard: View {
         HStack(spacing: Spacing.m) {
             Image(systemName: systemImage)
                 .symbolVariant(.fill)
+                .symbolRenderingMode(.hierarchical)
                 .font(.body.weight(.semibold))
                 .frame(width: Self.iconSize, height: Self.iconSize)
                 .background(.fill.tertiary, in: .circle)

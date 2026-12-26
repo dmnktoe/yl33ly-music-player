@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“Cover” shows a large cover behind the title of playlists, albums and genres and colours the Play button to match. “Off” hides the header above playlists and genres; albums keep theirs." : {
+
+    },
+    "“Cover” shows a large cover behind the title of playlists and genres." : {
+
+    },
     "%@ album covers couldn’t be downloaded." : {
       "localizations" : {
         "de" : {
@@ -2446,9 +2452,6 @@
         }
       }
     },
-    "Artwork, name, Play and Shuffle above playlists, smart playlists, Favorites and Most Played." : {
-
-    },
     "Automatic" : {
       "localizations" : {
         "de" : {
@@ -2848,28 +2851,6 @@
         }
       }
     },
-    "Colour Album and Playlist Headers" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopfbereiche von Alben und Playlists einfärben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colorear las cabeceras de álbumes y playlists"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colorer les en-têtes des albums et des playlists"
-          }
-        }
-      }
-    },
     "Colour album and playlist headers" : {
       "localizations" : {
         "de" : {
@@ -2935,6 +2916,9 @@
           }
         }
       }
+    },
+    "Cover" : {
+
     },
     "Cover Colours" : {
       "localizations" : {
@@ -3495,6 +3479,9 @@
     "Happy" : {
 
     },
+    "Headers" : {
+
+    },
     "Hide Playlist Header" : {
       "localizations" : {
         "de" : {
@@ -3989,6 +3976,9 @@
       }
     },
     "Moods" : {
+
+    },
+    "Moods and Genres in Favorites" : {
 
     },
     "More Links" : {
@@ -4547,6 +4537,9 @@
         }
       }
     },
+    "Plain" : {
+
+    },
     "Playback couldn’t be moved. The song may be missing from the other library." : {
       "localizations" : {
         "de" : {
@@ -4634,6 +4627,9 @@
           }
         }
       }
+    },
+    "Podium in Most Played" : {
+
     },
     "Pos." : {
       "localizations" : {
@@ -5228,28 +5224,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher l’en-tête de la playlist"
-          }
-        }
-      }
-    },
-    "Show a Header Above Playlists" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopfbereich über Playlists zeigen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar una cabecera encima de las playlists"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher un en-tête au-dessus des playlists"
           }
         }
       }
@@ -16282,6 +16256,9 @@
         }
       }
     },
+    "Style" : {
+
+    },
     "Suggest Artists on Home" : {
       "localizations" : {
         "de" : {
@@ -17338,6 +17315,9 @@
         }
       }
     },
+    "The toolbar takes its colours from the cover of the current song." : {
+
+    },
     "The tracks in your library couldn’t be matched to this edition." : {
       "localizations" : {
         "de" : {
@@ -17356,28 +17336,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les morceaux de ta bibliothèque n’ont pas pu être associés à cette édition."
-          }
-        }
-      }
-    },
-    "The toolbar takes its colours from the cover of the current song. Headers take theirs from the cover of the album or playlist, for the background and the Play button." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Symbolleiste nimmt ihre Farben vom Cover des aktuellen Titels. Kopfbereiche nehmen sie vom Cover des Albums oder der Playlist, für den Hintergrund und die Taste „Wiedergeben“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La barra de herramientas toma sus colores de la portada de la canción actual. Las cabeceras toman los suyos de la portada del álbum o la playlist, para el fondo y el botón Reproducir."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La barre d’outils prend les couleurs de la pochette du morceau en cours. Les en-têtes prennent celles de la pochette de l’album ou de la playlist, pour l’arrière-plan et le bouton « Lecture »."
           }
         }
       }

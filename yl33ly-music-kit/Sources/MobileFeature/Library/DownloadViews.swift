@@ -56,10 +56,9 @@ struct KeepOfflineButton: View {
         if isKept, downloads.isTransferring(trackIDs) {
             ProgressView(value: downloads.progress(of: trackIDs))
                 .progressViewStyle(.circular)
-        } else if isKept {
-            Image(systemName: "arrow.down.circle.fill")
         } else {
-            Image(systemName: "arrow.down.circle")
+            Image(systemName: isKept ? "arrow.down.circle.fill" : "arrow.down.circle")
+                .symbolReplacement()
         }
     }
 }
@@ -123,6 +122,7 @@ struct DownloadsScreen: View {
                     "No Downloads", systemImage: "arrow.down.circle",
                     description: Text("Downloaded songs play without a connection. Download a song from its menu, or a whole album or playlist with the download button.")
                 )
+                    .symbolDrawing()
             }
         }
     }

@@ -19,20 +19,22 @@ struct FavoritesView: View {
     @State private var sort: TrackSort?
     @AppStorage(SettingsKey.showPlaylistHeader, store: AppProfile.defaults) private var showsHeader = true
 
-    private var playback: Playback { session.playback }
     private var ids: [String] { arrangement.rows.map(\.id) }
 
     var body: some View {
         VStack(spacing: 0) {
             if !arrangement.rows.isEmpty {
-                banner
-                    .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
+                PlaylistHeader(
+                    title: SmartList.favorites.title, trackIDs: ids, session: session, accent: Palette.favorite
+                )
+                    .collapsible(isShown: showsHeader, height: HeaderMetrics.height)
             }
             NumberedTrackList(trackIDs: ids, session: session, sort: $sort, editing: nil) {
                 ContentUnavailableView(
                     SmartList.favorites.title, systemImage: SmartList.favorites.systemImage,
                     description: Text(SmartList.favorites.emptyDescription)
                 )
+                    .symbolDrawing()
             }
         }
         .environment(\.offersPlaylistHeader, true)
@@ -46,43 +48,5 @@ struct FavoritesView: View {
             arrangedRevision = revision
         }
     }
-
-    // MARK: - Banner
-
-    private var banner: some View {
-        HStack(spacing: Spacing.xxl) {
-            if let song = arrangement.cover {
-                Button { play(from: song) } label: {
-                    CoverCascade(
-                        coverIDs: Array(arrangement.coverIDs.prefix(Self.coverCount)), covers: session.covers,
-                        side: PlaylistHeader.artworkSide, step: Self.coverStep, fadesBack: true
-                    )
-                    .frame(width: PlaylistHeader.artworkSide, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(verbatim: "\(song.title) – \(song.artist)"))
-            }
-            PlaylistHeaderText(
-                title: String(localized: "Songs You Love"),
-                details: [
-                    Formats.songCount(arrangement.rows.count),
-                    Formats.totalDuration(seconds: arrangement.duration)
-                ].joined(separator: " · "),
-                accent: Palette.favorite, trackIDs: ids, playback: playback
-            )
-            .layoutPriority(1)
-            Spacer(minLength: 0)
-        }
-        .tintedHeader(Palette.favorite)
-    }
-
-    private func play(from row: TrackRow) {
-        guard let index = ids.firstIndex(of: row.id) else { return }
-        playback.setShuffled(false)
-        playback.play(trackIDs: ids, startAt: index)
-    }
-
-    private static let coverCount = 3
-    private static let coverStep: CGFloat = 0.05
 }
 #endif

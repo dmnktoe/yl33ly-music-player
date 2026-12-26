@@ -10,6 +10,8 @@ struct TopSongsScreen: View {
     let smartLists: SmartLists
 
     @State private var ranking = PlayRanking.songs
+    @State private var heroFrame = PlaylistHeroFrame()
+    @AppStorage(SettingsKey.showsPodium, store: AppProfile.defaults) private var showsPodium = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(Navigator.self) private var navigator: Navigator?
 
@@ -24,14 +26,20 @@ struct TopSongsScreen: View {
         List {
             if !rows.isEmpty {
                 Section {
-                    hero(rows, offersArtists: offersArtists)
+                    hero(rows)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
+                    if showsPodium {
+                        podium(rows)
+                            .listRowInsets(EdgeInsets())
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
                     if offersArtists {
                         rankingPicker
                             .listRowInsets(EdgeInsets(
-                                top: 0, leading: SmartListHeroMetrics.margin, bottom: 0, trailing: SmartListHeroMetrics.margin
+                                top: 0, leading: PlaylistHeroMetrics.margin, bottom: 0, trailing: PlaylistHeroMetrics.margin
                             ))
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
@@ -50,15 +58,14 @@ struct TopSongsScreen: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .scrollEdgeEffectStyle(.soft, for: .top)
-        .navigationTitle(SmartList.mostPlayed.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .playlistHeroBar(title: SmartList.mostPlayed.title, hasHero: !rows.isEmpty, frame: $heroFrame)
         .overlay {
             if rows.isEmpty {
                 ContentUnavailableView(
                     SmartList.mostPlayed.title, systemImage: SmartList.mostPlayed.systemImage,
                     description: Text(SmartList.mostPlayed.emptyDescription)
                 )
+                    .symbolDrawing()
             }
         }
     }
@@ -87,7 +94,7 @@ struct TopSongsScreen: View {
             }
             .buttonStyle(PressStyle())
             .trackActions(track, session: session)
-            .listRowInsets(EdgeInsets(top: 0, leading: SmartListHeroMetrics.margin, bottom: 0, trailing: SmartListHeroMetrics.margin))
+            .listRowInsets(EdgeInsets(top: 0, leading: PlaylistHeroMetrics.margin, bottom: 0, trailing: PlaylistHeroMetrics.margin))
             .listRowBackground(Color.clear)
         }
     }
@@ -109,7 +116,7 @@ struct TopSongsScreen: View {
             }
             .buttonStyle(PressStyle())
             .contextMenu { TopArtistMenu(artist: artist, session: session) }
-            .listRowInsets(EdgeInsets(top: 0, leading: SmartListHeroMetrics.margin, bottom: 0, trailing: SmartListHeroMetrics.margin))
+            .listRowInsets(EdgeInsets(top: 0, leading: PlaylistHeroMetrics.margin, bottom: 0, trailing: PlaylistHeroMetrics.margin))
             .listRowBackground(Color.clear)
         }
     }
@@ -127,23 +134,23 @@ struct TopSongsScreen: View {
         Formats.count(count, one: String(localized: "play"), many: String(localized: "plays"))
     }
 
-    private func hero(_ rows: [TrackRow], offersArtists: Bool) -> some View {
+    private func hero(_ rows: [TrackRow]) -> some View {
+        PlaylistHero(
+            title: SmartList.mostPlayed.title, details: summary(rows), coverIDs: PlaylistArtwork.coverIDs(of: rows),
+            trackIDs: rows.map(\.id), session: session, frame: heroFrame
+        )
+    }
+
+    private func podium(_ rows: [TrackRow]) -> some View {
         let ids = rows.map(\.id)
-        return SmartListHero(
-            tint: Palette.neutralWash, buttonTint: Palette.accent, ids: ids, playback: playback,
-            bottomInset: offersArtists ? Spacing.s : Spacing.xl
-        ) {
-            HStack(alignment: .bottom, spacing: Spacing.m) {
-                if rows.count > 1 { leader(rows[1], rank: 2, ids: ids) }
-                leader(rows[0], rank: 1, ids: ids)
-                if rows.count > 2 { leader(rows[2], rank: 3, ids: ids) }
-            }
-            Text(verbatim: summary(rows))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .lineLimit(1)
+        return HStack(alignment: .bottom, spacing: Spacing.m) {
+            if rows.count > 1 { leader(rows[1], rank: 2, ids: ids) }
+            leader(rows[0], rank: 1, ids: ids)
+            if rows.count > 2 { leader(rows[2], rank: 3, ids: ids) }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.top, Spacing.s)
+        .padding(.bottom, Spacing.l)
     }
 
     private func leader(_ track: TrackRow, rank: Int, ids: [String]) -> some View {

@@ -8,12 +8,32 @@ struct AppearanceScreen: View {
     @AppStorage(SettingsKey.mobileAppearance) private var appearance = Appearance.system
     @AppStorage(SettingsKey.mobileStillArtwork) private var holdsArtworkStill = false
 
+    @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var showsHeaderCovers = true
+    @AppStorage(SettingsKey.showsPodium, store: AppProfile.defaults) private var showsPodium = false
+    @AppStorage(SettingsKey.showsFavoriteFilters, store: AppProfile.defaults) private var showsFavoriteFilters = true
+
     var body: some View {
         Form {
             appearanceSection
+            headerSection
         }
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var headerSection: some View {
+        Section {
+            Picker("Style", selection: $showsHeaderCovers) {
+                Text("Cover").tag(true)
+                Text("Plain").tag(false)
+            }
+            Toggle("Podium in Most Played", isOn: $showsPodium)
+            Toggle("Moods and Genres in Favorites", isOn: $showsFavoriteFilters)
+        } header: {
+            Text("Headers")
+        } footer: {
+            Text("“Cover” shows a large cover behind the title of playlists and genres.")
+        }
     }
 
     private var appearanceSection: some View {
@@ -42,6 +62,7 @@ private struct AppearancePicker: View {
                             .font(.subheadline)
                             .foregroundStyle(.primary)
                         Image(systemName: selection == appearance ? "checkmark.circle.fill" : "circle")
+                            .symbolReplacement()
                             .font(.title3)
                             .foregroundStyle(selection == appearance ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
                     }

@@ -62,6 +62,7 @@ struct DuplicatesView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if groups.isEmpty {
             ContentUnavailableView("No Duplicates", systemImage: "checkmark.circle", description: Text("No two songs share title, artist and length."))
+                .symbolDrawing()
         } else {
             list
         }

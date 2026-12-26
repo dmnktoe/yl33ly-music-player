@@ -72,6 +72,7 @@ private struct HomeSectionRow: View {
                 .foregroundStyle(isHovered ? .secondary : .tertiary)
                 .accessibilityHidden(true)
             Image(systemName: entry.section.systemImage)
+                .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(.tint)
                 .frame(width: Self.iconWidth)
                 .opacity(entry.isShown ? 1 : Self.hiddenOpacity)

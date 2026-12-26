@@ -178,6 +178,7 @@ struct RemoteNowPlayingScreen: View {
             Button("Shuffle", systemImage: "shuffle") {
                 device.send(.setShuffled(!player.isShuffled))
             }
+            .symbolBounce(when: player.isShuffled)
             .buttonStyle(PlayerToggleStyle(isOn: player.isShuffled))
             .accessibilityValue(player.isShuffled ? "On" : "Off")
             .disabled(player.isLive)
@@ -185,6 +186,8 @@ struct RemoteNowPlayingScreen: View {
             Button("Repeat", systemImage: player.repeatMode == .one ? "repeat.1" : "repeat") {
                 device.send(.setRepeatMode(player.repeatMode.next))
             }
+            .symbolReplacement()
+            .symbolBounce(when: player.repeatMode != .off)
             .buttonStyle(PlayerToggleStyle(isOn: player.repeatMode != .off))
             .accessibilityValue(repeatDescription)
             .disabled(player.isLive)

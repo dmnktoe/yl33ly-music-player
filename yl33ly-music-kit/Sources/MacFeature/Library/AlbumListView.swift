@@ -304,10 +304,9 @@ private struct AlbumListTitle: View {
             .fontWeight(.medium)
             .lineLimit(1)
             if isCurrent {
-                Image(systemName: "speaker.wave.2.fill")
+                SpeakerSymbol(isPlaying: isPlaying)
                     .font(.caption)
                     .foregroundStyle(.tint)
-                    .symbolEffect(.variableColor.iterative, isActive: isPlaying)
                     .accessibilityLabel(isPlaying ? String(localized: "Now Playing") : String(localized: "Paused"))
             }
         }

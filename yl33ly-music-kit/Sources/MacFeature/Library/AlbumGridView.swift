@@ -203,9 +203,8 @@ private struct AlbumCell: View {
                 .elevation(.tile)
                 .overlay(alignment: .bottomLeading) {
                     if isCurrent {
-                        Image(systemName: "speaker.wave.2.fill")
+                        SpeakerSymbol(isPlaying: isPlaying)
                             .font(.system(size: 11, weight: .semibold))
-                            .symbolEffect(.variableColor.iterative, isActive: isPlaying)
                             .foregroundStyle(.white)
                             .frame(width: 30, height: 24)
                             .glassEffect(CoverPlayButton.glass, in: .capsule)

@@ -142,7 +142,7 @@ struct PlayerSymbolButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: glyph, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
+                .symbolReplacement()
                 .foregroundStyle(tint ?? .primary)
                 .frame(width: side, height: side)
                 .contentShape(.circle)
@@ -285,7 +285,8 @@ struct PlayerFavoriteButton: View {
             let current = session.content.row(for: track.id)?.isStarred ?? track.isStarred
             session.content.setStarred(!current, for: [track.id])
         }
-        .symbolEffect(.bounce, value: isStarred)
+        .symbolBounce(when: isStarred)
+        .id(track.id)
         .accessibilityAddTraits(isStarred ? [.isToggle, .isSelected] : .isToggle)
     }
 }
@@ -301,6 +302,7 @@ struct PlayerShuffleButton: View {
         ) {
             playback.setShuffled(!playback.isShuffled)
         }
+        .symbolBounce(when: playback.isShuffled)
     }
 }
 

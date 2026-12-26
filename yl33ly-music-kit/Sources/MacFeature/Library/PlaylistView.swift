@@ -34,7 +34,7 @@ struct PlaylistView: View {
                 title: playlists.first?.name ?? "",
                 trackIDs: trackIDs, session: session
             )
-            .collapsible(isShown: showsHeader, height: PlaylistHeader.height)
+            .collapsible(isShown: showsHeader, height: HeaderMetrics.height)
             list
         }
         .environment(\.offersPlaylistHeader, true)

@@ -1,4 +1,5 @@
 #if os(macOS)
+import DesignSystem
 import yl33lyMusicCore
 import SwiftUI
 import Tokens
@@ -68,7 +69,7 @@ struct FavoriteButton: View {
         Button {
             onChange(!isStarred)
         } label: {
-            Image(systemName: isStarred ? "heart.fill" : "heart")
+            FavoriteSymbol(isStarred: isStarred)
                 .font(.system(size: 11))
                 .foregroundStyle(style)
                 .opacity(isStarred || isHovering || isRowHovered ? 1 : 0)

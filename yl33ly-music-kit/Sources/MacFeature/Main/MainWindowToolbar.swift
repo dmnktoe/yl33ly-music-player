@@ -186,6 +186,8 @@ private struct PlaybackOptions: View {
     ) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
+                .symbolReplacement()
+                .symbolBounce(when: isOn)
         }
         .buttonStyle(PlayerToolbarButtonStyle(selected: isOn))
         .disabled(session.radio.station != nil)

@@ -70,6 +70,8 @@ struct AlbumGridScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.mobileStillArtwork, store: AppProfile.defaults) private var holdsStill = false
 
+    @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var showsHeaderCovers = true
+
     private nonisolated struct GenreTracks: Sendable {
         var ids: [String] = []
         var duration = 0
@@ -123,7 +125,7 @@ struct AlbumGridScreen: View {
                     artistMenu(key: key)
                 } else {
                     LayoutButton(layout: $layout)
-                    Menu("Sort", systemImage: "arrow.up.arrow.down") { orderPicker }
+                    Menu("Sort", systemImage: "line.3.horizontal.decrease") { orderPicker }
                 }
             }
         }
@@ -159,6 +161,7 @@ struct AlbumGridScreen: View {
     }
 
     private var hasHero: Bool { heroCoverID != nil || showsGenreHero }
+    private var genreHeroHeight: CGFloat { showsHeaderCovers ? GenreHero.height : GenreHero.plainHeight }
     private var showsGenreHero: Bool { scope.genre != nil && (!isReady || !albums.isEmpty) }
 
     private var grid: some View {
@@ -214,7 +217,7 @@ struct AlbumGridScreen: View {
         .ignoresSafeArea(.container, edges: heroCoverID == nil ? [] : .top)
         .scrollEdgeEffectHidden(hasHero && !isPastHero, for: .top)
         .onScrollGeometryChange(for: Bool.self) { geometry in
-            geometry.contentOffset.y + geometry.contentInsets.top > (showsGenreHero ? GenreHero.height : heroHeight) * Self.heroTitleThreshold
+            geometry.contentOffset.y + geometry.contentInsets.top > (showsGenreHero ? genreHeroHeight : heroHeight) * Self.heroTitleThreshold
         } action: { _, isPast in
             isPastHero = isPast
         }
@@ -266,7 +269,7 @@ struct AlbumGridScreen: View {
     }
 
     private var orderPicker: some View {
-        Picker("Sort By", systemImage: "arrow.up.arrow.down", selection: $storedOrder) {
+        Picker("Sort By", systemImage: "line.3.horizontal.decrease", selection: $storedOrder) {
             ForEach(Order.allCases) { order in
                 Text(order.title).tag(order.rawValue)
             }
@@ -279,10 +282,10 @@ struct AlbumGridScreen: View {
         return VStack(alignment: .leading, spacing: Spacing.l) {
             GenreHero(
                 genre: title, details: isReady ? genreDetails : " ",
-                isStill: reduceMotion || holdsStill || isPastHero
+                isStill: reduceMotion || holdsStill || isPastHero, showsStage: showsHeaderCovers
             )
             PlayShuffleButtons(
-                emphasis: .tinted(tint),
+                emphasis: .tinted(showsHeaderCovers ? tint : .primary),
                 isPlaying: isCurrent && playback.isPlaying,
                 play: { if isCurrent { playback.togglePlayPause() } else { playback.playInOrder(genreTracks.ids) } },
                 shuffle: { playback.playShuffled(genreTracks.ids) }
@@ -293,7 +296,6 @@ struct AlbumGridScreen: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, Spacing.xl)
-        .heroWash(tint)
     }
 
     private var genreDetails: String {

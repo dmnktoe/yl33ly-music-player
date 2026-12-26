@@ -399,6 +399,7 @@ struct SidebarRow: View {
             }
         } icon: {
             Image(systemName: systemImage)
+                .symbolRenderingMode(.hierarchical)
                 .imageScale(.medium)
                 .foregroundStyle(
                     systemImage == SmartList.favorites.systemImage
@@ -420,7 +421,7 @@ struct SourceSpeaker: View {
     @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
-        Image(systemName: isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
+        SpeakerSymbol(isPlaying: isPlaying)
             .font(.caption)
             .foregroundStyle(!appearsActive ? AnyShapeStyle(.secondary) : backgroundProminence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(Palette.accent))
             .accessibilityLabel(isPlaying ? Text("Now Playing") : Text("Paused"))

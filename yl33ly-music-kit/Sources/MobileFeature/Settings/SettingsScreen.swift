@@ -596,6 +596,7 @@ struct SettingsIcon: View {
     var body: some View {
         Image(systemName: systemImage)
             .symbolVariant(.fill)
+            .symbolRenderingMode(.hierarchical)
             .font(.system(size: Self.glyph, weight: .medium))
             .imageScale(.medium)
             .foregroundStyle(.white)

@@ -18,9 +18,10 @@ struct PlaylistHero: View {
     let trackIDs: [String]
     let session: AppModel.Session
     let frame: PlaylistHeroFrame
+    var accent: Color?
+    var bottomInset = Spacing.l
 
     @State private var coverAccent: CoverAccent?
-    @State private var washes: [Color] = []
     @State private var shownCover = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.mobileStillArtwork, store: AppProfile.defaults) private var holdsStill = false
@@ -40,16 +41,11 @@ struct PlaylistHero: View {
             .frame(maxWidth: Self.buttonsMaxWidth)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, SmartListHeroMetrics.margin)
+        .padding(.horizontal, PlaylistHeroMetrics.margin)
         .padding(.top, frame.headlineOffset)
-        .padding(.bottom, Spacing.l)
-        .background(alignment: .top) { stage }
+        .padding(.bottom, bottomInset)
         .background(alignment: .top) {
-            Color.clear
-                .frame(maxWidth: .infinity)
-                .frame(height: 0)
-                .heroWash(washes)
-                .padding(.top, frame.height * Self.washStart)
+            if frame.showsCover { stage }
         }
         .tint(accentColor)
         .animation(Motion.standard, value: coverAccent)
@@ -60,12 +56,7 @@ struct PlaylistHero: View {
             guard !Task.isCancelled else { return }
             coverAccent = accent
         }
-        .task(id: coverIDs) {
-            let resolved = await loadWashes()
-            guard !Task.isCancelled else { return }
-            washes = resolved
-        }
-        .coverCycle($shownCover, of: coverIDs, isRunning: !holdsStill && !frame.isPast)
+        .coverCycle($shownCover, of: coverIDs, isRunning: frame.showsCover && !holdsStill && !frame.isPast)
     }
 
     private var headline: some View {
@@ -87,6 +78,7 @@ struct PlaylistHero: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
+                .contentTransition(.numericText())
         }
         .visualEffect { content, proxy in
             let distance = proxy.frame(in: .scrollView(axis: .vertical)).minY - topInset
@@ -149,22 +141,15 @@ struct PlaylistHero: View {
     // MARK: Colours
 
     private var accentColor: Color {
-        switch coverAccent {
+        if let accent { return accent }
+        guard frame.showsCover else { return .primary }
+        return switch coverAccent {
         case .color(let color, _): color
         case .monochrome: Color.primary
         case nil: Palette.accent
         }
     }
 
-    private func loadWashes() async -> [Color] {
-        var images: [CGImage] = []
-        for id in coverIDs {
-            if let image = try? await session.covers.image(id: id, size: .large) { images.append(image) }
-        }
-        return await CoverAccent.washes(from: images)
-    }
-
-    private static let washStart: CGFloat = 0.8
     private static let buttonsMaxWidth: CGFloat = 520
     private static let titleTracking: CGFloat = -0.6
     private static let titleMinimumScale: CGFloat = 0.7
@@ -182,17 +167,24 @@ struct PlaylistHero: View {
     private nonisolated static let scrollFade = 0.6
 }
 
+enum PlaylistHeroMetrics {
+    static let margin: CGFloat = Spacing.l + Spacing.xs
+}
+
 nonisolated struct PlaylistHeroFrame: Equatable {
     var size = CGSize.zero
     var topInset: CGFloat = 0
     var isPast = false
+    var showsCover = true
 
     var height: CGFloat {
         guard size.width > 0 else { return Self.fallbackHeight }
         return min(size.width, size.height * Self.heightShare)
     }
 
-    var headlineOffset: CGFloat { max(height - topInset - Self.titleOverlap, 0) }
+    var headlineOffset: CGFloat {
+        showsCover ? max(height - topInset - Self.titleOverlap, 0) : Spacing.s
+    }
 
     private static let titleOverlap: CGFloat = 76
     private static let heightShare: CGFloat = 0.44
@@ -203,6 +195,8 @@ private struct PlaylistHeroBar: ViewModifier {
     let title: String
     let hasHero: Bool
     @Binding var frame: PlaylistHeroFrame
+
+    @AppStorage(SettingsKey.headerCoverColors, store: AppProfile.defaults) private var showsCover = true
 
     private var isPastHero: Bool { frame.isPast }
 
@@ -226,6 +220,7 @@ private struct PlaylistHeroBar: ViewModifier {
                 frame.size = measured.size
                 frame.topInset = measured.topInset
             }
+            .onChange(of: showsCover, initial: true) { _, showsCover in frame.showsCover = showsCover }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

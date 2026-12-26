@@ -71,6 +71,7 @@ struct RadioScreen: View {
                     "No Radio Stations", systemImage: "dot.radiowaves.left.and.right",
                     description: Text("An administrator can add internet radio stations in Navidrome’s web interface.")
                 )
+                    .symbolDrawing()
             }
         }
     }
