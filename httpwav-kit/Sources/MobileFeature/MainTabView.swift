@@ -6,6 +6,7 @@ import httpwavCore
 import Observation
 import SwiftData
 import SwiftUI
+import Tokens
 import UIKit
 
 struct MainTabView: View {
@@ -59,6 +60,7 @@ struct MainTabView: View {
     private var styledTabs: some View {
         if showsLibrarySidebar {
             tabs.tabViewStyle(.sidebarAdaptable)
+                .tint(Palette.sidebar)
         } else {
             tabs.tabViewStyle(.tabBarOnly)
         }
@@ -337,6 +339,7 @@ struct TabStack<Root: View>: View {
                 .mobileDestinations(session: session, smartLists: smartLists)
         }
         .environment(navigator)
+        .tint(Palette.accent)
     }
 }
 #endif

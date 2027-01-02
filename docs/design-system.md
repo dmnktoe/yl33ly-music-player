@@ -34,13 +34,14 @@ The website follows the system appearance. A `web` colour that differs in the da
 
 | Token | Light | Dark | Used for |
 | --- | --- | --- | --- |
-| `Palette.accent` | `#111112` | `#FFFFFF` | primary buttons, links, the playing track, sidebar icons |
+| `Palette.accent` | `#111112` | `#FFFFFF` | primary buttons, links, the playing track, sidebar icons on the Mac |
 | `Palette.onAccent` | window background | window background | text and symbols on an accent fill |
 | `Palette.favorite` | `#1DB954` | `#1DB954` | hearts, the Favorites page and its badges |
 | `Palette.control` | `#0066CC` | `#2997FF` | switches, buttons and links in Settings and in popovers |
 | `MacSelectionColor` | `#0066CC` | `#0A84FF` | the Mac's system accent: selected rows, the active Settings tab |
+| `Palette.sidebar` | `#111112` | `#757579` | the sidebar on the iPad: symbols and the focused row, whose label iOS always draws in white |
 
-`AccentColor`, `FavoriteColor`, `ControlColor` and `MacSelectionColor` are colour sets. `Config/Shared.xcconfig` makes `AccentColor` the global accent; `Config/Mac.xcconfig` replaces it with `MacSelectionColor` on the Mac.
+`AccentColor`, `FavoriteColor`, `ControlColor`, `MacSelectionColor` and `SidebarColor` are colour sets. `Config/Shared.xcconfig` makes `AccentColor` the global accent; `Config/Mac.xcconfig` replaces it with `MacSelectionColor` on the Mac.
 
 The accent is neutral on purpose. Colour belongs to the content, to favourites and to controls, so the three never compete.
 

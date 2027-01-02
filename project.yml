@@ -214,3 +214,49 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+
+  httpwav-screenshots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: scripts/screenshots/Camera.swift
+      - path: scripts/screenshots/MobileScreens.swift
+    dependencies:
+      - target: httpwav
+    configFiles:
+      Debug: Config/Screenshots.xcconfig
+      Release: Config/Screenshots.xcconfig
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  httpwav-watch-screenshots:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources:
+      - path: scripts/screenshots/Camera.swift
+      - path: scripts/screenshots/WatchScreens.swift
+    dependencies:
+      - target: httpwav-watch
+    configFiles:
+      Debug: Config/Screenshots.xcconfig
+      Release: Config/Screenshots.xcconfig
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "4"
+
+schemes:
+  httpwav-screenshots:
+    build:
+      targets:
+        httpwav: [test]
+        httpwav-screenshots: [test]
+    test:
+      targets: [httpwav-screenshots]
+  httpwav-watch-screenshots:
+    build:
+      targets:
+        httpwav-watch: [test]
+        httpwav-watch-screenshots: [test]
+    test:
+      targets: [httpwav-watch-screenshots]

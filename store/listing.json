@@ -1,0 +1,28 @@
+{
+  "app": {
+    "subtitle": "Player for Navidrome servers",
+    "privacyPolicyUrl": "https://httpwav.yl33ly.dev/privacy.html"
+  },
+  "version": {
+    "description": "httpwav plays and manages the music on your own Navidrome server, on the Mac, iPhone, iPad and Apple Watch. It is a native app that keeps your whole library on the device: browsing, sorting and searching are instant, even when the server is out of reach.\n\nYou need your own Navidrome server with your music on it. httpwav doesn't come with music.\n\nLISTEN\n• Gapless albums or a crossfade between songs, ReplayGain and a ten-band equalizer\n• Lyrics that follow the song\n• Internet radio and an endless mix with similar songs\n• Downloads for listening without a connection\n\nORGANIZE\n• Smart playlists with your own rules, favorites and star ratings\n• Statistics that show what you really play\n• A home page with mixes, new releases and the albums you played last\n\nMAC\n• A song table with a column browser, an album grid and Cover Flow\n• MiniPlayer and menu bar player\n• Checks for duplicates and missing songs\n\nIPHONE AND IPAD\n• Widgets, Control Center, Siri and Shortcuts\n• Control httpwav on the Mac from the iPhone or move playback over\n\nAPPLE WATCH\n• Control the iPhone or play from your server without it\n• Keep playlists and albums on the watch\n\nPay once for all your devices. There is no subscription and nothing is sold inside the app.",
+    "keywords": "navidrome,subsonic,opensubsonic,music,player,self-hosted,server,flac,lossless,gapless,offline,library",
+    "promotionalText": "Your own music collection on the Mac, iPhone, iPad and Apple Watch: instant, offline, gapless. Pay once, no subscription.",
+    "supportUrl": "https://httpwav.yl33ly.dev/#questions",
+    "marketingUrl": "https://httpwav.yl33ly.dev"
+  },
+  "testFlight": {
+    "description": "httpwav plays and manages the music on your own Navidrome server. To test it, sign in to your server or to the public demo of Navidrome: address https://demo.navidrome.org, user name demo, password demo.",
+    "feedbackEmail": "mail@domeniktoefflinger.de",
+    "marketingUrl": "https://httpwav.yl33ly.dev",
+    "privacyPolicyUrl": "https://httpwav.yl33ly.dev/privacy.html"
+  },
+  "review": {
+    "contactFirstName": "Domenik",
+    "contactLastName": "Töfflinger",
+    "contactEmail": "mail@domeniktoefflinger.de",
+    "demoAccountName": "demo",
+    "demoAccountPassword": "demo",
+    "notes": "httpwav is a client for Navidrome, a music server that people run themselves. To try every feature, sign in to the public demo server of the Navidrome project: server https://demo.navidrome.org, user name demo, password demo."
+  },
+  "copyrightHolder": "Domenik Töfflinger"
+}

@@ -7,6 +7,7 @@ public enum Palette {
     public static let accent = Color("AccentColor")
     public static let favorite = Color("FavoriteColor")
     public static let control = Color("ControlColor")
+    public static let sidebar = Color("SidebarColor")
     public static let success = Color.green
     public static let warning = Color.orange
     public static let error = Color.red

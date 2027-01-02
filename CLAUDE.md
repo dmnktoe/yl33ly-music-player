@@ -26,7 +26,10 @@ The code is public under the MIT license, and anyone can build the apps from it.
 | `python3 scripts/tokens.py` | write the design tokens from `design-tokens/tokens.json` into Swift, the colour sets and `docs/tokens.css`; `--check` only compares |
 | `python3 scripts/website.py` | collect the texts of `docs/index.html` in `docs/Localizable.xcstrings` and write the translated pages, such as `docs/de/index.html`; `--check` only compares |
 | `python3 scripts/store_notes.py --platform IOS` | show the release notes for TestFlight and the App Store that come from `CHANGELOG.md`; `MAC_OS` shows those for the Mac. `testflight.yml` passes `--build` and writes them to App Store Connect, only where a field is still empty |
+| `python3 scripts/store_listing.py --platform IOS` | fill in the empty fields of the store page, TestFlight and the review contact in App Store Connect from `store/listing.json`; `testflight.yml` runs it after every upload. Needs the App Store Connect key in the environment. The phone number of the contact comes from the secret `APP_REVIEW_PHONE` and never goes into the repository |
 | `node scripts/overview/render.mjs` | draw the README's feature overview (`docs/overview-light.webp`, `docs/overview-dark.webp`) and the name and Cover Flow pictures in `docs/media/bento/` from `scripts/overview/` and the design tokens; needs Node 22 and Google Chrome (`CHROME` sets another path) |
+
+`scripts/screenshots/` takes the README pictures of the apps with the demo library, `.github/workflows/screenshots.yml` runs it after every release and from the Actions tab and opens a pull request with the result. After a release it also replaces the screenshots of that version in App Store Connect; `STORE` in `export.py` lists them. The pictures of the iPhone Duo are taken by hand, because its simulator on the runner stays closed. `mac.sh` changes the appearance and the displays of the Mac it runs on, so leave it to the runner. The watch simulator can't be given a time, so its pictures show the one of the run. The labels the UI tests in `MobileScreens.swift` and `WatchScreens.swift` look for are those of the English interface; change them along with it.
 
 The schemes are `httpwav-mac` (Mac), `httpwav` (iPhone, iPad and widgets, with the watch app embedded) and `httpwav-watch` (the watch app and its complications alone); `.github/workflows/ci.yml` has the full `xcodebuild` calls. Building and testing need a Mac. Without one, leave both to CI and say what you couldn't verify.
 
@@ -117,7 +120,7 @@ CI runs the kit tests and builds the apps for every pull request that isn't a dr
 
 - Pull requests are squash-merged, so the title becomes the commit on `main`. It is a Conventional Commit of type `feat`, `fix`, `perf`, `refactor`, `chore`, `docs`, `test` or `ci`, with the scope `macos` or `ios` when only one app is affected; the watch app ships inside the iOS app and uses `ios`.
 - `feat`, `fix` and `perf` titles appear in the changelog and in the release notes inside the apps. Describe what users notice.
-- release-please owns `CHANGELOG.md`, `version.txt` and `.release-please-manifest.json`; never edit them by hand. All apps are released together from one tag, so every `feat`, `fix` or `perf` starts a release, also one that touches a single app; the scope decides which app shows it in its notes.
+- release-please owns `CHANGELOG.md`, `version.txt` and `.release-please-manifest.json`; never edit them by hand. Paths that belong only to the iOS app or the watch app are listed under `exclude-paths` in `release-please-config.json` and don't start a Mac release. Add new iOS-only paths there.
 - Renovate updates the dependencies.
 
 ## When in doubt

@@ -145,17 +145,15 @@ on the mac a full library manager: home page, track table, column browser, album
 
 <table>
   <tr>
-    <th colspan="3">◧ ◨ ◧ iphone duo ◧ ◨ ◧</th>
+    <th colspan="2">◧ ◨ ◧ iphone duo ◧ ◨ ◧</th>
   </tr>
   <tr>
-    <td align="center" width="40%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-home-dark.png"><img src="docs/duo-home-light.png" alt="the home page on the open iphone duo"></picture></td>
-    <td align="center" width="40%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-statistics-dark.png"><img src="docs/duo-statistics-light.png" alt="the listening statistics on the open iphone duo"></picture></td>
-    <td align="center" width="20%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-closed-dark.png"><img src="docs/duo-closed-light.png" alt="the home page on the closed iphone duo"></picture></td>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-home-dark.png"><img src="docs/duo-home-light.png" alt="the home page on the open iphone duo"></picture></td>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/duo-statistics-dark.png"><img src="docs/duo-statistics-light.png" alt="the listening statistics on the open iphone duo"></picture></td>
   </tr>
   <tr>
-    <td align="center">home, open</td>
-    <td align="center">statistics, open</td>
-    <td align="center">home, closed</td>
+    <td align="center">home</td>
+    <td align="center">statistics</td>
   </tr>
 </table>
 

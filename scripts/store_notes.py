@@ -142,15 +142,19 @@ def resource(kind, attributes, parent=None, parent_kind=None, parent_id=None):
     return {"data": data}
 
 
-def fill(kind, localizations, text):
+def update(kind, identifier, attributes):
+    body = resource(kind, attributes)
+    body["data"]["id"] = identifier
+    return request("PATCH", f"{kind}/{identifier}", body)
+
+
+def fill(kind, items, values):
     filled = []
-    for localization in localizations:
-        if localization["attributes"].get("whatsNew"):
-            continue
-        body = resource(kind, {"whatsNew": text})
-        body["data"]["id"] = localization["id"]
-        request("PATCH", f"{kind}/{localization['id']}", body)
-        filled.append(localization["attributes"]["locale"])
+    for item in items:
+        missing = {key: value for key, value in values.items() if value and not item["attributes"].get(key)}
+        if missing:
+            update(kind, item["id"], missing)
+            filled.append(item["attributes"].get("locale", item["id"]))
     return filled
 
 
@@ -171,31 +175,45 @@ def write_testflight(app, number, platform, text):
     kind = "betaBuildLocalizations"
     localizations = find(f"builds/{build}/{kind}")
     if localizations:
-        filled = fill(kind, localizations, text)
+        filled = fill(kind, localizations, {"whatsNew": text})
     else:
         request("POST", kind, resource(kind, {"locale": LOCALE, "whatsNew": text}, "build", "builds", build))
         filled = [LOCALE]
     print(f"TestFlight: notes written for {', '.join(filled) or 'no language, all have some already'}")
 
 
-def write_store(app, version, platform, text):
+def editable_version(app, version, platform):
     versions = find(f"apps/{app}/appStoreVersions", **{"filter[platform]": platform, "limit": 50})
     found = next((item for item in versions if item["attributes"]["versionString"] == version), None)
     if found is None:
         draft = next((item for item in versions if item["attributes"]["appVersionState"] in EDITABLE), None)
         if draft:
             number = draft["attributes"]["versionString"]
-            print(f"::warning::App Store: version {number} is still being prepared, so {version} got no notes.")
-            return
+            print(f"::warning::App Store: version {number} is still being prepared, so {version} wasn't created.")
+            return None
         attributes = {"platform": platform, "versionString": version}
         found = request("POST", "appStoreVersions", resource("appStoreVersions", attributes, "app", "apps", app))
         print(f"App Store: version {version} created as a draft")
     elif found["attributes"]["appVersionState"] not in EDITABLE:
         print(f"App Store: version {version} can no longer be changed")
+        return None
+    return found
+
+
+def write_store(app, version, platform, text):
+    found = editable_version(app, version, platform)
+    if found is None:
         return
     kind = "appStoreVersionLocalizations"
-    filled = fill(kind, find(f"appStoreVersions/{found['id']}/{kind}"), text)
+    filled = fill(kind, find(f"appStoreVersions/{found['id']}/{kind}"), {"whatsNew": text})
     print(f"App Store: notes written for {', '.join(filled) or 'no language, all have some already'}")
+
+
+def app_id():
+    apps = find("apps", **{"filter[bundleId]": BUNDLE_ID})
+    if not apps:
+        sys.exit(f"App Store Connect has no app {BUNDLE_ID}.")
+    return apps[0]["id"]
 
 
 def main():
@@ -212,10 +230,7 @@ def main():
     print(text)
     if not arguments.build:
         return
-    apps = find("apps", **{"filter[bundleId]": BUNDLE_ID})
-    if not apps:
-        sys.exit(f"App Store Connect has no app {BUNDLE_ID}.")
-    app = apps[0]["id"]
+    app = app_id()
     write_testflight(app, arguments.build, arguments.platform, text)
     try:
         write_store(app, arguments.version, arguments.platform, text)
