@@ -37,9 +37,11 @@ final class MobileScreens: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         try signIn()
         try Camera.take("ipad-home")
+        reopen()
         app.tap("Albums")
         Camera.pause(5)
         try Camera.take("ipad-albums")
+        reopen()
         app.tap("Statistics")
         Camera.pause(8)
         try Camera.take("ipad-statistics")
@@ -55,6 +57,12 @@ private extension MobileScreens {
         target.launchEnvironment = XCUIApplication.screenshotEnvironment
         target.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         target.launch()
+    }
+
+    func reopen() {
+        app.terminate()
+        launch()
+        waitForLibrary()
     }
 
     func signIn() throws {

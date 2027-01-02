@@ -23,9 +23,13 @@ statusbar() {
         --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4
 }
 
-restore_clock() {
-    sudo -n date -u "$(date -u -r "$(($1 + 4))" +%m%d%H%M%Y.%S)" > /dev/null || true
-    sudo -n sntp -sS time.apple.com > /dev/null 2>&1 || true
+settle() {
+    for _ in $(seq 40); do
+        load=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
+        [ "$load" -ge 8 ] || break
+        sleep 10
+    done
+    echo "Load before the pictures: $(sysctl -n vm.loadavg)"
 }
 
 camera() {
@@ -35,12 +39,7 @@ camera() {
             name=$(basename "$order" .request)
             rm "$order"
             if [ "$2" = plain ]; then
-                before=$(date +%s)
-                sudo -n date 0941 > /dev/null || true
-                sleep 3
-                xcrun simctl io "$1" screenshot --type=png "$raw/$name.png" || true
-                restore_clock "$before"
-                [ -e "$raw/$name.png" ]
+                xcrun simctl io "$1" screenshot --type=png "$raw/$name.png"
             else
                 for mode in light dark; do
                     xcrun simctl ui "$1" appearance "$mode"
@@ -76,17 +75,17 @@ watchos=$runtimes.watchOS-27-2
 phone_and_watch() {
     phone=$(create "iPhone 18 Pro" "$ios") || return 1
     statusbar "$phone" 09:41
+    settle
     run "$phone" "$mobile" httpwav-screenshots/MobileScreens/testPhone masked || return 1
     watch=$(xcrun simctl create "Screenshots Watch" "Apple Watch Series 12 (46mm)" "$watchos") || return 1
     xcrun simctl pair "$watch" "$phone"
     xcrun simctl boot "$watch"
     xcrun simctl bootstatus "$watch" > /dev/null
-    xcrun simctl status_bar "$watch" override --time 9:41 || true
     xcrun simctl install "$watch" "$products/Debug-watchsimulator/httpwavWatch.app"
     SIMCTL_CHILD_HTTPWAV_PROFILE=screenshots SIMCTL_CHILD_NAVIDROME_TEST_URL=http://localhost:4533 \
         SIMCTL_CHILD_NAVIDROME_TEST_USER=demo SIMCTL_CHILD_NAVIDROME_TEST_PASSWORD=demo \
         xcrun simctl launch --terminate-running-process "$phone" dev.yl33ly.Music
-    sleep 20
+    settle
     wrist=$(ls "$products"/httpwav-watch-screenshots_*.xctestrun)
     run "$watch" "$wrist" httpwav-watch-screenshots/WatchScreens/testWatch plain
 }
@@ -94,6 +93,7 @@ phone_and_watch() {
 pad() {
     pad=$(create "iPad Pro 13-inch (M5)" "$ios") || return 1
     statusbar "$pad" 9:41
+    settle
     run "$pad" "$mobile" httpwav-screenshots/MobileScreens/testPad masked
 }
 
